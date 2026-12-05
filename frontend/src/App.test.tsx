@@ -38,7 +38,10 @@ test("/routes shows the routes page through the lazy boundary", async () => {
     http.get("/api/routes", () => HttpResponse.json([])),
   );
   renderApp("/routes");
-  expect(await screen.findByText(/no routes yet/i, {}, { timeout: 5000 })).toBeInTheDocument();
+  // No per-call timeout: this route sits behind a React.lazy boundary, whose
+  // dynamic import can take longer than any figure hardcoded here while the
+  // whole suite runs. Inherit the global asyncUtilTimeout from src/test/setup.ts.
+  expect(await screen.findByText(/no routes yet/i)).toBeInTheDocument();
 });
 
 test("redirects to setup on first run", async () => {

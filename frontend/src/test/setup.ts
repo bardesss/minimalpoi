@@ -1,6 +1,16 @@
 import "@testing-library/jest-dom/vitest";
+import { configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
 import { server } from "./msw";
+
+// findBy*/waitFor give up after 1s by default. A full run builds 133 jsdom
+// environments and mounts a React tree per file, so an element that is only
+// one MSW-backed fetch away can still take several seconds to appear while the
+// machine is busy. That made unrelated files fail differently on every run of
+// the whole suite while each passed on its own (issue #328). Wait longer: a
+// test that is going to pass is unaffected, and one that is going to fail only
+// takes longer to say so.
+configure({ asyncUtilTimeout: 10000 });
 
 // jsdom does not implement URL.createObjectURL / revokeObjectURL; stub them so
 // tests can spy on them.
