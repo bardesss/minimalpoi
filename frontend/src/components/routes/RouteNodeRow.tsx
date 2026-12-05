@@ -5,8 +5,10 @@ import { useIsMobile, useIsCoarsePointer } from "../../lib/useMediaQuery";
 import { useDeleteNode, useUpdateNode } from "../../queries/hooks";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Bookmark } from "lucide-react";
+import { GripVertical, Bookmark, Navigation } from "lucide-react";
 import { formatDateRange } from "../../lib/formatDate";
+import { hopWaypoints } from "../../lib/routeNav";
+import MenuButton from "../MenuButton";
 
 function iconBtnStyle(size: number): CSSProperties {
   return {
@@ -43,6 +45,8 @@ function RouteNodeRow({
   seq,
   children,
   onHover,
+  ordered,
+  onNavigate,
 }: {
   node: RouteNode;
   routeId: number;
@@ -51,6 +55,10 @@ function RouteNodeRow({
   seq?: number;
   children?: ReactNode;
   onHover?: (id: number | null) => void;
+  /** The route's flat ordered nodes, used only to find what follows this one.
+   * Must be a stable identity: the row is memo-wrapped (see below). */
+  ordered?: RouteNode[];
+  onNavigate?: (nodeId: number) => void;
 }) {
   const updateNode = useUpdateNode(routeId);
   const deleteNode = useDeleteNode(routeId);
@@ -74,6 +82,15 @@ function RouteNodeRow({
   function setNights(next: number) {
     updateNode.mutate({ nodeId: node.id, body: { nights: Math.min(365, Math.max(0, next)) } });
   }
+
+  // Navigating a stop means driving to whatever comes next in route order, so
+  // the last node has nowhere to go and shows no navigate button.
+  const hasNext = ordered != null && hopWaypoints(ordered, node.id).length > 0;
+
+  // One item today; W3 adds "Save as place" alongside it.
+  const menuItems = [
+    { key: "remove", label: "Remove", danger: true, onSelect: () => deleteNode.mutate(node.id) },
+  ];
 
   const dragHandleProps = draggable
     ? { ...attributes, ...listeners, "aria-label": `Reorder ${node.name}`, role: "button" as const }
@@ -150,15 +167,26 @@ function RouteNodeRow({
             </span>
           )}
           {canEdit && (
-            <span style={{ marginLeft: "auto", display: "flex", gap: 4 }}>
-              <button
-                type="button"
-                aria-label={`Remove ${node.name}`}
-                style={{ ...iconBtn, color: theme.color.dangerText, borderColor: theme.color.dangerBorder }}
-                onClick={() => deleteNode.mutate(node.id)}
-              >
-                ×
-              </button>
+            <span style={{ marginLeft: "auto", display: "flex", gap: 4, alignItems: "center" }}>
+              {hasNext && (
+                <button
+                  type="button"
+                  aria-label={`Navigate from ${node.name} to the next stop`}
+                  title="Navigate to the next stop"
+                  style={{ ...iconBtn, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+                  onClick={() => onNavigate?.(node.id)}
+                >
+                  <Navigation size={bigGrip ? 17 : 13} aria-hidden />
+                </button>
+              )}
+              <MenuButton
+                label="⋯"
+                ariaLabel={`More actions for ${node.name}`}
+                menuLabel={`Actions for ${node.name}`}
+                align="right"
+                triggerStyle={iconBtn}
+                items={menuItems}
+              />
             </span>
           )}
         </div>

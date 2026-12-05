@@ -274,6 +274,18 @@ describe("RouteTimeline navigate", () => {
       delete (navigator as unknown as { share?: unknown }).share;
     }
   });
+
+  it("a stop's navigate button opens the modal for the hop to the next stop", async () => {
+    render(<RouteTimeline route={twoDay} canEdit />);
+    await userEvent.click(screen.getByRole("button", { name: /navigate from aalborg to the next stop/i }));
+    expect(screen.getByText("Aalborg → Skottevik")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /open in google maps/i })).toBeInTheDocument();
+  });
+
+  it("gives the last stop no navigate button, since nothing follows it", () => {
+    render(<RouteTimeline route={twoDay} canEdit />);
+    expect(screen.queryByRole("button", { name: /navigate from skottevik/i })).not.toBeInTheDocument();
+  });
 });
 
 describe("RouteTimeline navigate modal vs live updates", () => {

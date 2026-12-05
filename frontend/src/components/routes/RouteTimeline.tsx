@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
 import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
@@ -13,8 +13,8 @@ import { sortableCollision } from "../../lib/routeCollision";
 import { formatDayLabel } from "../../lib/formatDayLabel";
 import DayHeader from "./DayHeader";
 import { isDayPassed, todayIso } from "../../lib/dayState";
-import { dayWaypoints } from "../../lib/routeNav";
-import NavigateDayModal from "./NavigateDayModal";
+import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
+import NavigateModal from "./NavigateModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
 
 const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
@@ -79,17 +79,37 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
 
   const [today] = useState(todayIso);
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
-  const [navIndex, setNavIndex] = useState<number | null>(null);
+  // One modal serves both scopes: a whole day from its header, and a single hop
+  // from a stop's row. Kept here rather than per row so only one can be open.
+  const [nav, setNav] = useState<{ kind: "day"; gi: number } | { kind: "hop"; nodeId: number } | null>(null);
 
   const isExpanded = (dayKey: string) => overrides[dayKey] ?? !isDayPassed(dayKey, today);
   const toggleDay = (dayKey: string) => setOverrides((o) => ({ ...o, [dayKey]: !isExpanded(dayKey) }));
+
+  // Resolved against the current nodes on every render, so a live update that
+  // removes the day or the next stop collapses the target to null.
+  const navView = useMemo(() => {
+    if (!nav) return null;
+    if (nav.kind === "day") {
+      const group = dayGroups[nav.gi];
+      if (!group) return null;
+      return { title: formatDayLabel(group.dayKey), waypoints: dayWaypoints(dayGroups, nav.gi) };
+    }
+    const pts = hopWaypoints(middle, nav.nodeId);
+    if (pts.length === 0) return null;
+    return { title: `${pts[0].name} → ${pts[1].name}`, waypoints: pts };
+  }, [nav, dayGroups, middle]);
 
   function navigateDay(gi: number) {
     // Always open the per-day picker; the native OS share sheet is offered as a
     // row inside the modal (so mobile keeps the full Maps/GPX/copy options).
     if (dayWaypoints(dayGroups, gi).length === 0) return;
-    setNavIndex(gi);
+    setNav({ kind: "day", gi });
   }
+
+  // Stable identity, so the memo-wrapped rows don't re-render on every parent
+  // render (hovering one row re-renders the whole timeline).
+  const navigateHop = useCallback((nodeId: number) => setNav({ kind: "hop", nodeId }), []);
 
   const addNode = useAddNode(route.id);
   const updateNode = useUpdateNode(route.id);
@@ -103,13 +123,13 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
   // Tell the page when an edit surface (the add-place modal) is open, so live
   // sync can buffer remote changes instead of reshuffling under the modal.
   useEffect(() => {
-    onInteractingChange?.(addTarget != null || navIndex != null);
-  }, [addTarget, navIndex, onInteractingChange]);
+    onInteractingChange?.(addTarget != null || nav != null);
+  }, [addTarget, nav, onInteractingChange]);
 
-  // A live update can remove the day the navigate modal is showing.
+  // A live update can remove the day, or the next stop, the modal is showing.
   useEffect(() => {
-    if (navIndex !== null && !dayGroups[navIndex]) setNavIndex(null);
-  }, [navIndex, dayGroups]);
+    if (nav && !navView) setNav(null);
+  }, [nav, navView]);
 
   function submitDay(body: RouteNodeCreate, gi: number) {
     const { position, day_offset } = placeInDay(route, dayGroups, gi);
@@ -263,6 +283,8 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
                         canEdit={canEdit}
                         seq={(indexById.get(n.id) ?? 0) + 1}
                         onHover={onHoverNode}
+                        ordered={middle}
+                        onNavigate={navigateHop}
                       >
                         <RouteAttachments
                           routeId={route.id}
@@ -321,12 +343,8 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
         </SortableContext>
       </DndContext>
 
-      {navIndex !== null && dayGroups[navIndex] && (
-        <NavigateDayModal
-          dayLabel={formatDayLabel(dayGroups[navIndex].dayKey)}
-          waypoints={dayWaypoints(dayGroups, navIndex)}
-          onClose={() => setNavIndex(null)}
-        />
+      {navView && (
+        <NavigateModal title={navView.title} waypoints={navView.waypoints} onClose={() => setNav(null)} />
       )}
 
       {addTarget && (

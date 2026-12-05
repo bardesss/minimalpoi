@@ -7,7 +7,7 @@ import { theme } from "../../theme";
 export interface ModalShellProps {
   onClose: () => void;
   children: ReactNode;
-  /** aria-label; when set applies role="dialog" + aria-modal. Omit for an unlabeled backdrop (NavigateDayModal keeps its data-testid instead). */
+  /** aria-label; when set applies role="dialog" + aria-modal. Omit for an unlabeled backdrop (NavigateModal keeps its data-testid instead). */
   label?: string;
   /** Backdrop tint: "warm" = rgba(26,24,22,.42)+blur(2px)+fadeIn (app default); "dark" = rgba(0,0,0,0.5), no blur/animation (share modals). */
   tint?: "warm" | "dark";

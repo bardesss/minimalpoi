@@ -5,9 +5,10 @@ import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
 
 // Fallback picker when the OS share sheet is unavailable (desktop). Reuses the
-// app's overlay + card styling. Each action fires then closes.
-export default function NavigateDayModal({ dayLabel, waypoints, onClose }: {
-  dayLabel: string;
+// app's overlay + card styling. Each action fires then closes. `title` names
+// whatever is being navigated: a whole day, or a single hop between two stops.
+export default function NavigateModal({ title, waypoints, onClose }: {
+  title: string;
   waypoints: Waypoint[];
   onClose: () => void;
 }) {
@@ -17,8 +18,11 @@ export default function NavigateDayModal({ dayLabel, waypoints, onClose }: {
   }
 
   function downloadGpx() {
-    const blob = new Blob([toGpx(waypoints, dayLabel)], { type: "application/gpx+xml" });
-    triggerDownload(blob, `${dayLabel.replace(/\s+/g, "-").toLowerCase()}.gpx`);
+    const blob = new Blob([toGpx(waypoints, title)], { type: "application/gpx+xml" });
+    // A hop title carries an arrow between the two stop names, so strip
+    // anything that is not filename-safe rather than only collapsing spaces.
+    const slug = title.replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "").toLowerCase();
+    triggerDownload(blob, `${slug}.gpx`);
     onClose();
   }
 
@@ -32,14 +36,14 @@ export default function NavigateDayModal({ dayLabel, waypoints, onClose }: {
   }
 
   // Offer the native OS share sheet when the browser supports it (mobile). It
-  // shares a Google Maps directions link for the day's stops.
+  // shares a Google Maps directions link for the stops being navigated.
   const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
 
   async function shareOs() {
     try {
       await navigator.share({
-        title: dayLabel,
-        text: `${dayLabel}: ${waypoints.map((w) => w.name).join(" → ")}`,
+        title,
+        text: `${title}: ${waypoints.map((w) => w.name).join(" → ")}`,
         url: googleMapsDirUrl(waypoints),
       });
     } catch {
@@ -59,7 +63,7 @@ export default function NavigateDayModal({ dayLabel, waypoints, onClose }: {
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <strong style={{ fontSize: 14, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: 8 }}>
             <Navigation size={16} aria-hidden />
-            {dayLabel}
+            {title}
           </strong>
           <button type="button" aria-label="Close" onClick={onClose} style={{ width: 28, height: 28, borderRadius: theme.radius.icon, border: "none", background: theme.color.surface1, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
         </div>

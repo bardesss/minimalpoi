@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import NavigateDayModal from "./NavigateDayModal";
+import NavigateModal from "./NavigateModal";
 import type { Waypoint } from "../../lib/routeNav";
 
 const waypoints: Waypoint[] = [
@@ -13,11 +13,11 @@ beforeEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("NavigateDayModal", () => {
+describe("NavigateModal", () => {
   it("opens Google Maps in a new tab and closes", async () => {
     const open = vi.spyOn(window, "open").mockReturnValue(null);
     const onClose = vi.fn();
-    render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
+    render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
     await userEvent.click(screen.getByRole("button", { name: /google maps/i }));
     expect(open).toHaveBeenCalledWith(expect.stringContaining("google.com/maps/dir/"), "_blank", "noopener");
     expect(onClose).toHaveBeenCalledOnce();
@@ -27,7 +27,7 @@ describe("NavigateDayModal", () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.assign(navigator, { clipboard: { writeText } });
     const onClose = vi.fn();
-    render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
+    render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
     await userEvent.click(screen.getByRole("button", { name: /copy coordinates/i }));
     expect(writeText).toHaveBeenCalledWith("1. Home\n52,4\n2. Bed\n53,5");
     expect(onClose).toHaveBeenCalledOnce();
@@ -38,7 +38,7 @@ describe("NavigateDayModal", () => {
     Object.assign(navigator, { share });
     try {
       const onClose = vi.fn();
-      render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
+      render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
       await userEvent.click(screen.getByRole("button", { name: /share/i }));
       expect(share).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -54,20 +54,20 @@ describe("NavigateDayModal", () => {
 
   it("hides the Share button when the OS share sheet is unavailable", () => {
     delete (navigator as unknown as { share?: unknown }).share;
-    render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />);
+    render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /share/i })).toBeNull();
   });
 
   it("closes when the backdrop is clicked", async () => {
     const onClose = vi.fn();
-    render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
+    render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
     await userEvent.click(screen.getByTestId("navmodal-backdrop"));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("closes on Escape", async () => {
     const onClose = vi.fn();
-    render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
+    render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={onClose} />);
     await userEvent.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledOnce();
   });
@@ -78,7 +78,7 @@ describe("NavigateDayModal", () => {
   it("renders into document.body, outside any transformed ancestor", () => {
     const { container } = render(
       <div style={{ transform: "translateY(100px)" }}>
-        <NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />
+        <NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />
       </div>,
     );
     const backdrop = screen.getByTestId("navmodal-backdrop");
@@ -92,7 +92,7 @@ describe("NavigateDayModal", () => {
     URL.createObjectURL = vi.fn(() => "blob:x");
     URL.revokeObjectURL = revoke;
     try {
-      render(<NavigateDayModal dayLabel="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />);
+      render(<NavigateModal title="THU 16 JUL" waypoints={waypoints} onClose={vi.fn()} />);
       fireEvent.click(screen.getByRole("button", { name: /gpx/i }));
       expect(revoke).not.toHaveBeenCalled();
       await vi.runAllTimersAsync();

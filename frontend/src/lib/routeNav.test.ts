@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appleMapsUrl, coordsText, dayWaypoints, googleMapsDirUrl, toGpx, type Waypoint } from "./routeNav";
+import { appleMapsUrl, coordsText, dayWaypoints, googleMapsDirUrl, hopWaypoints, toGpx, type Waypoint } from "./routeNav";
 import type { DayGroup } from "./routeDays";
 import type { RouteNode } from "../types/api";
 
@@ -17,6 +17,32 @@ describe("dayWaypoints", () => {
   });
   it("later days start from the previous day's last node (where you slept)", () => {
     expect(dayWaypoints(groups, 1).map((w) => w.name)).toEqual(["Home", "Mid", "Bed"]);
+  });
+});
+
+describe("hopWaypoints", () => {
+  // The flat ordered list behind `groups` above: Home sits on day 0, Mid and
+  // Bed on day 1.
+  const ordered = [node(1, "Home", 52.0, 4.0), node(2, "Mid", 53.0, 5.0), node(3, "Bed", 54.0, 6.0)];
+
+  it("pairs a middle node with the one after it", () => {
+    expect(hopWaypoints(ordered, 2)).toEqual([
+      { name: "Mid", lat: 53.0, lng: 5.0 },
+      { name: "Bed", lat: 54.0, lng: 6.0 },
+    ]);
+  });
+
+  it("is empty for the last node", () => {
+    expect(hopWaypoints(ordered, 3)).toEqual([]);
+  });
+
+  it("is empty for a node that is not in the list", () => {
+    expect(hopWaypoints(ordered, 99)).toEqual([]);
+  });
+
+  it("crosses the day boundary: a day's last stop pairs with the next day's first", () => {
+    // Home ends day 0; Mid opens day 1. Day groups would stop at Home.
+    expect(hopWaypoints(ordered, 1).map((w) => w.name)).toEqual(["Home", "Mid"]);
   });
 });
 
