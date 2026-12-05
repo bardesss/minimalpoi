@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
 import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
@@ -76,11 +76,16 @@ export default function RouteTimeline({
   poiById = NO_POIS,
   categories = NO_CATEGORIES,
   forecastByDay = NO_FORECASTS,
+  focusDayKey = null,
 }: {
   route: RouteDetail;
   canEdit: boolean;
   onHoverNode?: (id: number | null) => void;
   onInteractingChange?: (active: boolean) => void;
+  /** The day chosen in the day tabs, scrolled into view and force-expanded.
+   * `null` (the default, and what the public share view passes) leaves the
+   * itinerary exactly as it was. */
+  focusDayKey?: string | null;
   /** Saved places by id, for the stops that link to one. The public share view
    * has no places, so it passes nothing and the rows render bare. */
   poiById?: Record<number, Poi>;
@@ -114,6 +119,18 @@ export default function RouteTimeline({
 
   const isExpanded = (dayKey: string) => overrides[dayKey] ?? !isDayPassed(dayKey, today);
   const toggleDay = (dayKey: string) => setOverrides((o) => ({ ...o, [dayKey]: !isExpanded(dayKey) }));
+
+  // Day cards by dayKey, so a chip selection can scroll its card into view.
+  const dayCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
+
+  // A chosen day opens even if it's a past day (collapsed by default) and
+  // scrolls to the top of the panel. The card element exists whether or not the
+  // day is expanded, so the scroll target is there on the same pass.
+  useEffect(() => {
+    if (!focusDayKey) return;
+    setOverrides((o) => (o[focusDayKey] ? o : { ...o, [focusDayKey]: true }));
+    dayCardRefs.current[focusDayKey]?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [focusDayKey]);
 
   // Resolved against the current nodes on every render, so a live update that
   // removes the day or the next stop collapses the target to null.
@@ -276,7 +293,12 @@ export default function RouteTimeline({
             const isPast = isDayPassed(group.dayKey, today);
             const cover = stayCovering(route.nodes, group.dayKey);
             return (
-              <div key={group.dayKey} data-testid="day-card" style={dayCardStyle}>
+              <div
+                key={group.dayKey}
+                ref={(el) => { dayCardRefs.current[group.dayKey] = el; }}
+                data-testid="day-card"
+                style={dayCardStyle}
+              >
                 <DayHeader
                   label={formatDayLabel(group.dayKey)}
                   dayNumber={gi + 1}

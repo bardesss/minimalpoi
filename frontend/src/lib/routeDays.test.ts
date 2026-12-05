@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayIndexByNode, daysBetween, groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "./routeDays";
+import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "./routeDays";
 import type { RouteDetail, RouteLeg, RouteNode } from "../types/api";
 
 function stay(id: number, position: number, name: string, arrive: string, depart: string, nights: number): RouteNode {
@@ -199,6 +199,50 @@ describe("stayCovering", () => {
   it("ignores stays without dates", () => {
     const undated = { ...nodes[0], arrive_date: null, depart_date: null };
     expect(stayCovering([undated], "2026-10-10")).toBeNull();
+  });
+});
+
+describe("dayAnchorName", () => {
+  // Hotel X: 2 nights (14→16), so the 15th is a quiet middle day.
+  const multi: RouteDetail = {
+    id: 3, name: "A", start_date: "2026-07-14", end_date: null, scheduled_end_date: "2026-07-16",
+    node_count: 3, created_by: 1, owner_username: "a", team_id: null, team_name: null, round_trip: false, can_edit: true,
+    nodes: [
+      stay(1, 1, "Hotel X", "2026-07-14", "2026-07-16", 2),
+      { ...stop(2, 2, "Museum"), day_offset: 0 },
+      { ...stop(3, 3, "Depart stop"), day_offset: null },
+    ],
+    legs: [], attachments: [], total_distance_m: 0, total_duration_s: 0,
+  } as RouteDetail;
+  const groupsOf = (r: RouteDetail) => groupNodesByDay(r);
+
+  it("names the day after the stay you arrive at", () => {
+    const groups = groupsOf(multi);
+    // The 14th holds both the stay and a stop; the stay wins.
+    expect(dayAnchorName(multi.nodes, groups[0])).toBe("Hotel X");
+  });
+
+  it("falls back to the stay you're already based in on a quiet middle day", () => {
+    const groups = groupsOf(multi);
+    expect(groups[1].nodes).toEqual([]);
+    expect(dayAnchorName(multi.nodes, groups[1])).toBe("Hotel X");
+  });
+
+  it("falls back to the day's last stop when no stay covers it", () => {
+    // Stops only, so no stay arrives on the day and none covers it.
+    const stopsOnly = {
+      ...multi,
+      nodes: [stop(5, 1, "Beach"), stop(6, 2, "Lighthouse")],
+    } as RouteDetail;
+    const groups = groupsOf(stopsOnly);
+    expect(dayAnchorName(stopsOnly.nodes, groups[0])).toBe("Lighthouse");
+  });
+
+  it("returns null for a day with nothing to name it after", () => {
+    // A stay's own middle day, asked about with the stay removed from `nodes`:
+    // nothing arrives, nothing covers it, and the group is empty.
+    const groups = groupsOf({ ...multi, nodes: [multi.nodes[0]] } as RouteDetail);
+    expect(dayAnchorName([], groups[1])).toBeNull();
   });
 });
 
