@@ -82,6 +82,19 @@ describe("DayHeader", () => {
     expect(screen.queryByTestId("day-weather")).not.toBeInTheDocument();
   });
 
+  // The date used to break at its spaces into "MA / 7 / DEC" once the forecast
+  // joined the driving total on the right of the same row.
+  it("keeps the date on one line and lets the row wrap instead", () => {
+    render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
+    const date = screen.getByText("THU 16 JUL");
+    expect(date.style.whiteSpace).toBe("nowrap");
+    const toggle = screen.getByRole("button", { name: /^THU 16 JUL/ });
+    // No `min-width: 0`, so the button keeps its content width and the cluster
+    // beside it is what moves to a second line when the sheet is too narrow.
+    expect(toggle.style.minWidth).toBe("");
+    expect(toggle.parentElement?.style.flexWrap).toBe("wrap");
+  });
+
   it("gives the Navigate button a ≥44px touch target on mobile", () => {
     const original = window.matchMedia;
     window.matchMedia = ((q: string) => ({
