@@ -87,9 +87,9 @@ export default function MapSection() {
         <p style={{ margin: "4px 0 0 24px", fontSize: 12, color: theme.color.textSecondary }}>
           Off by default. When on, the server (never your browser) asks{" "}
           <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
-          only your stays&rsquo; coordinates rounded to 2 decimal places (about 1 km) plus the trip
-          dates. No key or account is needed, nothing identifying you is sent, and forecasts are
-          cached for an hour.
+          only the coordinates of each day&rsquo;s first stop, rounded to 2 decimal places (about
+          1 km), plus the trip dates. No key or account is needed, nothing identifying you is sent,
+          and forecasts are cached for an hour.
         </p>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>

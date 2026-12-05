@@ -78,8 +78,10 @@ describe("MapSection", () => {
     // The whole paragraph, so the rounding and the default read as one claim.
     const help = screen.getByText(/2 decimal places/i);
     expect(help).toHaveTextContent(/off by default/i);
-    expect(help).toHaveTextContent(/about 1 km/i);
+    expect(help).toHaveTextContent(/about\s+1 km/i);
     expect(help).toHaveTextContent(/trip\s+dates/i);
+    // What actually leaves the server: one point per day, not every stay.
+    expect(help).toHaveTextContent(/first stop/i);
     expect(help).toHaveTextContent(/server \(never your browser\)/i);
   });
 

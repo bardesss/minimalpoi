@@ -3,7 +3,7 @@ import json
 import queue as _queue
 import secrets
 import time
-from datetime import date, timedelta
+from datetime import date
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
@@ -34,6 +34,7 @@ from ..models import (
 from ..patching import apply_patch, required_fields
 from ..ratelimit import GOOGLE_LIMIT, UPLOAD_LIMIT, WEATHER_LIMIT, WRITE_LIMIT, limiter, user_or_ip
 from ..routes_export import route_to_geojson, route_to_gpx, route_to_kml
+from ..routing.days import group_nodes_by_day
 from ..routing.events import RouteEventHub, route_hub
 from ..routing.service import derive, legs_for, ordered_nodes, recompute_legs
 from ..schemas import (
@@ -268,29 +269,46 @@ WeatherGate = Depends(require_weather_enabled)
 @limiter.limit(WEATHER_LIMIT, key_func=user_or_ip)
 async def route_weather(route_id: int, request: Request, session: SessionDep,
                         user: CurrentUser) -> RouteWeather:
-    """Per-day forecast for the route, one lookup per stay.
+    """Per-day forecast for the route, each day at its first stop.
 
-    A stay's nights are [arrive_date, depart_date), and each is forecast at that
-    stay's own coordinates: that is where you wake up, which is what a trip
-    forecast is for. derive() already hands us those spans, so nothing here has
-    to re-group nodes into days. Days no stay covers get no forecast, and the
-    client renders nothing for them. Per-day first-stop coordinates would be
-    richer, but that needs the frontend's day grouping ported server-side.
+    group_nodes_by_day() is the backend's half of the frontend's
+    groupNodesByDay(), and the two must stay in step (see routing/days.py). Each
+    day is forecast where it is spent: at its first stop, or at the stay it
+    belongs to when the day has no stop of its own. That reaches days no night
+    covers, which the per-stay version left empty, and gives a day spent driving
+    its own weather instead of the previous night's.
+
+    Days sharing a rounded coordinate are fetched in one call spanning their
+    first to their last date, so a week at one hotel and a day that returns to
+    an earlier town cost one request between them. The worst case is one request
+    per distinct rounded coordinate, which the horizon caps at
+    FORECAST_HORIZON_DAYS + 1 however long the route is.
     """
     route = _get_route_or_404(session, route_id)
     nodes = ordered_nodes(session, route.id)
-    derived = derive(nodes, legs_for(session, route.id), route.start_date)
 
-    spans: list[tuple[float, float, date, date]] = []
-    for node in nodes:
-        stay = derived["stays"].get(node.id)
-        if not stay:
-            continue
-        last_night = stay["depart_date"] - timedelta(days=1)
-        window = wx.clamp_span(stay["arrive_date"], last_night)
-        if window is None:
-            continue            # 0-night stay, already past, or past the horizon
-        spans.append((node.lat, node.lng, window[0], window[1]))
+    # Dates first, in order, so the request batches below are deterministic.
+    points: dict[date, tuple[float, float]] = {}
+    for group in group_nodes_by_day(nodes, route.start_date):
+        point = group.point()
+        if point is None:
+            continue            # no stop and no stay: nothing to forecast at
+        if wx.clamp_span(group.day, group.day) is None:
+            continue            # already past, or beyond the forecast horizon
+        points[group.day] = wx.round_point(*point)
+
+    batches: dict[tuple[float, float], list[date]] = {}
+    for day in sorted(points):
+        batches.setdefault(points[day], []).append(day)
+
+    # One request per rounded coordinate, spanning its first to its last day.
+    # clamp_span is a no-op here (every day in the batch already passed it) and
+    # is applied anyway so the horizon is enforced in exactly one place.
+    spans: list[tuple[tuple[float, float], set[date], tuple[date, date]]] = []
+    for point, days in batches.items():
+        window = wx.clamp_span(days[0], days[-1])
+        if window is not None:
+            spans.append((point, set(days), window))
 
     if not spans:
         return RouteWeather(days=[])
@@ -298,18 +316,20 @@ async def route_weather(route_id: int, request: Request, session: SessionDep,
     client = httpx.AsyncClient(timeout=10.0)
     try:
         results = await asyncio.gather(*(
-            wx.forecast(lat, lng, start, end, client=client) for lat, lng, start, end in spans
+            wx.forecast(point[0], point[1], window[0], window[1], client=client)
+            for point, _days, window in spans
         ))
     finally:
         await client.aclose()
 
-    # Spans are disjoint by construction (one per stay, consecutive nights), so
-    # a date can only come from one stay; keyed by date anyway so an odd
-    # upstream body can't produce two entries for one day.
+    # A batch's span can cover dates that belong to another coordinate, so only
+    # the days the batch was asked for are kept. Each date belongs to one batch,
+    # and keying by date means an odd upstream body still cannot produce two
+    # entries for one day.
     by_date: dict[date, DayForecast] = {}
-    for (_lat, _lng, start, end), days in zip(spans, results):
-        for day in days:
-            if start <= day.date <= end:
+    for (_point, days, _window), forecast_days in zip(spans, results):
+        for day in forecast_days:
+            if day.date in days:
                 by_date[day.date] = DayForecast(
                     date=day.date, code=day.code,
                     temp_max_c=day.temp_max_c, temp_min_c=day.temp_min_c,

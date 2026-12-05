@@ -61,7 +61,7 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 - **Day-by-day itinerary** — the timeline groups the trip under dated day headers (e.g. *THU 16 JUL*), each showing that day's **driving total**; multi-night stays span their whole date range and rest-days fall away.
 - **Travel per leg** — each hop shows driving distance and time via **Google Directions**, with an offline **haversine estimate** fallback (flagged *est.*); arrival and departure dates and route totals are derived from the stay nights.
 - **Map-primary editor** — a full-screen map draws the numbered polyline while a floating timeline (bottom sheet on mobile) lets you add and **drag a whole row to reorder** stops and re-night stays; **matching numbers** tie each list row to its map pin, **hovering a row highlights** its marker, a **bookmark** flags stops you've saved as places, and adding a place from the map slots it into the best **upcoming** day (never one that's already passed).
-- **Weather per day** (optional) — a second admin toggle, **off by default**, puts a daily forecast icon and high / low on each day header, fetched by your server from the keyless **Open-Meteo** API. It sends only your stays' coordinates rounded to ~1 km and the trip dates, caches for an hour, and never appears on a public share link.
+- **Weather per day** (optional) — a second admin toggle, **off by default**, puts a daily forecast icon and high / low on each day header, fetched by your server from the keyless **Open-Meteo** API. Each day is forecast at the coordinates of its first stop, rounded to ~1 km, which is all it sends besides the trip dates; it caches for an hour and never appears on a public share link.
 - **Share your route** — export a **Strava-style image** of the whole trip in three social formats (square, story, landscape), either over the **map** or as a **transparent overlay** to drop on your own photo, with MinimalPOI branding, the route name and dates, and a distance / days / stops stat strip.
 - **Shared & exportable** — every member sees all routes (only the creator or an admin can edit), export any route as **GeoJSON, GPX, or KML**, and attach tickets or confirmations (PDF or image, magic-byte checked, 10 MB cap) to any stop or stay.
 
@@ -197,12 +197,15 @@ turn them on:
   [open-meteo.com](https://open-meteo.com), which needs no key and no account.
   Your browser never contacts Open-Meteo: requests go out from the server, so no
   viewer's IP address is exposed, and results are cached in memory for an hour.
-  Each request carries the latitude and longitude of one stay, **rounded to 2
-  decimal places (about 1 km)**, plus that stay's dates — nothing else. No
-  place names, no user or instance identifier, and no coordinates for stops or
-  for places outside a route. Forecasts are fetched only for days a stay covers
-  and only within Open-Meteo's 16-day range; public route share links get no
-  weather at all, and with the toggle off `/api/routes/{id}/weather` returns 404.
+  Each request carries the latitude and longitude of one place on the route,
+  **rounded to 2 decimal places (about 1 km)**, plus the dates it is wanted for
+  — nothing else. No place names, no user or instance identifier, and no
+  coordinates for places outside a route. Every day of a route is forecast where
+  it is spent: at that day's first stop, or at the stay it belongs to on a day
+  with no stop of its own. Days sharing a rounded coordinate are fetched
+  together, and only days within Open-Meteo's 16-day range are fetched at all;
+  public route share links get no weather, and with the toggle off
+  `/api/routes/{id}/weather` returns 404.
 
 ### Using Postgres
 

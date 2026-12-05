@@ -62,6 +62,14 @@ export function dayAnchorName(nodes: RouteNode[], group: DayGroup): string | nul
  * inbound leg counts toward the day of the node it drives into; the first node
  * has no inbound leg. A stay's departure day coincides with the next stay's
  * arrival day, so they share a group (the travel day).
+ *
+ * `group_nodes_by_day` in `backend/app/routing/days.py` is a port of the day
+ * assignment below (without the driving totals, which only this UI needs), used
+ * to forecast each day at its first stop. The two MUST STAY IN STEP: a day the
+ * backend groups differently is weather for the wrong place, or a date no day
+ * card here asks for. Change one, change the other;
+ * `test_day_groups_match_the_frontend_fixture` in `backend/tests/test_weather.py`
+ * runs this file's test fixture through the Python side to catch the drift.
  */
 export function groupNodesByDay(route: RouteDetail): DayGroup[] {
   const legByPair = new Map<string, RouteDetail["legs"][number]>();
