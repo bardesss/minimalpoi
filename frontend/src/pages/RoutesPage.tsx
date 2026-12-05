@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
-import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useSettings, useTeams, useVersion } from "../queries/hooks";
+import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
 import type { RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
 import { computeInsertPosition } from "../map/insertPosition";
@@ -85,6 +85,14 @@ export default function RoutesPage() {
   const passed = useMemo(
     () => (detail ? passedNodeIds(detail, todayIso()) : new Set<number>()),
     [detail],
+  );
+  // Per-day forecast, keyed by the day cards' ISO dayKey. Nothing is requested
+  // while the admin toggle is off, and an empty map leaves every header as it
+  // was — so a failed or disabled lookup costs the itinerary nothing.
+  const weatherQuery = useRouteWeather(selectedId, settingsQuery.data?.weather_enabled ?? false);
+  const forecastByDay = useMemo(
+    () => Object.fromEntries((weatherQuery.data?.days ?? []).map((d) => [d.date, d])),
+    [weatherQuery.data],
   );
   const dayIndexByNode = useMemo(
     () => (detail ? computeDayIndexByNode(detail) : new Map<number, number>()),
@@ -193,6 +201,7 @@ export default function RoutesPage() {
                 onInteractingChange={setTimelineBusy}
                 poiById={poiById}
                 categories={categoriesQuery.data ?? []}
+                forecastByDay={forecastByDay}
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>

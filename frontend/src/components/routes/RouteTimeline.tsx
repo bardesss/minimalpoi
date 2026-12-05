@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Category, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
+import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
 import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
@@ -20,6 +20,7 @@ import { useIsMobile } from "../../lib/useMediaQuery";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
+const NO_FORECASTS: Record<string, DayForecast> = {};
 
 const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -74,6 +75,7 @@ export default function RouteTimeline({
   onInteractingChange,
   poiById = NO_POIS,
   categories = NO_CATEGORIES,
+  forecastByDay = NO_FORECASTS,
 }: {
   route: RouteDetail;
   canEdit: boolean;
@@ -83,6 +85,10 @@ export default function RouteTimeline({
    * has no places, so it passes nothing and the rows render bare. */
   poiById?: Record<number, Poi>;
   categories?: Category[];
+  /** Forecasts keyed by `dayKey` (ISO date). Only the days a stay covers are
+   * in here; the public share view and the weather-off state pass nothing, so
+   * every header renders exactly as it did before. */
+  forecastByDay?: Record<string, DayForecast>;
 }) {
   const isMobile = useIsMobile();
   const nodes = route.nodes;
@@ -282,6 +288,7 @@ export default function RouteTimeline({
                   onToggle={() => toggleDay(group.dayKey)}
                   onNavigate={() => navigateDay(gi)}
                   color={isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi)}
+                  forecast={forecastByDay[group.dayKey]}
                 />
                 {expanded && gi === 0 && startSlot && <div style={{ marginTop: 8 }}>{startSlot}</div>}
                 {expanded && cover && (

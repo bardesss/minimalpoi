@@ -228,6 +228,11 @@ class Settings(SQLModel, table=True):
     # client hides the Routes nav. NOT NULL with a scalar default so the
     # additive column backfill (db._add_missing_columns) can add it in place.
     routes_enabled: bool = Field(default=False)
+    # Opt-in per-day weather on routes. When false, /api/routes/{id}/weather
+    # 404s and nothing outbound is ever fetched. NOT NULL with a scalar default
+    # so the additive column backfill (db._add_missing_columns) can add it in
+    # place.
+    weather_enabled: bool = Field(default=False)
 
 
 DELETED_USERNAME = "__deleted_user__"

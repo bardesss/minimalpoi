@@ -1,6 +1,6 @@
 import type {
   RouteAttachment, RouteCreate, RouteDetail, RouteNodeCreate, RouteNodeUpdate,
-  RouteSummary, RouteUpdate,
+  RouteSummary, RouteUpdate, RouteWeather,
 } from "../types/api";
 import { apiFetch, fetchBlob } from "./client";
 import { routeClientHeaders } from "../lib/clientId";
@@ -10,6 +10,10 @@ export function getRoutes(): Promise<RouteSummary[]> {
 }
 export function getRoute(id: number): Promise<RouteDetail> {
   return apiFetch<RouteDetail>(`/api/routes/${id}`);
+}
+/** Per-day forecast, proxied by the backend. 404s unless weather is enabled. */
+export function getRouteWeather(id: number): Promise<RouteWeather> {
+  return apiFetch<RouteWeather>(`/api/routes/${id}/weather`);
 }
 export function createRoute(body: RouteCreate): Promise<RouteDetail> {
   return apiFetch<RouteDetail>("/api/routes", { method: "POST", headers: routeClientHeaders(), body: JSON.stringify(body) });

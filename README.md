@@ -61,6 +61,7 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 - **Day-by-day itinerary** — the timeline groups the trip under dated day headers (e.g. *THU 16 JUL*), each showing that day's **driving total**; multi-night stays span their whole date range and rest-days fall away.
 - **Travel per leg** — each hop shows driving distance and time via **Google Directions**, with an offline **haversine estimate** fallback (flagged *est.*); arrival and departure dates and route totals are derived from the stay nights.
 - **Map-primary editor** — a full-screen map draws the numbered polyline while a floating timeline (bottom sheet on mobile) lets you add and **drag a whole row to reorder** stops and re-night stays; **matching numbers** tie each list row to its map pin, **hovering a row highlights** its marker, a **bookmark** flags stops you've saved as places, and adding a place from the map slots it into the best **upcoming** day (never one that's already passed).
+- **Weather per day** (optional) — a second admin toggle, **off by default**, puts a daily forecast icon and high / low on each day header, fetched by your server from the keyless **Open-Meteo** API. It sends only your stays' coordinates rounded to ~1 km and the trip dates, caches for an hour, and never appears on a public share link.
 - **Share your route** — export a **Strava-style image** of the whole trip in three social formats (square, story, landscape), either over the **map** or as a **transparent overlay** to drop on your own photo, with MinimalPOI branding, the route name and dates, and a distance / days / stops stat strip.
 - **Shared & exportable** — every member sees all routes (only the creator or an admin can edit), export any route as **GeoJSON, GPX, or KML**, and attach tickets or confirmations (PDF or image, magic-byte checked, 10 MB cap) to any stop or stay.
 
@@ -182,6 +183,26 @@ proxy's IP and run `systemctl restart minimalpoi`.
 | `RESTORE_MAX_BYTES` | `524288000` (500 MiB) | Largest backup, in bytes: the restore upload, the archive's unpacked size on restore, and the largest backup **Download backup** will produce (it refuses with a 413 rather than hand out a file restore would reject). Raise it on both the old and the new instance if your images and attachments outgrow it. |
 | `TRUST_PROXY` | unset | Honor `X-Forwarded-*` from a reverse proxy (real client IP + scheme). Set to `1` when running behind nginx/Caddy/Traefik/etc. |
 | `FORWARDED_ALLOW_IPS` | `127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7` | Trusted proxy IPs/CIDR ranges when `TRUST_PROXY` is set. Defaults to loopback and private networks. Set it to your proxy's IP for stricter setups, or `*` to trust any sender (only if the port is unreachable except via the proxy). |
+
+#### Outbound requests
+
+MinimalPOI needs no external service to run. Two Settings toggles are the only
+things that make the server call out on your behalf, and both are off until you
+turn them on:
+
+- **Enable Route planner** by itself calls nothing. Per-leg driving distances
+  use Google Directions only once you save a Google API key; without one, legs
+  fall back to an offline haversine estimate.
+- **Show weather on routes** makes the server fetch a daily forecast from
+  [open-meteo.com](https://open-meteo.com), which needs no key and no account.
+  Your browser never contacts Open-Meteo: requests go out from the server, so no
+  viewer's IP address is exposed, and results are cached in memory for an hour.
+  Each request carries the latitude and longitude of one stay, **rounded to 2
+  decimal places (about 1 km)**, plus that stay's dates — nothing else. No
+  place names, no user or instance identifier, and no coordinates for stops or
+  for places outside a route. Forecasts are fetched only for days a stay covers
+  and only within Open-Meteo's 16-day range; public route share links get no
+  weather at all, and with the toggle off `/api/routes/{id}/weather` returns 404.
 
 ### Using Postgres
 

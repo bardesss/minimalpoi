@@ -15,7 +15,9 @@ export interface PublicRouteView {
   legs: RouteLeg[];
   total_distance_m: number;
   total_duration_s: number;
-  map: Omit<MapSettings, "routes_enabled">;
+  // The share payload carries neither toggle: routes are plainly enabled if a
+  // share resolves, and the public view gets no weather at all.
+  map: Omit<MapSettings, "routes_enabled" | "weather_enabled">;
 }
 export interface PublicRouteResponse { locked: boolean; route: PublicRouteView | null; }
 

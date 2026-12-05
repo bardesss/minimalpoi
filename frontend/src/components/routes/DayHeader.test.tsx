@@ -46,6 +46,42 @@ describe("DayHeader", () => {
     expect(screen.queryByTestId("day-color")).not.toBeInTheDocument();
   });
 
+  it("shows the forecast temps and an accessible label", () => {
+    render(
+      <DayHeader
+        {...base}
+        collapsed={false}
+        onToggle={() => {}}
+        onNavigate={() => {}}
+        forecast={{ date: "2026-07-16", code: 61, temp_max_c: 23.6, temp_min_c: 12.5, precip_mm: 3.1, precip_prob: 70 }}
+      />,
+    );
+    const wx = screen.getByTestId("day-weather");
+    expect(wx).toHaveTextContent("24° / 13°");
+    expect(wx).toHaveAttribute("aria-label", "Rain, 24° / 13°");
+    expect(wx).toHaveAttribute("title", "Rain");
+  });
+
+  it("labels a forecast with no temperatures by its condition alone", () => {
+    render(
+      <DayHeader
+        {...base}
+        collapsed={false}
+        onToggle={() => {}}
+        onNavigate={() => {}}
+        forecast={{ date: "2026-07-16", code: 0, temp_max_c: null, temp_min_c: null, precip_mm: null, precip_prob: null }}
+      />,
+    );
+    expect(screen.getByTestId("day-weather")).toHaveAttribute("aria-label", "Clear");
+  });
+
+  // The inert default is what keeps the public share view and the toggle-off
+  // state exactly as they were.
+  it("renders nothing for weather when no forecast is given", () => {
+    render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
+    expect(screen.queryByTestId("day-weather")).not.toBeInTheDocument();
+  });
+
   it("gives the Navigate button a ≥44px touch target on mobile", () => {
     const original = window.matchMedia;
     window.matchMedia = ((q: string) => ({

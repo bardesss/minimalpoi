@@ -17,7 +17,7 @@ import { createTeam, deleteTeam, getTeamCandidates, getTeams, setPreferredTeam, 
 import { useAuth } from "../auth/AuthContext";
 import {
   addNode, createRoute, deleteNode, deleteRoute, deleteRouteAttachment, getRoute, getRoutes,
-  updateNode, updateRoute, uploadRouteAttachment,
+  getRouteWeather, updateNode, updateRoute, uploadRouteAttachment,
 } from "../api/routes";
 import type { RouteCreate, RouteDetail, RouteNodeCreate, RouteNodeUpdate, RouteUpdate } from "../types/api";
 
@@ -343,6 +343,18 @@ export function useRoutes() {
 }
 export function useRoute(id: number | null) {
   return useQuery({ queryKey: ["routes", id], queryFn: () => getRoute(id as number), enabled: id != null });
+}
+/** Per-day forecast for a route. `enabled` is the caller's weather_enabled
+ * check, so nothing is requested while the admin toggle is off (the endpoint
+ * 404s then anyway). Half an hour of staleTime: a daily forecast does not move
+ * faster than that, and it keeps day-card re-renders off the network. */
+export function useRouteWeather(routeId: number | null, enabled: boolean) {
+  return useQuery({
+    queryKey: ["routes", routeId, "weather"],
+    queryFn: () => getRouteWeather(routeId as number),
+    enabled: routeId != null && enabled,
+    staleTime: 30 * 60 * 1000,
+  });
 }
 export function useCreateRoute() {
   const qc = useQueryClient();
