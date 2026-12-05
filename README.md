@@ -197,7 +197,7 @@ the `postgres` compose profile:
 docker compose --profile postgres up -d
 ```
 
-That starts a `postgres:16-alpine` service alongside the app, with its own
+That starts a `postgres:19-alpine` service alongside the app, with its own
 named volume. Then uncomment the `DATABASE_URL` line under the `app`
 service's `environment:` block in [`docker-compose.yml`](docker-compose.yml)
 to point the app at it.
@@ -210,6 +210,74 @@ pip install "minimalpoi-backend[postgres]"
 ```
 
 Postgres **14 or newer** is required.
+
+### Upgrading the bundled Postgres
+
+This applies only if you run the bundled `postgres` profile. Bring-your-own
+Postgres installs are unaffected.
+
+The bundled service now runs `postgres:19-alpine`, and its volume mounts at
+`/var/lib/postgresql` rather than `/var/lib/postgresql/data`, because Postgres 18
+and later keep the data directory in a per-major subdirectory.
+
+Postgres 19 will not start on a Postgres 16 data directory. It exits with an
+error naming the directory it found, and because the service is set to
+`restart: unless-stopped` the container then restart-loops;
+`docker compose logs postgres` shows the message. Nothing is deleted and no
+empty database is served, but the bundled database stays unavailable until you
+move the data across.
+
+**If you have already switched** and the container is looping, go back to 16
+first so that you can take a backup: set the image to `postgres:16-alpine` and
+the mount to `minimalpoi-postgres:/var/lib/postgresql/data`, then
+`docker compose --profile postgres up -d`. Your data is still there.
+
+Then:
+
+1. Open **Settings** and use **Download backup**, and keep the archive
+   somewhere safe. Later steps remove the old database.
+2. Stop the stack: `docker compose --profile postgres down`.
+3. If you want a way back, copy the volume before emptying it. Check its name
+   first with `docker volume ls`. It is `<compose project>_minimalpoi-postgres`,
+   and the project name defaults to the directory you cloned into, so it is
+   `minimalpoi_minimalpoi-postgres` for a plain clone but not after a rename.
+
+   ```bash
+   docker volume create minimalpoi-pg16-copy
+   docker run --rm -v minimalpoi_minimalpoi-postgres:/from \
+     -v minimalpoi-pg16-copy:/to alpine \
+     sh -c "cat /from/PG_VERSION && cp -a /from/. /to/"
+   ```
+
+   The `cat` is deliberate. A volume name that does not exist makes Docker
+   create an empty one rather than fail, so without that check the copy reports
+   success and copies nothing.
+
+4. Remove the old volume, so version 19 can initialise a fresh one:
+   `docker volume rm minimalpoi_minimalpoi-postgres`
+5. Put `postgres:19-alpine` and the `/var/lib/postgresql` mount back, and start
+   the stack again. Postgres 19 initialises an empty database, which is what
+   restore needs.
+6. Restore the archive.
+
+Note that `docker compose --profile postgres down -v` deletes the live Postgres
+volume along with the stack. Your step 3 copy is not managed by compose, so that
+command leaves it alone.
+
+API tokens are not part of a backup, so MCP clients need new tokens afterwards
+(**Settings → API access**). Images, attachments and `secret.key` live on the
+`/data` volume, which this change does not touch, so encrypted settings keep
+working.
+
+To go back to Postgres 16, copy your step 3 volume back into
+`minimalpoi_minimalpoi-postgres`, then set the image to `postgres:16-alpine` and
+the mount to `minimalpoi-postgres:/var/lib/postgresql/data`.
+
+A database-level `pg_upgrade` avoids the dump and restore and is quicker for a
+large database, but it needs an image carrying both major versions: the official
+image will not start version 19 while a version 16 cluster is in the volume. See
+[docker-library/postgres#37](https://github.com/docker-library/postgres/issues/37)
+for that route.
 
 ### Migrating existing SQLite data to Postgres
 

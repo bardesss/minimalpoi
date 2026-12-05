@@ -25,14 +25,18 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:19-alpine
     profiles: ["postgres"]
     environment:
       - POSTGRES_USER=minimalpoi
       - POSTGRES_PASSWORD=change-me
       - POSTGRES_DB=minimalpoi
     volumes:
-      - minimalpoi-postgres:/var/lib/postgresql/data
+      # PG 18 and later keep PGDATA in a per-major subdirectory (19/docker), so the
+      # mount targets the parent. The entrypoint refuses to start, and the container
+      # restart-loops, if it finds a mount or an older cluster at
+      # /var/lib/postgresql/data, so the pre-18 mount path no longer works at all.
+      - minimalpoi-postgres:/var/lib/postgresql
     restart: unless-stopped
 
 volumes:
