@@ -1,13 +1,16 @@
 import { Navigation } from "lucide-react";
 import { theme } from "../../theme";
 import { formatTravel } from "../../lib/formatTravel";
+import { formatTemps, weatherLook } from "../../lib/weatherCode";
+import type { DayForecast } from "../../types/api";
 import { useIsMobile } from "../../lib/useMediaQuery";
 
 // Day-card header: a click-to-fold bar (the whole bar is the toggle, for a big
 // hit area). Left: chevron + a prominent day label with a quiet "Day N" marker;
-// the stop count shows only when collapsed. Right: the day's driving total plus
-// a Navigate button. The label mutes for past days.
-export default function DayHeader({ label, dayNumber, distance_m, duration_s, collapsed, muted, stopCount, onToggle, onNavigate, color }: {
+// the stop count shows only when collapsed. Right: the day's forecast, the
+// day's driving total, then a Navigate button. The label and the forecast both
+// mute for past days.
+export default function DayHeader({ label, dayNumber, distance_m, duration_s, collapsed, muted, stopCount, onToggle, onNavigate, color, forecast }: {
   label: string;
   dayNumber: number;
   distance_m: number;
@@ -18,8 +21,15 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
   onToggle: () => void;
   onNavigate: () => void;
   color?: string;
+  /** This day's forecast, when weather is enabled and the day has one. Absent
+   * renders nothing at all, which is what keeps the public share view and the
+   * toggle-off state exactly as they were. */
+  forecast?: DayForecast;
 }) {
   const isMobile = useIsMobile();
+  const look = forecast ? weatherLook(forecast.code) : null;
+  const temps = forecast ? formatTemps(forecast.temp_max_c, forecast.temp_min_c) : "";
+  const WeatherIcon = look?.icon;
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
       <button
@@ -41,6 +51,19 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
         {collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: theme.color.textCoord }}>· {stopCount} stops</span>}
       </button>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
+        {look && WeatherIcon && (
+          <span
+            data-testid="day-weather"
+            title={look.label}
+            aria-label={temps ? `${look.label}, ${temps}` : look.label}
+            style={{ display: "flex", alignItems: "center", gap: 4, color: muted ? theme.color.textPlaceholder : theme.color.textCoord }}
+          >
+            <WeatherIcon size={14} aria-hidden />
+            {temps && (
+              <span style={{ fontFamily: theme.font.mono, fontSize: 11 }}>{temps}</span>
+            )}
+          </span>
+        )}
         {distance_m > 0 && (
           <span style={{ fontFamily: theme.font.mono, fontSize: 11, color: theme.color.textCoord }}>
             {formatTravel(distance_m, duration_s)}

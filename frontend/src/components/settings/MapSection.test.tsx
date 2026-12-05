@@ -9,7 +9,7 @@ import MapSection from "./MapSection";
 const FULL = {
   google_api_key_set: false, nominatim_url: null,
   map_tile_url: "https://t.example/s.json", default_map_center_lat: 52, default_map_center_lng: 4,
-  default_map_zoom: 11, cookie_secure: false, routes_enabled: false,
+  default_map_zoom: 11, cookie_secure: false, routes_enabled: false, weather_enabled: false,
 };
 
 describe("MapSection", () => {
@@ -50,6 +50,37 @@ describe("MapSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
     await waitFor(() => expect(patched).not.toBeNull());
     expect(patched).toHaveProperty("routes_enabled", true);
+  });
+
+  it("saves the weather toggle", async () => {
+    let patched: Record<string, unknown> | null = null;
+    server.use(
+      http.get("/api/settings", () => HttpResponse.json(FULL)),
+      http.patch("/api/settings", async ({ request }) => {
+        patched = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json({ ...FULL, weather_enabled: true });
+      }),
+    );
+    renderWithProviders(<MapSection />);
+    const toggle = await screen.findByRole("checkbox", { name: /weather on routes/i });
+    expect(toggle).not.toBeChecked();
+    await userEvent.click(toggle);
+    await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+    await waitFor(() => expect(patched).not.toBeNull());
+    expect(patched).toHaveProperty("weather_enabled", true);
+  });
+
+  it("names the service, the rounding and the default in the weather help text", async () => {
+    server.use(http.get("/api/settings", () => HttpResponse.json(FULL)));
+    renderWithProviders(<MapSection />);
+    await screen.findByRole("checkbox", { name: /weather on routes/i });
+    expect(screen.getByText(/open-meteo\.com/i)).toBeInTheDocument();
+    // The whole paragraph, so the rounding and the default read as one claim.
+    const help = screen.getByText(/2 decimal places/i);
+    expect(help).toHaveTextContent(/off by default/i);
+    expect(help).toHaveTextContent(/about 1 km/i);
+    expect(help).toHaveTextContent(/trip\s+dates/i);
+    expect(help).toHaveTextContent(/server \(never your browser\)/i);
   });
 
   describe("enabling secure cookies", () => {

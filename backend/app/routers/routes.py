@@ -3,8 +3,9 @@ import json
 import queue as _queue
 import secrets
 import time
-from datetime import date
+from datetime import date, timedelta
 
+import httpx
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
 from fastapi.responses import FileResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
@@ -13,6 +14,7 @@ from sqlmodel import Session, select
 
 from .. import attachments as att
 from .. import db
+from .. import weather as wx
 from ..deps import CurrentUser, CurrentUserNoSession, SessionDep, _authenticate, is_team_member
 from ..models import (
     POI,
@@ -30,11 +32,12 @@ from ..models import (
     utcnow,
 )
 from ..patching import apply_patch, required_fields
-from ..ratelimit import GOOGLE_LIMIT, UPLOAD_LIMIT, WRITE_LIMIT, limiter, user_or_ip
+from ..ratelimit import GOOGLE_LIMIT, UPLOAD_LIMIT, WEATHER_LIMIT, WRITE_LIMIT, limiter, user_or_ip
 from ..routes_export import route_to_geojson, route_to_gpx, route_to_kml
 from ..routing.events import RouteEventHub, route_hub
 from ..routing.service import derive, legs_for, ordered_nodes, recompute_legs
 from ..schemas import (
+    DayForecast,
     RouteAttachmentRead,
     RouteCreate,
     RouteDetail,
@@ -44,6 +47,7 @@ from ..schemas import (
     RouteNodeUpdate,
     RouteSummary,
     RouteUpdate,
+    RouteWeather,
     ShareInfo,
     ShareSettingsUpdate,
 )
@@ -247,6 +251,71 @@ def create_route(request: Request, body: RouteCreate, session: SessionDep, user:
 @router.get("/{route_id}", response_model=RouteDetail, dependencies=[Gate])
 def get_route(route_id: int, session: SessionDep, user: CurrentUser) -> RouteDetail:
     return _detail(session, _get_route_or_404(session, route_id), user)
+
+
+def require_weather_enabled(session: SessionDep) -> None:
+    """Weather is a second opt-in on top of the Route module, because it is the
+    one feature that talks to a third party. Off, the endpoint 404s rather than
+    merely being hidden in the client."""
+    if not get_or_create_settings(session).weather_enabled:
+        raise HTTPException(status_code=404, detail="Not found")
+
+
+WeatherGate = Depends(require_weather_enabled)
+
+
+@router.get("/{route_id}/weather", response_model=RouteWeather, dependencies=[Gate, WeatherGate])
+@limiter.limit(WEATHER_LIMIT, key_func=user_or_ip)
+async def route_weather(route_id: int, request: Request, session: SessionDep,
+                        user: CurrentUser) -> RouteWeather:
+    """Per-day forecast for the route, one lookup per stay.
+
+    A stay's nights are [arrive_date, depart_date), and each is forecast at that
+    stay's own coordinates: that is where you wake up, which is what a trip
+    forecast is for. derive() already hands us those spans, so nothing here has
+    to re-group nodes into days. Days no stay covers get no forecast, and the
+    client renders nothing for them. Per-day first-stop coordinates would be
+    richer, but that needs the frontend's day grouping ported server-side.
+    """
+    route = _get_route_or_404(session, route_id)
+    nodes = ordered_nodes(session, route.id)
+    derived = derive(nodes, legs_for(session, route.id), route.start_date)
+
+    spans: list[tuple[float, float, date, date]] = []
+    for node in nodes:
+        stay = derived["stays"].get(node.id)
+        if not stay:
+            continue
+        last_night = stay["depart_date"] - timedelta(days=1)
+        window = wx.clamp_span(stay["arrive_date"], last_night)
+        if window is None:
+            continue            # 0-night stay, already past, or past the horizon
+        spans.append((node.lat, node.lng, window[0], window[1]))
+
+    if not spans:
+        return RouteWeather(days=[])
+
+    client = httpx.AsyncClient(timeout=10.0)
+    try:
+        results = await asyncio.gather(*(
+            wx.forecast(lat, lng, start, end, client=client) for lat, lng, start, end in spans
+        ))
+    finally:
+        await client.aclose()
+
+    # Spans are disjoint by construction (one per stay, consecutive nights), so
+    # a date can only come from one stay; keyed by date anyway so an odd
+    # upstream body can't produce two entries for one day.
+    by_date: dict[date, DayForecast] = {}
+    for (_lat, _lng, start, end), days in zip(spans, results):
+        for day in days:
+            if start <= day.date <= end:
+                by_date[day.date] = DayForecast(
+                    date=day.date, code=day.code,
+                    temp_max_c=day.temp_max_c, temp_min_c=day.temp_min_c,
+                    precip_mm=day.precip_mm, precip_prob=day.precip_prob,
+                )
+    return RouteWeather(days=[by_date[d] for d in sorted(by_date)])
 
 
 # SSE loop timing: poll the queue every SSE_POLL_SECONDS and send a keepalive

@@ -286,6 +286,7 @@ class MapSettingsRead(SQLModel):
     default_map_center_lng: float
     default_map_zoom: float
     routes_enabled: bool
+    weather_enabled: bool
 
 
 class SettingsRead(SQLModel):
@@ -297,6 +298,7 @@ class SettingsRead(SQLModel):
     default_map_zoom: float
     cookie_secure: bool
     routes_enabled: bool
+    weather_enabled: bool
 
 
 class SettingsUpdate(SQLModel):
@@ -308,6 +310,7 @@ class SettingsUpdate(SQLModel):
     default_map_zoom: Finite | None = None
     cookie_secure: bool | None = None
     routes_enabled: bool | None = None
+    weather_enabled: bool | None = None
 
 
 class EnrichRequest(SQLModel):
@@ -531,3 +534,16 @@ class RouteDetail(RouteSummary):
     total_distance_m: int = 0
     total_duration_s: int = 0
     share: ShareInfo | None = None   # populated only when can_edit
+
+
+class DayForecast(SQLModel):
+    date: date
+    code: int                      # WMO weather code
+    temp_max_c: float | None
+    temp_min_c: float | None
+    precip_mm: float | None
+    precip_prob: int | None
+
+
+class RouteWeather(SQLModel):
+    days: list[DayForecast] = []

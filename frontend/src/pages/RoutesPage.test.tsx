@@ -39,6 +39,9 @@ vi.mock("../components/routes/ShareImageModal", () => ({
 vi.mock("../queries/hooks", () => ({
   useRoutes: () => ({ data: [{ id: 5, name: "NL trip", start_date: "2026-07-14", end_date: "2026-07-20", scheduled_end_date: "2026-07-16", node_count: 0, created_by: 1, owner_username: "admin", team_id: 3, team_name: "Crew" }], isLoading: false }),
   useRoute: () => ({ data: routeState.detail, isLoading: false }),
+  // Weather is off in this fixture's settings, so the query never runs: the
+  // inert shape keeps these tests on the no-forecast path.
+  useRouteWeather: () => ({ data: undefined }),
   useSettings: () => ({ data: { map_tile_url: "", default_map_center_lat: 52, default_map_center_lng: 4, default_map_zoom: 11, routes_enabled: true } }),
   useTeams: () => ({ data: [{ id: 3, name: "Crew", created_by: 1, member_ids: [1] }] }),
   useCreateRoutePlan: () => ({ mutateAsync: createPlanAsync, isPending: false }),

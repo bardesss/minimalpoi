@@ -160,13 +160,15 @@ export default function PublicRoutePage() {
         >
           {/* Public/anonymous view: no full POI list is fetched and there's no
              app shell to navigate into, so on-route pins fall back to the
-             name-only mini card and "Open" is unavailable. */}
+             name-only mini card and "Open" is unavailable. The share payload
+             carries neither settings toggle: routes are plainly on if a share
+             resolved, and the public view gets no weather in v1. */}
           <RouteMap
             nodes={(detail ?? routeDetailFromPublic(route)).nodes}
             legs={route.legs}
             pois={[]}
             categories={[]}
-            settings={{ ...route.map, routes_enabled: true }}
+            settings={{ ...route.map, routes_enabled: true, weather_enabled: false }}
             canAdd={false}
             onAddNode={() => {}}
             passedNodeIds={NO_PASSED}

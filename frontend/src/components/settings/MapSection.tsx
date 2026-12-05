@@ -16,6 +16,7 @@ export default function MapSection() {
   const [zoom, setZoom] = useState("");
   const [cookieSecure, setCookieSecure] = useState(false);
   const [routesEnabled, setRoutesEnabled] = useState(false);
+  const [weatherEnabled, setWeatherEnabled] = useState(false);
 
   useEffect(() => {
     if (!s) return;
@@ -25,6 +26,7 @@ export default function MapSection() {
     setZoom(String(s.default_map_zoom));
     setCookieSecure(s.cookie_secure);
     setRoutesEnabled(s.routes_enabled);
+    setWeatherEnabled(s.weather_enabled);
   }, [s]);
 
   if (!s) return <p style={{ fontSize: 13, color: theme.color.textSecondary }}>Loading…</p>;
@@ -46,6 +48,7 @@ export default function MapSection() {
       map_tile_url: tileUrl.trim(),
       cookie_secure: cookieSecure,
       routes_enabled: routesEnabled,
+      weather_enabled: weatherEnabled,
     };
     const latN = Number(lat);
     const lngN = Number(lng);
@@ -75,6 +78,20 @@ export default function MapSection() {
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
         <input type="checkbox" checked={routesEnabled} onChange={(e) => setRoutesEnabled(e.target.checked)} /> Enable Route planner (adds the Routes view)
       </label>
+      <div>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
+          <input type="checkbox" checked={weatherEnabled} onChange={(e) => setWeatherEnabled(e.target.checked)} /> Show weather on routes
+        </label>
+        {/* A self-hosting audience wants to know exactly what leaves the server
+            before turning this on, so spell it out rather than link to a doc. */}
+        <p style={{ margin: "4px 0 0 24px", fontSize: 12, color: theme.color.textSecondary }}>
+          Off by default. When on, the server (never your browser) asks{" "}
+          <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
+          only your stays&rsquo; coordinates rounded to 2 decimal places (about 1 km) plus the trip
+          dates. No key or account is needed, nothing identifying you is sent, and forecasts are
+          cached for an hour.
+        </p>
+      </div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
         <button type="button" onClick={submit} disabled={update.isPending} style={primaryButtonStyle}>{update.isPending ? "Saving…" : "Save map settings"}</button>
       </div>

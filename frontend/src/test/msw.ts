@@ -27,6 +27,7 @@ export const sampleSettings: MapSettings = {
   default_map_center_lng: 4.9041,
   default_map_zoom: 11,
   routes_enabled: false,
+  weather_enabled: false,
 };
 
 export const handlers = [

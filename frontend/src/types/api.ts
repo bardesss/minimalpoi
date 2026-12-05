@@ -58,6 +58,7 @@ export interface MapSettings {
   default_map_center_lng: number;
   default_map_zoom: number;
   routes_enabled: boolean;
+  weather_enabled: boolean;
 }
 
 export interface PoiCreate {
@@ -136,6 +137,7 @@ export interface SettingsUpdate {
   default_map_zoom?: number;
   cookie_secure?: boolean;
   routes_enabled?: boolean;
+  weather_enabled?: boolean;
 }
 
 export interface TagInfo {
@@ -313,3 +315,20 @@ export interface RouteNodeCreate {
   role?: RouteNodeRole | null;
 }
 export interface RouteNodeUpdate { nights?: number | null; notes?: string | null; position?: number | null; day_offset?: number | null; poi_id?: number | null; name?: string | null; lat?: number | null; lng?: number | null; }
+
+/** One day's forecast, as the backend's Open-Meteo proxy returns it. */
+export interface DayForecast {
+  /** ISO date (YYYY-MM-DD), matching a day card's `dayKey`. */
+  date: string;
+  /** WMO weather code. See lib/weatherCode.ts for the icon/label mapping. */
+  code: number;
+  temp_max_c: number | null;
+  temp_min_c: number | null;
+  precip_mm: number | null;
+  precip_prob: number | null;
+}
+
+export interface RouteWeather {
+  /** Only the days a stay covers, inside the forecast horizon. Can be empty. */
+  days: DayForecast[];
+}

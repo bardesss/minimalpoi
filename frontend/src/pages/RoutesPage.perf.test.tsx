@@ -38,6 +38,9 @@ vi.mock("../components/routes/ShareImageModal", () => ({ default: () => <div dat
 vi.mock("../queries/hooks", () => ({
   useRoutes: () => ({ data: [], isLoading: false }),
   useRoute: () => ({ data: detail, isLoading: false }),
+  // Weather is off in this fixture's settings, so the query never runs: the
+  // inert shape keeps these tests on the no-forecast path.
+  useRouteWeather: () => ({ data: undefined }),
   usePois: () => ({ data: pois }),
   useCategories: () => ({ data: [] }),
   useSettings: () => ({ data: { map_tile_url: "", default_map_center_lat: 52, default_map_center_lng: 4, default_map_zoom: 11, routes_enabled: true } }),
