@@ -1,5 +1,18 @@
 # Changelog
 
+## [4.10.0](https://github.com/bardesss/minimalpoi/compare/v4.9.0...v4.10.0) (2026-12-05)
+
+
+### Features
+
+* **routes:** highlight the active day chip while scrolling the itinerary ([feed890](https://github.com/bardesss/minimalpoi/commit/feed890860e5cfc9811898cddb6900e1418f77bf))
+* **routes:** highlight the active day chip while scrolling the itinerary ([0beb90f](https://github.com/bardesss/minimalpoi/commit/0beb90f86846db228d8aad1424f94caeb7e234d4)), closes [#341](https://github.com/bardesss/minimalpoi/issues/341)
+
+
+### Bug Fixes
+
+* **routes:** reach the last days of a route with the day scrollspy ([799f9bf](https://github.com/bardesss/minimalpoi/commit/799f9bf4b5baddcbefb44988803d43b5cd881144))
+
 ## [4.9.0](https://github.com/bardesss/minimalpoi/compare/v4.8.0...v4.9.0) (2026-12-05)
 
 
