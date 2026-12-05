@@ -65,8 +65,8 @@ updates:
       - dependency-name: "python"
         versions: [">=3.15"]
 
-  # docker-compose.yml pins the postgres image, which the
-  # `docker` ecosystem above does not look at.
+  # docker-compose.yml pins the postgres image, which the `docker` ecosystem
+  # above does not look at.
   - package-ecosystem: "docker-compose"
     directory: "/"
     schedule:

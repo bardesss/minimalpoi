@@ -258,7 +258,10 @@ Then:
 5. Put `postgres:19-alpine` and the `/var/lib/postgresql` mount back, and start
    the stack again. Postgres 19 initialises an empty database, which is what
    restore needs.
-6. Restore the archive.
+6. Restore the archive. The fresh database makes the app show the first-run
+   setup screen, so create an admin account to get in, then use **Settings →
+   Restore from backup**. The restore replaces that account together with the
+   rest of the instance, so sign in afterwards with your old credentials.
 
 Note that `docker compose --profile postgres down -v` deletes the live Postgres
 volume along with the stack. Your step 3 copy is not managed by compose, so that
@@ -269,9 +272,23 @@ API tokens are not part of a backup, so MCP clients need new tokens afterwards
 `/data` volume, which this change does not touch, so encrypted settings keep
 working.
 
-To go back to Postgres 16, copy your step 3 volume back into
-`minimalpoi_minimalpoi-postgres`, then set the image to `postgres:16-alpine` and
-the mount to `minimalpoi-postgres:/var/lib/postgresql/data`.
+To go back to Postgres 16, stop the stack with
+`docker compose --profile postgres down`, then put your step 3 copy back. Remove
+and recreate the live volume rather than copying over it, so that no Postgres 19
+data directory is left inside:
+
+```bash
+docker volume rm minimalpoi_minimalpoi-postgres
+docker volume create minimalpoi_minimalpoi-postgres
+docker run --rm -v minimalpoi-pg16-copy:/from \
+  -v minimalpoi_minimalpoi-postgres:/to alpine \
+  sh -c "cat /from/PG_VERSION && cp -a /from/. /to/"
+```
+
+Postgres 16 does start with a leftover `19/` directory present, but leaving it
+there makes a later retry of the upgrade fail for a reason this section does not
+cover. Then set the image to `postgres:16-alpine` and the mount to
+`minimalpoi-postgres:/var/lib/postgresql/data`.
 
 A database-level `pg_upgrade` avoids the dump and restore and is quicker for a
 large database, but it needs an image carrying both major versions: the official
