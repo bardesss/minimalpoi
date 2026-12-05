@@ -31,12 +31,19 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
   const temps = forecast ? formatTemps(forecast.temp_max_c, forecast.temp_min_c) : "";
   const WeatherIcon = look?.icon;
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+    // The row wraps rather than squeezes. The date, the driving total and the
+    // forecast each arrived separately and together they outgrow a phone-width
+    // sheet; with a non-shrinking right cluster all of that pressure used to
+    // land on the date, which broke at its spaces into "MA / 7 / DEC". The
+    // button now keeps its content width (no `minWidth: 0`) and the label never
+    // breaks, so when there is no room the cluster drops to a second line
+    // instead and the date stays whole.
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        style={{ display: "flex", alignItems: "baseline", gap: 8, flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
+        style={{ display: "flex", alignItems: "baseline", gap: 8, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
         <span aria-hidden style={{ fontSize: 9, color: theme.color.textPlaceholder }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
@@ -46,11 +53,11 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
             style={{ width: 10, height: 10, borderRadius: "50%", background: color, flex: "none", alignSelf: "center" }}
           />
         )}
-        <span style={{ fontFamily: theme.font.ui, fontSize: 13, fontWeight: 800, letterSpacing: ".02em", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
+        <span style={{ fontFamily: theme.font.ui, fontSize: 13, fontWeight: 800, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
         <span style={{ fontSize: 11, fontWeight: 700, color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
         {collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: theme.color.textCoord }}>· {stopCount} stops</span>}
       </button>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none", marginLeft: "auto" }}>
         {look && WeatherIcon && (
           <span
             data-testid="day-weather"
