@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
@@ -55,14 +55,36 @@ export default function RoutesPage() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [hoverNodeId, setHoverNodeId] = useState<number | null>(null);
   const [timelineBusy, setTimelineBusy] = useState(false);
-  // The day chosen in the day tabs (`null` is Overview). It lives here rather
-  // than inside RouteTimeline because both the timeline and the map act on it.
-  const [activeDayKey, setActiveDayKey] = useState<string | null>(null);
+  // "Which day is the chip highlight on" and "which day is the map framing" are
+  // two different questions, so they are two separate pieces of state. The chips
+  // answer both, in opposite directions:
+  //
+  //  - `chosenDay` is the day the user CLICKED. It scrolls the itinerary there
+  //    and frames the map on it (via `focusNodes`). Only a click writes it.
+  //  - `visibleDayKey` is the day the itinerary is scrolled to, reported by the
+  //    timeline's scrollspy. It paints the active chip and nothing else.
+  //
+  // Keeping them apart is the point: if scrolling wrote the day the map reads,
+  // every flick of the itinerary would refit the camera and the map would chase
+  // the user's thumb. `tick` rises on each click so clicking a chip scrolls
+  // there even when it is already the chosen day.
+  const [chosenDay, setChosenDay] = useState<{ key: string | null; tick: number }>({ key: null, tick: 0 });
+  const [visibleDayKey, setVisibleDayKey] = useState<string | null>(null);
   const [today] = useState(todayIso);
   const toast = useToast();
 
+  // A chip click moves both: the map follows the choice, and the highlight jumps
+  // to the clicked chip straight away rather than waiting for the scroll.
+  const chooseDay = useCallback((key: string | null) => {
+    setChosenDay((prev) => ({ key, tick: prev.tick + 1 }));
+    setVisibleDayKey(key);
+  }, []);
+
   // A different route has different days; start it on Overview.
-  useEffect(() => { setActiveDayKey(null); }, [selectedId]);
+  useEffect(() => {
+    setChosenDay({ key: null, tick: 0 });
+    setVisibleDayKey(null);
+  }, [selectedId]);
 
   useRouteEvents(selectedId, {
     suspended: newRouteOpen || editingRoute || timelineBusy,
@@ -116,14 +138,17 @@ export default function RoutesPage() {
   // last node so the drive into the day is in frame — the same rule
   // `dayWaypoints` uses for the day's navigation export. Overview gives null,
   // which means the whole route.
+  //
+  // Derived from `chosenDay` and never from `visibleDayKey`: scrolling the
+  // itinerary must not touch the camera.
   const focusNodes = useMemo(() => {
-    if (activeDayKey == null) return null;
-    const gi = dayGroups.findIndex((g) => g.dayKey === activeDayKey);
+    if (chosenDay.key == null) return null;
+    const gi = dayGroups.findIndex((g) => g.dayKey === chosenDay.key);
     if (gi === -1) return null;
     const prev = gi > 0 ? dayGroups[gi - 1].nodes : [];
     const inbound = prev[prev.length - 1];
     return [...(inbound ? [inbound] : []), ...dayGroups[gi].nodes];
-  }, [activeDayKey, dayGroups]);
+  }, [chosenDay.key, dayGroups]);
   const canAddFromMap = selectedId != null && canEdit;
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);
@@ -214,8 +239,8 @@ export default function RoutesPage() {
                 <DayTabs
                   groups={dayGroups}
                   nodes={detail.nodes}
-                  activeKey={activeDayKey}
-                  onSelect={setActiveDayKey}
+                  activeKey={visibleDayKey}
+                  onSelect={chooseDay}
                   today={today}
                 />
               )}
@@ -237,7 +262,9 @@ export default function RoutesPage() {
                 poiById={poiById}
                 categories={categoriesQuery.data ?? []}
                 forecastByDay={forecastByDay}
-                focusDayKey={activeDayKey}
+                focusDayKey={chosenDay.key}
+                focusTick={chosenDay.tick}
+                onVisibleDayChange={setVisibleDayKey}
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>

@@ -17,12 +17,26 @@ import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
+import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
 const NO_FORECASTS: Record<string, DayForecast> = {};
 
 const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+
+// How long a click-driven smooth scroll is given to arrive before the scrollspy
+// starts reporting again. Only a backstop: a report for the clicked day clears
+// the wait as soon as it lands, and this covers the case where the day can
+// never reach the band (the last day of a short itinerary).
+const SPY_SETTLE_MS = 1200;
+
+// The itinerary's scroll container, which is also the scrollspy's root. The
+// panel owns the class in both layouts: on desktop it is the sidebar column, on
+// mobile the same panel inside the bottom sheet. `null` (no such ancestor, e.g.
+// a bare unit-test render) means the viewport, which IntersectionObserver
+// already treats as the default root.
+const SCROLLER = ".poi-scroll";
 
 const dayCardStyle = {
   border: `1px solid ${theme.color.borderCard}`,
@@ -77,6 +91,8 @@ export default function RouteTimeline({
   categories = NO_CATEGORIES,
   forecastByDay = NO_FORECASTS,
   focusDayKey = null,
+  focusTick = 0,
+  onVisibleDayChange,
 }: {
   route: RouteDetail;
   canEdit: boolean;
@@ -86,6 +102,16 @@ export default function RouteTimeline({
    * `null` (the default, and what the public share view passes) leaves the
    * itinerary exactly as it was. */
   focusDayKey?: string | null;
+  /** Bumped on every chip click, so clicking the day the chips already show
+   * (after the scrollspy moved the highlight away from it) scrolls there again
+   * instead of being swallowed as an unchanged `focusDayKey`. */
+  focusTick?: number;
+  /** Called with the day currently under the top of the itinerary as the user
+   * scrolls. Omitted (the public share view) switches the scrollspy off
+   * entirely: no observer is created. The caller is expected to use this for
+   * the chip highlight ONLY — it fires on every scroll, so anything that moves
+   * the map camera must stay on `focusDayKey`. */
+  onVisibleDayChange?: (dayKey: string) => void;
   /** Saved places by id, for the stops that link to one. The public share view
    * has no places, so it passes nothing and the rows render bare. */
   poiById?: Record<number, Poi>;
@@ -123,14 +149,99 @@ export default function RouteTimeline({
   // Day cards by dayKey, so a chip selection can scroll its card into view.
   const dayCardRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
+  // The day a chip click is still scrolling towards, if any. While it is set the
+  // scrollspy stays quiet: a smooth scroll crosses every day between here and
+  // the target, and reporting those would flicker the chip highlight through all
+  // of them on the way.
+  const spyPendingRef = useRef<string | null>(null);
+
   // A chosen day opens even if it's a past day (collapsed by default) and
   // scrolls to the top of the panel. The card element exists whether or not the
   // day is expanded, so the scroll target is there on the same pass.
   useEffect(() => {
     if (!focusDayKey) return;
     setOverrides((o) => (o[focusDayKey] ? o : { ...o, [focusDayKey]: true }));
+    spyPendingRef.current = focusDayKey;
+    const settle = window.setTimeout(() => { spyPendingRef.current = null; }, SPY_SETTLE_MS);
     dayCardRefs.current[focusDayKey]?.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [focusDayKey]);
+    return () => window.clearTimeout(settle);
+  }, [focusDayKey, focusTick]);
+
+  // Day keys in itinerary order, as a string so the scrollspy's effect doesn't
+  // re-subscribe on every render that happens to rebuild `dayGroups`.
+  const dayKeySig = useMemo(() => dayGroups.map((g) => g.dayKey).join(","), [dayGroups]);
+
+  // The scrollspy: report the day the reader is on as they scroll the itinerary.
+  //
+  // The observer only answers "which day cards are on screen". Which of them
+  // gets the chip is `activeDayFromScroll`, a pure function this feeds with the
+  // cards' live offsets and whether the itinerary has run out of scroll — the
+  // part worth testing without a DOM.
+  //
+  // Two deliberate gates, both about reporting only what the reader actually
+  // did:
+  //  - nothing is reported until the container has fired a real `scroll`. At
+  //    rest that leaves the chips on Overview (the observer's first delivery
+  //    arrives unasked, with day 1 already crossing the band), and on mobile it
+  //    keeps a bottom-sheet drag out of it: a drag resizes and moves the sheet,
+  //    which makes the observer fire, but it scrolls nothing. The band is
+  //    anchored to the top of the container too, so a height change moves what
+  //    is visible at the BOTTOM, not which card crosses the band.
+  //  - nothing is reported while a click-driven scroll is in flight, except the
+  //    day that click asked for.
+  useEffect(() => {
+    if (!onVisibleDayChange) return;
+    if (typeof IntersectionObserver === "undefined") return;
+    const keys = dayKeySig ? dayKeySig.split(",") : [];
+    const cards = keys.map((k) => dayCardRefs.current[k]);
+    const keyByCard = new Map<Element, string>();
+    keys.forEach((k, i) => { const el = cards[i]; if (el) keyByCard.set(el, k); });
+    if (keyByCard.size === 0) return;
+
+    const crossing = new Set<string>();
+    let scrolled = false;
+    const root = cards.find((el) => el)?.closest(SCROLLER) ?? null;
+    // A null root means the viewport, whose scroll position lives on the
+    // document element rather than on an observer root.
+    const scrollEl = root ?? document.scrollingElement;
+    const scroller: EventTarget = root ?? window;
+    const onScroll = () => { scrolled = true; };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+
+    // Read live, not from the entries: an entry's rect is from the moment that
+    // card crossed, while the decision needs every on-screen card's offset as
+    // it is now. A handful of getBoundingClientRect calls per scroll frame.
+    const visibleDays = () => {
+      const rootTop = root ? root.getBoundingClientRect().top : 0;
+      return keys.flatMap((key) => {
+        const el = crossing.has(key) ? dayCardRefs.current[key] : null;
+        return el ? [{ key, top: el.getBoundingClientRect().top - rootTop }] : [];
+      });
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        const key = keyByCard.get(entry.target);
+        if (key == null) continue;
+        if (entry.isIntersecting) crossing.add(key);
+        else crossing.delete(key);
+      }
+      if (!scrolled) return;
+      const next = activeDayFromScroll(visibleDays(), isScrolledToBottom(scrollEl));
+      if (next == null) return;
+      if (spyPendingRef.current != null) {
+        if (next !== spyPendingRef.current) return;
+        spyPendingRef.current = null;
+      }
+      onVisibleDayChange(next);
+    }, { root, threshold: 0 });
+
+    for (const el of keyByCard.keys()) observer.observe(el);
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, [dayKeySig, onVisibleDayChange]);
 
   // Resolved against the current nodes on every render, so a live update that
   // removes the day or the next stop collapses the target to null.

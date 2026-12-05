@@ -33,8 +33,10 @@ const chipBase = {
  * refocus the map; they don't swap panels, so tab semantics would overpromise
  * to a screen reader. Plain buttons with `aria-current` on the chosen one.
  *
- * It is a selector, not a scrollspy: scrolling the itinerary by hand leaves the
- * active chip alone (scrollspy is tracked separately as #341).
+ * The highlight tracks the itinerary both ways: a click scrolls to a day, and
+ * scrolling to a day by hand highlights its chip (the caller's scrollspy feeds
+ * `activeKey`). Only a click moves the map, which is why `onSelect` and
+ * `activeKey` are separate things to the caller rather than one value.
  */
 export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
   groups: DayGroup[];
@@ -46,8 +48,9 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
 }) {
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
-  // The strip scrolls horizontally, so a chip chosen from the map or from a
-  // keyboard jump can sit off-screen; pull it back into view.
+  // The strip scrolls horizontally with its scrollbar hidden, so a chip the
+  // caller made active — a keyboard jump, or the scrollspy as the reader moves
+  // down the itinerary — can sit off-screen; pull it back into view.
   useEffect(() => {
     const el = activeKey == null ? null : chipRefs.current[activeKey];
     el?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
