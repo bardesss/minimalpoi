@@ -152,7 +152,7 @@ function addRouteLayers(map: MlMap) {
   });
 }
 
-export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX }: {
+export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null }: {
   nodes: RouteNode[];
   legs: RouteLeg[];
   pois: Poi[];
@@ -165,6 +165,11 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   poiById: Record<number, Poi>;
   onOpenPoi: (poiId: number) => void;
   dayIndexByNode?: Map<number, number>;
+  /** The nodes the camera should frame instead of the whole route — the day
+   * chosen in the day tabs, plus the previous day's last node so the drive into
+   * it is in frame. `null` (the default, and what the public share view passes)
+   * means the whole route, exactly as before. */
+  focusNodes?: RouteNode[] | null;
 }) {
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -378,7 +383,14 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   useApplyMapInsets(mapRef);
 
   // Redraw the route when the node chain or leg geometry changes. The line/points
-  // always redraw; the camera only re-fits when node ids/coords change.
+  // always redraw; the camera only re-fits when the pins it frames actually move.
+  //
+  // The camera fits `focusNodes ?? nodes` — the day chosen in the day tabs, or
+  // the whole route when there is none. Both targets go through the same
+  // signature guard, which is what keeps the two from fighting: a refetch or a
+  // teammate's live-sync edit still can't hijack the camera, and a node change
+  // while a day is focused re-fits to that day rather than yanking back out to
+  // the whole route.
   useEffect(() => {
     const map = mapRef.current;
     if (!map) return;
@@ -388,12 +400,13 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const { line, points } = routeLine(nodes, legs, passedNodeIds, dayIndexByNode);
     lineSrc.setData(line);
     pointSrc.setData(points);
-    const sig = routeSignature(nodes);
+    const target = focusNodes ?? nodes;
+    const sig = routeSignature(target);
     if (sig !== lastFitSigRef.current) {
-      fitToNodes(map, nodes);
+      fitToNodes(map, target);
       lastFitSigRef.current = sig;
     }
-  }, [nodes, legs, passedNodeIds, dayIndexByNode]);
+  }, [nodes, legs, passedNodeIds, dayIndexByNode, focusNodes]);
 
   // Update the nearby-POI dots when the filtered set changes.
   useEffect(() => {

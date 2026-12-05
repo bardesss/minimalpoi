@@ -493,3 +493,50 @@ describe("linked places", () => {
     expect(update).toHaveBeenCalledWith({ nodeId: 1, body: { poi_id: 99 } });
   });
 });
+
+describe("focusDayKey", () => {
+  // Mocked today is 2026-07-01, so a June day is passed and starts collapsed.
+  const pastRoute: RouteDetail = {
+    ...route,
+    start_date: "2026-06-20",
+    end_date: "2026-06-21",
+    scheduled_end_date: "2026-06-21",
+    nodes: [{ ...node(1, "stay", 1), arrive_date: "2026-06-20", depart_date: "2026-06-21" }],
+    legs: [],
+  };
+
+  it("expands a collapsed day when it becomes the focused day", () => {
+    const qc = new QueryClient();
+    const { rerender } = render(
+      <QueryClientProvider client={qc}>
+        <RouteTimeline route={pastRoute} canEdit={false} />
+      </QueryClientProvider>,
+    );
+    // Past day: collapsed, so its rows aren't rendered.
+    expect(screen.queryByText("N1")).not.toBeInTheDocument();
+
+    rerender(
+      <QueryClientProvider client={qc}>
+        <RouteTimeline route={pastRoute} canEdit={false} focusDayKey="2026-06-20" />
+      </QueryClientProvider>,
+    );
+    expect(screen.getByText("N1")).toBeInTheDocument();
+  });
+
+  it("scrolls the focused day's card into view", () => {
+    const scrollIntoView = vi.fn();
+    const original = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = scrollIntoView;
+    try {
+      wrap(<RouteTimeline route={pastRoute} canEdit={false} focusDayKey="2026-06-20" />);
+      expect(scrollIntoView).toHaveBeenCalledWith({ block: "start", behavior: "smooth" });
+    } finally {
+      Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("leaves the itinerary alone when no day is focused (the public view)", () => {
+    wrap(<RouteTimeline route={pastRoute} canEdit={false} />);
+    expect(screen.queryByText("N1")).not.toBeInTheDocument();
+  });
+});

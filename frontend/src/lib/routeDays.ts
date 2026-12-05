@@ -41,6 +41,19 @@ export function stayCovering(nodes: RouteNode[], dayKey: string): StayCover | nu
   return null;
 }
 
+/** The place a day is "about": the stay you arrive at, else the stay you're
+ * already based in, else the day's last stop. Null when the day has none.
+ * Naming a day after its place is what turns a list of stops into an
+ * itinerary; `nodes` is the whole route, since a quiet middle day has to look
+ * past its own group to find the stay it sits inside. */
+export function dayAnchorName(nodes: RouteNode[], group: DayGroup): string | null {
+  const arriving = group.nodes.find((n) => n.kind === "stay" && n.arrive_date === group.dayKey);
+  if (arriving) return arriving.name;
+  const cover = stayCovering(nodes, group.dayKey);
+  if (cover) return cover.node.name;
+  return group.nodes[group.nodes.length - 1]?.name ?? null;
+}
+
 /**
  * Group itinerary nodes by calendar day. A stay emits a day-group for EVERY day
  * in its arrive→depart span (including empty middle days, so they can receive

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
@@ -10,6 +10,7 @@ import { computeInsertPosition } from "../map/insertPosition";
 import AppLayout from "../components/AppLayout";
 import RouteTimeline from "../components/routes/RouteTimeline";
 import RouteMap from "../components/routes/RouteMap";
+import DayTabs from "../components/routes/DayTabs";
 import MenuButton, { type MenuItem } from "../components/MenuButton";
 import SettingsModal from "../components/SettingsModal";
 import ShareImageModal from "../components/routes/ShareImageModal";
@@ -18,7 +19,7 @@ import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds, todayIso } from "../lib/dayState";
-import { dayIndexByNode as computeDayIndexByNode } from "../lib/routeDays";
+import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
@@ -54,7 +55,14 @@ export default function RoutesPage() {
   const [confirmDel, setConfirmDel] = useState(false);
   const [hoverNodeId, setHoverNodeId] = useState<number | null>(null);
   const [timelineBusy, setTimelineBusy] = useState(false);
+  // The day chosen in the day tabs (`null` is Overview). It lives here rather
+  // than inside RouteTimeline because both the timeline and the map act on it.
+  const [activeDayKey, setActiveDayKey] = useState<string | null>(null);
+  const [today] = useState(todayIso);
   const toast = useToast();
+
+  // A different route has different days; start it on Overview.
+  useEffect(() => { setActiveDayKey(null); }, [selectedId]);
 
   useRouteEvents(selectedId, {
     suspended: newRouteOpen || editingRoute || timelineBusy,
@@ -98,6 +106,24 @@ export default function RoutesPage() {
     () => (detail ? computeDayIndexByNode(detail) : new Map<number, number>()),
     [detail],
   );
+  // The same grouping the timeline's day cards use (middle nodes only, since
+  // the pinned start/end carry no day), so a chip's dayKey always matches a card.
+  const dayGroups = useMemo(() => {
+    if (!detail) return [];
+    return groupNodesByDay({ ...detail, nodes: detail.nodes.filter((n) => n.role == null) });
+  }, [detail]);
+  // The nodes the map frames for the chosen day, including the previous day's
+  // last node so the drive into the day is in frame — the same rule
+  // `dayWaypoints` uses for the day's navigation export. Overview gives null,
+  // which means the whole route.
+  const focusNodes = useMemo(() => {
+    if (activeDayKey == null) return null;
+    const gi = dayGroups.findIndex((g) => g.dayKey === activeDayKey);
+    if (gi === -1) return null;
+    const prev = gi > 0 ? dayGroups[gi - 1].nodes : [];
+    const inbound = prev[prev.length - 1];
+    return [...(inbound ? [inbound] : []), ...dayGroups[gi].nodes];
+  }, [activeDayKey, dayGroups]);
   const canAddFromMap = selectedId != null && canEdit;
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);
@@ -184,6 +210,15 @@ export default function RoutesPage() {
                   {detail.total_distance_m > 0 && <> · {formatTravel(detail.total_distance_m, detail.total_duration_s)}</>}
                 </p>
               </div>
+              {dayGroups.length > 0 && (
+                <DayTabs
+                  groups={dayGroups}
+                  nodes={detail.nodes}
+                  activeKey={activeDayKey}
+                  onSelect={setActiveDayKey}
+                  today={today}
+                />
+              )}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
                 {canEdit && <button type="button" className="hover-btn" style={{ ...ghostButtonStyle, padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</button>}
                 <MenuButton
@@ -202,6 +237,7 @@ export default function RoutesPage() {
                 poiById={poiById}
                 categories={categoriesQuery.data ?? []}
                 forecastByDay={forecastByDay}
+                focusDayKey={activeDayKey}
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
@@ -246,6 +282,7 @@ export default function RoutesPage() {
             highlightNodeId={hoverNodeId}
             poiById={poiById}
             onOpenPoi={openPoi}
+            focusNodes={focusNodes}
           />
         ) : null}
         account={{
