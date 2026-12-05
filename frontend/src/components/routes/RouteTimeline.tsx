@@ -17,24 +17,13 @@ import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
+import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
 const NO_FORECASTS: Record<string, DayForecast> = {};
 
 const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
-
-// The scrollspy's reading line: a band starting 56px down the scroll container
-// and running to 40% of its height. The chip strip is sticky at the top of that
-// same container and about 42px tall (DayTabs: 6/8px padding around a 12px chip
-// plus its border), so the band starts just clear of it. The topmost day card
-// crossing the band is the day the reader is on.
-//
-// A day CARD rather than a lone day header: a card's top edge is its header, so
-// it reports the same crossing, but a card is tall enough to still cover the
-// band halfway through a long day, where a header has long since scrolled past
-// and would leave the chip stuck on whatever reported last.
-const SPY_BAND = "-56px 0px -60% 0px";
 
 // How long a click-driven smooth scroll is given to arrive before the scrollspy
 // starts reporting again. Only a backstop: a report for the clicked day clears
@@ -184,6 +173,11 @@ export default function RouteTimeline({
 
   // The scrollspy: report the day the reader is on as they scroll the itinerary.
   //
+  // The observer only answers "which day cards are on screen". Which of them
+  // gets the chip is `activeDayFromScroll`, a pure function this feeds with the
+  // cards' live offsets and whether the itinerary has run out of scroll — the
+  // part worth testing without a DOM.
+  //
   // Two deliberate gates, both about reporting only what the reader actually
   // did:
   //  - nothing is reported until the container has fired a real `scroll`. At
@@ -207,9 +201,23 @@ export default function RouteTimeline({
     const crossing = new Set<string>();
     let scrolled = false;
     const root = cards.find((el) => el)?.closest(SCROLLER) ?? null;
+    // A null root means the viewport, whose scroll position lives on the
+    // document element rather than on an observer root.
+    const scrollEl = root ?? document.scrollingElement;
     const scroller: EventTarget = root ?? window;
     const onScroll = () => { scrolled = true; };
     scroller.addEventListener("scroll", onScroll, { passive: true });
+
+    // Read live, not from the entries: an entry's rect is from the moment that
+    // card crossed, while the decision needs every on-screen card's offset as
+    // it is now. A handful of getBoundingClientRect calls per scroll frame.
+    const visibleDays = () => {
+      const rootTop = root ? root.getBoundingClientRect().top : 0;
+      return keys.flatMap((key) => {
+        const el = crossing.has(key) ? dayCardRefs.current[key] : null;
+        return el ? [{ key, top: el.getBoundingClientRect().top - rootTop }] : [];
+      });
+    };
 
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
@@ -219,15 +227,14 @@ export default function RouteTimeline({
         else crossing.delete(key);
       }
       if (!scrolled) return;
-      // The first day still crossing the band is the topmost one on screen.
-      const topmost = keys.find((k) => crossing.has(k));
-      if (topmost == null) return;
+      const next = activeDayFromScroll(visibleDays(), isScrolledToBottom(scrollEl));
+      if (next == null) return;
       if (spyPendingRef.current != null) {
-        if (topmost !== spyPendingRef.current) return;
+        if (next !== spyPendingRef.current) return;
         spyPendingRef.current = null;
       }
-      onVisibleDayChange(topmost);
-    }, { root, rootMargin: SPY_BAND, threshold: 0 });
+      onVisibleDayChange(next);
+    }, { root, threshold: 0 });
 
     for (const el of keyByCard.keys()) observer.observe(el);
     return () => {

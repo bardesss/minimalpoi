@@ -70,6 +70,27 @@ function deliver(crossing: Element[]) {
   act(() => { observer.callback(entries, observer as unknown as IntersectionObserver); });
 }
 
+/** jsdom lays nothing out, so every rect is 0x0 and every container looks
+ * bottomed out. These give the scrollspy a geometry to read: `tops` are the day
+ * cards' offsets from the top of the scroll container, in itinerary order.
+ *
+ * The numbers used below are the ones measured in a browser on a four-day
+ * route. What the scrollspy makes OF a geometry is covered without a DOM in
+ * `src/lib/dayScrollspy.test.ts`; these tests are about it reading the right
+ * one and reporting at the right times. */
+const rect = (top: number, height = 120) =>
+  ({ top, bottom: top + height, height, left: 0, right: 0, width: 0, x: 0, y: top, toJSON: () => ({}) }) as DOMRect;
+
+function layout(scroller: Element, cards: Element[], tops: number[], { atBottom = false } = {}) {
+  const scrollHeight = 1290;
+  const clientHeight = 697;
+  Object.defineProperty(scroller, "scrollHeight", { configurable: true, value: scrollHeight });
+  Object.defineProperty(scroller, "clientHeight", { configurable: true, value: clientHeight });
+  Object.defineProperty(scroller, "scrollTop", { configurable: true, value: atBottom ? scrollHeight - clientHeight : 100 });
+  scroller.getBoundingClientRect = () => rect(0, clientHeight);
+  cards.forEach((card, i) => { card.getBoundingClientRect = () => rect(tops[i]); });
+}
+
 /** The itinerary inside the panel that scrolls it, so the scrollspy finds the
  * same root it finds in the app. */
 function renderTimeline(props: Partial<React.ComponentProps<typeof RouteTimeline>> = {}) {
@@ -89,28 +110,34 @@ describe("RouteTimeline day scrollspy", () => {
     const onVisibleDayChange = vi.fn();
     const { scroller } = renderTimeline({ onVisibleDayChange });
     const cards = screen.getAllByTestId("day-card");
+    // Day 1 scrolled past, day 2 at the top of the view, 3 and 4 below it.
+    layout(scroller, cards, [-347, 10, 309, 442]);
 
     fireEvent.scroll(scroller);
-    deliver([cards[1]]);
-
-    expect(onVisibleDayChange).toHaveBeenCalledWith(dayKeys[1]);
-  });
-
-  it("reports the topmost day when two cards cross the band at once", () => {
-    const onVisibleDayChange = vi.fn();
-    const { scroller } = renderTimeline({ onVisibleDayChange });
-    const cards = screen.getAllByTestId("day-card");
-
-    fireEvent.scroll(scroller);
-    deliver([cards[1], cards[2]]);
+    deliver([cards[1], cards[2], cards[3]]);
 
     expect(onVisibleDayChange).toHaveBeenLastCalledWith(dayKeys[1]);
   });
 
+  it("reports the deepest day on screen once the itinerary bottoms out", () => {
+    const onVisibleDayChange = vi.fn();
+    const { scroller } = renderTimeline({ onVisibleDayChange });
+    const cards = screen.getAllByTestId("day-card");
+    // Same screenful, but scrolled as far as the itinerary goes: days 3 and 4
+    // are on screen with no scrolling left that could ever reach them.
+    layout(scroller, cards, [-347, 10, 309, 442], { atBottom: true });
+
+    fireEvent.scroll(scroller);
+    deliver([cards[1], cards[2], cards[3]]);
+
+    expect(onVisibleDayChange).toHaveBeenLastCalledWith(dayKeys[3]);
+  });
+
   it("stays quiet until the itinerary is actually scrolled, so a mobile sheet drag can't move the chip", () => {
     const onVisibleDayChange = vi.fn();
-    renderTimeline({ onVisibleDayChange });
+    const { scroller } = renderTimeline({ onVisibleDayChange });
     const cards = screen.getAllByTestId("day-card");
+    layout(scroller, cards, [-347, 10, 309, 442]);
 
     // Both the observer's unasked first delivery and the resize a sheet drag
     // causes arrive without the panel ever scrolling.
@@ -126,6 +153,8 @@ describe("RouteTimeline day scrollspy", () => {
     // in flight for the rest of this test.
     const { scroller } = renderTimeline({ onVisibleDayChange, focusDayKey: dayKeys[2] });
     const cards = screen.getAllByTestId("day-card");
+    // Each day in turn at the top of the view, as a smooth scroll passes it.
+    layout(scroller, cards, [10, 10, 10, 10]);
     fireEvent.scroll(scroller);
 
     // Days passed on the way: reporting these is what flickers the highlight.
