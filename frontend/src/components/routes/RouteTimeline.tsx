@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
+import type { Category, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
 import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
@@ -15,7 +15,11 @@ import DayHeader from "./DayHeader";
 import { isDayPassed, todayIso } from "../../lib/dayState";
 import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
+import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
+
+const NO_POIS: Record<number, Poi> = {};
+const NO_CATEGORIES: Category[] = [];
 
 const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -63,7 +67,23 @@ export function computeDropPosition(nodes: RouteNode[], fromIndex: number, toInd
   return (before.position + after.position) / 2;  // between two neighbours
 }
 
-export default function RouteTimeline({ route, canEdit, onHoverNode, onInteractingChange }: { route: RouteDetail; canEdit: boolean; onHoverNode?: (id: number | null) => void; onInteractingChange?: (active: boolean) => void }) {
+export default function RouteTimeline({
+  route,
+  canEdit,
+  onHoverNode,
+  onInteractingChange,
+  poiById = NO_POIS,
+  categories = NO_CATEGORIES,
+}: {
+  route: RouteDetail;
+  canEdit: boolean;
+  onHoverNode?: (id: number | null) => void;
+  onInteractingChange?: (active: boolean) => void;
+  /** Saved places by id, for the stops that link to one. The public share view
+   * has no places, so it passes nothing and the rows render bare. */
+  poiById?: Record<number, Poi>;
+  categories?: Category[];
+}) {
   const isMobile = useIsMobile();
   const nodes = route.nodes;
   const legByPair = useMemo(() => {
@@ -76,12 +96,15 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
   const middle = useMemo(() => nodes.filter((n) => n.role == null), [nodes]);
   const indexById = useMemo(() => new Map(middle.map((n, i) => [n.id, i])), [middle]);
   const dayGroups = useMemo(() => groupNodesByDay({ ...route, nodes: middle }), [route, middle]);
+  const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const [today] = useState(todayIso);
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   // One modal serves both scopes: a whole day from its header, and a single hop
   // from a stop's row. Kept here rather than per row so only one can be open.
   const [nav, setNav] = useState<{ kind: "day"; gi: number } | { kind: "hop"; nodeId: number } | null>(null);
+  // The ad-hoc stop whose "Save as place" form is open, if any.
+  const [saveNode, setSaveNode] = useState<RouteNode | null>(null);
 
   const isExpanded = (dayKey: string) => overrides[dayKey] ?? !isDayPassed(dayKey, today);
   const toggleDay = (dayKey: string) => setOverrides((o) => ({ ...o, [dayKey]: !isExpanded(dayKey) }));
@@ -110,6 +133,7 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
   // Stable identity, so the memo-wrapped rows don't re-render on every parent
   // render (hovering one row re-renders the whole timeline).
   const navigateHop = useCallback((nodeId: number) => setNav({ kind: "hop", nodeId }), []);
+  const openSaveAsPlace = useCallback((n: RouteNode) => setSaveNode(n), []);
 
   const addNode = useAddNode(route.id);
   const updateNode = useUpdateNode(route.id);
@@ -123,8 +147,8 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
   // Tell the page when an edit surface (the add-place modal) is open, so live
   // sync can buffer remote changes instead of reshuffling under the modal.
   useEffect(() => {
-    onInteractingChange?.(addTarget != null || nav != null);
-  }, [addTarget, nav, onInteractingChange]);
+    onInteractingChange?.(addTarget != null || nav != null || saveNode != null);
+  }, [addTarget, nav, saveNode, onInteractingChange]);
 
   // A live update can remove the day, or the next stop, the modal is showing.
   useEffect(() => {
@@ -274,6 +298,10 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
                   const i = indexById.get(n.id)!;
                   const prev = i > 0 ? middle[i - 1] : undefined;
                   const inbound = prev ? legByPair.get(`${prev.id}:${n.id}`) : undefined;
+                  // Straight out of the stable map, so the memo-wrapped row
+                  // sees the same object identity across parent renders.
+                  const poi = n.poi_id != null ? poiById[n.poi_id] : undefined;
+                  const category = poi?.category_id != null ? categoryById.get(poi.category_id) : undefined;
                   return (
                     <div key={n.id}>
                       {inbound && <LegRow leg={inbound} />}
@@ -285,6 +313,9 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
                         onHover={onHoverNode}
                         ordered={middle}
                         onNavigate={navigateHop}
+                        poi={poi}
+                        category={category}
+                        onSaveAsPlace={openSaveAsPlace}
                       >
                         <RouteAttachments
                           routeId={route.id}
@@ -345,6 +376,18 @@ export default function RouteTimeline({ route, canEdit, onHoverNode, onInteracti
 
       {navView && (
         <NavigateModal title={navView.title} waypoints={navView.waypoints} onClose={() => setNav(null)} />
+      )}
+
+      {saveNode && (
+        <SaveAsPlaceModal
+          node={saveNode}
+          categories={categories}
+          onClose={() => setSaveNode(null)}
+          onSaved={(poiId) => {
+            updateNode.mutate({ nodeId: saveNode.id, body: { poi_id: poiId } });
+            setSaveNode(null);
+          }}
+        />
       )}
 
       {addTarget && (

@@ -1,5 +1,5 @@
 import { memo, type CSSProperties, type ReactNode } from "react";
-import type { RouteNode } from "../../types/api";
+import type { Category, Poi, RouteNode } from "../../types/api";
 import { theme } from "../../theme";
 import { useIsMobile, useIsCoarsePointer } from "../../lib/useMediaQuery";
 import { useDeleteNode, useUpdateNode } from "../../queries/hooks";
@@ -9,6 +9,10 @@ import { GripVertical, Bookmark, Navigation } from "lucide-react";
 import { formatDateRange } from "../../lib/formatDate";
 import { hopWaypoints } from "../../lib/routeNav";
 import MenuButton from "../MenuButton";
+import Flag from "../Flag";
+import { safeImageCss } from "../../lib/safeUrl";
+import { cityFromAddress, countryCodeFromAddress } from "../../lib/country";
+import { CategoryIcon } from "../../lib/categoryIcon";
 
 function iconBtnStyle(size: number): CSSProperties {
   return {
@@ -47,6 +51,9 @@ function RouteNodeRow({
   onHover,
   ordered,
   onNavigate,
+  poi,
+  category,
+  onSaveAsPlace,
 }: {
   node: RouteNode;
   routeId: number;
@@ -59,6 +66,13 @@ function RouteNodeRow({
    * Must be a stable identity: the row is memo-wrapped (see below). */
   ordered?: RouteNode[];
   onNavigate?: (nodeId: number) => void;
+  /** The place this stop links to. Must come straight out of the parent's
+   * stable poiById map, never a fresh object literal: the row is memo-wrapped
+   * (see below) and a new identity on every render would defeat it. */
+  poi?: Poi;
+  category?: Category;
+  /** Offered on ad-hoc stops only: turns this bare point into a saved place. */
+  onSaveAsPlace?: (node: RouteNode) => void;
 }) {
   const updateNode = useUpdateNode(routeId);
   const deleteNode = useDeleteNode(routeId);
@@ -87,8 +101,19 @@ function RouteNodeRow({
   // the last node has nowhere to go and shows no navigate button.
   const hasNext = ordered != null && hopWaypoints(ordered, node.id).length > 0;
 
-  // One item today; W3 adds "Save as place" alongside it.
+  // Place details for a linked stop. The public share view passes no POIs, so
+  // all of this collapses to nothing there.
+  const thumb = poi ? safeImageCss(poi.image_url) : null;
+  const city = poi ? poi.city ?? cityFromAddress(poi.address) : "";
+  const countryCode = poi ? poi.country_code ?? countryCodeFromAddress(poi.address) : null;
+  const hasMeta = poi != null && (category != null || city !== "" || countryCode != null || poi.avg_rating != null);
+
+  // The bookmark glyph says a stop is a saved place; for the ones that aren't,
+  // the menu offers to make them one.
   const menuItems = [
+    ...(node.poi_id == null && canEdit
+      ? [{ key: "save", label: "Save as place", onSelect: () => onSaveAsPlace?.(node) }]
+      : []),
     { key: "remove", label: "Remove", danger: true, onSelect: () => deleteNode.mutate(node.id) },
   ];
 
@@ -158,6 +183,20 @@ function RouteNodeRow({
         {node.role === "start" ? "▶" : node.role === "end" ? "■" : seq != null ? seq : isStay ? "★" : "·"}
       </span>
 
+      {thumb && (
+        <span
+          data-testid="stop-thumb"
+          aria-hidden
+          style={{
+            flex: "none",
+            width: 44,
+            height: 44,
+            borderRadius: theme.radius.input,
+            background: `center/cover no-repeat url("${thumb}")`,
+          }}
+        />
+      )}
+
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: 14, color: theme.color.textPrimary }}>{node.name}</span>
@@ -190,6 +229,32 @@ function RouteNodeRow({
             </span>
           )}
         </div>
+
+        {hasMeta && (
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: 11, color: theme.color.textPlaceholder }}>
+            {category && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
+                <CategoryIcon name={category.icon} size={12} color={category.color} />
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{category.name}</span>
+              </span>
+            )}
+            {(city || countryCode) && (
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 5, minWidth: 0 }}>
+                {city && <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{city}</span>}
+                <Flag code={countryCode} />
+              </span>
+            )}
+            {poi?.avg_rating != null && (
+              <span
+                aria-label={`Average rating ${poi.avg_rating.toFixed(1)} from ${poi.rating_count} ${poi.rating_count === 1 ? "rating" : "ratings"}`}
+                style={{ display: "inline-flex", alignItems: "center", gap: 3, fontWeight: 700 }}
+              >
+                <span aria-hidden style={{ color: theme.color.starActive }}>★</span>
+                {poi.avg_rating.toFixed(1)} ({poi.rating_count})
+              </span>
+            )}
+          </div>
+        )}
 
         {isStay && (
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>

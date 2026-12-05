@@ -186,7 +186,14 @@ export default function RoutesPage() {
                   items={shareItems}
                 />
               </div>
-              <RouteTimeline route={detail} canEdit={canEdit} onHoverNode={setHoverNodeId} onInteractingChange={setTimelineBusy} />
+              <RouteTimeline
+                route={detail}
+                canEdit={canEdit}
+                onHoverNode={setHoverNodeId}
+                onInteractingChange={setTimelineBusy}
+                poiById={poiById}
+                categories={categoriesQuery.data ?? []}
+              />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
                   {confirmDel ? (

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RouteTimeline, { computeDropPosition } from "./RouteTimeline";
 import { groupNodesByDay, dayOffsetForDrop } from "../../lib/routeDays";
-import type { RouteDetail, RouteNode } from "../../types/api";
+import type { Category, Poi, RouteDetail, RouteNode } from "../../types/api";
 import { ROUTE_PASSED_COLOR } from "../../theme";
 
 // jsdom normalises inline colours to rgb(); compare in that form.
@@ -22,6 +22,15 @@ vi.mock("../../queries/hooks", () => ({
   useSearchPlaces: () => ({ mutateAsync: vi.fn() }),
   usePlaceDraft: () => ({ mutateAsync: vi.fn() }),
   useCreatePoi: () => ({ mutateAsync: vi.fn() }),
+  useCheckDuplicate: () => ({ mutateAsync: vi.fn() }),
+}));
+
+// The real place form pulls in enrichment, place search and image upload; this
+// stands in for it to check the wiring either side of it.
+vi.mock("./SaveAsPlaceModal", () => ({
+  default: ({ node, onSaved }: { node: RouteNode; onSaved: (poiId: number) => void }) => (
+    <button type="button" onClick={() => onSaved(99)}>save {node.name} as place</button>
+  ),
 }));
 
 function wrap(ui: React.ReactNode) {
@@ -448,5 +457,39 @@ describe("RouteTimeline start/end rows", () => {
   it("shows a muted hint when there is no start yet", () => {
     wrap(<RouteTimeline route={{ ...base, nodes: [] }} canEdit />);
     expect(screen.getByText(/no start set/i)).toBeInTheDocument();
+  });
+});
+
+describe("linked places", () => {
+  const poi: Poi = {
+    id: 7, name: "Hotel Zoku", address: "Grote Markt 2, 2011 RD Haarlem, Netherlands",
+    city: "Haarlem", country_code: "NL", lat: 52.3, lng: 4.9, category_id: 3, tags: [],
+    notes: null, phone: null, email: null, website: null,
+    image_url: "https://example.org/zoku.jpg", source_url: null,
+    created_by: 1, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
+    avg_rating: 4.4, rating_count: 12,
+  };
+  const categories: Category[] = [{ id: 3, name: "Hotel", color: "#2563eb", icon: "bed", created_by: 1 }];
+  const linked: RouteDetail = { ...route, nodes: [{ ...node(1, "stay", 1), poi_id: 7 }] };
+
+  it("passes the linked place and its category down to the row", () => {
+    wrap(<RouteTimeline route={linked} canEdit poiById={{ 7: poi }} categories={categories} />);
+    expect(screen.getByTestId("stop-thumb")).toBeInTheDocument();
+    expect(screen.getByText("Hotel")).toBeInTheDocument();
+    expect(screen.getByText("Haarlem")).toBeInTheDocument();
+  });
+
+  it("renders bare rows when no places are passed (the public view)", () => {
+    wrap(<RouteTimeline route={linked} canEdit={false} />);
+    expect(screen.queryByTestId("stop-thumb")).not.toBeInTheDocument();
+    expect(screen.queryByText("Haarlem")).not.toBeInTheDocument();
+  });
+
+  it("links the node to the place created from an ad-hoc stop", async () => {
+    wrap(<RouteTimeline route={route} canEdit />);
+    await userEvent.click(screen.getByRole("button", { name: /more actions for n1/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: /save as place/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save n1 as place/i }));
+    expect(update).toHaveBeenCalledWith({ nodeId: 1, body: { poi_id: 99 } });
   });
 });
