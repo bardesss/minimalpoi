@@ -1,3 +1,4 @@
+import type { RouteNode } from "../types/api";
 import type { DayGroup } from "./routeDays";
 
 export interface Waypoint {
@@ -18,6 +19,15 @@ export function dayWaypoints(groups: DayGroup[], index: number): Waypoint[] {
   }
   for (const n of groups[index].nodes) pts.push({ name: n.name, lat: n.lat, lng: n.lng });
   return pts;
+}
+
+/** The two-point hop from `nodeId` to whatever follows it in route order.
+ * Empty when it is the last node. Works off the flat ordered list, not day
+ * groups, so the last stop of a day correctly navigates into the next day. */
+export function hopWaypoints(ordered: RouteNode[], nodeId: number): Waypoint[] {
+  const i = ordered.findIndex((n) => n.id === nodeId);
+  if (i === -1 || i === ordered.length - 1) return [];
+  return [ordered[i], ordered[i + 1]].map((n) => ({ name: n.name, lat: n.lat, lng: n.lng }));
 }
 
 const ll = (w: Waypoint) => `${w.lat},${w.lng}`;

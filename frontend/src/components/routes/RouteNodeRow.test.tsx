@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import RouteNodeRow from "./RouteNodeRow";
 import type { RouteNode } from "../../types/api";
 
@@ -19,6 +20,16 @@ const stay: RouteNode = {
   arrive_date: "2026-07-14", depart_date: "2026-07-16",
   inbound_distance_m: 0, inbound_duration_s: 0, role: null,
 };
+
+const next: RouteNode = { ...stay, id: 6, name: "Utrecht", position: 2, lat: 52.09, lng: 5.12 };
+/** Amsterdam followed by Utrecht, so Amsterdam's row has a next stop. */
+const ordered = [stay, next];
+
+/** Open the row's ⋯ menu and return the item with the given label. */
+async function menuItem(name: RegExp) {
+  await userEvent.click(screen.getByRole("button", { name: /more actions for amsterdam/i }));
+  return screen.getByRole("menuitem", { name });
+}
 
 describe("RouteNodeRow", () => {
   it("shows a stay with its date range and nights", () => {
@@ -44,12 +55,48 @@ describe("RouteNodeRow", () => {
     expect(screen.queryByRole("button", { name: /reorder amsterdam/i })).not.toBeInTheDocument();
   });
 
-  it("nights stepper and delete still fire", () => {
+  it("nights stepper still fires", () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: /one more night/i }));
     expect(update).toHaveBeenCalledWith({ nodeId: 5, body: { nights: 3 } });
-    fireEvent.click(screen.getByRole("button", { name: /remove amsterdam/i }));
+  });
+
+  it("deletes from the overflow menu", async () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit />);
+    await userEvent.click(await menuItem(/^remove$/i));
     expect(del).toHaveBeenCalledWith(5);
+  });
+});
+
+describe("row actions", () => {
+  it("lists Remove in the overflow menu", async () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit ordered={ordered} />);
+    expect(await menuItem(/^remove$/i)).toBeInTheDocument();
+  });
+
+  it("navigates from a node that has a next stop", async () => {
+    const onNavigate = vi.fn();
+    render(<RouteNodeRow node={stay} routeId={1} canEdit ordered={ordered} onNavigate={onNavigate} />);
+    await userEvent.click(screen.getByRole("button", { name: /navigate from amsterdam to the next stop/i }));
+    expect(onNavigate).toHaveBeenCalledWith(5);
+  });
+
+  it("omits the navigate button on the last node", () => {
+    render(<RouteNodeRow node={next} routeId={1} canEdit ordered={ordered} onNavigate={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /navigate from/i })).not.toBeInTheDocument();
+    // The menu is still there — only the hop is missing.
+    expect(screen.getByRole("button", { name: /more actions for utrecht/i })).toBeInTheDocument();
+  });
+
+  it("omits the navigate button when no ordered list is given", () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit />);
+    expect(screen.queryByRole("button", { name: /navigate from/i })).not.toBeInTheDocument();
+  });
+
+  it("omits the whole action cluster when not editable", () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit={false} ordered={ordered} onNavigate={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /navigate from/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /more actions/i })).not.toBeInTheDocument();
   });
 });
 
