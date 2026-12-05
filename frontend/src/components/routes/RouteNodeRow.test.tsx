@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import RouteNodeRow from "./RouteNodeRow";
-import type { RouteNode } from "../../types/api";
+import type { Category, Poi, RouteNode } from "../../types/api";
 
 const update = vi.fn();
 const del = vi.fn();
@@ -22,6 +22,19 @@ const stay: RouteNode = {
 };
 
 const next: RouteNode = { ...stay, id: 6, name: "Utrecht", position: 2, lat: 52.09, lng: 5.12 };
+
+const linked: RouteNode = { ...stay, poi_id: 42 };
+
+const poi: Poi = {
+  id: 42, name: "Hotel Zoku", address: "Grote Markt 2, 2011 RD Haarlem, Netherlands",
+  city: "Haarlem", country_code: "NL", lat: 52.3, lng: 4.9, category_id: 3, tags: [],
+  notes: null, phone: null, email: null, website: null,
+  image_url: "https://example.org/zoku.jpg", source_url: null,
+  created_by: 1, created_at: "2026-01-01T00:00:00Z", updated_at: "2026-01-01T00:00:00Z",
+  avg_rating: 4.4, rating_count: 12,
+};
+
+const category: Category = { id: 3, name: "Hotel", color: "#2563eb", icon: "bed", created_by: 1 };
 /** Amsterdam followed by Utrecht, so Amsterdam's row has a next stop. */
 const ordered = [stay, next];
 
@@ -160,5 +173,78 @@ describe("nights stepper guards", () => {
     render(<RouteNodeRow node={{ ...stay, nights: 365 }} routeId={1} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: /one more night/i }));
     expect(update).toHaveBeenCalledWith({ nodeId: 5, body: { nights: 365 } });
+  });
+});
+
+describe("linked place details", () => {
+  it("shows a thumbnail when the place has an image", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} category={category} />);
+    expect(screen.getByTestId("stop-thumb")).toBeInTheDocument();
+  });
+
+  it("renders nothing in its place when the place has no image", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={{ ...poi, image_url: null }} category={category} />);
+    expect(screen.queryByTestId("stop-thumb")).not.toBeInTheDocument();
+  });
+
+  it("shows the category name", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} category={category} />);
+    expect(screen.getByText("Hotel")).toBeInTheDocument();
+  });
+
+  it("describes the rating the way the place cards do", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} category={category} />);
+    const rating = screen.getByLabelText("Average rating 4.4 from 12 ratings");
+    expect(rating.textContent).toContain("4.4");
+    expect(rating.textContent).toContain("(12)");
+  });
+
+  it("omits the rating for an unrated place", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={{ ...poi, avg_rating: null, rating_count: 0 }} />);
+    expect(screen.queryByLabelText(/average rating/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the city with its country flag", async () => {
+    const { container } = render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} category={category} />);
+    expect(screen.getByText("Haarlem")).toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector("title")?.textContent).toBe("NL"));
+  });
+
+  it("falls back to the address when city and country code are unset", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={{ ...poi, city: null, country_code: null }} />);
+    expect(screen.getByText("Haarlem")).toBeInTheDocument();
+  });
+
+  // The public share view reuses this row with no places, categories or
+  // settings of its own, so it must render exactly as it did before W3.
+  it("renders no place details when no poi is passed", () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit={false} />);
+    expect(screen.queryByTestId("stop-thumb")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/average rating/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Haarlem")).not.toBeInTheDocument();
+    expect(screen.queryByText("Hotel")).not.toBeInTheDocument();
+  });
+});
+
+describe("save as place", () => {
+  it("offers it above Remove for an ad-hoc stop", async () => {
+    const onSaveAsPlace = vi.fn();
+    render(<RouteNodeRow node={stay} routeId={1} canEdit onSaveAsPlace={onSaveAsPlace} />);
+    const item = await menuItem(/^save as place$/i);
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Save as place", "Remove"]);
+    await userEvent.click(item);
+    expect(onSaveAsPlace).toHaveBeenCalledWith(stay);
+  });
+
+  it("omits it for a stop that already links to a place", async () => {
+    render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} onSaveAsPlace={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: /more actions for amsterdam/i }));
+    expect(screen.queryByRole("menuitem", { name: /save as place/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /^remove$/i })).toBeInTheDocument();
+  });
+
+  it("offers nothing at all on a read-only route", () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit={false} onSaveAsPlace={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: /more actions/i })).not.toBeInTheDocument();
   });
 });
