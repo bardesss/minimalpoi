@@ -197,7 +197,7 @@ the `postgres` compose profile:
 docker compose --profile postgres up -d
 ```
 
-That starts a `postgres:16-alpine` service alongside the app, with its own
+That starts a `postgres:19-alpine` service alongside the app, with its own
 named volume. Then uncomment the `DATABASE_URL` line under the `app`
 service's `environment:` block in [`docker-compose.yml`](docker-compose.yml)
 to point the app at it.
@@ -210,6 +210,39 @@ pip install "minimalpoi-backend[postgres]"
 ```
 
 Postgres **14 or newer** is required.
+
+### Upgrading the bundled Postgres
+
+This applies only if you run the bundled `postgres` profile. Bring-your-own
+Postgres installs are unaffected.
+
+The bundled service now runs `postgres:19-alpine`, and its volume mounts at
+`/var/lib/postgresql` rather than `/var/lib/postgresql/data`, because Postgres 18
+and later keep the data directory in a per-major subdirectory.
+
+Postgres 19 cannot read a data directory created by Postgres 16, and it does not
+stop with an error. It creates an empty database in `19/docker` next to your old
+`data/` directory, so the app starts up with nothing in it. Copy your data over
+before you switch:
+
+1. On your current version, open **Settings** and use **Download backup** to save
+   the full archive.
+2. Update `docker-compose.yml` and start the stack again. The bundled Postgres
+   starts empty, which is what restore needs.
+3. Restore the archive into the empty instance.
+
+API tokens are not part of a backup, so MCP clients need new tokens afterwards
+(**Settings → API access**). Images, attachments and `secret.key` live on the
+`/data` volume, which this change does not touch, so encrypted settings keep
+working.
+
+Your Postgres 16 data stays in the `minimalpoi-postgres` volume under `data/`.
+To go back, set the image to `postgres:16-alpine` and the mount to
+`minimalpoi-postgres:/var/lib/postgresql/data` again. Note that
+`docker compose down -v` deletes the volume, and the rollback with it.
+
+For a large database, `pg_upgrade` is quicker than a backup and restore. Both
+majors now sit in the same volume, so it can run with `--link`.
 
 ### Migrating existing SQLite data to Postgres
 
