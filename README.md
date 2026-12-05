@@ -220,27 +220,49 @@ The bundled service now runs `postgres:19-alpine`, and its volume mounts at
 `/var/lib/postgresql` rather than `/var/lib/postgresql/data`, because Postgres 18
 and later keep the data directory in a per-major subdirectory.
 
-Postgres 19 refuses to start when it finds an older cluster in the volume. It
-exits with an error naming the directory it found, so the service stays down
-until you move the data across. Nothing is deleted and nothing comes up empty,
-but you have to act before the bundled database works again:
+Postgres 19 will not start on a Postgres 16 data directory. It exits with an
+error naming the directory it found, and because the service is set to
+`restart: unless-stopped` the container then restart-loops;
+`docker compose logs postgres` shows the message. Nothing is deleted and no
+empty database is served, but the bundled database stays unavailable until you
+move the data across.
 
-1. On your current version, open **Settings** and use **Download backup**, and
-   keep the archive somewhere safe. Later steps remove the old database.
+**If you have already switched** and the container is looping, go back to 16
+first so that you can take a backup: set the image to `postgres:16-alpine` and
+the mount to `minimalpoi-postgres:/var/lib/postgresql/data`, then
+`docker compose --profile postgres up -d`. Your data is still there.
+
+Then:
+
+1. Open **Settings** and use **Download backup**, and keep the archive
+   somewhere safe. Later steps remove the old database.
 2. Stop the stack: `docker compose --profile postgres down`.
-3. If you want a way back, copy the volume before emptying it:
+3. If you want a way back, copy the volume before emptying it. Check its name
+   first with `docker volume ls`. It is `<compose project>_minimalpoi-postgres`,
+   and the project name defaults to the directory you cloned into, so it is
+   `minimalpoi_minimalpoi-postgres` for a plain clone but not after a rename.
 
-```bash
-docker volume create minimalpoi-pg16-copy
-docker run --rm -v minimalpoi_minimalpoi-postgres:/from -v minimalpoi-pg16-copy:/to \
-  alpine sh -c "cp -a /from/. /to/"
-```
+   ```bash
+   docker volume create minimalpoi-pg16-copy
+   docker run --rm -v minimalpoi_minimalpoi-postgres:/from \
+     -v minimalpoi-pg16-copy:/to alpine \
+     sh -c "cat /from/PG_VERSION && cp -a /from/. /to/"
+   ```
+
+   The `cat` is deliberate. A volume name that does not exist makes Docker
+   create an empty one rather than fail, so without that check the copy reports
+   success and copies nothing.
 
 4. Remove the old volume, so version 19 can initialise a fresh one:
    `docker volume rm minimalpoi_minimalpoi-postgres`
-5. Update `docker-compose.yml` and start the stack again. Postgres 19
-   initialises an empty database, which is what restore needs.
+5. Put `postgres:19-alpine` and the `/var/lib/postgresql` mount back, and start
+   the stack again. Postgres 19 initialises an empty database, which is what
+   restore needs.
 6. Restore the archive.
+
+Note that `docker compose --profile postgres down -v` deletes the live Postgres
+volume along with the stack. Your step 3 copy is not managed by compose, so that
+command leaves it alone.
 
 API tokens are not part of a backup, so MCP clients need new tokens afterwards
 (**Settings → API access**). Images, attachments and `secret.key` live on the
