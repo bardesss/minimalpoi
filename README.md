@@ -220,29 +220,42 @@ The bundled service now runs `postgres:19-alpine`, and its volume mounts at
 `/var/lib/postgresql` rather than `/var/lib/postgresql/data`, because Postgres 18
 and later keep the data directory in a per-major subdirectory.
 
-Postgres 19 cannot read a data directory created by Postgres 16, and it does not
-stop with an error. It creates an empty database in `19/docker` next to your old
-`data/` directory, so the app starts up with nothing in it. Copy your data over
-before you switch:
+Postgres 19 refuses to start when it finds an older cluster in the volume. It
+exits with an error naming the directory it found, so the service stays down
+until you move the data across. Nothing is deleted and nothing comes up empty,
+but you have to act before the bundled database works again:
 
-1. On your current version, open **Settings** and use **Download backup** to save
-   the full archive.
-2. Update `docker-compose.yml` and start the stack again. The bundled Postgres
-   starts empty, which is what restore needs.
-3. Restore the archive into the empty instance.
+1. On your current version, open **Settings** and use **Download backup**, and
+   keep the archive somewhere safe. Later steps remove the old database.
+2. Stop the stack: `docker compose --profile postgres down`.
+3. If you want a way back, copy the volume before emptying it:
+
+```bash
+docker volume create minimalpoi-pg16-copy
+docker run --rm -v minimalpoi_minimalpoi-postgres:/from -v minimalpoi-pg16-copy:/to \
+  alpine sh -c "cp -a /from/. /to/"
+```
+
+4. Remove the old volume, so version 19 can initialise a fresh one:
+   `docker volume rm minimalpoi_minimalpoi-postgres`
+5. Update `docker-compose.yml` and start the stack again. Postgres 19
+   initialises an empty database, which is what restore needs.
+6. Restore the archive.
 
 API tokens are not part of a backup, so MCP clients need new tokens afterwards
 (**Settings → API access**). Images, attachments and `secret.key` live on the
 `/data` volume, which this change does not touch, so encrypted settings keep
 working.
 
-Your Postgres 16 data stays in the `minimalpoi-postgres` volume under `data/`.
-To go back, set the image to `postgres:16-alpine` and the mount to
-`minimalpoi-postgres:/var/lib/postgresql/data` again. Note that
-`docker compose down -v` deletes the volume, and the rollback with it.
+To go back to Postgres 16, copy your step 3 volume back into
+`minimalpoi_minimalpoi-postgres`, then set the image to `postgres:16-alpine` and
+the mount to `minimalpoi-postgres:/var/lib/postgresql/data`.
 
-For a large database, `pg_upgrade` is quicker than a backup and restore. Both
-majors now sit in the same volume, so it can run with `--link`.
+A database-level `pg_upgrade` avoids the dump and restore and is quicker for a
+large database, but it needs an image carrying both major versions: the official
+image will not start version 19 while a version 16 cluster is in the volume. See
+[docker-library/postgres#37](https://github.com/docker-library/postgres/issues/37)
+for that route.
 
 ### Migrating existing SQLite data to Postgres
 
