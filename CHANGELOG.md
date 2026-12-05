@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.9.0](https://github.com/bardesss/minimalpoi/compare/v4.8.0...v4.9.0) (2026-12-05)
+
+
+### Features
+
+* **docker:** bundle Postgres 19 and fix the data volume mount ([b4221b9](https://github.com/bardesss/minimalpoi/commit/b4221b9c34cf6800a1ae0a43003b7af5bdc788e1))
+* **docker:** bundle postgres 19-alpine and mount the versioned data dir ([6f4df97](https://github.com/bardesss/minimalpoi/commit/6f4df97c0a88c8b7a7c03c8d7343cb63495373a4))
+* **routes:** add day chip tabs to the route itinerary ([262c09d](https://github.com/bardesss/minimalpoi/commit/262c09d8db6bb1723fa8dbcbd523a364eefaef27))
+* **routes:** add day chip tabs to the route itinerary ([7a471c9](https://github.com/bardesss/minimalpoi/commit/7a471c994c3ff3baa1d6d1c4c9a0a64e4cf816a4))
+* **routes:** forecast each route day at its first stop ([07a6708](https://github.com/bardesss/minimalpoi/commit/07a6708df5f6b05beb55929b636620825550bfe4))
+* **routes:** forecast each route day at its first stop ([0d62bc0](https://github.com/bardesss/minimalpoi/commit/0d62bc0499f9838357a6396ff75e8925aa02b1a4))
+* **routes:** navigate to the next stop from a route row ([708b53e](https://github.com/bardesss/minimalpoi/commit/708b53e24ef6a4cb925b3507b5493c44f56ac9b7))
+* **routes:** navigate to the next stop from a route row ([80a0064](https://github.com/bardesss/minimalpoi/commit/80a0064691ed6ab89fc0b3e3cb2e37afbd42d978))
+* **routes:** per-day weather on the itinerary, off by default ([6adca49](https://github.com/bardesss/minimalpoi/commit/6adca49463112a61e5600cb2da766fd4ed4821c8))
+* **routes:** per-day weather on the itinerary, off by default ([52cd2cf](https://github.com/bardesss/minimalpoi/commit/52cd2cf98a9d51726ef406a63f61a34e83e355c2))
+* **routes:** show the linked place on each itinerary stop ([a1793f2](https://github.com/bardesss/minimalpoi/commit/a1793f21ca28c88786eb3b250249cad2fd24c8d0))
+* **routes:** show the linked place on each itinerary stop ([f61aea9](https://github.com/bardesss/minimalpoi/commit/f61aea9e41a45ed63d39262552393857b915b82d))
+
+
+### Bug Fixes
+
+* **routes:** keep the day header date on one line on narrow screens ([b4c98a4](https://github.com/bardesss/minimalpoi/commit/b4c98a4b761c34f179124923226223914f1e1c89))
+* **routes:** keep the day header date on one line on narrow screens ([a9909e0](https://github.com/bardesss/minimalpoi/commit/a9909e0955b226e204d5cadd8bc574307fb651e6)), closes [#352](https://github.com/bardesss/minimalpoi/issues/352)
+* **routes:** keep the day header date on one line on narrow screens ([#353](https://github.com/bardesss/minimalpoi/issues/353)) ([b4c98a4](https://github.com/bardesss/minimalpoi/commit/b4c98a4b761c34f179124923226223914f1e1c89))
+
 ## [4.8.0](https://github.com/bardesss/minimalpoi/compare/v4.7.2...v4.8.0) (2026-11-17)
 
 
