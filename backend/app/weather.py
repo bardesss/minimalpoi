@@ -73,6 +73,14 @@ def _prune(now: float) -> None:
         _cache.pop(oldest, None)
 
 
+def round_point(lat: float, lng: float) -> tuple[float, float]:
+    """The coordinate as it will leave the server. The one definition of that
+    rounding: a caller that groups days by location has to group them by the
+    same rounded point `forecast` would request, or two days a single call
+    already covers turn into two calls."""
+    return (round(lat, COORD_PRECISION), round(lng, COORD_PRECISION))
+
+
 def clamp_span(start: date, end: date, today: date | None = None) -> tuple[date, date] | None:
     """Narrow [start, end] to the days Open-Meteo's free forecast covers, or
     None when none of it is in range.
@@ -158,8 +166,7 @@ async def forecast(
     that starts beyond the forecast horizon."""
     if end < start:
         return []
-    lat_r = round(lat, COORD_PRECISION)
-    lng_r = round(lng, COORD_PRECISION)
+    lat_r, lng_r = round_point(lat, lng)
     key = (lat_r, lng_r, start.isoformat(), end.isoformat())
 
     now = time.monotonic()
