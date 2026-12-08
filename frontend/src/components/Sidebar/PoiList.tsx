@@ -24,6 +24,7 @@ export default function PoiList({
   myVisitedPoiIds,
   onHover,
   density = "cards",
+  filtersActive = false,
 }: {
   pois: Poi[];
   categoriesById: Record<number, Category>;
@@ -35,6 +36,11 @@ export default function PoiList({
   myVisitedPoiIds: Set<number>;
   onHover?: (id: number | null) => void;
   density?: ListDensity;
+  /** Whether a search term or filter is narrowing `pois`. The list is handed
+   * places that are already filtered, so without this it cannot tell "you have
+   * no places" from "your filters hid them all" and ends up asserting the
+   * first when the second is true. */
+  filtersActive?: boolean;
 }) {
   const parentRef = useRef<HTMLDivElement | null>(null);
   // 3 columns only on very wide screens; 2 otherwise. The "List" density is
@@ -64,10 +70,18 @@ export default function PoiList({
   }, [selectedId, cols, pois, rowVirtualizer]);
 
   if (isLoading) {
+    // The skeleton stands in for the real grid, so it uses the real grid's
+    // column count and row height. A fixed 2-column skeleton reflows the moment
+    // the data lands at list density (1 column) or above 1600px (3).
+    const placeholderHeight = density === "list" ? 52 : 130;
     return (
-      <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 12, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, gridAutoRows: "min-content", alignContent: "start" }}>
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div key={i} style={{ height: 130, borderRadius: theme.radius.card, background: theme.color.surface1 }} />
+      <div
+        data-testid="poi-skeleton"
+        className="poi-scroll"
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? "8px 12px 12px" : 12, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? 4 : 10, gridAutoRows: "min-content", alignContent: "start" }}
+      >
+        {Array.from({ length: cols * 3 }).map((_, i) => (
+          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.surface1 }} />
         ))}
       </div>
     );
@@ -83,8 +97,14 @@ export default function PoiList({
   if (pois.length === 0) {
     return (
       <div style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center" }}>
-        <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>No places yet</p>
-        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: 13 }}>Add your first place with the "+ Add place" button on the map.</p>
+        <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
+          {filtersActive ? "Nothing matches these filters" : "No places yet"}
+        </p>
+        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: 13 }}>
+          {filtersActive
+            ? "Your places are still there. Change the filters or clear the search to see them."
+            : 'Add your first place with the "+ Add place" button on the map.'}
+        </p>
       </div>
     );
   }
