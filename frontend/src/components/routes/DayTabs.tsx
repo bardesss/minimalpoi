@@ -10,6 +10,15 @@ const NAME_MAX = 18;
 
 const truncate = (s: string) => (s.length > NAME_MAX ? `${s.slice(0, NAME_MAX - 1)}…` : s);
 
+// Pixels a wheel line stands for, for browsers that report lines instead.
+const LINE_HEIGHT = 16;
+
+// `scrollWidth` and `clientWidth` come back rounded while the real scroll range
+// is fractional, so a strip scrolled to its end can read a pixel short of it.
+// Without this slack the strip would keep swallowing the wheel there and the
+// itinerary behind it would never scroll again.
+const EDGE_SLACK = 1;
+
 const chipBase = {
   display: "flex",
   alignItems: "center",
@@ -47,6 +56,34 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
   today: string;
 }) {
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const stripRef = useRef<HTMLDivElement | null>(null);
+
+  // A desktop mouse only has a vertical wheel, and the strip's scrollbar is
+  // hidden, so without this there is no way to reach the days that sit past
+  // the right edge: the wheel scrolls the panel behind the strip instead.
+  // Attached by hand rather than through `onWheel` because React registers
+  // wheel listeners as passive, which can't call `preventDefault`.
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      // Pinch-zoom and a trackpad swipe that already means sideways are the
+      // browser's to handle.
+      if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if (max <= 0) return;
+      // Firefox reports lines and pages; turn both into pixels.
+      const unit = e.deltaMode === 1 ? LINE_HEIGHT : e.deltaMode === 2 ? el.clientWidth : 1;
+      const delta = e.deltaY * unit;
+      // At either end the strip has nothing left to give, so let the event
+      // through and the itinerary keeps scrolling as it did.
+      if (delta < 0 ? el.scrollLeft <= 0 : el.scrollLeft >= max - EDGE_SLACK) return;
+      e.preventDefault();
+      el.scrollLeft = Math.max(0, Math.min(max, el.scrollLeft + delta));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
 
   // The strip scrolls horizontally with its scrollbar hidden, so a chip the
   // caller made active — a keyboard jump, or the scrollspy as the reader moves
@@ -58,6 +95,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
 
   return (
     <div
+      ref={stripRef}
       data-testid="day-tabs"
       // `.no-scrollbar` hides the scrollbar (scrollbar-width: none plus the
       // webkit pseudo-element); the strip still scrolls.

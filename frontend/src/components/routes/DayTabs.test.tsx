@@ -34,6 +34,19 @@ function renderTabs(over: Partial<React.ComponentProps<typeof DayTabs>> = {}) {
   );
 }
 
+// jsdom has no layout, so a strip is never wider than its box on its own.
+// Fake the overflow the real strip has on a narrow panel.
+function makeOverflowing(el: HTMLElement, scrollWidth = 900, clientWidth = 300) {
+  Object.defineProperty(el, "scrollWidth", { configurable: true, value: scrollWidth });
+  Object.defineProperty(el, "clientWidth", { configurable: true, value: clientWidth });
+}
+
+function wheel(el: HTMLElement, init: WheelEventInit) {
+  const ev = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+  el.dispatchEvent(ev);
+  return ev;
+}
+
 describe("DayTabs", () => {
   it("renders an Overview chip plus one chip per day group", () => {
     renderTabs();
@@ -104,5 +117,77 @@ describe("DayTabs", () => {
     // The chips scroll and refocus; they don't swap panels, so no tablist.
     expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(screen.queryAllByRole("tab")).toHaveLength(0);
+  });
+  describe("wheel scrolling", () => {
+    it("turns a vertical wheel over the strip into sideways scrolling", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      const ev = wheel(strip, { deltaY: 120 });
+      expect(strip.scrollLeft).toBe(120);
+      expect(ev.defaultPrevented).toBe(true);
+    });
+
+    it("lets the wheel through at the end of the strip so the itinerary keeps scrolling", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      strip.scrollLeft = 600;                      // scrollWidth 900 - clientWidth 300
+      const ev = wheel(strip, { deltaY: 120 });
+      expect(strip.scrollLeft).toBe(600);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("lets the wheel through a pixel short of the end, where rounded sizes leave it", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      strip.scrollLeft = 599;                      // a rounded pixel short of 600
+      const ev = wheel(strip, { deltaY: 120 });
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("lets the wheel through at the start of the strip", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      const ev = wheel(strip, { deltaY: -120 });
+      expect(strip.scrollLeft).toBe(0);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("leaves a strip that fits alone", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip, 300, 300);
+      const ev = wheel(strip, { deltaY: 120 });
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("leaves a sideways trackpad gesture to the browser", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      const ev = wheel(strip, { deltaX: 120, deltaY: 8 });
+      expect(strip.scrollLeft).toBe(0);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("leaves a pinch-zoom gesture alone", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      const ev = wheel(strip, { deltaY: 120, ctrlKey: true });
+      expect(strip.scrollLeft).toBe(0);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("scales a line-mode wheel so a notch moves more than a few pixels", () => {
+      renderTabs();
+      const strip = screen.getByTestId("day-tabs");
+      makeOverflowing(strip);
+      wheel(strip, { deltaY: 3, deltaMode: 1 });   // Firefox on Windows: 3 lines a notch
+      expect(strip.scrollLeft).toBeGreaterThan(24);
+    });
   });
 });
