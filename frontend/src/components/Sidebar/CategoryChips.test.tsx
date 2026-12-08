@@ -48,4 +48,33 @@ describe("CategoryChips", () => {
     render(<CategoryChips categories={mockCategories} activeIds={[]} onToggle={onToggle} onClear={onClear} showUncategorized />);
     expect(screen.getByRole("button", { name: "Uncategorized" })).toBeInTheDocument();
   });
+
+  describe("wheel scrolling", () => {
+    function wheel(el: HTMLElement, init: WheelEventInit) {
+      const ev = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+      el.dispatchEvent(ev);
+      return ev;
+    }
+
+    function row(scroll: boolean) {
+      render(<CategoryChips categories={mockCategories} activeIds={[]} onToggle={vi.fn()} onClear={vi.fn()} scroll={scroll} />);
+      return screen.getByRole("button", { name: "All" }).parentElement as HTMLElement;
+    }
+
+    it("turns a vertical wheel over the scrolling row into sideways scrolling", () => {
+      const el = row(true);
+      Object.defineProperty(el, "scrollWidth", { configurable: true, value: 900 });
+      Object.defineProperty(el, "clientWidth", { configurable: true, value: 300 });
+      const ev = wheel(el, { deltaY: 120 });
+      expect(el.scrollLeft).toBe(120);
+      expect(ev.defaultPrevented).toBe(true);
+    });
+
+    it("leaves the wrapping row alone, where there is nothing to scroll", () => {
+      const el = row(false);
+      const ev = wheel(el, { deltaY: 120 });
+      expect(el.scrollLeft).toBe(0);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+  });
 });

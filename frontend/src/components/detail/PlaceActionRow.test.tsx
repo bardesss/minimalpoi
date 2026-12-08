@@ -60,4 +60,45 @@ describe("PlaceActionRow", () => {
     const labels = Array.from(group.children).map((el) => el.textContent?.trim());
     expect(labels).toEqual(["Directions", "Call", "Share", "Email", "Website"]);
   });
+
+  describe("wheel scrolling", () => {
+    // With all five actions the row overflows a sidebar-width panel and its
+    // scrollbar is hidden, so a mouse can only reach Website through the wheel.
+    function overflowingRow() {
+      renderWithProviders(<PlaceActionRow poi={poi} />);
+      const row = screen.getByRole("group", { name: /place actions/i });
+      Object.defineProperty(row, "scrollWidth", { configurable: true, value: 900 });
+      Object.defineProperty(row, "clientWidth", { configurable: true, value: 300 });
+      return row;
+    }
+
+    function wheel(el: HTMLElement, init: WheelEventInit) {
+      const ev = new WheelEvent("wheel", { bubbles: true, cancelable: true, ...init });
+      el.dispatchEvent(ev);
+      return ev;
+    }
+
+    it("turns a vertical wheel over the row into sideways scrolling", () => {
+      const row = overflowingRow();
+      const ev = wheel(row, { deltaY: 120 });
+      expect(row.scrollLeft).toBe(120);
+      expect(ev.defaultPrevented).toBe(true);
+    });
+
+    it("lets the wheel through at the end of the row so the panel keeps scrolling", () => {
+      const row = overflowingRow();
+      row.scrollLeft = 600; // scrollWidth 900 - clientWidth 300
+      const ev = wheel(row, { deltaY: 120 });
+      expect(row.scrollLeft).toBe(600);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+
+    it("leaves a row that fits alone", () => {
+      renderWithProviders(<PlaceActionRow poi={{ ...poi, phone: null, email: null, website: null }} />);
+      const row = screen.getByRole("group", { name: /place actions/i });
+      const ev = wheel(row, { deltaY: 120 });
+      expect(row.scrollLeft).toBe(0);
+      expect(ev.defaultPrevented).toBe(false);
+    });
+  });
 });
