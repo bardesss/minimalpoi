@@ -50,6 +50,11 @@ export default function SidebarContent(props: SidebarContentProps) {
     density: props.density,
     onDensityChange: props.onDensityChange,
   };
+  // An empty result list means two different things, and only this component
+  // holds every input that could be narrowing it. The list is handed places
+  // that are already filtered, so it has to be told.
+  const filtersActive =
+    props.search.trim() !== "" || props.activeCategoryIds.length > 0 || props.visited !== "any";
   return (
     <>
       <SearchBox
@@ -81,6 +86,7 @@ export default function SidebarContent(props: SidebarContentProps) {
         onRetry={props.onRetry}
         onHover={props.onHover}
         density={props.density}
+        filtersActive={filtersActive}
       />
     </>
   );
