@@ -18,7 +18,8 @@ import ShareLinkModal from "../components/routes/ShareLinkModal";
 import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
 import { formatDate, formatDateRange } from "../lib/formatDate";
-import { passedNodeIds, todayIso } from "../lib/dayState";
+import { passedNodeIds } from "../lib/dayState";
+import { useToday } from "../lib/useToday";
 import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
@@ -70,7 +71,9 @@ export default function RoutesPage() {
   // there even when it is already the chosen day.
   const [chosenDay, setChosenDay] = useState<{ key: string | null; tick: number }>({ key: null, tick: 0 });
   const [visibleDayKey, setVisibleDayKey] = useState<string | null>(null);
-  const [today] = useState(todayIso);
+  // Shared by the day strip below and the map's passed-stop dimming, and the
+  // same hook the itinerary uses, so the three cannot disagree about the date.
+  const today = useToday();
   const toast = useToast();
 
   // A chip click moves both: the map follows the choice, and the highlight jumps
@@ -113,8 +116,8 @@ export default function RoutesPage() {
   // ?place= deep-link (Task 3) fires on mount.
   const openPoi = (id: number) => navigate("/?place=" + id);
   const passed = useMemo(
-    () => (detail ? passedNodeIds(detail, todayIso()) : new Set<number>()),
-    [detail],
+    () => (detail ? passedNodeIds(detail, today) : new Set<number>()),
+    [detail, today],
   );
   // Per-day forecast, keyed by the day cards' ISO dayKey. Nothing is requested
   // while the admin toggle is off, and an empty map leaves every header as it

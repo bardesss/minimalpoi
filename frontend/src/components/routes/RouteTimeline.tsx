@@ -12,7 +12,8 @@ import { groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCoverin
 import { sortableCollision } from "../../lib/routeCollision";
 import { formatDayLabel } from "../../lib/formatDayLabel";
 import DayHeader from "./DayHeader";
-import { isDayPassed, todayIso } from "../../lib/dayState";
+import { isDayPassed } from "../../lib/dayState";
+import { useToday } from "../../lib/useToday";
 import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
@@ -135,7 +136,7 @@ export default function RouteTimeline({
   const dayGroups = useMemo(() => groupNodesByDay({ ...route, nodes: middle }), [route, middle]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
-  const [today] = useState(todayIso);
+  const today = useToday();
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   // One modal serves both scopes: a whole day from its header, and a single hop
   // from a stop's row. Kept here rather than per row so only one can be open.
