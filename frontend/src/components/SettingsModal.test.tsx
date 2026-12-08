@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "../test/msw";
-import { renderWithProviders } from "../test/utils";
+import { renderWithProviders, stubMediaQueries } from "../test/utils";
 import SettingsModal from "./SettingsModal";
 
 describe("SettingsModal", () => {
@@ -42,4 +42,22 @@ it("hides the Tags section from members but shows it to admins", async () => {
   server.use(http.get("/api/auth/me", () => HttpResponse.json({ id: 1, username: "ada", role: "admin", preferred_team_id: null, disabled: false, created_at: "2026-06-23T00:00:00Z" })));
   renderWithProviders(<SettingsModal onClose={() => {}} />);
   expect(await screen.findByRole("button", { name: "Tags" })).toBeInTheDocument();
+});
+
+it("scrolls the mobile tab row sideways from a vertical wheel", async () => {
+  // The row only scrolls in the mobile layout, which a narrow desktop window
+  // gets too, and there a mouse has no other way past the last visible tab.
+  const restore = stubMediaQueries((q) => q.includes("max-width: 768px"));
+  try {
+    renderWithProviders(<SettingsModal onClose={() => {}} />);
+    const nav = (await screen.findByRole("button", { name: /^about$/i })).parentElement as HTMLElement;
+    Object.defineProperty(nav, "scrollWidth", { configurable: true, value: 900 });
+    Object.defineProperty(nav, "clientWidth", { configurable: true, value: 300 });
+    const ev = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY: 120 });
+    nav.dispatchEvent(ev);
+    expect(nav.scrollLeft).toBe(120);
+    expect(ev.defaultPrevented).toBe(true);
+  } finally {
+    restore();
+  }
 });

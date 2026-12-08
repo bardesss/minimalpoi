@@ -6,6 +6,7 @@ import { safeLinkHref, safeMailtoHref } from "../../lib/safeUrl";
 import { telHref } from "../../lib/phone";
 import { directionsUrl } from "../../lib/placeLinks";
 import { useToast } from "../Toast";
+import { useHorizontalWheel } from "../../lib/useHorizontalWheel";
 
 const actionStyle = {
   display: "inline-flex",
@@ -43,6 +44,9 @@ function ActionLink({ href, icon, label, external = false }: { href: string; ico
  * sanitised values (tel digits, safeLinkHref) — never raw user strings. */
 export default function PlaceActionRow({ poi }: { poi: Poi }) {
   const { notify } = useToast();
+  // With all five actions the row overflows a sidebar-width panel, and its
+  // scrollbar is hidden, so a mouse needs the wheel to reach the last one.
+  const rowRef = useHorizontalWheel<HTMLDivElement>();
   const directions = directionsUrl(poi.lat, poi.lng);
   const tel = telHref(poi.phone);
   const website = safeLinkHref(poi.website);
@@ -72,7 +76,7 @@ export default function PlaceActionRow({ poi }: { poi: Poi }) {
   }
 
   return (
-    <div role="group" aria-label="Place actions" className="no-scrollbar" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 0 16px" }}>
+    <div ref={rowRef} role="group" aria-label="Place actions" className="no-scrollbar" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 0 16px" }}>
       <ActionLink href={directions} icon={<Navigation size={18} aria-hidden />} label="Directions" external />
       {tel && <ActionLink href={tel} icon={<Phone size={18} aria-hidden />} label="Call" />}
       <button type="button" onClick={share} style={actionStyle} className="hover-btn">

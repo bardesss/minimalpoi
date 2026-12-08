@@ -12,6 +12,7 @@ import MapSection from "./settings/MapSection";
 import TagsSection from "./settings/TagsSection";
 import TeamsSection from "./settings/TeamsSection";
 import UsersSection from "./settings/UsersSection";
+import { useHorizontalWheel } from "../lib/useHorizontalWheel";
 
 interface SectionDef {
   key: string;
@@ -39,6 +40,9 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const { user } = useAuth();
   const isMobile = useIsMobile();
   const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(onClose);
+  // The tab row scrolls sideways in the mobile layout, which a narrow desktop
+  // window gets too, and its scrollbar is hidden.
+  const navRef = useHorizontalWheel<HTMLElement>();
   const isAdmin = user?.role === "admin";
   const visible = SECTIONS.filter(
     (s) => !s.adminOnly || isAdmin
@@ -57,6 +61,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
         </div>
         <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", flex: isMobile ? 1 : undefined, minHeight: isMobile ? 0 : 380, maxHeight: isMobile ? undefined : "76vh" }}>
           <nav
+            ref={navRef}
             className={isMobile ? "no-scrollbar" : undefined}
             style={
               isMobile
