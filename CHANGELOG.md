@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.10.1](https://github.com/bardesss/minimalpoi/compare/v4.10.0...v4.10.1) (2026-12-08)
+
+
+### Bug Fixes
+
+* **routes:** scroll the day strip with the mouse wheel on desktop ([b54dcf1](https://github.com/bardesss/minimalpoi/commit/b54dcf1a4bc66bad70d6e8a3054194d1e8b71dfb))
+* **routes:** scroll the day strip with the mouse wheel on desktop ([8110bbe](https://github.com/bardesss/minimalpoi/commit/8110bbed578fb4a9d0668adf76d2e2dde6d2ec33))
+
 ## [4.10.0](https://github.com/bardesss/minimalpoi/compare/v4.9.0...v4.10.0) (2026-12-05)
 
 
