@@ -1,5 +1,16 @@
 # Changelog
 
+## [4.10.2](https://github.com/bardesss/minimalpoi/compare/v4.10.1...v4.10.2) (2026-12-08)
+
+
+### Bug Fixes
+
+* **places:** tell the truth when filters empty the place list ([26b0eac](https://github.com/bardesss/minimalpoi/commit/26b0eac338f9e3eec0a83c663a2426ccfa1d8ae6))
+* **routes:** share one date across the day strip, itinerary and map ([d66b01c](https://github.com/bardesss/minimalpoi/commit/d66b01ca8a53be1f5794b0f677143ce788fc3be3))
+* stale dates in the day view, and a place list that lies when filtered ([cf64661](https://github.com/bardesss/minimalpoi/commit/cf646611651cb3ada41aeb831a778c98d398ce20))
+* **ui:** let a mouse wheel reach the hidden end of sideways rows ([5ba1152](https://github.com/bardesss/minimalpoi/commit/5ba1152a4f58914fc0b6453f44eb87efb9be067d))
+* **ui:** let a mouse wheel reach the hidden end of sideways rows ([10d827a](https://github.com/bardesss/minimalpoi/commit/10d827a0b42e96bb0a5b38e0e83148d96d858d0a)), closes [#363](https://github.com/bardesss/minimalpoi/issues/363)
+
 ## [4.10.1](https://github.com/bardesss/minimalpoi/compare/v4.10.0...v4.10.1) (2026-12-08)
 
 
