@@ -6,9 +6,11 @@ import { triggerDownload } from "../../lib/download";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
-import { inputStyle, theme } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { buttonStyle } from "../ui/styles";
+import { FieldError } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
 // Visually hidden but still focusable (same recipe as ImagePicker), so the
@@ -101,7 +103,7 @@ export default function DataSection() {
         <label htmlFor="data-import-file" className="hover-btn" style={{ ...buttonStyle(), display: "inline-block", marginTop: 8 }}>
           {importPois.isPending ? "Importing…" : "Choose file"}
         </label>
-        {importError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{importError}</div>}
+        {importError && <FieldError style={{ marginTop: 8 }}>{importError}</FieldError>}
         {result && (
           <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8 }}>
             <div style={{ fontWeight: 700 }}>{result.created} added · {result.skipped} skipped (duplicates)</div>
@@ -124,7 +126,7 @@ export default function DataSection() {
         <Button onClick={onExport} pending={exporting} pendingLabel="Exporting…" variant="primary" style={{ marginTop: 10 }}>
           Export GeoJSON
         </Button>
-        {exportError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{exportError}</div>}
+        {exportError && <FieldError style={{ marginTop: 8 }}>{exportError}</FieldError>}
       </div>
 
       {isAdmin && (
@@ -138,7 +140,7 @@ export default function DataSection() {
             <Button onClick={onDownloadBackup} pending={backingUp} pendingLabel="Preparing…" variant="primary" style={{ marginTop: 10 }}>
               Download backup
             </Button>
-            {backupError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{backupError}</div>}
+            {backupError && <FieldError style={{ marginTop: 8 }}>{backupError}</FieldError>}
           </div>
           <div>
             <div style={rowLabel}>Restore from backup</div>
@@ -151,7 +153,7 @@ export default function DataSection() {
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, maxWidth: 360 }}>
               <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small }} />
               <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
-              <input id="restore-confirm" style={inputStyle} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
+              <Input id="restore-confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
               <Button
                 onClick={onRestore}
                 disabled={!restoreFile || confirmText !== "RESTORE"}
@@ -162,7 +164,7 @@ export default function DataSection() {
                 Restore now
               </Button>
             </div>
-            {restoreError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{restoreError}</div>}
+            {restoreError && <FieldError style={{ marginTop: 8 }}>{restoreError}</FieldError>}
             {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8, fontWeight: 700 }}>{restoreSummary}</div>}
           </div>
         </div>

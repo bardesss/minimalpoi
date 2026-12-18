@@ -1,9 +1,10 @@
 import { useState, type ChangeEvent } from "react";
 import { ApiError } from "../../api/client";
 import { safeImageCss } from "../../lib/safeUrl";
-import { theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { buttonStyle } from "../ui/styles";
+import { FieldError, FieldLabel } from "../ui/Field";
 
 
 // The photo sub-flow of the POI form. Owns its own upload progress/error state
@@ -52,7 +53,7 @@ export function ImagePicker({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <label style={fieldLabelStyle} htmlFor="poi-image">Photo</label>
+      <FieldLabel htmlFor="poi-image">Photo</FieldLabel>
       {safeImage && (
         <div aria-label="Image preview" style={{ width: 96, height: 64, borderRadius: theme.radius.input, backgroundImage: `url(${safeImage})`, backgroundSize: "cover", backgroundPosition: "center", border: `1px solid ${theme.color.borderCard}` }} />
       )}
@@ -78,7 +79,7 @@ export function ImagePicker({
         )}
       </div>
       {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Uploading…</span>}
-      {uploadError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{uploadError}</div>}
+      {uploadError && <FieldError role="status">{uploadError}</FieldError>}
     </div>
   );
 }

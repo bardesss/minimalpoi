@@ -5,8 +5,9 @@ import {
   useUpdateComment, useUpsertVisit, useVisits,
 } from "../queries/hooks";
 import { useToast } from "./Toast";
-import { inputStyle, theme } from "../theme";
+import { theme } from "../theme";
 import Button from "./ui/Button";
+import { Textarea } from "./ui/Input";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -187,8 +188,8 @@ export default function PoiActions({ poiId }: { poiId: number }) {
           <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
             <p style={{ ...sectionLabel, margin: 0 }}>Your review</p>
             <RatePicker value={rating} onRate={setRating} />
-            <textarea
-              style={{ ...inputStyle, background: theme.color.surface0, resize: "vertical", minHeight: 56, lineHeight: 1.5 }}
+            <Textarea
+              style={{ background: theme.color.surface0, resize: "vertical", minHeight: 56, lineHeight: 1.5 }}
               placeholder="Share a comment (optional)"
               value={text}
               onChange={(e) => setText(e.target.value)}

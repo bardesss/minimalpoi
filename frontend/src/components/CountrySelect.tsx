@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { type CountryCode, getCountries, getCountryCallingCode } from "libphonenumber-js";
 import Flag from "./Flag";
-import { inputStyle, theme } from "../theme";
+import { theme } from "../theme";
+import { Input } from "./ui/Input";
+import { controlStyle } from "./ui/styles";
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -65,7 +67,7 @@ export default function CountrySelect({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         style={{
-          ...inputStyle,
+          ...controlStyle(),
           width: "auto",
           display: "flex",
           alignItems: "center",
@@ -99,13 +101,13 @@ export default function CountrySelect({
             padding: 6,
           }}
         >
-          <input
+          <Input
             autoFocus
             aria-label="Search country"
             placeholder="Search…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ ...inputStyle, marginBottom: 6 }}
+            style={{ marginBottom: 6 }}
           />
           {filtered.map((c) => {
             const selected = c.code === value;

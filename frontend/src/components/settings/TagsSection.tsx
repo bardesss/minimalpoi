@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useToast } from "../Toast";
-import { figureStyle, inputStyle, theme } from "../../theme";
+import { figureStyle, theme } from "../../theme";
 import Button from "../ui/Button";
+import { Input } from "../ui/Input";
 
 export default function TagsSection() {
   const tags = useTags().data ?? [];
@@ -40,7 +41,7 @@ export default function TagsSection() {
         <div key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
           {editing === t.tag ? (
             <>
-              <input aria-label={`New name for ${t.tag}`} style={{ ...inputStyle, flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
+              <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
               <Button onClick={save} variant="primary" size="sm">Save</Button>
               <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
             </>

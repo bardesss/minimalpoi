@@ -1,12 +1,14 @@
 import { useState } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError } from "../../api/client";
-import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "./ModalShell";
 import Button from "../ui/Button";
+import { Field, FieldError } from "../ui/Field";
+import { Input, Select } from "../ui/Input";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -126,30 +128,28 @@ export default function RouteFormModal({
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div style={{ padding: "0 24px 8px", display: "flex", flexDirection: "column", gap: 14 }}>
-          <div>
-            <label style={fieldLabelStyle} htmlFor="route-name">Name</label>
-            <input id="route-name" aria-label="Route name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />
-          </div>
+          <Field id="route-name" label="Name">
+            {(control) => <Input {...control} aria-label="Route name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />}
+          </Field>
 
           <div style={{ display: "flex", gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="route-start">Start date</label>
-              <input id="route-start" aria-label="Start date" type="date" style={inputStyle} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="route-end">End date (optional)</label>
-              <input id="route-end" aria-label="End date (optional)" type="date" style={inputStyle} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-            </div>
+            <Field id="route-start" label="Start date" style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
+            </Field>
+            <Field id="route-end" label="End date (optional)" style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="End date (optional)" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
+            </Field>
           </div>
 
           {teamOptions.length > 0 && (
-            <div>
-              <label style={fieldLabelStyle} htmlFor="route-team">Team (optional)</label>
-              <select id="route-team" aria-label="Team (optional)" style={inputStyle} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
-                <option value="">No team</option>
-                {teamOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
-            </div>
+            <Field id="route-team" label="Team (optional)">
+              {(control) => (
+                <Select {...control} aria-label="Team (optional)" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                  <option value="">No team</option>
+                  {teamOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+              )}
+            </Field>
           )}
 
           <div>
@@ -185,7 +185,7 @@ export default function RouteFormModal({
         </div>
 
         <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
-          {error && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{error}</div>}
+          {error && <FieldError style={{ textAlign: "right" }}>{error}</FieldError>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <Button onClick={onClose}>Cancel</Button>
             <Button type="submit" disabled={!canSave} pending={pending} variant="primary">{saveLabel}</Button>

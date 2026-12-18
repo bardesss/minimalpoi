@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
 import { ApiError } from "../api/client";
-import { inputStyle, monoInputStyle, textareaStyle, theme, fieldLabelStyle } from "../theme";
+import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
 import { useDialog } from "../lib/useDialog";
@@ -13,6 +13,8 @@ import { ImagePicker } from "./poiForm/ImagePicker";
 import { EnrichSection } from "./poiForm/EnrichSection";
 import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
 import Button from "./ui/Button";
+import { Field, FieldError, FieldLabel } from "./ui/Field";
+import { Input, Select, Textarea } from "./ui/Input";
 
 // Parse a single coordinate field into a finite number, or null when it isn't
 // usable. Accepts a decimal comma ("52,3676") as long as it's a lone value —
@@ -402,28 +404,29 @@ export default function PoiFormModal({
           )}
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-name">Name</label>
-            <input id="poi-name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />
+            <FieldLabel htmlFor="poi-name">Name</FieldLabel>
+            <Input id="poi-name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />
             {caption("name")}
           </div>
 
           <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 12 }}>
+            <Field id="poi-category" label="Category" style={{ flex: 1 }}>
+              {(control) => (
+                <Select {...control} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">Uncategorized</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+              )}
+            </Field>
             <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="poi-category">Category</label>
-              <select id="poi-category" style={inputStyle} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">Uncategorized</option>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="poi-tags">Tags</label>
+              <FieldLabel htmlFor="poi-tags">Tags</FieldLabel>
               <TagInput inputId="poi-tags" value={tags} onChange={setTags} suggestions={tagSuggestions} />
             </div>
           </div>
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-address">Address</label>
-            <input id="poi-address" style={inputStyle} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street 12, Amsterdam" />
+            <FieldLabel htmlFor="poi-address">Address</FieldLabel>
+            <Input id="poi-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street 12, Amsterdam" />
             {caption("address")}
           </div>
 
@@ -431,10 +434,10 @@ export default function PoiFormModal({
             const coordFields = (
               <div style={{ display: "flex", gap: 12 }}>
                 <div style={{ flex: 1 }}>
-                  <label style={fieldLabelStyle} htmlFor="poi-lat">Latitude</label>
-                  <input
+                  <FieldLabel htmlFor="poi-lat">Latitude</FieldLabel>
+                  <Input
                     id="poi-lat"
-                    style={monoInputStyle}
+                    mono
                     value={lat}
                     onChange={(e) => {
                       setSaveError(null);
@@ -452,8 +455,8 @@ export default function PoiFormModal({
                   {caption("lat")}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={fieldLabelStyle} htmlFor="poi-lng">Longitude</label>
-                  <input id="poi-lng" style={monoInputStyle} value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />
+                  <FieldLabel htmlFor="poi-lng">Longitude</FieldLabel>
+                  <Input id="poi-lng" mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />
                   {caption("lng")}
                 </div>
               </div>
@@ -464,7 +467,7 @@ export default function PoiFormModal({
               </Button>
             );
             const locateStatus = locateError && (
-              <p role="status" style={{ margin: 0, fontSize: theme.text.small, color: theme.color.dangerText }}>{locateError}</p>
+              <FieldError role="status">{locateError}</FieldError>
             );
             if (isMobile) {
               const hasCoords = lat !== "" && lng !== "";
@@ -506,31 +509,29 @@ export default function PoiFormModal({
           })()}
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-phone">Phone</label>
+            <FieldLabel htmlFor="poi-phone">Phone</FieldLabel>
             <PhoneInput id="poi-phone" value={phone} onChange={setPhone} />
             {caption("phone")}
           </div>
 
-          <div>
-            <label style={fieldLabelStyle} htmlFor="poi-email">Email</label>
-            <input id="poi-email" type="email" style={inputStyle} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
-          </div>
+          <Field id="poi-email" label="Email">
+            {(control) => <Input {...control} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />}
+          </Field>
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-website">Website</label>
-            <input id="poi-website" type="url" inputMode="url" style={inputStyle} value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />
+            <FieldLabel htmlFor="poi-website">Website</FieldLabel>
+            <Input id="poi-website" type="url" inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />
             {caption("website")}
           </div>
 
-          <div>
-            <label style={fieldLabelStyle} htmlFor="poi-notes">Notes</label>
-            <textarea id="poi-notes" rows={3} style={textareaStyle} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything worth remembering…" />
-          </div>
+          <Field id="poi-notes" label="Notes">
+            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything worth remembering…" />}
+          </Field>
         </div>
 
         <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
           {saveError && (
-            <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{saveError}</div>
+            <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
           )}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <Button onClick={requestClose}>Cancel</Button>

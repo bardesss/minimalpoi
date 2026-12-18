@@ -1,8 +1,10 @@
 import { useState } from "react";
 import type { PlaceSearchResult, PoiDraft } from "../../types/api";
 import { ApiError } from "../../api/client";
-import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { FieldError, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 
 // The provider-neutral place search sub-flow (Google Places or OpenStreetMap).
@@ -56,13 +58,12 @@ export function PlaceSearchSection({
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <label style={fieldLabelStyle} htmlFor="poi-place-search">Search places</label>
+      <FieldLabel htmlFor="poi-place-search">Search places</FieldLabel>
       <div style={{ display: "flex", gap: 8 }}>
         {/* Rendered inside the parent <form>, so Enter must be swallowed here
             or it would submit the form instead of running the search. */}
-        <input
+        <Input
           id="poi-place-search"
-          style={inputStyle}
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
@@ -71,7 +72,7 @@ export function PlaceSearchSection({
         />
         <Button onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ whiteSpace: "nowrap" }}>Search</Button>
       </div>
-      {searchError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{searchError}</div>}
+      {searchError && <FieldError role="status">{searchError}</FieldError>}
       {results.length > 0 && (
         <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
           {results.map((r) => (

@@ -5,9 +5,11 @@ import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
-import { DEFAULT_CATEGORY_COLOR, inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { DEFAULT_CATEGORY_COLOR, theme } from "../../theme";
 import { readableOn } from "../../lib/contrast";
 import Button from "../ui/Button";
+import { Field, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
@@ -68,16 +70,15 @@ export default function CategoriesSection() {
 
       {draft ? (
         <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div>
-            <label style={fieldLabelStyle} htmlFor="cat-name">Category name</label>
-            <input id="cat-name" style={inputStyle} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
-          </div>
+          <Field id="cat-name" label="Category name">
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          </Field>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-            <label style={{ ...fieldLabelStyle, marginBottom: 0 }} htmlFor="cat-color">Color</label>
+            <FieldLabel htmlFor="cat-color" style={{ marginBottom: 0 }}>Color</FieldLabel>
             <input id="cat-color" type="color" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} style={{ width: 44, height: 32, border: "none", background: "none", cursor: "pointer" }} />
           </div>
           <div>
-            <span style={fieldLabelStyle}>Icon</span>
+            <FieldLabel>Icon</FieldLabel>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 6 }}>
               {ICONS.map((name) => (
                 <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.primary : theme.color.borderStd}`, background: draft.icon === name ? theme.color.tintBg : "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>

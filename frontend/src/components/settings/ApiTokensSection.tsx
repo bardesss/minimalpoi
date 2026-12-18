@@ -2,8 +2,11 @@ import { useState } from "react";
 import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
-import { inputStyle, monoInputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { Field, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
+import { controlStyle } from "../ui/styles";
 
 
 function formatDate(iso: string | null): string {
@@ -61,9 +64,9 @@ export default function ApiTokensSection() {
       </p>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <span style={fieldLabelStyle}>MCP server URL</span>
+        <FieldLabel>MCP server URL</FieldLabel>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{mcpUrl}</code>
+          <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{mcpUrl}</code>
           <Button aria-label="Copy MCP server URL" onClick={() => copy(mcpUrl, "url")} style={{ padding: "6px 14px", flexShrink: 0 }}>{copied === "url" ? "Copied" : "Copy"}</Button>
         </div>
         <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: 0 }}>
@@ -77,7 +80,7 @@ export default function ApiTokensSection() {
             Copy this token now — it won&apos;t be shown again.
           </p>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-            <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
+            <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <Button aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
           <button type="button" onClick={() => setRevealed(null)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary, cursor: "pointer" }}>
@@ -103,10 +106,9 @@ export default function ApiTokensSection() {
       )}
 
       <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
-        <div style={{ flex: 1, minWidth: 160 }}>
-          <label style={fieldLabelStyle} htmlFor="new-token-name">Token name</label>
-          <input id="new-token-name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude Desktop" />
-        </div>
+        <Field id="new-token-name" label="Token name" style={{ flex: 1, minWidth: 160 }}>
+          {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude Desktop" />}
+        </Field>
         <Button onClick={create} disabled={name.trim() === ""} pending={createToken.isPending} variant="primary">
           Create token
         </Button>

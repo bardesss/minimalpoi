@@ -3,8 +3,10 @@ import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
-import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { Field, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 
 export default function MapSection() {
@@ -71,19 +73,27 @@ export default function MapSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div><label style={fieldLabelStyle} htmlFor="m-tile">Map tile style URL</label><input id="m-tile" style={inputStyle} value={tileUrl} onChange={(e) => setTileUrl(e.target.value)} /></div>
+      <Field id="m-tile" label="Map tile style URL">
+        {(control) => <Input {...control} value={tileUrl} onChange={(e) => setTileUrl(e.target.value)} />}
+      </Field>
       <div>
-        <label style={fieldLabelStyle} htmlFor="m-attribution">Raster tile attribution</label>
-        <input id="m-attribution" style={inputStyle} maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
+        <FieldLabel htmlFor="m-attribution">Raster tile attribution</FieldLabel>
+        <Input id="m-attribution" maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
         <p id="m-attribution-help" style={{ margin: "4px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
           Plain text, shown on the map, on shared route pages and in shared images. Leave empty to
           credit OpenStreetMap. Only used for raster tile URLs; vector styles bring their own.
         </p>
       </div>
       <div style={{ display: "flex", gap: 12 }}>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lat">Default center lat</label><input id="m-lat" style={inputStyle} value={lat} onChange={(e) => setLat(e.target.value)} /></div>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lng">Default center lng</label><input id="m-lng" style={inputStyle} value={lng} onChange={(e) => setLng(e.target.value)} /></div>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-zoom">Default zoom</label><input id="m-zoom" style={inputStyle} value={zoom} onChange={(e) => setZoom(e.target.value)} /></div>
+        <Field id="m-lat" label="Default center lat" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lat} onChange={(e) => setLat(e.target.value)} />}
+        </Field>
+        <Field id="m-lng" label="Default center lng" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lng} onChange={(e) => setLng(e.target.value)} />}
+        </Field>
+        <Field id="m-zoom" label="Default zoom" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={zoom} onChange={(e) => setZoom(e.target.value)} />}
+        </Field>
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={cookieSecure} onChange={(e) => setCookieSecure(e.target.checked)} /> Secure cookie (enable behind HTTPS)

@@ -1,12 +1,13 @@
 import { useState } from "react";
 import type { RouteNodeCreate, RouteNodeKind, RouteNodeRole } from "../../types/api";
-import { inputStyle, theme } from "../../theme";
+import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
 import SavedPlacePanel from "./placePanels/SavedPlacePanel";
 import SearchPlacePanel from "./placePanels/SearchPlacePanel";
 import ManualPointPanel from "./placePanels/ManualPointPanel";
 import type { PlaceSelection } from "./placePanels/placeSelection";
 import Button from "../ui/Button";
+import { Input } from "../ui/Input";
 
 
 type Method = "saved" | "search" | "manual";
@@ -57,11 +58,11 @@ export default function AddPlaceModal({
           {kind === "stay" && method !== null && (
             <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
               Nights
-              <input
+              <Input
                 aria-label="Nights"
                 type="number"
                 min={0}
-                style={{ ...inputStyle, width: 80 }}
+                style={{ width: 80 }}
                 value={nights}
                 onChange={(e) => setNights(Math.max(0, Number(e.target.value) || 0))}
               />

@@ -3,8 +3,10 @@ import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, u
 import { useAuth } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import type { Team } from "../../types/api";
-import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { Field, FieldLabel } from "../ui/Field";
+import { Input, Select } from "../ui/Input";
 
 
 interface Draft { id: number | null; name: string; memberIds: number[]; }
@@ -72,9 +74,11 @@ export default function TeamsSection() {
 
       {draft ? (
         <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div><label style={fieldLabelStyle} htmlFor="team-name">Team name</label><input id="team-name" style={inputStyle} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} /></div>
+          <Field id="team-name" label="Team name">
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          </Field>
           <div>
-            <span style={fieldLabelStyle}>Members</span>
+            <FieldLabel>Members</FieldLabel>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {candidates.map((c) => (
                 <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body }}>
@@ -93,11 +97,11 @@ export default function TeamsSection() {
       )}
 
       <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>
-        <label style={fieldLabelStyle} htmlFor="pref-team">Preferred team <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>(visits count toward this team)</span></label>
-        <select id="pref-team" style={{ ...inputStyle, maxWidth: 280 }} value={me?.preferred_team_id ?? ""} onChange={(e) => changePreferred(e.target.value)}>
+        <FieldLabel htmlFor="pref-team">Preferred team <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>(visits count toward this team)</span></FieldLabel>
+        <Select id="pref-team" style={{ maxWidth: 280 }} value={me?.preferred_team_id ?? ""} onChange={(e) => changePreferred(e.target.value)}>
           <option value="">None</option>
           {myTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </select>
+        </Select>
       </div>
     </div>
   );

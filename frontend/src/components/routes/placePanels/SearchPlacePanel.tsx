@@ -2,9 +2,11 @@ import { useState } from "react";
 import type { PlaceSearchResult, PoiCreate, PoiDraft } from "../../../types/api";
 import type { PlaceSelection } from "./placeSelection";
 import { ApiError } from "../../../api/client";
-import { inputStyle, theme } from "../../../theme";
+import { theme } from "../../../theme";
 import { useCreatePoi, usePlaceDraft, useSearchPlaces } from "../../../queries/hooks";
 import Button from "../../ui/Button";
+import { FieldError } from "../../ui/Field";
+import { Input } from "../../ui/Input";
 
 function toPoiCreate(draft: PoiDraft): PoiCreate {
   return {
@@ -111,10 +113,9 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
       ) : (
         <>
           <div style={{ display: "flex", gap: 8 }}>
-            <input
+            <Input
               aria-label="Search places"
               placeholder="Search places…"
-              style={inputStyle}
               value={gQuery}
               onChange={(e) => setGQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
@@ -137,7 +138,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
           )}
         </>
       )}
-      {gError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{gError}</div>}
+      {gError && <FieldError role="status">{gError}</FieldError>}
     </div>
   );
 }

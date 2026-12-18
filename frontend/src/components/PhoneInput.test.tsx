@@ -32,6 +32,17 @@ describe("PhoneInput", () => {
     expect(onChange).toHaveBeenCalledWith("+12127363100");
   });
 
+  it("ties the not-valid-yet hint to the number, not to the country search", async () => {
+    render(<PhoneInput value="" onChange={() => {}} />);
+    const input = screen.getByPlaceholderText("20 308 0090");
+    await userEvent.type(input, "12");
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription(/not a valid number yet/i);
+    await userEvent.click(screen.getByRole("button", { name: /^country: netherlands$/i }));
+    const search = screen.getAllByRole("textbox").find((el) => el !== input);
+    expect(search).not.toHaveAttribute("aria-invalid");
+  });
+
   it("clearing the field emits an empty string", async () => {
     const onChange = vi.fn();
     render(<PhoneInput value="+31203080090" onChange={onChange} />);
