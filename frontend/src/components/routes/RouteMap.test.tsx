@@ -15,7 +15,11 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
   const state = {
     layers: [] as unknown[], images: new Map<string, unknown>(), data: {} as Record<string, unknown>,
     load: () => {},
-    styleLoad: () => {},
+    // Fires every pending once("style.load") handler, as MapLibre does.
+    styleLoad: () => { for (const fn of state.onStyleLoad.splice(0)) fn(); },
+    onStyleLoad: [] as (() => void)[],
+    style: null as unknown,
+    fits: [] as unknown[],
     click: {} as Record<string, (e: unknown) => void>,
     popupAt: null as unknown,
     // Set when point data names an image that is not registered yet: MapLibre
@@ -34,7 +38,10 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
       if (event === "click") state.click[a as string] = b as (e: unknown) => void;
     }
     addControl() {}
-    addSource(id: string, s: { data: never }) { setData(id, s.data); }
+    addSource(id: string, s: { data: never }) {
+      if (state.data[id]) throw new Error(`Source "${id}" already exists.`);
+      setData(id, s.data);
+    }
     getSource(id: string) { return state.data[id] ? { setData: (d: never) => setData(id, d) } : undefined; }
     addLayer(l: unknown) { state.layers.push(l); }
     getLayer(id: string) { return (state.layers as { id: string }[]).find((l) => l.id === id); }
@@ -44,14 +51,14 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     }
     hasImage(id: string) { return state.images.has(id); }
     // Like MapLibre, a new style drops our sources, layers and images.
-    setStyle() { state.layers = []; state.data = {}; state.images.clear(); }
-    once(_event: string, fn: () => void) { state.styleLoad = fn; }
+    setStyle(style: unknown) { state.style = style; state.layers = []; state.data = {}; state.images.clear(); }
+    once(_event: string, fn: () => void) { state.onStyleLoad.push(fn); }
     setPaintProperty() {}
     setFilter() {}
     getCanvas() { return { style: {} }; }
     getZoom() { return 11; }
     easeTo() {}
-    fitBounds() {}
+    fitBounds(bounds: unknown) { state.fits.push(bounds); }
     resize() {}
     remove() {}
   }
@@ -99,6 +106,9 @@ beforeEach(() => {
   state.images.clear();
   state.data = {};
   state.missing = [];
+  state.onStyleLoad = [];
+  state.style = null;
+  state.fits = [];
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => {
     const ops: Op[] = [];
@@ -193,5 +203,37 @@ describe("RouteMap pins", () => {
     const features = [2, 3].map((order) => ({ properties: { id: nodes[order].id, order } }));
     act(() => state.click["route-points"]({ features }));
     expect(state.popupAt).toEqual([nodes[3].lng, nodes[3].lat]);
+  });
+});
+
+describe("RouteMap basemap changes around the first load", () => {
+  const withUrl = (name: string) => ui([], { ...settings, map_tile_url: `https://tiles.example/${name}` });
+  const routeBounds = [[[5, 52.001], [5, 52.005]]];
+  const expectRouteDrawnOnce = () => {
+    const ids = (state.layers as Layer[]).map((l) => l.id);
+    expect(ids).toContain("route-point-highlight");
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(nodes.map((n) => labelOf(n.id))).toEqual([["▶"], ["1"], ["2"], ["3"], ["■"]]);
+    expect(state.missing).toEqual([]);
+  };
+
+  it.each([[["a"]], [["a", "b"]]])("adds the route once and frames it when changed to %j before load", (names) => {
+    const view = render(ui());
+    for (const name of names) view.rerender(withUrl(name));
+    act(() => state.styleLoad());
+    act(() => state.load());
+    expect(state.style).toBe(`https://tiles.example/${names[names.length - 1]}`);
+    expectRouteDrawnOnce();
+    expect(state.fits).toEqual(routeBounds);
+  });
+
+  it("adds the route once when the basemap changes twice in a row after load", () => {
+    const view = mount();
+    view.rerender(withUrl("a"));
+    view.rerender(withUrl("b"));
+    act(() => state.styleLoad());
+    expect(state.style).toBe("https://tiles.example/b");
+    expectRouteDrawnOnce();
+    expect(state.fits).toEqual(routeBounds);
   });
 });

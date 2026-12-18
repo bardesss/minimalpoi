@@ -187,8 +187,10 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.fallbackPin;
 
   // Our sources and layers, from the latest props. Runs on load and again after
-  // a basemap change, since setStyle drops them.
+  // a basemap change, since setStyle drops them. Both can run on one style when
+  // the basemap changes before load, or twice in a row, so later calls do nothing.
   const addRouteContent = (map: MlMap) => {
+    if (map.getSource("route-pois")) return;
     map.addSource("route-pois", {
       type: "geojson",
       data: toFeatureCollection(poisRef.current),
