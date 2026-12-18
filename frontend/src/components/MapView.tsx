@@ -199,7 +199,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     // without clicking. buildPoiMiniCard sets user strings via textContent /
     // safe helpers (never innerHTML), so this stays safe from injection.
     const catColor = (id: number | null) => categoriesRef.current.find((c) => c.id === id)?.color ?? theme.color.fallbackPin;
-    const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+    const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
     for (const layer of ["unclustered", "clusters"]) {
       map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });

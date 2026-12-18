@@ -191,6 +191,8 @@ describe("MapView", () => {
     const popup = PopupMock.mock.results[0].value;
     expect(popup.setDOMContent).toHaveBeenCalled();
     expect(popup.addTo).toHaveBeenCalled();
+    // A preview must not pull keyboard focus out of whatever the user is in.
+    expect(PopupMock).toHaveBeenCalledWith(expect.objectContaining({ focusAfterOpen: false }));
   });
 
   it("rebuilds the hover mini-card only when the hovered marker changes", () => {

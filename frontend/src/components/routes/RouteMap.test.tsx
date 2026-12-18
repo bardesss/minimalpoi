@@ -18,6 +18,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     styleLoad: () => {},
     click: {} as Record<string, (e: unknown) => void>,
     popupAt: null as unknown,
+    popups: [] as { closeOnClick?: boolean; focusAfterOpen?: boolean }[],
     // Set when point data names an image that is not registered yet: MapLibre
     // would draw nothing for that pin.
     missing: [] as string[],
@@ -56,6 +57,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     remove() {}
   }
   class FakePopup {
+    constructor(options: never) { state.popups.push(options); }
     setLngLat(at: unknown) { state.popupAt = at; return this; }
     setDOMContent() { return this; }
     addTo() { return this; }
@@ -77,9 +79,9 @@ const node = (id: number, kind: "stay" | "stop", role: "start" | "end" | null = 
 const nodes = [node(1, "stop", "start"), node(2, "stop"), node(3, "stay"), node(4, "stop"), node(5, "stay", "end")];
 const days = new Map([[1, 0], [2, 0], [3, 1], [4, 1], [5, 2]]);
 
-const ui = (passed: number[] = [], mapSettings = settings) => (
+const ui = (passed: number[] = [], mapSettings = settings, highlight: number | null = null) => (
   <RouteMap nodes={nodes} legs={[]} pois={[]} categories={[]} settings={mapSettings} canAdd={false}
-    onAddNode={() => {}} passedNodeIds={new Set(passed)} highlightNodeId={null} poiById={{}}
+    onAddNode={() => {}} passedNodeIds={new Set(passed)} highlightNodeId={highlight} poiById={{}}
     onOpenPoi={() => {}} dayIndexByNode={days} />
 );
 function mount(passed: number[] = []) {
@@ -194,4 +196,13 @@ describe("RouteMap pins", () => {
     act(() => state.click["route-points"]({ features }));
     expect(state.popupAt).toEqual([nodes[3].lng, nodes[3].lat]);
   });
+});
+
+it("leaves keyboard focus where it is when a preview popup opens", () => {
+  state.popups = [];
+  mount().rerender(ui([], settings, 2));
+  // closeOnClick: false marks the previews shown while hovering or focusing a row.
+  const previews = state.popups.filter((p) => p.closeOnClick === false);
+  expect(previews).toHaveLength(2);
+  expect(previews.every((p) => p.focusAfterOpen === false)).toBe(true);
 });

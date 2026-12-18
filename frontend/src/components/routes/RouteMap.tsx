@@ -287,7 +287,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     // On-route pins: click opens a pinned card (Open only — it's already on the
     // route); hover shows a transient preview, mirroring MapView's pattern.
-    const routePointHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+    const routePointHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
 
     map.on("click", "route-points", (e) => {
       const f = topPin(e.features);
@@ -434,7 +434,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
       ? buildPoiMiniCard({ poi, color: categoryColorFor(poi), pinned: false })
       : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.fallbackPin, pinned: false });
     if (!hoverCardRef.current) {
-      hoverCardRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+      hoverCardRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
     }
     hoverCardRef.current.setLngLat([node.lng, node.lat]).setDOMContent(card).addTo(map);
   }, [highlightNodeId]);
