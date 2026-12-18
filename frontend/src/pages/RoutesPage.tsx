@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../theme";
+import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
 import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
@@ -26,6 +26,7 @@ import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
+import Button from "../components/ui/Button";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -201,29 +202,23 @@ export default function RoutesPage() {
           {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
           <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
             {(routesQuery.data ?? []).map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => navigate("/routes/" + r.id)}
-                className="hover-row"
-                style={{ textAlign: "left", padding: "10px 12px", borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderStd}`, background: theme.color.surface0, cursor: "pointer" }}
-              >
+              <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: 2 }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
-              </button>
+              </Button>
             ))}
             {routesQuery.data?.length === 0 && (
               <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.textPlaceholder }}>No routes yet. Create your first one.</p>
             )}
           </div>
 
-          <button type="button" className="hover-btn-primary" style={primaryButtonStyle} onClick={() => setNewRouteOpen(true)}>+ New route</button>
+          <Button variant="primary" onClick={() => setNewRouteOpen(true)}>+ New route</Button>
         </>
       ) : (
         <>
-          <button type="button" className="hover-btn" style={{ ...ghostButtonStyle, padding: "6px 12px", marginBottom: 12 }} onClick={() => navigate("/routes")}>← All routes</button>
+          <Button size="sm" style={{ marginBottom: 12 }} onClick={() => navigate("/routes")}>← All routes</Button>
           {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
           {detail && (
             <>
@@ -248,12 +243,12 @@ export default function RoutesPage() {
                 />
               )}
               <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                {canEdit && <button type="button" className="hover-btn" style={{ ...ghostButtonStyle, padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</button>}
+                {canEdit && <Button style={{ padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</Button>}
                 <MenuButton
                   label="Share ▾"
                   menuLabel="Share route"
                   align="left"
-                  triggerStyle={{ ...ghostButtonStyle, padding: isMobile ? "11px 14px" : "6px 12px", whiteSpace: "nowrap" }}
+                  triggerStyle={{ padding: isMobile ? "11px 14px" : "6px 12px", whiteSpace: "nowrap" }}
                   items={shareItems}
                 />
               </div>
@@ -273,11 +268,11 @@ export default function RoutesPage() {
                 <div style={{ marginTop: 18 }}>
                   {confirmDel ? (
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button type="button" style={dangerButtonStyle} onClick={onDeleteRoute} disabled={deleteRoute.isPending}>Confirm delete</button>
-                      <button type="button" className="hover-btn" style={ghostButtonStyle} onClick={() => setConfirmDel(false)}>Cancel</button>
+                      <Button variant="danger" onClick={onDeleteRoute} pending={deleteRoute.isPending}>Confirm delete</Button>
+                      <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
                     </div>
                   ) : (
-                    <button type="button" className="hover-btn" style={ghostButtonStyle} onClick={() => setConfirmDel(true)}>Delete route</button>
+                    <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
                   )}
                 </div>
               )}

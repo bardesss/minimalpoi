@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PlaceSelection } from "./placeSelection";
-import { inputStyle, primaryButtonStyle } from "../../../theme";
+import { inputStyle } from "../../../theme";
+import Button from "../../ui/Button";
 
 export default function ManualPointPanel({ onPick }: { onPick: (sel: PlaceSelection) => void }) {
   const [name, setName] = useState("");
@@ -21,7 +22,7 @@ export default function ManualPointPanel({ onPick }: { onPick: (sel: PlaceSelect
         <input aria-label="Latitude" placeholder="Latitude" style={inputStyle} value={lat} onChange={(e) => setLat(e.target.value)} />
         <input aria-label="Longitude" placeholder="Longitude" style={inputStyle} value={lng} onChange={(e) => setLng(e.target.value)} />
       </div>
-      <button type="button" style={primaryButtonStyle} onClick={add}>Add point</button>
+      <Button variant="primary" onClick={add}>Add point</Button>
     </div>
   );
 }

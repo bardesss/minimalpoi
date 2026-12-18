@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
-import { inputStyle, primaryButtonStyle, theme } from "../theme";
+import { inputStyle, theme } from "../theme";
 import Wordmark from "./Wordmark";
+import Button from "./ui/Button";
 
 export interface AuthFieldProps {
   id: string;
@@ -70,7 +71,7 @@ export function AuthCard({
           <h1 style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700 }}>{heading}</h1>
           {children}
           {error && <p role="alert" style={{ margin: 0, color: theme.color.dangerText, fontSize: theme.text.body }}>{error}</p>}
-          <button type="submit" style={{ ...primaryButtonStyle, marginTop: 4 }} disabled={submitDisabled}>{submitLabel}</button>
+          <Button type="submit" variant="primary" style={{ marginTop: 4 }} disabled={submitDisabled}>{submitLabel}</Button>
         </div>
       </form>
     </div>

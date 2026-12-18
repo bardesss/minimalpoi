@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SlidersHorizontal } from "lucide-react";
-import { ghostButtonStyle, theme } from "../../theme";
+import { theme } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import type { MapViewMode } from "../../lib/mapViewPref";
 import type { SortMode } from "../../lib/sortPref";
@@ -8,6 +8,7 @@ import type { ListDensity } from "../../lib/listDensityPref";
 import type { VisitedFilter } from "../../types/api";
 import FilterControls from "./FilterControls";
 import { useSheetRaiseTo } from "../sheetContext";
+import Button from "../ui/Button";
 
 /** Icon-button that collapses the visited / sort / map-view controls behind a popover (mobile). */
 export default function FilterPopover({
@@ -77,16 +78,14 @@ export default function FilterPopover({
 
   return (
     <div ref={rootRef} style={{ position: "relative" }}>
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
-        className="hover-btn"
         aria-label="Filters"
         aria-haspopup="true"
         aria-expanded={open}
         data-active={active}
         onClick={() => (open ? close(false) : setOpen(true))}
-        style={{ ...ghostButtonStyle, position: "relative", padding: "6px 10px", minHeight: isMobile ? 44 : undefined, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+        style={{ position: "relative", padding: "6px 10px", minHeight: isMobile ? 44 : undefined, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
       >
         <SlidersHorizontal size={isMobile ? 18 : 15} />
         {active && (
@@ -95,7 +94,7 @@ export default function FilterPopover({
             style={{ position: "absolute", top: 2, right: 2, width: 7, height: 7, background: theme.color.primary }}
           />
         )}
-      </button>
+      </Button>
       {open && (
         <>
           <div data-testid="filter-backdrop" onClick={() => close(false)} style={{ position: "fixed", inset: 0, zIndex: 10 }} />

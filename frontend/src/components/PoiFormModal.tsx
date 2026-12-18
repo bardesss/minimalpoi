@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
 import { ApiError } from "../api/client";
-import { ghostButtonStyle, inputStyle, monoInputStyle, primaryButtonStyle, textareaStyle, theme, fieldLabelStyle } from "../theme";
+import { inputStyle, monoInputStyle, textareaStyle, theme, fieldLabelStyle } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
 import { useDialog } from "../lib/useDialog";
@@ -12,6 +12,7 @@ import TagInput from "./TagInput";
 import { ImagePicker } from "./poiForm/ImagePicker";
 import { EnrichSection } from "./poiForm/EnrichSection";
 import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
+import Button from "./ui/Button";
 
 // Parse a single coordinate field into a finite number, or null when it isn't
 // usable. Accepts a decimal comma ("52,3676") as long as it's a lone value —
@@ -371,8 +372,8 @@ export default function PoiFormModal({
           <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 24px" }}>
             <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
             <div style={{ display: "flex", gap: 10 }}>
-              <button type="button" onClick={cancelPick} style={{ ...ghostButtonStyle, flex: 1, minHeight: 44 }}>Cancel</button>
-              <button ref={useThisLocationRef} type="button" onClick={confirmPick} style={{ ...primaryButtonStyle, flex: 1, minHeight: 44 }}>Use this location</button>
+              <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
+              <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
             </div>
           </div>
         ) : (
@@ -458,9 +459,9 @@ export default function PoiFormModal({
               </div>
             );
             const locateButton = isAdd && canLocate && (
-              <button type="button" onClick={useMyLocation} disabled={locating} style={{ ...ghostButtonStyle, alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
-                {locating ? "Locating…" : "Use my location"}
-              </button>
+              <Button onClick={useMyLocation} pending={locating} pendingLabel="Locating…" style={{ alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
+                Use my location
+              </Button>
             );
             const locateStatus = locateError && (
               <p role="status" style={{ margin: 0, fontSize: theme.text.small, color: theme.color.dangerText }}>{locateError}</p>
@@ -479,7 +480,7 @@ export default function PoiFormModal({
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     {locateButton}
                     {isAdd && (
-                      <button ref={pickOnMapRef} type="button" onClick={() => setPicking(true)} style={{ ...ghostButtonStyle, alignSelf: "flex-start", minHeight: 44 }}>Pick on map</button>
+                      <Button ref={pickOnMapRef} onClick={() => setPicking(true)} style={{ alignSelf: "flex-start", minHeight: 44 }}>Pick on map</Button>
                     )}
                   </div>
                   {locateStatus}
@@ -532,8 +533,8 @@ export default function PoiFormModal({
             <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{saveError}</div>
           )}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={requestClose} style={ghostButtonStyle}>Cancel</button>
-            <button type="submit" disabled={saving || uploading} style={primaryButtonStyle}>{saving ? "Saving…" : mode === "add" ? "Add place" : "Save changes"}</button>
+            <Button onClick={requestClose}>Cancel</Button>
+            <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
           </div>
         </div>
         </form>

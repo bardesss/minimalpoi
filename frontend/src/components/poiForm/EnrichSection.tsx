@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { PoiDraft } from "../../types/api";
-import { ghostButtonStyle, inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 // The "enrich from URL" sub-flow. Owns the URL text, in-flight flag and its own
@@ -58,7 +59,7 @@ export function EnrichSection({
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runEnrich(); } }}
           placeholder="Paste a Google Maps or website link"
         />
-        <button type="button" onClick={runEnrich} disabled={enriching} style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }}>{enriching ? "Enriching…" : "Enrich"}</button>
+        <Button onClick={runEnrich} pending={enriching} pendingLabel="Enriching…" style={{ whiteSpace: "nowrap" }}>Enrich</Button>
       </div>
       {enrichError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{enrichError}</div>}
       {filledCount > 0 && enrichHost && (

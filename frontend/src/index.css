@@ -109,11 +109,11 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hover-card:hover { border-color: #7E888D !important; }
 
 .hover-btn { transition: background .14s ease, border-color .14s ease, color .14s ease; }
-.hover-btn:hover { background: #E7EBED !important; }
+.hover-btn:not(:disabled):hover { background: #E7EBED !important; }
 /* For buttons that already rest on the rail tint. */
 .hover-tint { transition: background .14s ease; }
 .hover-tint:hover { background: #D5DBDE !important; }
-.hover-btn-primary:hover { background: #2B343B !important; }
+.hover-btn-primary:not(:disabled):hover { background: #2B343B !important; }
 
 .hover-fab { transition: background .14s ease; }
 .hover-fab:hover { background: #2B343B !important; }

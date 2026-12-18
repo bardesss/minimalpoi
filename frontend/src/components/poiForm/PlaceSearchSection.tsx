@@ -1,7 +1,8 @@
 import { useState } from "react";
 import type { PlaceSearchResult, PoiDraft } from "../../types/api";
 import { ApiError } from "../../api/client";
-import { ghostButtonStyle, inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 // The provider-neutral place search sub-flow (Google Places or OpenStreetMap).
@@ -68,7 +69,7 @@ export function PlaceSearchSection({
           placeholder="Search places by name"
           enterKeyHint="search"
         />
-        <button type="button" onClick={runSearch} disabled={searching} style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }}>{searching ? "Searching…" : "Search"}</button>
+        <Button onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ whiteSpace: "nowrap" }}>Search</Button>
       </div>
       {searchError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{searchError}</div>}
       {results.length > 0 && (

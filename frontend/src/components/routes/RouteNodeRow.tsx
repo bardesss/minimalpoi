@@ -22,6 +22,7 @@ function iconBtnStyle(size: number): CSSProperties {
     borderRadius: theme.radius.icon,
     width: size,
     height: size,
+    padding: 0,
     fontFamily: theme.font.ui,
     fontWeight: 700,
     fontSize: size >= 36 ? theme.text.lead : theme.text.body,

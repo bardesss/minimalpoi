@@ -44,3 +44,6 @@ export function stubMediaQueries(matches: (query: string) => boolean): () => voi
   );
   return () => spy.mockRestore();
 }
+
+/** A #rrggbb token the way jsdom reports it on an element's style. */
+export const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;

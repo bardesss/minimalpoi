@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { SettingsUpdate } from "../../types/api";
-import { inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 const nn = (s: string) => (s.trim() === "" ? null : s.trim());
 
@@ -41,7 +42,7 @@ export default function ConnectionsSection() {
       </div>
       <div><label style={fieldLabelStyle} htmlFor="c-nom">Nominatim URL</label><input id="c-nom" style={inputStyle} value={nominatim} onChange={(e) => setNominatim(e.target.value)} /></div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="button" onClick={submit} disabled={update.isPending} style={primaryButtonStyle}>{update.isPending ? "Saving…" : "Save connections"}</button>
+        <Button onClick={submit} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save connections</Button>
       </div>
     </div>
   );

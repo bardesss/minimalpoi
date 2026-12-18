@@ -3,7 +3,8 @@ import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, u
 import { useAuth } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import type { Team } from "../../types/api";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 interface Draft { id: number | null; name: string; memberIds: number[]; }
@@ -63,8 +64,8 @@ export default function TeamsSection() {
         {teams.map((t) => (
           <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
-            {canManage(t) && <button type="button" onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Edit</button>}
-            {canManage(t) && <button type="button" aria-label={`Delete ${t.name}`} onClick={() => remove(t)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>}
+            {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
+            {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => remove(t)} variant="danger" size="sm">Delete</Button>}
           </div>
         ))}
       </div>
@@ -83,12 +84,12 @@ export default function TeamsSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={() => setDraft(null)} style={ghostButtonStyle}>Cancel</button>
-            <button type="button" onClick={save} style={primaryButtonStyle}>Save</button>
+            <Button onClick={() => setDraft(null)}>Cancel</Button>
+            <Button onClick={save} variant="primary">Save</Button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ ...ghostButtonStyle, alignSelf: "flex-start" }}>+ Add team</button>
+        <Button onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}
 
       <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>

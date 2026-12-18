@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
-import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
+import { ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
 import RouteNodeRow from "./RouteNodeRow";
@@ -19,6 +19,7 @@ import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
+import Button from "../ui/Button";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
@@ -471,23 +472,21 @@ export default function RouteTimeline({
                 {expanded && canEdit && (
                   <div style={{ margin: "4px 0 0 36px" }}>
                     <div style={{ display: "flex", gap: 8 }}>
-                      <button
-                        type="button"
+                      <Button
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
-                        style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
+                        style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                         onClick={() => setAddTarget({ scope: "day", gi, kind: "stop" })}
                       >
                         + Add stop
-                      </button>
+                      </Button>
                       {!group.nodes.some((n) => n.kind === "stay") && (
-                        <button
-                          type="button"
+                        <Button
                           aria-label={`Add stay to ${formatDayLabel(group.dayKey)}`}
-                          style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
+                          style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                           onClick={() => setAddTarget({ scope: "day", gi, kind: "stay" })}
                         >
                           + Add stay
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -502,8 +501,8 @@ export default function RouteTimeline({
               {canEdit ? (
                 <div style={{ margin: "10px 0" }}>
                   <div style={{ display: "flex", gap: 8 }}>
-                    <button type="button" style={ghostButtonStyle} onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</button>
-                    <button type="button" style={ghostButtonStyle} onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</button>
+                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
+                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</Button>
                   </div>
                 </div>
               ) : (

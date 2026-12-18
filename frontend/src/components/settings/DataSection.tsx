@@ -6,7 +6,9 @@ import { triggerDownload } from "../../lib/download";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
+import { inputStyle, theme } from "../../theme";
+import Button from "../ui/Button";
+import { buttonStyle } from "../ui/styles";
 
 const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
 // Visually hidden but still focusable (same recipe as ImagePicker), so the
@@ -96,7 +98,7 @@ export default function DataSection() {
         <div style={rowLabel}>Import places</div>
         <p style={rowHint}>Upload a GeoJSON or CSV file. Likely duplicates are skipped.</p>
         <input id="data-import-file" type="file" accept=".json,.geojson,.csv" onChange={onFile} style={hiddenInputStyle} className="photo-file-input" />
-        <label htmlFor="data-import-file" style={{ ...ghostButtonStyle, display: "inline-block", marginTop: 8 }}>
+        <label htmlFor="data-import-file" className="hover-btn" style={{ ...buttonStyle(), display: "inline-block", marginTop: 8 }}>
           {importPois.isPending ? "Importing…" : "Choose file"}
         </label>
         {importError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{importError}</div>}
@@ -119,9 +121,9 @@ export default function DataSection() {
       <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>
         <div style={rowLabel}>Export places</div>
         <p style={rowHint}>Download all your places as a GeoJSON backup.</p>
-        <button type="button" onClick={onExport} disabled={exporting} style={{ ...primaryButtonStyle, marginTop: 10, opacity: exporting ? 0.6 : 1 }}>
-          {exporting ? "Exporting…" : "Export GeoJSON"}
-        </button>
+        <Button onClick={onExport} pending={exporting} pendingLabel="Exporting…" variant="primary" style={{ marginTop: 10 }}>
+          Export GeoJSON
+        </Button>
         {exportError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{exportError}</div>}
       </div>
 
@@ -133,9 +135,9 @@ export default function DataSection() {
               Download a complete archive of <em>all</em> data — places, photos, users, teams, comments, ratings and settings.
               The file contains secrets (password hashes, saved API keys); keep it private.
             </p>
-            <button type="button" onClick={onDownloadBackup} disabled={backingUp} style={{ ...primaryButtonStyle, marginTop: 10, opacity: backingUp ? 0.6 : 1 }}>
-              {backingUp ? "Preparing…" : "Download backup"}
-            </button>
+            <Button onClick={onDownloadBackup} pending={backingUp} pendingLabel="Preparing…" variant="primary" style={{ marginTop: 10 }}>
+              Download backup
+            </Button>
             {backupError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{backupError}</div>}
           </div>
           <div>
@@ -150,14 +152,15 @@ export default function DataSection() {
               <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small }} />
               <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
               <input id="restore-confirm" style={inputStyle} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
-              <button
-                type="button"
+              <Button
                 onClick={onRestore}
-                disabled={!restoreFile || confirmText !== "RESTORE" || restore.isPending}
-                style={{ ...primaryButtonStyle, opacity: !restoreFile || confirmText !== "RESTORE" || restore.isPending ? 0.5 : 1 }}
+                disabled={!restoreFile || confirmText !== "RESTORE"}
+                pending={restore.isPending}
+                pendingLabel="Restoring…"
+                variant="primary"
               >
-                {restore.isPending ? "Restoring…" : "Restore now"}
-              </button>
+                Restore now
+              </Button>
             </div>
             {restoreError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{restoreError}</div>}
             {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8, fontWeight: 700 }}>{restoreSummary}</div>}

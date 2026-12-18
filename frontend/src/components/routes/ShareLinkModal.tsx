@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
-import { ghostButtonStyle, primaryButtonStyle, dangerButtonStyle, inputStyle, theme, toggleChipStyle } from "../../theme";
+import { inputStyle, theme, toggleChipStyle } from "../../theme";
 import ModalShell from "./ModalShell";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
+import Button from "../ui/Button";
 
 type ExpiryPreset = "never" | "7d" | "30d" | "custom";
 
@@ -112,7 +113,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
     >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <strong style={{ fontFamily: theme.font.ui }}>Public link</strong>
-          <button type="button" aria-label="Close" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={onClose}>×</button>
+          <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
         {error && <p role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText, marginTop: 0 }}>{error}</p>}
@@ -122,13 +123,13 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, marginTop: 0 }}>
               Anyone with this link can view a read-only copy of this route.
             </p>
-            <button type="button" style={primaryButtonStyle} onClick={onCreate} disabled={busy}>Create public link</button>
+            <Button variant="primary" onClick={onCreate} disabled={busy}>Create public link</Button>
           </>
         ) : (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
               <input readOnly aria-label="Public link URL" value={url ?? ""} style={{ ...inputStyle, flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
-              <button type="button" style={ghostButtonStyle} onClick={onCopy}>{copied ? "Copied" : "Copy"}</button>
+              <Button onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
             </div>
 
             <div style={{ marginBottom: 14 }}>
@@ -164,18 +165,18 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                   onChange={(e) => setPassword(e.target.value)}
                   style={{ ...inputStyle, flex: 1 }}
                 />
-                <button type="button" style={ghostButtonStyle} onClick={onSetPassword} disabled={!password || busy}>
+                <Button onClick={onSetPassword} disabled={!password || busy}>
                   {share.password_set ? "Change" : "Set"}
-                </button>
+                </Button>
                 {share.password_set && (
-                  <button type="button" style={ghostButtonStyle} onClick={onRemovePassword} disabled={busy}>Remove</button>
+                  <Button onClick={onRemovePassword} disabled={busy}>Remove</Button>
                 )}
               </div>
             </div>
 
             <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
-              <button type="button" style={ghostButtonStyle} onClick={onRegenerate} disabled={busy}>Regenerate</button>
-              <button type="button" style={dangerButtonStyle} onClick={onRevoke} disabled={busy}>Revoke</button>
+              <Button onClick={onRegenerate} disabled={busy}>Regenerate</Button>
+              <Button variant="danger" onClick={onRevoke} disabled={busy}>Revoke</Button>
             </div>
           </>
         )}

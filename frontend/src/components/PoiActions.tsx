@@ -5,7 +5,8 @@ import {
   useUpdateComment, useUpsertVisit, useVisits,
 } from "../queries/hooks";
 import { useToast } from "./Toast";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../theme";
+import { inputStyle, theme } from "../theme";
+import Button from "./ui/Button";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -171,8 +172,8 @@ export default function PoiActions({ poiId }: { poiId: number }) {
     return (
       <span role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setConfirming(null); } }} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
         <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.dangerText }}>{label}</span>
-        <button type="button" autoFocus onClick={() => setConfirming(null)} disabled={busy} style={{ ...ghostButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>Cancel</button>
-        <button type="button" onClick={onConfirm} disabled={busy} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>Delete</button>
+        <Button autoFocus onClick={() => setConfirming(null)} disabled={busy} style={{ padding: "1px 8px", fontSize: theme.text.small }}>Cancel</Button>
+        <Button onClick={onConfirm} disabled={busy} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>Delete</Button>
       </span>
     );
   }
@@ -193,15 +194,16 @@ export default function PoiActions({ poiId }: { poiId: number }) {
               onChange={(e) => setText(e.target.value)}
             />
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <button
-                type="button"
+              <Button
                 onClick={saveReview}
-                disabled={rating < 1 || busy}
+                disabled={rating < 1}
+                pending={busy}
                 aria-label="Save review"
-                style={{ ...primaryButtonStyle, flex: 1, opacity: rating < 1 || busy ? 0.45 : 1, cursor: rating < 1 || busy ? "not-allowed" : "pointer" }}
+                variant="primary"
+                style={{ flex: 1 }}
               >
                 {rating < 1 ? "Tap a star to rate" : "Save review"}
-              </button>
+              </Button>
               {editing && (
                 <button type="button" disabled={busy} onClick={() => setEditing(false)} style={{ border: "none", background: "none", padding: "0 6px", cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.textPlaceholder }}>
                   Cancel
@@ -218,9 +220,9 @@ export default function PoiActions({ poiId }: { poiId: number }) {
               <button type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.primary, textDecoration: "underline" }}>
                 Edit
               </button>
-              <button type="button" aria-label="Delete review" onClick={() => setConfirming("me")} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>
+              <Button aria-label="Delete review" onClick={() => setConfirming("me")} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                 Delete
-              </button></>)}
+              </Button></>)}
             </div>
             {myComment?.text && <div style={{ color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{myComment.text}</div>}
           </div>
@@ -234,9 +236,9 @@ export default function PoiActions({ poiId }: { poiId: number }) {
               {r.rating != null && <RatingStars value={r.rating} />}
               {r.comments[0] && <span style={{ color: theme.color.textPlaceholder }}>· {new Date(r.comments[0].created_at).toLocaleDateString()}</span>}
               {isAdmin && r.comments.length > 0 && (confirming === r.userId ? confirmBar(() => deleteOtherReview(r.comments), `Delete ${r.username}'s review?`) : (
-                <button type="button" aria-label={`Delete ${r.username}'s review`} onClick={() => setConfirming(r.userId)} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>
+                <Button aria-label={`Delete ${r.username}'s review`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                   Delete
-                </button>
+                </Button>
               ))}
             </div>
             {r.comments.map((c) => <div key={c.id} style={{ color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{c.text}</div>)}

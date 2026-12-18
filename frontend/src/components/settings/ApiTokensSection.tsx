@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, monoInputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, monoInputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 function formatDate(iso: string | null): string {
@@ -63,7 +64,7 @@ export default function ApiTokensSection() {
         <span style={fieldLabelStyle}>MCP server URL</span>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{mcpUrl}</code>
-          <button type="button" aria-label="Copy MCP server URL" onClick={() => copy(mcpUrl, "url")} style={{ ...ghostButtonStyle, padding: "6px 14px", flexShrink: 0 }}>{copied === "url" ? "Copied" : "Copy"}</button>
+          <Button aria-label="Copy MCP server URL" onClick={() => copy(mcpUrl, "url")} style={{ padding: "6px 14px", flexShrink: 0 }}>{copied === "url" ? "Copied" : "Copy"}</Button>
         </div>
         <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: 0 }}>
           Streamable HTTP transport, with the header <code style={{ fontFamily: theme.font.mono }}>Authorization: Bearer &lt;token&gt;</code>.
@@ -77,7 +78,7 @@ export default function ApiTokensSection() {
           </p>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
-            <button type="button" aria-label="Copy token" onClick={() => copy(revealed.token, "token")} style={{ ...primaryButtonStyle, padding: "6px 14px", flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</button>
+            <Button aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
           <button type="button" onClick={() => setRevealed(null)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary, cursor: "pointer" }}>
             Done
@@ -95,7 +96,7 @@ export default function ApiTokensSection() {
               <span style={{ fontSize: theme.text.small, color: theme.color.textSecondary, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Last used {formatDate(t.last_used_at)}</span>
-              <button type="button" aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Revoke</button>
+              <Button aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} variant="danger" size="sm">Revoke</Button>
             </div>
           ))}
         </div>
@@ -106,9 +107,9 @@ export default function ApiTokensSection() {
           <label style={fieldLabelStyle} htmlFor="new-token-name">Token name</label>
           <input id="new-token-name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude Desktop" />
         </div>
-        <button type="button" onClick={create} disabled={name.trim() === "" || createToken.isPending} style={{ ...primaryButtonStyle, opacity: name.trim() === "" || createToken.isPending ? 0.5 : 1 }}>
+        <Button onClick={create} disabled={name.trim() === ""} pending={createToken.isPending} variant="primary">
           Create token
-        </button>
+        </Button>
       </div>
     </div>
   );

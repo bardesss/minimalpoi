@@ -15,7 +15,7 @@ export default function AccountMenu({ username, role, onLogout, onOpenSettings, 
     <MenuButton
       ariaLabel={updateAvailable ? `Account (${username}), update available` : `Account (${username})`}
       menuLabel={`Account: ${username}, ${roleLabel}`}
-      triggerStyle={{ position: "relative", width: 36, height: 36, padding: 0, border: `1px solid ${theme.color.ink}`, background: theme.color.surface0, color: theme.color.ink, fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer", flex: "none" }}
+      triggerStyle={{ position: "relative", width: 36, height: 36, padding: 0, border: `1px solid ${theme.color.ink}`, flex: "none" }}
       label={
         <>
           {username.slice(0, 1).toUpperCase()}

@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Category, Poi } from "../../types/api";
 import type { ListDensity } from "../../lib/listDensityPref";
 import { theme } from "../../theme";
+import Button from "../ui/Button";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import PoiCard from "./PoiCard";
 import PoiRow from "./PoiRow";
@@ -91,7 +92,7 @@ export default function PoiList({
     return (
       <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
         <p style={{ color: theme.color.textSecondary, margin: 0 }}>Couldn't load places.</p>
-        <button type="button" onClick={onRetry} style={{ ...ghostRetry }}>Retry</button>
+        <Button onClick={onRetry} style={{ padding: "8px 16px" }}>Retry</Button>
       </div>
     );
   }
@@ -146,14 +147,3 @@ export default function PoiList({
     </div>
   );
 }
-
-const ghostRetry = {
-  background: theme.color.surface0,
-  color: theme.color.textBody,
-  border: `1px solid ${theme.color.borderStd}`,
-  borderRadius: theme.radius.input,
-  padding: "8px 16px",
-  fontFamily: theme.font.ui,
-  fontWeight: 700,
-  cursor: "pointer",
-} as const;

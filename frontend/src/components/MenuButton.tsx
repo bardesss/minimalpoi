@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
-import { ghostButtonStyle, theme } from "../theme";
+import { theme } from "../theme";
+import Button from "./ui/Button";
 import { useIsMobile } from "../lib/useMediaQuery";
 
 export interface MenuItem {
@@ -109,19 +110,18 @@ export default function MenuButton({
 
   return (
     <div ref={rootRef} style={{ position: "relative" }}>
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
-        className="hover-btn"
+        size="sm"
         aria-label={ariaLabel}
-        style={triggerStyle ?? { ...ghostButtonStyle, padding: "6px 12px", whiteSpace: "nowrap", minHeight: isMobile ? 44 : undefined }}
+        style={triggerStyle ?? { whiteSpace: "nowrap", minHeight: isMobile ? 44 : undefined }}
         onClick={() => (open ? close() : openAt(0))}
         onKeyDown={onTriggerKeyDown}
         aria-haspopup="menu"
         aria-expanded={open}
       >
         {label}
-      </button>
+      </Button>
       {open && (
         <>
           <div onClick={() => close(false)} style={{ position: "fixed", inset: 0, zIndex: 10 }} />

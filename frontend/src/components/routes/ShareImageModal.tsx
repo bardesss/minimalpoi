@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import type { MapSettings, RouteDetail } from "../../types/api";
-import { ghostButtonStyle, primaryButtonStyle, theme, toggleChipStyle } from "../../theme";
+import { theme, toggleChipStyle } from "../../theme";
 import { SHARE_FORMATS, shareFormat, type ShareFormat, type ShareVariant } from "../../lib/share/shareFormats";
 import { shareFilename, sharePdfFilename } from "../../lib/share/shareFilename";
 import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
+import Button from "../ui/Button";
 
 const VARIANTS: { key: ShareVariant; label: string }[] = [
   { key: "map", label: "Map background" },
@@ -90,7 +91,7 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
     >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <strong style={{ fontFamily: theme.font.ui }}>{heading}</strong>
-          <button type="button" aria-label="Close" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={onClose}>×</button>
+          <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
         <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
@@ -116,8 +117,8 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
         )}
 
         <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" style={primaryButtonStyle} onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</button>
-          {canShare && <button type="button" style={ghostButtonStyle} onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</button>}
+          <Button variant="primary" onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</Button>
+          {canShare && <Button onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</Button>}
         </div>
     </ModalShell>
   );

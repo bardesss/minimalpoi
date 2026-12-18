@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useToast } from "../Toast";
-import { figureStyle, dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
+import { figureStyle, inputStyle, theme } from "../../theme";
+import Button from "../ui/Button";
 
 export default function TagsSection() {
   const tags = useTags().data ?? [];
@@ -40,15 +41,15 @@ export default function TagsSection() {
           {editing === t.tag ? (
             <>
               <input aria-label={`New name for ${t.tag}`} style={{ ...inputStyle, flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
-              <button type="button" onClick={save} style={{ ...primaryButtonStyle, padding: "6px 14px" }}>Save</button>
-              <button type="button" onClick={() => setEditing(null)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Cancel</button>
+              <Button onClick={save} variant="primary" size="sm">Save</Button>
+              <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
             </>
           ) : (
             <>
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textSecondary }}>{t.count}</span>
-              <button type="button" aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Rename</button>
-              <button type="button" aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>
+              <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
+              <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
             </>
           )}
         </div>

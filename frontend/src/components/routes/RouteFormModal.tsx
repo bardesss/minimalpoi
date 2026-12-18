@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError } from "../../api/client";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "./ModalShell";
+import Button from "../ui/Button";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -156,10 +157,10 @@ export default function RouteFormModal({
             {startLabel ? (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
                 <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
-                <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("start")}>Change</button>
+                <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
               </div>
             ) : (
-              <button type="button" style={{ ...ghostButtonStyle, padding: "6px 12px" }} onClick={() => setPicking("start")}>+ Set start place</button>
+              <Button size="sm" onClick={() => setPicking("start")}>+ Set start place</Button>
             )}
           </div>
 
@@ -174,10 +175,10 @@ export default function RouteFormModal({
               {endLabel ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
                   <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
-                  <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("end")}>Change</button>
+                  <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </div>
               ) : (
-                <button type="button" style={{ ...ghostButtonStyle, padding: "6px 12px" }} onClick={() => setPicking("end")}>+ Set end place</button>
+                <Button size="sm" onClick={() => setPicking("end")}>+ Set end place</Button>
               )}
             </div>
           )}
@@ -186,8 +187,8 @@ export default function RouteFormModal({
         <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
           {error && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{error}</div>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={onClose} style={ghostButtonStyle}>Cancel</button>
-            <button type="submit" disabled={!canSave || pending} style={primaryButtonStyle}>{saveLabel}</button>
+            <Button onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!canSave} pending={pending} variant="primary">{saveLabel}</Button>
           </div>
         </div>
         </form>

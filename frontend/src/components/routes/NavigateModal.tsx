@@ -1,5 +1,6 @@
 import { Navigation } from "lucide-react";
-import { ghostButtonStyle, theme } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
 import { appleMapsUrl, coordsText, googleMapsDirUrl, toGpx, type Waypoint } from "../../lib/routeNav";
 import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
@@ -52,7 +53,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
     onClose();
   }
 
-  const rowStyle = { ...ghostButtonStyle, width: "100%", textAlign: "left" as const, marginBottom: 8 };
+  const rowStyle = { width: "100%", textAlign: "left" as const, marginBottom: 8 };
 
   return (
     <ModalShell
@@ -68,12 +69,12 @@ export default function NavigateModal({ title, waypoints, onClose }: {
           <button type="button" aria-label="Close" onClick={onClose} style={{ width: 28, height: 28, borderRadius: theme.radius.icon, border: "none", background: theme.color.surface1, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
         </div>
         {canShare && (
-          <button type="button" style={rowStyle} onClick={shareOs}>Share…</button>
+          <Button style={rowStyle} onClick={shareOs}>Share…</Button>
         )}
-        <button type="button" style={rowStyle} onClick={() => openUrl(googleMapsDirUrl(waypoints))}>Open in Google Maps</button>
-        <button type="button" style={rowStyle} onClick={() => openUrl(appleMapsUrl(waypoints))}>Open in Apple Maps <span style={{ color: theme.color.textPlaceholder, fontWeight: 400 }}>· single stop</span></button>
-        <button type="button" style={rowStyle} onClick={downloadGpx}>Download GPX</button>
-        <button type="button" style={{ ...rowStyle, marginBottom: 0 }} onClick={copyCoords}>Copy coordinates</button>
+        <Button style={rowStyle} onClick={() => openUrl(googleMapsDirUrl(waypoints))}>Open in Google Maps</Button>
+        <Button style={rowStyle} onClick={() => openUrl(appleMapsUrl(waypoints))}>Open in Apple Maps <span style={{ color: theme.color.textPlaceholder, fontWeight: 400 }}>· single stop</span></Button>
+        <Button style={rowStyle} onClick={downloadGpx}>Download GPX</Button>
+        <Button style={{ ...rowStyle, marginBottom: 0 }} onClick={copyCoords}>Copy coordinates</Button>
     </ModalShell>
   );
 }

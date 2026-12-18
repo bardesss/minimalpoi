@@ -1,7 +1,9 @@
 import { useState, type ChangeEvent } from "react";
 import { ApiError } from "../../api/client";
 import { safeImageCss } from "../../lib/safeUrl";
-import { ghostButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
+import { buttonStyle } from "../ui/styles";
 
 
 // The photo sub-flow of the POI form. Owns its own upload progress/error state
@@ -58,13 +60,13 @@ export function ImagePicker({
         {onUploadImage && (
           <>
             <input id="poi-image" type="file" accept="image/*" onChange={onPickFile} style={hiddenInputStyle} className="photo-file-input" />
-            <label htmlFor="poi-image" className="hover-btn" style={{ ...ghostButtonStyle, padding: "8px 14px" }}>
+            <label htmlFor="poi-image" className="hover-btn" style={{ ...buttonStyle(), padding: "8px 14px" }}>
               {imageUrl ? "Change photo" : "Add photo"}
             </label>
             {mobile && (
               <>
                 <input id="poi-image-camera" type="file" accept="image/*" capture="environment" onChange={onPickFile} style={hiddenInputStyle} className="photo-file-input" />
-                <label htmlFor="poi-image-camera" className="hover-btn" style={{ ...ghostButtonStyle, padding: "8px 14px" }}>
+                <label htmlFor="poi-image-camera" className="hover-btn" style={{ ...buttonStyle(), padding: "8px 14px" }}>
                   Take photo
                 </label>
               </>
@@ -72,7 +74,7 @@ export function ImagePicker({
           </>
         )}
         {imageUrl && (
-          <button type="button" onClick={() => onImageUrl(null)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Remove image</button>
+          <Button onClick={() => onImageUrl(null)} size="sm">Remove image</Button>
         )}
       </div>
       {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Uploading…</span>}

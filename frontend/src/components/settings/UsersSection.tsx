@@ -3,7 +3,8 @@ import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from "../../que
 import { useAuth } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import type { Role, UserRead } from "../../types/api";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 export default function UsersSection() {
@@ -76,13 +77,13 @@ export default function UsersSection() {
               <option value="member">Member</option>
               <option value="admin">Admin</option>
             </select>
-            <button type="button" onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>{u.disabled ? "Enable" : "Disable"}</button>
-            <button type="button" onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Reset password</button>
-            <button type="button" aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} style={{ ...dangerButtonStyle, padding: "6px 12px", opacity: locked ? 0.5 : 1 }}>Delete</button>
+            <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
+            <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} size="sm">Reset password</Button>
+            <Button aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} variant="danger" size="sm">Delete</Button>
             {resetFor === u.id && (
               <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 6 }}>
                 <input aria-label={`New password for ${u.username}`} type="password" style={{ ...inputStyle, flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />
-                <button type="button" onClick={() => saveReset(u)} style={{ ...primaryButtonStyle, padding: "6px 14px" }}>Save</button>
+                <Button onClick={() => saveReset(u)} variant="primary" size="sm">Save</Button>
               </div>
             )}
           </div>
@@ -100,12 +101,12 @@ export default function UsersSection() {
             </select>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={() => setAdding(false)} style={ghostButtonStyle}>Cancel</button>
-            <button type="button" onClick={create} style={primaryButtonStyle}>Create</button>
+            <Button onClick={() => setAdding(false)}>Cancel</Button>
+            <Button onClick={create} variant="primary">Create</Button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} style={{ ...ghostButtonStyle, alignSelf: "flex-start" }}>+ Add user</button>
+        <Button onClick={() => setAdding(true)} style={{ alignSelf: "flex-start" }}>+ Add user</Button>
       )}
     </div>
   );

@@ -2,8 +2,9 @@ import { useState } from "react";
 import type { PlaceSearchResult, PoiCreate, PoiDraft } from "../../../types/api";
 import type { PlaceSelection } from "./placeSelection";
 import { ApiError } from "../../../api/client";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, resultButtonStyle, theme } from "../../../theme";
+import { inputStyle, theme } from "../../../theme";
 import { useCreatePoi, usePlaceDraft, useSearchPlaces } from "../../../queries/hooks";
+import Button from "../../ui/Button";
 
 function toPoiCreate(draft: PoiDraft): PoiCreate {
   return {
@@ -103,8 +104,8 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             Also save to my places
           </label>
           <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" style={primaryButtonStyle} onClick={addSelected} disabled={busy}>Add place</button>
-            <button type="button" style={ghostButtonStyle} onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</button>
+            <Button variant="primary" onClick={addSelected} disabled={busy}>Add place</Button>
+            <Button onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</Button>
           </div>
         </div>
       ) : (
@@ -119,15 +120,15 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
               enterKeyHint="search"
             />
-            <button type="button" style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }} onClick={runSearch} disabled={busy}>{busy ? "Searching…" : "Search"}</button>
+            <Button style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
           </div>
           {results.length > 0 && (
             <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
               {results.map((r) => (
-                <button key={r.place_id} type="button" onClick={() => selectResult(r)} style={resultButtonStyle}>
+                <Button key={r.place_id} variant="row" onClick={() => selectResult(r)}>
                   <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
                   {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</div>}
-                </button>
+                </Button>
               ))}
             </div>
           )}

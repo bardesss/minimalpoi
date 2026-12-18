@@ -5,8 +5,9 @@ import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
-import { DEFAULT_CATEGORY_COLOR, dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { DEFAULT_CATEGORY_COLOR, inputStyle, theme, fieldLabelStyle } from "../../theme";
 import { readableOn } from "../../lib/contrast";
+import Button from "../ui/Button";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
@@ -57,8 +58,8 @@ export default function CategoriesSection() {
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{c.name}</span>
             {canModify(user, c.created_by) && (
               <>
-                <button type="button" onClick={() => startEdit(c)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Edit</button>
-                <button type="button" aria-label={`Delete ${c.name}`} onClick={() => remove(c)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>
+                <Button onClick={() => startEdit(c)} size="sm">Edit</Button>
+                <Button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} variant="danger" size="sm">Delete</Button>
               </>
             )}
           </div>
@@ -86,12 +87,12 @@ export default function CategoriesSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={() => setDraft(null)} style={ghostButtonStyle}>Cancel</button>
-            <button type="button" onClick={save} style={primaryButtonStyle}>Save</button>
+            <Button onClick={() => setDraft(null)}>Cancel</Button>
+            <Button onClick={save} variant="primary">Save</Button>
           </div>
         </div>
       ) : (
-        <button type="button" onClick={startAdd} style={{ ...ghostButtonStyle, alignSelf: "flex-start" }}>+ Add category</button>
+        <Button onClick={startAdd} style={{ alignSelf: "flex-start" }}>+ Add category</Button>
       )}
     </div>
   );

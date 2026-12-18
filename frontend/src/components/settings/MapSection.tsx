@@ -3,7 +3,8 @@ import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
-import { inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { inputStyle, theme, fieldLabelStyle } from "../../theme";
+import Button from "../ui/Button";
 
 
 export default function MapSection() {
@@ -105,7 +106,7 @@ export default function MapSection() {
         </p>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="button" onClick={submit} disabled={update.isPending} style={primaryButtonStyle}>{update.isPending ? "Saving…" : "Save map settings"}</button>
+        <Button onClick={submit} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save map settings</Button>
       </div>
     </div>
   );
