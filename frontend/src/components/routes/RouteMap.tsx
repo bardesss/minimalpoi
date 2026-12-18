@@ -113,7 +113,8 @@ function addRouteLayers(map: MlMap) {
       // Not the green of the travelled line: that is too light for text.
       "text-color": ["case", ["get", "passed"], theme.color.inkSoft, DAY_COLOR_EXPRESSION as never],
       "text-halo-color": theme.color.surface0,
-      "text-halo-width": 1.5,
+      // Wide enough to lift the figures off the line they sit on.
+      "text-halo-width": 2.5,
     },
   });
   map.addLayer(ROUTE_PIN_LAYER);
@@ -255,9 +256,9 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
       fitToNodes(map, target);
       lastFitSigRef.current = routeSignature(target);
       lastFitTickRef.current = focusTickRef.current;
-    });
-    whenPlateFontLoads(() => {
-      if (mapRef.current === map) redrawPinImages(map, drawnRoute().points);
+      whenPlateFontLoads(() => {
+        if (mapRef.current === map) redrawPinImages(map, drawnRoute().points);
+      });
     });
 
     map.on("click", "route-poi-clusters", (e) => {

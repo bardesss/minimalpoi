@@ -23,9 +23,10 @@ const cell = {
   cursor: "pointer",
 } as const;
 
-/** The bar under the selected cell: light on the band, ink on today's yellow. */
+/** The bar under the selected cell: light on the band, ink on today's yellow.
+ * Inset, as an ink bar along the edge of the yellow would merge with the band. */
 function SelectedBar({ color }: { color: string }) {
-  return <span aria-hidden data-testid="day-selected" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 4, background: color }} />;
+  return <span aria-hidden data-testid="day-selected" style={{ position: "absolute", left: 10, right: 10, bottom: 3, height: 3, background: color }} />;
 }
 
 /**
@@ -83,7 +84,8 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
       className="no-scrollbar on-ink ring-inside"
       style={{
         position: "sticky",
-        top: 0,
+        // Sticky counts from inside the panel's padding, so this cancels it.
+        top: -theme.space.xl,
         zIndex: 2,
         display: "flex",
         overflowX: "auto",

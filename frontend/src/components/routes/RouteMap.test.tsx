@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
 import { PLATE_LOOK, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
+import { Map as MlMap } from "maplibre-gl";
 import RouteMap from "./RouteMap";
 
 type Points = GeoJSON.FeatureCollection;
@@ -260,18 +261,29 @@ describe("choosing a day", () => {
   });
 });
 
-it("redraws the plates once the condensed font has loaded", async () => {
+describe("the plates' web font", () => {
   let loaded = () => {};
-  vi.stubGlobal("document", Object.assign(document, { fonts: { load: () => new Promise<void>((resolve) => { loaded = resolve; }) } }));
-  try {
+  beforeEach(() => {
+    Object.defineProperty(document, "fonts", { configurable: true, value: { load: () => new Promise<void>((resolve) => { loaded = resolve; }) } });
+  });
+  afterEach(() => { delete (document as unknown as { fonts?: unknown }).fonts; });
+
+  it("redraws the plates once it has loaded", async () => {
     mount();
     const before = pinOps(3);
     await act(async () => loaded());
     expect(pinOps(3)).not.toBe(before);
     expect(pinOps(3)).toEqual(before);
-  } finally {
-    delete (document as unknown as { fonts?: unknown }).fonts;
-  }
+  });
+
+  // A map without its style yet has no images, and throws when asked for one.
+  it("leaves a map that is still loading alone", async () => {
+    const hasImage = vi.spyOn(MlMap.prototype, "hasImage");
+    render(ui());
+    await act(async () => loaded());
+    expect(hasImage).not.toHaveBeenCalled();
+    hasImage.mockRestore();
+  });
 });
 
 it("leaves keyboard focus where it is when a preview popup opens", () => {
