@@ -17,8 +17,8 @@ export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete
   const scrollRef = useRef<HTMLDivElement | null>(null);
   useResetScrollOn(scrollRef, poi.id);
   return (
-    <div ref={dialogRef} role="region" aria-label={poi.name} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: "#fff" }}>
-      <div style={{ padding: "12px 16px", borderBottom: `1px solid ${theme.color.borderSubtle}`, flex: "none" }}>
+    <div ref={dialogRef} role="region" aria-label={poi.name} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: theme.color.surface0 }}>
+      <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, borderBottom: `1px solid ${theme.color.borderSubtle}`, flex: "none" }}>
         <Button onClick={onClose} size="sm">← Back to list</Button>
       </div>
       <div ref={scrollRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>

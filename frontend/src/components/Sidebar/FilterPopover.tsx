@@ -103,7 +103,7 @@ export default function FilterPopover({
             edge="ink"
             ref={panelRef}
             onKeyDown={onPanelKeyDown}
-            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, padding: 10, display: "flex", flexDirection: "column", gap: 8, minWidth: 200 }}
+            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, padding: 10, display: "flex", flexDirection: "column", gap: theme.space.md, minWidth: 200 }}
           >
             <FilterControls
               visited={visited}

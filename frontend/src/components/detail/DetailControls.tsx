@@ -19,7 +19,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   const returnFocusRef = useRef(false);
   const compact = layout === "header";
   // 44px minimum in both layouts: coarse-pointer tablets use the footer layout.
-  const small = { ...(compact ? { padding: "8px 12px" } : {}), minHeight: 44 };
+  const small = { ...(compact ? { padding: `${theme.space.md}px ${theme.space.lg}px` } : {}), minHeight: 44 };
 
   useEffect(() => {
     if (confirming) {
@@ -59,7 +59,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
 
   if (confirming) {
     return (
-      <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
+      <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: theme.space.md, flex: 1 }}>
         <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.dangerText }}>Delete this place?</span>
         <Button ref={cancelRef} onClick={cancel} style={small}>Cancel</Button>
         <Button onClick={confirmDelete} variant="danger" style={small}>Delete</Button>

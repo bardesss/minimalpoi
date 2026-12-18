@@ -18,7 +18,7 @@ export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, 
   return (
     <BottomSheet label={poi.name} initial="peek" insetKey="detail-sheet" handleLabel="Drag to resize details">
       <div ref={dialogRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `0 ${theme.space.xl}px` }}>
           <CategoryPill category={category} />
           <span style={{ flex: 1 }} />
           <DetailControls key={poi.id} layout="header" onEdit={onEdit} onDelete={onDelete} canModify={canModify} trailing={<DetailCloseButton onClick={onClose} style={{ border: "none", background: theme.color.rail }} />} />

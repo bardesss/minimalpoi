@@ -83,7 +83,7 @@ export default function BottomSheet({
         zIndex: 1000,
         transform: `translateY(${translate}px)`,
         transition: dragging ? "none" : "transform .28s cubic-bezier(.32,.72,0,1)",
-        background: "#fff",
+        background: theme.color.surface0,
         borderTop: theme.rule.edge,
         display: "flex",
         flexDirection: "column",

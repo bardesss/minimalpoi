@@ -9,14 +9,14 @@ export default function Legend({ categories, counts, uncategorizedCount = 0 }: {
     <Panel edge="ink" style={{ position: "absolute", left: 16, bottom: 16, zIndex: 600, maxWidth: 200, padding: "12px 14px" }}>
       <SectionLabel>Categories</SectionLabel>
       {categories.map((c) => (
-        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}>
+        <div key={c.id} style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `${theme.space.xxs}px 0` }}>
           <span style={{ width: 9, height: 9, background: c.color }} />
           <span style={{ fontSize: theme.text.small, fontWeight: 600, color: theme.color.textBody }}>{c.name}</span>
           <span style={{ marginLeft: "auto", ...figureStyle, fontSize: theme.text.small, color: theme.color.textInputIcon }}>{counts[c.id] ?? 0}</span>
         </div>
       ))}
       {uncategorizedCount > 0 && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `${theme.space.xxs}px 0` }}>
           <span style={{ width: 9, height: 9, background: theme.color.fallbackPin }} />
           <span style={{ fontSize: theme.text.small, fontWeight: 600, color: theme.color.textBody }}>Uncategorized</span>
           <span style={{ marginLeft: "auto", ...figureStyle, fontSize: theme.text.small, color: theme.color.textInputIcon }}>{uncategorizedCount}</span>

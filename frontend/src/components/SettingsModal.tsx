@@ -67,8 +67,8 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             className={isMobile ? "no-scrollbar" : undefined}
             style={
               isMobile
-                ? { display: "flex", flexDirection: "row", gap: 6, padding: "10px 14px", overflowX: "auto", borderBottom: `1px solid ${theme.color.borderSubtle}`, flex: "none" }
-                : { width: 190, borderRight: `1px solid ${theme.color.borderSubtle}`, padding: "12px 10px", display: "flex", flexDirection: "column", gap: 2 }
+                ? { display: "flex", flexDirection: "row", gap: theme.space.sm, padding: "10px 14px", overflowX: "auto", borderBottom: `1px solid ${theme.color.borderSubtle}`, flex: "none" }
+                : { width: 190, borderRight: `1px solid ${theme.color.borderSubtle}`, padding: "12px 10px", display: "flex", flexDirection: "column", gap: theme.space.xxs }
             }
           >
             {visible.map((s) => (

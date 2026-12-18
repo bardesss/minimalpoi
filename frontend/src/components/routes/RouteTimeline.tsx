@@ -42,7 +42,7 @@ const SCROLLER = ".poi-scroll";
 const dayCardStyle = {
   border: `1px solid ${theme.color.borderCard}`,
   borderRadius: theme.radius.card,
-  padding: 12,
+  padding: theme.space.lg,
   marginBottom: 10,
 } as const;
 
@@ -61,7 +61,7 @@ function EmptyDayDropZone({ id, expanded, children }: { id: string; expanded: bo
         border: `1.5px dashed ${isOver ? theme.color.primary : "transparent"}`,
         background: isOver ? theme.color.tintBg : "transparent",
         padding: expanded ? "8px 10px" : 2,
-        marginTop: 6,
+        marginTop: theme.space.sm,
         transition: "background .12s, border-color .12s",
       }}
     >
@@ -350,7 +350,7 @@ export default function RouteTimeline({
   // via the route form modal, not inline — here they either render the row or a
   // muted hint. Both collapse to nothing when there's nothing to show (read-only
   // route with no endpoints set).
-  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.deepIndigoText, margin: "0 0 4px" } as const;
+  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.deepIndigoText, margin: `0 0 ${theme.space.xs}px` } as const;
   const hintStyle = { margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder } as const;
 
   const startContent = startNode ? (
@@ -359,7 +359,7 @@ export default function RouteTimeline({
     <p style={hintStyle}>No start set — use Edit.</p>
   ) : null;
   const startSlot = startContent && (
-    <div style={{ paddingBottom: 8, marginBottom: 4, borderBottom: `1px solid ${theme.color.borderSubtle}` }}>
+    <div style={{ paddingBottom: theme.space.md, marginBottom: theme.space.xs, borderBottom: `1px solid ${theme.color.borderSubtle}` }}>
       <p style={pinLabel}>Starting point</p>
       {startContent}
     </div>
@@ -379,7 +379,7 @@ export default function RouteTimeline({
         onHover={onHoverNode}
       />
     ) : (
-      <p style={{ margin: "0 0 6px", fontSize: theme.text.body, color: theme.color.textSecondary }}>
+      <p style={{ margin: `0 0 ${theme.space.sm}px`, fontSize: theme.text.body, color: theme.color.textSecondary }}>
         Return to {startNode?.name ?? "start"}
       </p>
     )
@@ -389,7 +389,7 @@ export default function RouteTimeline({
     <p style={hintStyle}>No end set — use Edit.</p>
   ) : null;
   const endSlot = endContent && (
-    <div style={{ paddingTop: 8, marginTop: 4, borderTop: `1px solid ${theme.color.borderSubtle}` }}>
+    <div style={{ paddingTop: theme.space.md, marginTop: theme.space.xs, borderTop: `1px solid ${theme.color.borderSubtle}` }}>
       <p style={pinLabel}>Ending point</p>
       {endContent}
     </div>
@@ -424,9 +424,9 @@ export default function RouteTimeline({
                   color={isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi)}
                   forecast={forecastByDay[group.dayKey]}
                 />
-                {expanded && gi === 0 && startSlot && <div style={{ marginTop: 8 }}>{startSlot}</div>}
+                {expanded && gi === 0 && startSlot && <div style={{ marginTop: theme.space.md }}>{startSlot}</div>}
                 {expanded && cover && (
-                  <p data-testid="stay-cover" style={{ margin: "8px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+                  <p data-testid="stay-cover" style={{ margin: `${theme.space.md}px 0 0`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
                     Staying at <strong style={{ fontWeight: 700, color: theme.color.textBody }}>{cover.node.name}</strong> (night {cover.night} of {cover.nights})
                   </p>
                 )}
@@ -470,7 +470,7 @@ export default function RouteTimeline({
                 })}
                 {expanded && canEdit && (
                   <div style={{ margin: "4px 0 0 36px" }}>
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <div style={{ display: "flex", gap: theme.space.md }}>
                       <Button
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
                         style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
@@ -490,7 +490,7 @@ export default function RouteTimeline({
                     </div>
                   </div>
                 )}
-                {expanded && gi === dayGroups.length - 1 && endSlot && <div style={{ marginTop: 8 }}>{endSlot}</div>}
+                {expanded && gi === dayGroups.length - 1 && endSlot && <div style={{ marginTop: theme.space.md }}>{endSlot}</div>}
               </div>
             );
           })}
@@ -499,7 +499,7 @@ export default function RouteTimeline({
               {startSlot}
               {canEdit ? (
                 <div style={{ margin: "10px 0" }}>
-                  <div style={{ display: "flex", gap: 8 }}>
+                  <div style={{ display: "flex", gap: theme.space.md }}>
                     <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
                     <Button onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</Button>
                   </div>

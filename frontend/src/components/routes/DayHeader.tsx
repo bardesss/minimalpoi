@@ -38,12 +38,12 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
     // button now keeps its content width (no `minWidth: 0`) and the label never
     // breaks, so when there is no room the cluster drops to a second line
     // instead and the date stays whole.
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, flexWrap: "wrap" }}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        style={{ display: "flex", alignItems: "baseline", gap: 8, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
+        style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
         <span aria-hidden style={{ fontSize: theme.text.micro, color: theme.color.textPlaceholder }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
@@ -57,13 +57,13 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
         <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
         {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textCoord }}>· {stopCount} stops</span>}
       </button>
-      <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none", marginLeft: "auto" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, flex: "none", marginLeft: "auto" }}>
         {look && WeatherIcon && (
           <span
             data-testid="day-weather"
             title={look.label}
             aria-label={temps ? `${look.label}, ${temps}` : look.label}
-            style={{ display: "flex", alignItems: "center", gap: 4, color: muted ? theme.color.textPlaceholder : theme.color.textCoord }}
+            style={{ display: "flex", alignItems: "center", gap: theme.space.xs, color: muted ? theme.color.textPlaceholder : theme.color.textCoord }}
           >
             <WeatherIcon size={14} aria-hidden />
             {temps && (

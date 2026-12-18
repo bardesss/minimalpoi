@@ -7,6 +7,7 @@ import {
 import CountrySelect from "./CountrySelect";
 import { FieldError } from "./ui/Field";
 import { Input } from "./ui/Input";
+import { theme } from "../theme";
 
 const DEFAULT_COUNTRY: CountryCode = "NL";
 
@@ -87,7 +88,7 @@ export default function PhoneInput({
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", gap: theme.space.md }}>
         <CountrySelect
           value={country}
           onChange={(c) => {
@@ -111,7 +112,7 @@ export default function PhoneInput({
         />
       </div>
       {invalid && (
-        <FieldError id={errorId} role="status" style={{ marginTop: 4 }}>
+        <FieldError id={errorId} role="status" style={{ marginTop: theme.space.xs }}>
           Not a valid number yet — it’ll be saved as entered.
         </FieldError>
       )}

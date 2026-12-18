@@ -10,7 +10,7 @@ export default function AboutSection() {
   const releasesHref = safeLinkHref(RELEASES_URL);
   const repoHref = safeLinkHref(REPO_URL);
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
       <div style={{ fontSize: theme.text.body }}>
         <span style={{ fontWeight: 700 }}>MinimalPOI</span>{" "}
         <span style={{ fontFamily: theme.font.mono, color: theme.color.textSecondary }}>v{data?.current ?? "…"}</span>

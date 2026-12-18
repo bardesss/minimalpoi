@@ -46,9 +46,9 @@ export function EnrichSection({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       <FieldLabel htmlFor="poi-enrich-url">Enrich from URL</FieldLabel>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", gap: theme.space.md }}>
         {/* Rendered inside the parent <form>, so Enter must be swallowed here
             or it would submit the form instead of running enrichment. */}
         <Input

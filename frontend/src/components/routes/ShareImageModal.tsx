@@ -90,36 +90,36 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
       onClose={onClose}
       tint="dark"
       edge="none"
-      cardStyle={{ padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
+      cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>
           <strong style={{ fontFamily: theme.font.ui }}>{heading}</strong>
           <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
-        <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: theme.space.sm, marginBottom: theme.space.md, flexWrap: "wrap" }}>
           {SHARE_FORMATS.map((f) => (
             <ChoiceChip key={f.key} selected={format === f.key} onClick={() => setFormat(f.key)}>{f.label}</ChoiceChip>
           ))}
           <ChoiceChip selected={format === "pdf"} onClick={() => setFormat("pdf")}>PDF</ChoiceChip>
         </div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: theme.space.sm, marginBottom: theme.space.lg, flexWrap: "wrap" }}>
           {VARIANTS.map((v) => (
             <ChoiceChip key={v.key} selected={variant === v.key} onClick={() => setVariant(v.key)}>{v.label}</ChoiceChip>
           ))}
         </div>
 
-        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.surface1, borderRadius: theme.radius.input, marginBottom: 12, overflow: "hidden" }}>
+        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.surface1, borderRadius: theme.radius.input, marginBottom: theme.space.lg, overflow: "hidden" }}>
           {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Rendering…</span>
             : error ? <FieldError role="status" style={{ fontSize: theme.text.body }}>{error}</FieldError>
             : url ? <img src={url} alt="Route preview" style={{ maxWidth: "100%", maxHeight: 360 }} />
             : null}
         </div>
         {format === "pdf" && (
-          <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: "0 0 12px" }}>PDF: map above + full day-by-day itinerary.</p>
+          <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: `0 0 ${theme.space.lg}px` }}>PDF: map above + full day-by-day itinerary.</p>
         )}
 
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: theme.space.md }}>
           <Button variant="primary" onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</Button>
           {canShare && <Button onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</Button>}
         </div>

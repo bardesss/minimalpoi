@@ -20,7 +20,7 @@ export default function AccountMenu({ username, role, onLogout, onOpenSettings, 
         <>
           {username.slice(0, 1).toUpperCase()}
           {updateAvailable && (
-            <span aria-hidden style={{ position: "absolute", top: -1, right: -1, width: 10, height: 10, background: theme.color.primary, border: "2px solid #fff" }} />
+            <span aria-hidden style={{ position: "absolute", top: -1, right: -1, width: 10, height: 10, background: theme.color.primary, border: `2px solid ${theme.color.surface0}` }} />
           )}
         </>
       }

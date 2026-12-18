@@ -19,7 +19,7 @@ export function DetailCloseButton({ onClick, style }: { onClick: () => void; sty
 export function CategoryPill({ category }: { category: Category | undefined }) {
   const color = category?.color ?? theme.color.fallbackPin;
   return (
-    <span style={{ padding: "4px 12px", borderRadius: theme.radius.pill, background: color, color: readableOn(color), fontWeight: 700, fontSize: theme.text.small, whiteSpace: "nowrap" }}>
+    <span style={{ padding: `${theme.space.xs}px ${theme.space.lg}px`, borderRadius: theme.radius.pill, background: color, color: readableOn(color), fontWeight: 700, fontSize: theme.text.small, whiteSpace: "nowrap" }}>
       {category?.name ?? "Uncategorized"}
     </span>
   );
@@ -60,7 +60,7 @@ export function DetailSummary({ poi, compact = false }: { poi: Poi; compact?: bo
   return (
     <div style={{ padding: "18px 20px 0" }}>
       <h2 title={compact ? poi.name : undefined} style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", lineHeight: 1.15, ...clamp }}>{poi.name}</h2>
-      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: "8px 0 12px", fontSize: theme.text.body, color: theme.color.textSecondary, ...clamp }}>📍 {poi.address}</p>}
+      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: `${theme.space.md}px 0 ${theme.space.lg}px`, fontSize: theme.text.body, color: theme.color.textSecondary, ...clamp }}>📍 {poi.address}</p>}
       {!poi.address && <div style={{ height: 12 }} />}
       <PlaceActionRow poi={poi} />
     </div>
@@ -74,10 +74,10 @@ export function DetailBody({ poi }: { poi: Poi }) {
   const tel = telHref(poi.phone);
   return (
     <div style={{ padding: "0 20px 20px" }}>
-      <p style={{ margin: "0 0 16px", ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
+      <p style={{ margin: `0 0 ${theme.space.xl}px`, ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
 
       {(poi.phone || poi.website || poi.email) && (
-        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: 16 }}>
+        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: theme.space.xl }}>
           {poi.phone && (tel
             ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
             : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}
@@ -91,9 +91,9 @@ export function DetailBody({ poi }: { poi: Poi }) {
       )}
 
       {poi.tags.length > 0 && (
-        <div style={{ marginBottom: 16 }}>
+        <div style={{ marginBottom: theme.space.xl }}>
           <SectionLabel>Tags</SectionLabel>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.sm }}>
             {poi.tags.map((t) => (
               <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.surface1, color: theme.color.textMuted, fontSize: theme.text.small, fontWeight: 600 }}>{t}</span>
             ))}

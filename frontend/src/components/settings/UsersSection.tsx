@@ -70,13 +70,13 @@ export default function UsersSection() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
       {users.map((u) => {
         const locked = isOnlyAdmin(u);
         return (
           <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}> (you)</span>}</span>
-            <Select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ width: "auto", padding: "6px 8px" }}>
+            <Select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ width: "auto", padding: `${theme.space.sm}px ${theme.space.md}px` }}>
               <option value="member">Member</option>
               <option value="admin">Admin</option>
             </Select>
@@ -84,7 +84,7 @@ export default function UsersSection() {
             <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} size="sm">Reset password</Button>
             <Button aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} variant="danger" size="sm">Delete</Button>
             {resetFor === u.id && (
-              <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 6 }}>
+              <div style={{ display: "flex", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
                 <Input aria-label={`New password for ${u.username}`} type="password" style={{ flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />
                 <Button onClick={() => saveReset(u)} variant="primary" size="sm">Save</Button>
               </div>
@@ -94,7 +94,7 @@ export default function UsersSection() {
       })}
 
       {adding ? (
-        <Panel style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="nu-name" label="Username">
             {(control) => <Input {...control} value={newName} onChange={(e) => setNewName(e.target.value)} />}
           </Field>

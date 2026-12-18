@@ -73,7 +73,7 @@ export function AuthCard({
           <h1 style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700 }}>{heading}</h1>
           {children}
           {error && <FieldError style={{ fontSize: theme.text.body }}>{error}</FieldError>}
-          <Button type="submit" variant="primary" style={{ marginTop: 4 }} disabled={submitDisabled}>{submitLabel}</Button>
+          <Button type="submit" variant="primary" style={{ marginTop: theme.space.xs }} disabled={submitDisabled}>{submitLabel}</Button>
         </div>
       </form>
     </div>

@@ -90,15 +90,15 @@ export default function PoiList({
   }
   if (isError) {
     return (
-      <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
+      <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.lg }}>
         <p style={{ color: theme.color.textSecondary, margin: 0 }}>Couldn't load places.</p>
-        <Button onClick={onRetry} style={{ padding: "8px 16px" }}>Retry</Button>
+        <Button onClick={onRetry} style={{ padding: `${theme.space.md}px ${theme.space.xl}px` }}>Retry</Button>
       </div>
     );
   }
   if (pois.length === 0) {
     return (
-      <div style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center" }}>
+      <div style={{ flex: 1, padding: theme.space.xxl, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.md, textAlign: "center" }}>
         <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
           {filtersActive ? "Nothing matches these filters" : "No places yet"}
         </p>

@@ -24,7 +24,7 @@ export interface AppLayoutProps {
 }
 
 const reopenBtn = {
-  position: "absolute", top: 16, left: 16, zIndex: 1100, background: "#fff",
+  position: "absolute", top: 16, left: 16, zIndex: 1100, background: theme.color.surface0,
   border: theme.rule.edge, padding: "10px 14px",
   fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer",
 } as const;
@@ -74,7 +74,7 @@ export default function AppLayout(props: AppLayoutProps) {
           width: props.collapsed ? 0 : sidebarWidth,
           flex: "none",
           borderRight: props.collapsed ? "none" : theme.rule.edge,
-          background: "#fff",
+          background: theme.color.surface0,
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",

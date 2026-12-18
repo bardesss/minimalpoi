@@ -1,3 +1,5 @@
+import { theme } from "./theme";
+
 // Scans the source for style literals that bypass the token module. Without it
 // the old look creeps back one inline style at a time.
 const sources = import.meta.glob(["./**/*.{ts,tsx}", "!./**/*.test.{ts,tsx}", "!./test/**", "!./theme.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
@@ -28,6 +30,17 @@ describe("inline styles use the tokens", () => {
 
   it("asks for no font weight we do not bundle", () => {
     expect(offenders(/fontWeight:[^,}]*\b[89]00\b|font-weight:\s*[89]00/)).toEqual([]);
+  });
+
+  it("takes white from the token", () => {
+    expect(offenders(/#fff(fff)?\b|["'`]white["'`]/i)).toEqual([]);
+  });
+
+  it("takes spacing that is on the scale from theme.space", () => {
+    // Values between the steps (5, 7, 10, 14...) are left as they are.
+    const step = `(?:${Object.values(theme.space).join("|")})`;
+    const key = "(?:padding|margin)(?:Top|Right|Bottom|Left|Inline|Block)?|gap|rowGap|columnGap";
+    expect(offenders(new RegExp(`\\b(?:${key}): (?:${step}(?=[,\\s}])|["'](?:(?:0|${step}px)(?: |(?=["'])))+["'])`))).toEqual([]);
   });
 
   it("holds no colour from the old palette", () => {

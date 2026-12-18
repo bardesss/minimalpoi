@@ -79,12 +79,12 @@ export default function MapSection() {
       <div>
         <FieldLabel htmlFor="m-attribution">Raster tile attribution</FieldLabel>
         <Input id="m-attribution" maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
-        <p id="m-attribution-help" style={{ margin: "4px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <p id="m-attribution-help" style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
           Plain text, shown on the map, on shared route pages and in shared images. Leave empty to
           credit OpenStreetMap. Only used for raster tile URLs; vector styles bring their own.
         </p>
       </div>
-      <div style={{ display: "flex", gap: 12 }}>
+      <div style={{ display: "flex", gap: theme.space.lg }}>
         <Field id="m-lat" label="Default center lat" style={{ flex: 1 }}>
           {(control) => <Input {...control} value={lat} onChange={(e) => setLat(e.target.value)} />}
         </Field>
@@ -95,19 +95,19 @@ export default function MapSection() {
           {(control) => <Input {...control} value={zoom} onChange={(e) => setZoom(e.target.value)} />}
         </Field>
       </div>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={cookieSecure} onChange={(e) => setCookieSecure(e.target.checked)} /> Secure cookie (enable behind HTTPS)
       </label>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={routesEnabled} onChange={(e) => setRoutesEnabled(e.target.checked)} /> Enable Route planner (adds the Routes view)
       </label>
       <div>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
           <input type="checkbox" checked={weatherEnabled} onChange={(e) => setWeatherEnabled(e.target.checked)} /> Show weather on routes
         </label>
         {/* A self-hosting audience wants to know exactly what leaves the server
             before turning this on, so spell it out rather than link to a doc. */}
-        <p style={{ margin: "4px 0 0 24px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <p style={{ margin: `${theme.space.xs}px 0 0 ${theme.space.xxl}px`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
           Off by default. When on, the server (never your browser) asks{" "}
           <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
           only the coordinates of each day&rsquo;s first stop, rounded to 2 decimal places (about

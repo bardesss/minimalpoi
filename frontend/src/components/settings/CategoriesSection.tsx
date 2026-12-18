@@ -52,7 +52,7 @@ export default function CategoriesSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
         {categories.map((c) => (
           <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -70,7 +70,7 @@ export default function CategoriesSection() {
       </div>
 
       {draft ? (
-        <Panel style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="cat-name" label="Category name">
             {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
           </Field>
@@ -80,9 +80,9 @@ export default function CategoriesSection() {
           </div>
           <div>
             <FieldLabel>Icon</FieldLabel>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: 6 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: theme.space.sm }}>
               {ICONS.map((name) => (
-                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.primary : theme.color.borderStd}`, background: draft.icon === name ? theme.color.tintBg : "#fff", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.primary : theme.color.borderStd}`, background: draft.icon === name ? theme.color.tintBg : theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <CategoryIcon name={name} size={16} color={theme.color.textBody} />
                 </button>
               ))}

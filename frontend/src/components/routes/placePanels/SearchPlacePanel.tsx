@@ -94,25 +94,25 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
   }
 
   return (
-    <div style={{ display: "grid", gap: 8 }}>
+    <div style={{ display: "grid", gap: theme.space.md }}>
       {selected ? (
-        <div style={{ display: "grid", gap: 8 }}>
+        <div style={{ display: "grid", gap: theme.space.md }}>
           <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>
             <strong>{selected.name}</strong>
             {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{selected.address}</div>}
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
             <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
             Also save to my places
           </label>
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: theme.space.md }}>
             <Button variant="primary" onClick={addSelected} disabled={busy}>Add place</Button>
             <Button onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</Button>
           </div>
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ display: "flex", gap: theme.space.md }}>
             <Input
               aria-label="Search places"
               placeholder="Search places…"
@@ -124,7 +124,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             <Button style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
           </div>
           {results.length > 0 && (
-            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
+            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>
               {results.map((r) => (
                 <Button key={r.place_id} variant="row" onClick={() => selectResult(r)}>
                   <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>

@@ -12,8 +12,8 @@ export default function SavedPlacePanel({ onPick }: { onPick: (sel: PlaceSelecti
 
   return (
     <div>
-      <Input aria-label="Search places" placeholder="Search places…" style={{ marginBottom: 8 }} value={search} onChange={(e) => setSearch(e.target.value)} />
-      <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
+      <Input aria-label="Search places" placeholder="Search places…" style={{ marginBottom: theme.space.md }} value={search} onChange={(e) => setSearch(e.target.value)} />
+      <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>
         {pois.map((p) => (
           <Button key={p.id} variant="row" onClick={() => onPick({ poi_id: p.id })}>
             {p.name}

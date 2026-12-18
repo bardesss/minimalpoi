@@ -142,7 +142,7 @@ function RouteNodeRow({
         display: "flex",
         gap: 10,
         alignItems: "flex-start",
-        padding: "8px 0",
+        padding: `${theme.space.md}px 0`,
         ...sortableStyle,
       }}
     >
@@ -198,7 +198,7 @@ function RouteNodeRow({
       )}
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: theme.space.md }}>
           <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{node.name}</span>
           {node.poi_id != null && (
             <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.textMuted }}>
@@ -206,7 +206,7 @@ function RouteNodeRow({
             </span>
           )}
           {canEdit && (
-            <span style={{ marginLeft: "auto", display: "flex", gap: 4, alignItems: "center" }}>
+            <span style={{ marginLeft: "auto", display: "flex", gap: theme.space.xs, alignItems: "center" }}>
               {hasNext && (
                 <button
                   type="button"
@@ -233,7 +233,7 @@ function RouteNodeRow({
         {hasMeta && (
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
             {category && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: theme.space.xs, minWidth: 0 }}>
                 <CategoryIcon name={category.icon} size={12} color={category.color} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{category.name}</span>
               </span>
@@ -257,13 +257,13 @@ function RouteNodeRow({
         )}
 
         {isStay && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, marginTop: theme.space.xs, flexWrap: "wrap" }}>
             {node.arrive_date && node.depart_date && (
               <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.textCoord }}>
                 {formatDateRange(node.arrive_date, node.depart_date)}
               </span>
             )}
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: theme.text.small, color: theme.color.textSecondary }}>
+            <span style={{ display: "flex", alignItems: "center", gap: theme.space.sm, fontSize: theme.text.small, color: theme.color.textSecondary }}>
               {canEdit && (
                 <button type="button" aria-label="One fewer night" style={iconBtn} disabled={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) - 1)}>−</button>
               )}
@@ -276,7 +276,7 @@ function RouteNodeRow({
         )}
 
         {node.notes && (
-          <p style={{ margin: "4px 0 0", fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.textBody }}>{node.notes}</p>
+          <p style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.textBody }}>{node.notes}</p>
         )}
 
         {children}

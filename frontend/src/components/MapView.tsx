@@ -43,7 +43,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": "#ffffff",
+      "circle-color": theme.color.surface0,
       "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26],
@@ -64,14 +64,14 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "pois",
     filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "visited"], true]],
-    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
   });
   map.addLayer({
     id: "unclustered",
     type: "circle",
     source: "pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
+    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 2 },
   });
   map.addLayer({
     id: "poi-hover",
@@ -85,7 +85,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], selectedId ?? -1],
-    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 3 },
   });
 }
 

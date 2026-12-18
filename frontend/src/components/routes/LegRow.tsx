@@ -7,7 +7,7 @@ import { formatTravel } from "../../lib/formatTravel";
 export default function LegRow({ leg }: { leg: RouteLeg }) {
   const estimate = leg.source === "estimate";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0 4px 26px", color: theme.color.textSecondary, fontSize: theme.text.small }}>
+    <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: "4px 0 4px 26px", color: theme.color.textSecondary, fontSize: theme.text.small }}>
       <span aria-hidden style={{ color: theme.color.textPlaceholder }}>↓</span>
       <span style={{ ...figureStyle, fontSize: theme.text.small }}>{formatTravel(leg.distance_m, leg.duration_s)}</span>
       {estimate && (

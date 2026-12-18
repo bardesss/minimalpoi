@@ -34,7 +34,7 @@ export default function DetailPanel({
 
   const close = <DetailCloseButton onClick={onClose} style={{ position: "absolute", top: 14, right: 14 }} />;
   const footer = !canModify ? null : (
-    <div style={{ display: "flex", gap: 9, padding: "14px 18px", paddingBottom: 14, borderTop: `1px solid ${theme.color.borderSubtle}`, background: "#fff", flex: "none" }}>
+    <div style={{ display: "flex", gap: 9, padding: "14px 18px", paddingBottom: 14, borderTop: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0, flex: "none" }}>
       <DetailControls key={poi.id} layout="footer" onEdit={onEdit} onDelete={onDelete} canModify={canModify} />
     </div>
   );
@@ -49,7 +49,7 @@ export default function DetailPanel({
   return (
     <div
       ref={dialogRef}
-      style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: DETAIL_PANEL_WIDTH, zIndex: 800, background: "#fff", borderRight: theme.rule.edge, display: "flex", flexDirection: "column", animation: "slideIn .22s ease" }}
+      style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: DETAIL_PANEL_WIDTH, zIndex: 800, background: theme.color.surface0, borderRight: theme.rule.edge, display: "flex", flexDirection: "column", animation: "slideIn .22s ease" }}
     >
       {content}
       {footer}

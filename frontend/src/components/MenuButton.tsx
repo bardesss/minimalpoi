@@ -155,7 +155,7 @@ export default function MenuButton({
                 tabIndex={i === activeIndex ? 0 : -1}
                 className="hover-row"
                 onClick={() => select(item)}
-                style={{ textAlign: "left", padding: isMobile ? "12px 12px" : "8px 12px", background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.dangerText : theme.color.textBody }}
+                style={{ textAlign: "left", padding: isMobile ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.dangerText : theme.color.textBody }}
               >
                 {item.label}
               </button>

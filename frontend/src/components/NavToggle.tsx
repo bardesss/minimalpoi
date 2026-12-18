@@ -30,7 +30,7 @@ const seg = (active: boolean): CSSProperties => ({
   width: 34,
   height: 30,
   borderRadius: theme.radius.icon,
-  color: active ? "#fff" : theme.color.textSecondary,
+  color: active ? theme.color.surface0 : theme.color.textSecondary,
   background: active ? theme.color.primary : "transparent",
 });
 

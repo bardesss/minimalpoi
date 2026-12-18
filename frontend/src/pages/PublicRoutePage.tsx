@@ -47,7 +47,7 @@ function routeDetailFromPublic(view: PublicRouteView): RouteDetail {
 
 function CenteredMessage({ children }: { children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.pageBg, padding: 24 }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.pageBg, padding: theme.space.xxl }}>
       <p style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textBody, textAlign: "center", maxWidth: 360 }}>{children}</p>
     </div>
   );
@@ -141,8 +141,8 @@ export default function PublicRoutePage() {
         <SectionLabel style={{ margin: 0 }}>
           Read-only shared route
         </SectionLabel>
-        <h1 style={{ margin: "2px 0 0", fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
-        <p style={{ margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <h1 style={{ margin: `${theme.space.xxs}px 0 0`, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
+        <p style={{ margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
           {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
         </p>
       </header>
@@ -180,8 +180,8 @@ export default function PublicRoutePage() {
         <div
           data-testid="public-route-itinerary"
           style={isMobile
-            ? { flex: "none", padding: 16, borderTop: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0 }
-            : { width: 380, flex: "none", overflowY: "auto", padding: 16, borderLeft: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0 }}
+            ? { flex: "none", padding: theme.space.xl, borderTop: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0 }
+            : { width: 380, flex: "none", overflowY: "auto", padding: theme.space.xl, borderLeft: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0 }}
         >
           <RouteTimeline route={detail ?? routeDetailFromPublic(route)} canEdit={false} />
         </div>

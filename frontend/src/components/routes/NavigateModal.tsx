@@ -54,7 +54,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
     onClose();
   }
 
-  const rowStyle = { width: "100%", textAlign: "left" as const, marginBottom: 8 };
+  const rowStyle = { width: "100%", textAlign: "left" as const, marginBottom: theme.space.md };
 
   return (
     <ModalShell
@@ -63,7 +63,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
       cardStyle={{ padding: 20, width: 320, maxWidth: "92vw" }}
     >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <strong style={{ fontSize: theme.text.body, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ fontSize: theme.text.body, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: theme.space.md }}>
             <Navigation size={16} aria-hidden />
             {title}
           </strong>

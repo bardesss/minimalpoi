@@ -37,7 +37,7 @@ export default function TagsSection() {
   if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>No tags yet. Tags you add to places show up here.</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
           {editing === t.tag ? (
@@ -56,7 +56,7 @@ export default function TagsSection() {
           )}
         </Panel>
       ))}
-      <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: "4px 0 0" }}>Renaming a tag into an existing one merges them.</p>
+      <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
     </div>
   );
 }

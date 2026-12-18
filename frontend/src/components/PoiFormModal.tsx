@@ -374,7 +374,7 @@ export default function PoiFormModal({
         }
       >
         {picking ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 24px" }}>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
             <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
             <div style={{ display: "flex", gap: 10 }}>
               <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
@@ -383,13 +383,13 @@ export default function PoiFormModal({
           </div>
         ) : (
         <>
-        <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
+        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
           <CloseButton onClick={requestClose} size={isMobile ? 44 : 30} />
         </div>
 
         <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div style={{ padding: "0 24px 8px", display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
           {isAdd && onSearchPlaces && (
             <PlaceSearchSection onSearchPlaces={onSearchPlaces} onPickPlace={onPickPlace} onApplyDraft={applyDraft} />
           )}
@@ -412,7 +412,7 @@ export default function PoiFormModal({
             {caption("name")}
           </div>
 
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 12 }}>
+          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: theme.space.lg }}>
             <Field id="poi-category" label="Category" style={{ flex: 1 }}>
               {(control) => (
                 <Select {...control} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
@@ -435,7 +435,7 @@ export default function PoiFormModal({
 
           {(() => {
             const coordFields = (
-              <div style={{ display: "flex", gap: 12 }}>
+              <div style={{ display: "flex", gap: theme.space.lg }}>
                 <div style={{ flex: 1 }}>
                   <FieldLabel htmlFor="poi-lat">Latitude</FieldLabel>
                   <Input
@@ -477,7 +477,7 @@ export default function PoiFormModal({
               const latNum = Number(lat);
               const lngNum = Number(lng);
               return (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
                   <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.textCoord }}>
                     {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
                       ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
@@ -503,7 +503,7 @@ export default function PoiFormModal({
                 <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
                   Click the map or drag the pin to set the location.
                 </p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
                   {locateButton}
                   {locateStatus}
                 </div>
@@ -532,7 +532,7 @@ export default function PoiFormModal({
           </Field>
         </div>
 
-        <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
+        <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
           {saveError && (
             <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
           )}

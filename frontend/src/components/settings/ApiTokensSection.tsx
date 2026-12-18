@@ -59,14 +59,14 @@ export default function ApiTokensSection() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.xl }}>
       <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, margin: 0 }}>
         API tokens let external tools (like an MCP client) act on your behalf. Keep them secret.
       </p>
 
-      <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: theme.space.sm }}>
         <FieldLabel>MCP server URL</FieldLabel>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+        <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
           <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{mcpUrl}</code>
           <Button aria-label="Copy MCP server URL" onClick={() => copy(mcpUrl, "url")} style={{ padding: "6px 14px", flexShrink: 0 }}>{copied === "url" ? "Copied" : "Copy"}</Button>
         </div>
@@ -76,11 +76,11 @@ export default function ApiTokensSection() {
       </div>
 
       {revealed && (
-        <div style={{ border: `1px solid ${theme.color.tintBorder}`, background: theme.color.tintBg, borderRadius: theme.radius.card, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ border: `1px solid ${theme.color.tintBorder}`, background: theme.color.tintBg, borderRadius: theme.radius.card, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.md }}>
           <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.deepIndigoText }}>
             Copy this token now — it won&apos;t be shown again.
           </p>
-          <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <Button aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
@@ -93,7 +93,7 @@ export default function ApiTokensSection() {
       {tokens.length === 0 ? (
         <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, margin: 0 }}>No API tokens yet.</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
           {tokens.map((t) => (
             <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
               <span style={{ flex: 1, minWidth: 100, fontSize: theme.text.body, fontWeight: 700 }}>{t.name}</span>
@@ -106,7 +106,7 @@ export default function ApiTokensSection() {
         </div>
       )}
 
-      <div style={{ display: "flex", gap: 8, alignItems: "flex-end", flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: theme.space.md, alignItems: "flex-end", flexWrap: "wrap" }}>
         <Field id="new-token-name" label="Token name" style={{ flex: 1, minWidth: 160 }}>
           {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude Desktop" />}
         </Field>

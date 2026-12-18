@@ -2,7 +2,7 @@ import { theme } from "../theme";
 
 const SIZES = {
   sm: { square: 15, fontSize: theme.text.lead, gap: 9 },
-  lg: { square: 20, fontSize: theme.text.title, gap: 12 },
+  lg: { square: 20, fontSize: theme.text.title, gap: theme.space.lg },
 } as const;
 
 /** The name as it would appear on a station sign: a platform-yellow square and

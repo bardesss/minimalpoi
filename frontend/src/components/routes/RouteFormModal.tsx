@@ -122,18 +122,18 @@ export default function RouteFormModal({
         />
       ) : null}
     >
-        <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
+        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
           <CloseButton onClick={onClose} size={isMobile ? 44 : 30} />
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <div style={{ padding: "0 24px 8px", display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
           <Field id="route-name" label="Name">
             {(control) => <Input {...control} aria-label="Route name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />}
           </Field>
 
-          <div style={{ display: "flex", gap: 12 }}>
+          <div style={{ display: "flex", gap: theme.space.lg }}>
             <Field id="route-start" label="Start date" style={{ flex: 1 }}>
               {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
             </Field>
@@ -156,7 +156,7 @@ export default function RouteFormModal({
           <div>
             <SectionLabel>Start place</SectionLabel>
             {startLabel ? (
-              <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
+              <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
                 <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
                 <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
               </Panel>
@@ -165,7 +165,7 @@ export default function RouteFormModal({
             )}
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
             <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
             Round trip (end where you start)
           </label>
@@ -174,7 +174,7 @@ export default function RouteFormModal({
             <div>
               <SectionLabel>End place</SectionLabel>
               {endLabel ? (
-                <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
+                <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
                   <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
                   <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </Panel>
@@ -185,7 +185,7 @@ export default function RouteFormModal({
           )}
         </div>
 
-        <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
+        <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
           {error && <FieldError style={{ textAlign: "right" }}>{error}</FieldError>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <Button onClick={onClose}>Cancel</Button>

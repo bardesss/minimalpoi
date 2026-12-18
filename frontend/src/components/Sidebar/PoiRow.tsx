@@ -51,7 +51,7 @@ function PoiRow({
         borderRadius: theme.radius.card,
       }}
     >
-      <span aria-hidden style={{ flex: "none", width: 12, height: 12, background: color, border: "2px solid #fff" }} />
+      <span aria-hidden style={{ flex: "none", width: 12, height: 12, background: color, border: `2px solid ${theme.color.surface0}` }} />
       <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
         <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{poi.name}</span>
         {(city || countryCode) && (
@@ -70,7 +70,7 @@ function PoiRow({
         </span>
       )}
       {visited && (
-        <span aria-label="Visited by you" title="Visited" style={{ flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, background: theme.color.primary, color: "#fff", fontSize: theme.text.small, fontWeight: 700 }}>
+        <span aria-label="Visited by you" title="Visited" style={{ flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, background: theme.color.primary, color: theme.color.surface0, fontSize: theme.text.small, fontWeight: 700 }}>
           <span aria-hidden>✓</span>
         </span>
       )}

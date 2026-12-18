@@ -3,6 +3,7 @@ import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
 import { ROUTE_PASSED_COLOR, routeDayColors } from "../../theme";
+import { theme } from "../../theme";
 import RouteMap from "./RouteMap";
 
 type Points = GeoJSON.FeatureCollection;
@@ -151,10 +152,10 @@ describe("RouteMap pins", () => {
     expect(pinOps(3).slice(-3)).toEqual([
       { op: "fill", color: routeDayColors[1], alpha: 1 },
       { op: "stroke", color: routeDayColors[1], alpha: 1 },
-      { op: "text", color: "#ffffff", alpha: 1, text: "2" },
+      { op: "text", color: theme.color.surface0, alpha: 1, text: "2" },
     ]);
     expect(pinOps(4).slice(-3)).toEqual([
-      { op: "fill", color: "#ffffff", alpha: 1 },
+      { op: "fill", color: theme.color.surface0, alpha: 1 },
       { op: "stroke", color: routeDayColors[1], alpha: 1 },
       { op: "text", color: routeDayColors[1], alpha: 1, text: "3" },
     ]);
@@ -168,7 +169,7 @@ describe("RouteMap pins", () => {
   it("dims a passed pin without letting the pin below show through", () => {
     mount([2]);
     const ops = pinOps(2);
-    expect(ops[0]).toEqual({ op: "fill", color: "#ffffff", alpha: 1 });
+    expect(ops[0]).toEqual({ op: "fill", color: theme.color.surface0, alpha: 1 });
     expect(ops[1]).toMatchObject({ op: "fill", color: ROUTE_PASSED_COLOR });
     expect(ops[1].alpha).toBeLessThan(1);
     expect(labelOf(2)).toEqual(["1"]);

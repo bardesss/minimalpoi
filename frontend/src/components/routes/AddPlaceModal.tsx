@@ -47,7 +47,7 @@ export default function AddPlaceModal({
 
   return (
     <ModalShell label={title} onClose={onClose} mobileSheet desktopWidth={480} zIndex={2100} cardClassName="poi-scroll">
-        <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", gap: 8, padding: "18px 20px 14px", zIndex: 2 }}>
+        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", gap: theme.space.md, padding: "18px 20px 14px", zIndex: 2 }}>
           {method !== null && (
             <Button aria-label="Back" onClick={() => setMethod(null)} size="xs">←</Button>
           )}
@@ -57,7 +57,7 @@ export default function AddPlaceModal({
 
         <div style={{ padding: "0 20px 20px", display: "grid", gap: 10 }}>
           {kind === "stay" && method !== null && (
-            <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
+            <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
               Nights
               <Input
                 aria-label="Nights"
@@ -71,7 +71,7 @@ export default function AddPlaceModal({
           )}
 
           {method === null ? (
-            <div style={{ display: "grid", gap: 8 }}>
+            <div style={{ display: "grid", gap: theme.space.md }}>
               {(Object.keys(methodLabel) as Method[]).map((m) => (
                 <Button key={m} variant="row" style={chooserBtn} onClick={() => setMethod(m)}>{methodLabel[m]}</Button>
               ))}

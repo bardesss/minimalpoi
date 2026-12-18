@@ -41,7 +41,7 @@ const selectStyle = {
 const wrapStyle = {
   display: "inline-flex",
   alignItems: "center",
-  gap: 4,
+  gap: theme.space.xs,
   border: `1px solid ${theme.color.borderStd}`,
   borderRadius: theme.radius.pill,
   background: theme.color.surface0,
@@ -116,7 +116,7 @@ export default function FilterControls({
               aria-pressed={viewActive}
               onClick={() => onViewModeChange(mode)}
               title={title}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.primary : "transparent", color: viewActive ? "#fff" : theme.color.textMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.primary : "transparent", color: viewActive ? theme.color.surface0 : theme.color.textMuted }}
             >
               {label}
             </button>
@@ -132,7 +132,7 @@ export default function FilterControls({
               type="button"
               aria-pressed={active}
               onClick={() => onDensityChange(value)}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: active ? theme.color.primary : "transparent", color: active ? "#fff" : theme.color.textMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: active ? theme.color.primary : "transparent", color: active ? theme.color.surface0 : theme.color.textMuted }}
             >
               {label}
             </button>

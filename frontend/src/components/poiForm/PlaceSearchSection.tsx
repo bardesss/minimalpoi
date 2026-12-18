@@ -57,9 +57,9 @@ export function PlaceSearchSection({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       <FieldLabel htmlFor="poi-place-search">Search places</FieldLabel>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", gap: theme.space.md }}>
         {/* Rendered inside the parent <form>, so Enter must be swallowed here
             or it would submit the form instead of running the search. */}
         <Input
@@ -74,13 +74,13 @@ export function PlaceSearchSection({
       </div>
       {searchError && <FieldError role="status">{searchError}</FieldError>}
       {results.length > 0 && (
-        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: theme.space.xs, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
           {results.map((r) => (
             <li key={r.place_id}>
               <button
                 type="button"
                 onClick={() => pickPlace(r)}
-                style={{ width: "100%", textAlign: "left", padding: "8px 10px", background: "transparent", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", gap: 2 }}
+                style={{ width: "100%", textAlign: "left", padding: "8px 10px", background: "transparent", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", gap: theme.space.xxs }}
               >
                 <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>{r.name}</span>
                 {r.address && <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</span>}

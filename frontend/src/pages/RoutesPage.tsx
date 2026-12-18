@@ -194,16 +194,16 @@ export default function RoutesPage() {
 
 
   const panel = (
-    <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16 }}>
+    <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: theme.space.xl }}>
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
           {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
-          <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
+          <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
             {(routesQuery.data ?? []).map((r) => (
               <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
-                <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: 2 }}>
+                <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
               </Button>
@@ -217,12 +217,12 @@ export default function RoutesPage() {
         </>
       ) : (
         <>
-          <Button size="sm" style={{ marginBottom: 12 }} onClick={() => navigate("/routes")}>← All routes</Button>
+          <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
           {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
-                <h2 style={{ margin: "0 0 4px", fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
+                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
                 <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
                   {formatDateRange(detail.start_date, detail.end_date ?? detail.scheduled_end_date)}
                   {detail.end_date && detail.end_date !== detail.scheduled_end_date && (
@@ -241,7 +241,7 @@ export default function RoutesPage() {
                   today={today}
                 />
               )}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
+              <div style={{ display: "flex", gap: theme.space.md, flexWrap: "wrap", marginBottom: theme.space.lg }}>
                 {canEdit && <Button style={{ padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</Button>}
                 <MenuButton
                   label="Share ▾"
@@ -266,7 +266,7 @@ export default function RoutesPage() {
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
                   {confirmDel ? (
-                    <div style={{ display: "flex", gap: 8 }}>
+                    <div style={{ display: "flex", gap: theme.space.md }}>
                       <Button variant="danger" onClick={onDeleteRoute} pending={deleteRoute.isPending}>Confirm delete</Button>
                       <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
                     </div>

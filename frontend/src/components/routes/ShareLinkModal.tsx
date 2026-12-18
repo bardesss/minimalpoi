@@ -114,9 +114,9 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
       onClose={onClose}
       tint="dark"
       edge="none"
-      cardStyle={{ padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
+      cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>
           <strong style={{ fontFamily: theme.font.ui }}>Public link</strong>
           <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
@@ -132,14 +132,14 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
           </>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+            <div style={{ display: "flex", gap: theme.space.md, marginBottom: 14 }}>
               <Input readOnly aria-label="Public link URL" value={url ?? ""} style={{ flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
               <Button onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
             </div>
 
             <div style={{ marginBottom: 14 }}>
               <SectionLabel>Expires</SectionLabel>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
+              <div style={{ display: "flex", gap: theme.space.sm, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
                 <ChoiceChip selected={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</ChoiceChip>
                 <ChoiceChip selected={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</ChoiceChip>
                 <ChoiceChip selected={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</ChoiceChip>
@@ -160,7 +160,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
               <SectionLabel htmlFor="share-link-password">
                 Password
               </SectionLabel>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: theme.space.md }}>
                 <Input
                   id="share-link-password"
                   type="password"
@@ -178,7 +178,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
+            <div style={{ display: "flex", gap: theme.space.md, justifyContent: "space-between" }}>
               <Button onClick={onRegenerate} disabled={busy}>Regenerate</Button>
               <Button variant="danger" onClick={onRevoke} disabled={busy}>Revoke</Button>
             </div>

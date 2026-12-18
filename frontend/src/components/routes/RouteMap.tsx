@@ -45,7 +45,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "route-pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": "#ffffff",
+      "circle-color": theme.color.surface0,
       "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24],
@@ -64,7 +64,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "route-pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
   });
 }
 
@@ -104,7 +104,7 @@ function addRouteLayers(map: MlMap) {
     },
     paint: {
       "text-color": ["case", ["get", "passed"], PASSED_COLOR, DAY_COLOR_EXPRESSION as never],
-      "text-halo-color": "#ffffff",
+      "text-halo-color": theme.color.surface0,
       "text-halo-width": 1.5,
       "text-opacity": ["case", ["get", "passed"], 0.5, 1],
     },
