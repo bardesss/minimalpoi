@@ -1,13 +1,14 @@
 import { useEffect, useRef } from "react";
 // maplibre-gl 6 dropped the default export; the namespace import replaces it.
 import * as maplibregl from "maplibre-gl";
-import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
+import type { GeoJSONSource, Map as MlMap, MapGeoJSONFeature } from "maplibre-gl";
 import type { Category, MapSettings, Poi, RouteLeg, RouteNode, RouteNodeKind } from "../../types/api";
 import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../../map/style";
 import { routeLine } from "../../map/routeLine";
 import { toFeatureCollection } from "../../map/featureCollection";
 import { categoryColorExpression } from "../../map/colorExpression";
 import { DAY_COLOR_EXPRESSION } from "../../map/dayColor";
+import { ROUTE_PIN_LAYER, withPinImages } from "../../map/routePins";
 import { routeSignature } from "../../lib/routeSignature";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { buildPoiMiniCard } from "../PoiMiniCard";
@@ -108,48 +109,13 @@ function addRouteLayers(map: MlMap) {
       "text-opacity": ["case", ["get", "passed"], 0.5, 1],
     },
   });
-  // Stays get a filled dot; stops a hollow one, both numbered by order, both
-  // coloured by the day they belong to.
-  map.addLayer({
-    id: "route-points",
-    type: "circle",
-    source: "route-points",
-    paint: {
-      "circle-radius": 12,
-      "circle-color": ["case", ["get", "passed"], PASSED_COLOR, ["==", ["get", "kind"], "stay"], DAY_COLOR_EXPRESSION as never, "#ffffff"],
-      "circle-stroke-color": ["case", ["get", "passed"], PASSED_COLOR, DAY_COLOR_EXPRESSION as never],
-      "circle-stroke-width": 2,
-      "circle-opacity": ["case", ["get", "passed"], 0.55, 1],
-      "circle-stroke-opacity": ["case", ["get", "passed"], 0.55, 1],
-    },
-  });
-  map.addLayer({
-    id: "route-point-labels",
-    type: "symbol",
-    source: "route-points",
-    filter: ["has", "seq"],  // middle nodes only; start/end get a glyph
-    layout: {
-      "text-field": ["to-string", ["get", "seq"]],
-      "text-font": MAP_FONT,
-      "text-size": 12,
-    },
-    paint: {
-      "text-color": ["case", ["get", "passed"], "#ffffff", ["==", ["get", "kind"], "stay"], "#ffffff", DAY_COLOR_EXPRESSION as never],
-      "text-opacity": ["case", ["get", "passed"], 0.75, 1],
-    },
-  });
-  map.addLayer({
-    id: "route-point-role",
-    type: "symbol",
-    source: "route-points",
-    filter: ["has", "role"],
-    layout: {
-      "text-field": ["match", ["get", "role"], "start", "▶", "end", "■", ""],
-      "text-font": MAP_FONT,
-      "text-size": 13,
-    },
-    paint: { "text-color": "#ffffff" },
-  });
+  map.addLayer(ROUTE_PIN_LAYER);
+}
+
+// The pin drawn on top at a point. MapLibre draws pins in route order across
+// tiles, but lists the hits tile by tile, so the first one can be a lower pin.
+function topPin(hits: MapGeoJSONFeature[] = []) {
+  return [...hits].sort((a, b) => b.properties.order - a.properties.order)[0];
 }
 
 export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null }: {
@@ -234,7 +200,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     const { line, points } = routeLine(nodesRef.current, legsRef.current, passedRef.current, dayIndexByNodeRef.current);
     map.addSource("route-line", { type: "geojson", data: line });
-    map.addSource("route-points", { type: "geojson", data: points });
+    map.addSource("route-points", { type: "geojson", data: withPinImages(map, points) });
     addRouteLayers(map);
     map.addLayer({
       id: "route-point-highlight",
@@ -324,7 +290,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const routePointHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
 
     map.on("click", "route-points", (e) => {
-      const f = e.features?.[0];
+      const f = topPin(e.features);
       if (!f) return;
       const id = Number((f.properties as { id: number }).id);
       const node = nodesRef.current.find((n) => n.id === id);
@@ -357,7 +323,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     // two never show at once.
     map.on("mousemove", "route-points", (e) => {
       if (openPopupRef.current) return;
-      const f = e.features?.[0];
+      const f = topPin(e.features);
       if (!f) return;
       const id = Number((f.properties as { id: number }).id);
       const node = nodesRef.current.find((n) => n.id === id);
@@ -405,7 +371,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     if (!lineSrc || !pointSrc) return;
     const { line, points } = routeLine(nodes, legs, passedNodeIds, dayIndexByNode);
     lineSrc.setData(line);
-    pointSrc.setData(points);
+    pointSrc.setData(withPinImages(map, points));
     const target = focusNodes ?? nodes;
     const sig = routeSignature(target);
     if (sig !== lastFitSigRef.current) {
