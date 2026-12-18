@@ -1,5 +1,21 @@
 # Changelog
 
+## [4.11.0](https://github.com/bardesss/minimalpoi/compare/v4.10.2...v4.11.0) (2026-12-18)
+
+
+### Features
+
+* **map:** let admins set the attribution for raster basemaps ([b84a74c](https://github.com/bardesss/minimalpoi/commit/b84a74c672ead7a01343719131bd8da52a9de016))
+* **map:** let admins set the attribution for raster basemaps ([65d7ae6](https://github.com/bardesss/minimalpoi/commit/65d7ae6626d113c28f586004028d9da09b4b180f)), closes [#378](https://github.com/bardesss/minimalpoi/issues/378)
+* **map:** use OpenFreeMap Positron as the default basemap ([02879ed](https://github.com/bardesss/minimalpoi/commit/02879edfec8dd45558f90ebc0c75c4c125357cf7))
+* **map:** use OpenFreeMap Positron as the default basemap ([02b3adc](https://github.com/bardesss/minimalpoi/commit/02b3adc28db78bce8491ae9d8a9e2413c3f6f84b))
+
+
+### Bug Fixes
+
+* **map:** move installs on the old Carto default to OpenFreeMap ([2b79947](https://github.com/bardesss/minimalpoi/commit/2b799478eb03f72c408c93a56662be146526b052))
+* **map:** move installs on the old Carto default to OpenFreeMap ([09fa9f0](https://github.com/bardesss/minimalpoi/commit/09fa9f0c0ded372edf07d3bfccfba0897a94bfb5)), closes [#377](https://github.com/bardesss/minimalpoi/issues/377)
+
 ## [4.10.2](https://github.com/bardesss/minimalpoi/compare/v4.10.1...v4.10.2) (2026-12-08)
 
 
