@@ -19,7 +19,7 @@ const chipBase = {
   padding: "5px 11px",
   borderRadius: theme.radius.pill,
   fontFamily: theme.font.ui,
-  fontSize: 12,
+  fontSize: theme.text.small,
   fontWeight: 700,
   cursor: "pointer",
   whiteSpace: "nowrap",
@@ -89,7 +89,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
           ...chipBase,
           color: activeKey == null ? theme.color.deepIndigoText : theme.color.textSecondary,
           background: activeKey == null ? theme.color.tintBg : theme.color.surface0,
-          border: `1px solid ${activeKey == null ? theme.color.tintBorder : theme.color.borderStd}`,
+          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.borderStd}`,
         }}
       >
         Overview
@@ -110,13 +110,13 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
               ...chipBase,
               color: isPast ? theme.color.textPlaceholder : active ? theme.color.deepIndigoText : theme.color.textBody,
               background: active ? theme.color.tintBg : theme.color.surface0,
-              border: `1px solid ${active ? theme.color.tintBorder : theme.color.borderStd}`,
+              border: `1px solid ${active ? theme.color.ink : theme.color.borderStd}`,
             }}
           >
             <span
               aria-hidden
               data-testid="day-tab-dot"
-              style={{ width: 8, height: 8, borderRadius: "50%", background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
+              style={{ width: 8, height: 8, background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
             />
             Day {gi + 1}
             {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.textPlaceholder : theme.color.textSecondary }}>{truncate(name)}</span>}

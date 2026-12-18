@@ -42,7 +42,7 @@ function getSnapshot() {
   return flagsCache;
 }
 
-const boxStyle: CSSProperties = { display: "inline-block", width: 15, height: 11, borderRadius: 1.5, flexShrink: 0 };
+const boxStyle: CSSProperties = { display: "inline-block", width: 15, height: 11, flexShrink: 0 };
 
 export default function Flag({ code, title }: { code: string | null | undefined; title?: string }) {
   const flags = useSyncExternalStore(subscribe, getSnapshot);
@@ -59,5 +59,5 @@ export default function Flag({ code, title }: { code: string | null | undefined;
 
   const Svg = flags?.[cc];
   if (!Svg) return <span style={boxStyle} />;
-  return <Svg title={title ?? cc} style={{ width: 15, height: 11, borderRadius: 1.5, flexShrink: 0 }} />;
+  return <Svg title={title ?? cc} style={{ width: 15, height: 11, flexShrink: 0 }} />;
 }

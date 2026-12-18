@@ -24,7 +24,7 @@ const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
 const NO_FORECASTS: Record<string, DayForecast> = {};
 
-const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
 // How long a click-driven smooth scroll is given to arrive before the scrollspy
 // starts reporting again. Only a backstop: a report for the clicked day clears
@@ -350,8 +350,8 @@ export default function RouteTimeline({
   // via the route form modal, not inline — here they either render the row or a
   // muted hint. Both collapse to nothing when there's nothing to show (read-only
   // route with no endpoints set).
-  const pinLabel = { fontSize: 10, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.deepIndigoText, margin: "0 0 4px" } as const;
-  const hintStyle = { margin: 0, fontSize: 12.5, color: theme.color.textPlaceholder } as const;
+  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.deepIndigoText, margin: "0 0 4px" } as const;
+  const hintStyle = { margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder } as const;
 
   const startContent = startNode ? (
     <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} />
@@ -379,7 +379,7 @@ export default function RouteTimeline({
         onHover={onHoverNode}
       />
     ) : (
-      <p style={{ margin: "0 0 6px", fontSize: 13, color: theme.color.textSecondary }}>
+      <p style={{ margin: "0 0 6px", fontSize: theme.text.body, color: theme.color.textSecondary }}>
         Return to {startNode?.name ?? "start"}
       </p>
     )
@@ -426,13 +426,13 @@ export default function RouteTimeline({
                 />
                 {expanded && gi === 0 && startSlot && <div style={{ marginTop: 8 }}>{startSlot}</div>}
                 {expanded && cover && (
-                  <p data-testid="stay-cover" style={{ margin: "8px 0 0", fontSize: 12.5, color: theme.color.textSecondary }}>
+                  <p data-testid="stay-cover" style={{ margin: "8px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
                     Staying at <strong style={{ fontWeight: 700, color: theme.color.textBody }}>{cover.node.name}</strong> (night {cover.night} of {cover.nights})
                   </p>
                 )}
                 {group.nodes.length === 0 && expanded && (
                   <EmptyDayDropZone id={`day:${gi}`} expanded={expanded}>
-                    {!cover && <p style={{ margin: 0, fontSize: 12.5, color: theme.color.textPlaceholder }}>No stops yet.</p>}
+                    {!cover && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>No stops yet.</p>}
                   </EmptyDayDropZone>
                 )}
                 {expanded && group.nodes.map((n) => {
@@ -474,7 +474,7 @@ export default function RouteTimeline({
                       <button
                         type="button"
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
-                        style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: 12 }}
+                        style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                         onClick={() => setAddTarget({ scope: "day", gi, kind: "stop" })}
                       >
                         + Add stop
@@ -483,7 +483,7 @@ export default function RouteTimeline({
                         <button
                           type="button"
                           aria-label={`Add stay to ${formatDayLabel(group.dayKey)}`}
-                          style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: 12 }}
+                          style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                           onClick={() => setAddTarget({ scope: "day", gi, kind: "stay" })}
                         >
                           + Add stay
@@ -507,7 +507,7 @@ export default function RouteTimeline({
                   </div>
                 </div>
               ) : (
-                <p style={{ margin: "10px 0", fontSize: 13, color: theme.color.textPlaceholder }}>No stops yet.</p>
+                <p style={{ margin: "10px 0", fontSize: theme.text.body, color: theme.color.textPlaceholder }}>No stops yet.</p>
               )}
               {endSlot}
             </div>

@@ -84,9 +84,7 @@ export default function BottomSheet({
         transform: `translateY(${translate}px)`,
         transition: dragging ? "none" : "transform .28s cubic-bezier(.32,.72,0,1)",
         background: "#fff",
-        borderTopLeftRadius: 18,
-        borderTopRightRadius: 18,
-        boxShadow: "0 -8px 30px rgba(0,0,0,.18)",
+        borderTop: theme.rule.edge,
         display: "flex",
         flexDirection: "column",
         visibility: hidden ? "hidden" : undefined,
@@ -102,8 +100,9 @@ export default function BottomSheet({
         style={{
           position: "relative",
           // Own stacking layer above the content, so a menu opened from a slot
-          // paints over the search box / list rows below.
-          zIndex: 1,
+          // paints over the search box, the list rows and the sticky day strip
+          // (z-index 2) below.
+          zIndex: 3,
           flex: "none",
           minHeight: 44,
           display: "flex",
@@ -128,7 +127,7 @@ export default function BottomSheet({
           aria-valuetext={snap}
           tabIndex={0}
           onKeyDown={onGripKeyDown}
-          style={{ width: 40, height: 5, borderRadius: 999, background: theme.color.borderStd }}
+          style={{ width: 40, height: 5, background: theme.color.borderStd }}
         />
         {headerRight && (
           <span onPointerDown={stopDrag} style={{ ...slot, right: 16 }}>{headerRight}</span>

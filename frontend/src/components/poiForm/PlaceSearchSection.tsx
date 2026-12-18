@@ -70,9 +70,9 @@ export function PlaceSearchSection({
         />
         <button type="button" onClick={runSearch} disabled={searching} style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }}>{searching ? "Searching…" : "Search"}</button>
       </div>
-      {searchError && <div role="status" style={{ fontSize: 12, color: theme.color.dangerText }}>{searchError}</div>}
+      {searchError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{searchError}</div>}
       {results.length > 0 && (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
           {results.map((r) => (
             <li key={r.place_id}>
               <button
@@ -80,15 +80,15 @@ export function PlaceSearchSection({
                 onClick={() => pickPlace(r)}
                 style={{ width: "100%", textAlign: "left", padding: "8px 10px", background: "transparent", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", gap: 2 }}
               >
-                <span style={{ fontSize: 13, fontWeight: 700, color: theme.color.textPrimary }}>{r.name}</span>
-                {r.address && <span style={{ fontSize: 11.5, color: theme.color.textPlaceholder }}>{r.address}</span>}
+                <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>{r.name}</span>
+                {r.address && <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</span>}
               </button>
             </li>
           ))}
         </ul>
       )}
       {results.some((r) => r.source === "osm") && (
-        <div style={{ fontSize: 11, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
+        <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
       )}
     </div>
   );

@@ -1,5 +1,5 @@
 import { theme } from "../theme";
-import BrandLogo from "./BrandLogo";
+import Wordmark from "./Wordmark";
 
 // Full-screen branded splash shown while the first-run/setup check and the
 // auth check are in flight, replacing the bare "Loading…" text that used to
@@ -21,11 +21,8 @@ export default function AppLoading() {
         background: theme.color.pageBg,
       }}
     >
-      <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-        <BrandLogo size={38} />
-        <span style={{ fontFamily: theme.font.ui, fontSize: 17, fontWeight: 800, letterSpacing: "-.02em", color: theme.color.textPrimary }}>
-          MinimalPOI
-        </span>
+      <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, background: theme.color.ink }}>
+        <Wordmark size="lg" />
       </div>
       <div className="app-spinner" aria-hidden />
     </div>

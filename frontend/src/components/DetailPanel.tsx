@@ -49,7 +49,7 @@ export default function DetailPanel({
   return (
     <div
       ref={dialogRef}
-      style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: DETAIL_PANEL_WIDTH, zIndex: 800, background: "#fff", boxShadow: theme.shadow.detail, display: "flex", flexDirection: "column", animation: "slideIn .22s ease" }}
+      style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: DETAIL_PANEL_WIDTH, zIndex: 800, background: "#fff", borderRight: theme.rule.edge, display: "flex", flexDirection: "column", animation: "slideIn .22s ease" }}
     >
       {content}
       {footer}

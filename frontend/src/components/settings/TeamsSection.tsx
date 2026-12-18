@@ -62,7 +62,7 @@ export default function TeamsSection() {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {teams.map((t) => (
           <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
-            <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
+            <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
             {canManage(t) && <button type="button" onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Edit</button>}
             {canManage(t) && <button type="button" aria-label={`Delete ${t.name}`} onClick={() => remove(t)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>}
           </div>
@@ -76,7 +76,7 @@ export default function TeamsSection() {
             <span style={fieldLabelStyle}>Members</span>
             <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
               {candidates.map((c) => (
-                <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13 }}>
+                <label key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body }}>
                   <input type="checkbox" aria-label={`Member ${c.username}`} checked={draft.memberIds.includes(c.id)} onChange={() => toggleMember(c.id)} /> {c.username}
                 </label>
               ))}

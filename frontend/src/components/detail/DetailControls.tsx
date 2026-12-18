@@ -59,7 +59,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   if (confirming) {
     return (
       <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
-        <span style={{ flex: 1, fontSize: 13, fontWeight: 700, color: theme.color.dangerText }}>Delete this place?</span>
+        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.dangerText }}>Delete this place?</span>
         <button ref={cancelRef} type="button" onClick={cancel} style={{ ...ghostButtonStyle, ...small }}>Cancel</button>
         <button type="button" onClick={confirmDelete} style={{ ...dangerButtonStyle, ...small }}>Delete</button>
       </div>
@@ -76,7 +76,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
         ariaLabel="More actions"
         menuLabel="Place actions"
         placement={compact ? "below" : "above"}
-        triggerStyle={{ ...ghostButtonStyle, padding: "0 14px", minHeight: 44, fontSize: 18, lineHeight: 1 }}
+        triggerStyle={{ ...ghostButtonStyle, padding: "0 14px", minHeight: 44, fontSize: theme.text.title, lineHeight: 1 }}
         items={[{ key: "delete", label: "Delete place", danger: true, onSelect: () => setConfirming(true) }]}
       />
       {trailing}

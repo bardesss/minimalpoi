@@ -38,12 +38,12 @@ export default function RouteAttachments({
       {attachments.length > 0 && (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
           {attachments.map((a) => (
-            <li key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5 }}>
+            <li key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small }}>
               <a
                 href={attachmentUrl(routeId, a.id)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: theme.color.link, textDecoration: "none", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                style={{ color: theme.color.link, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
               >
                 📎 {a.filename}
               </a>
@@ -53,7 +53,7 @@ export default function RouteAttachments({
                   type="button"
                   aria-label={`Delete ${a.filename}`}
                   onClick={() => del.mutate(a.id)}
-                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.dangerText, cursor: "pointer", fontSize: 14, lineHeight: 1 }}
+                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.dangerText, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
                 >
                   ×
                 </button>
@@ -64,7 +64,7 @@ export default function RouteAttachments({
       )}
       {canEdit && (
         <label
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: attachments.length ? 6 : 0, fontSize: 12, fontWeight: 700, color: theme.color.deepIndigoText, cursor: "pointer" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: attachments.length ? 6 : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.deepIndigoText, cursor: "pointer" }}
         >
           + Add file
           <input

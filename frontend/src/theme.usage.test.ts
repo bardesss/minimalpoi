@@ -1,0 +1,36 @@
+// Scans the source for style literals that bypass the token module. Without it
+// the old look creeps back one inline style at a time.
+const sources = import.meta.glob(["./**/*.{ts,tsx}", "!./**/*.test.{ts,tsx}", "!./test/**", "!./theme.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+
+function offenders(pattern: RegExp, allow: string[] = []): string[] {
+  return Object.entries(sources)
+    .filter(([file]) => !allow.includes(file))
+    .flatMap(([file, src]) => src.split("\n").flatMap((line, i) => (pattern.test(line) ? [`${file}:${i + 1} ${line.trim().slice(0, 120)}`] : [])));
+}
+
+describe("inline styles use the tokens", () => {
+  it("scans the source tree", () => {
+    expect(Object.keys(sources).length).toBeGreaterThan(50);
+  });
+
+  it("takes font sizes from theme.text", () => {
+    // `fontSize: number` (a type) and computed canvas sizes are fine.
+    expect(offenders(/fontSize:(?:[^,}]*[?:])?\s*["'`]?\d|font-size:\s*\d/, ["./lib/share/shareLayout.ts"])).toEqual([]);
+  });
+
+  it("rounds no corners", () => {
+    expect(offenders(/border(Top|Bottom)?(Left|Right)?Radius:\s*["'`]?[1-9]|border-radius:\s*[1-9]/)).toEqual([]);
+  });
+
+  it("casts no shadows", () => {
+    expect(offenders(/boxShadow|box-shadow/)).toEqual([]);
+  });
+
+  it("asks for no font weight we do not bundle", () => {
+    expect(offenders(/fontWeight:[^,}]*\b[89]00\b|font-weight:\s*[89]00/)).toEqual([]);
+  });
+
+  it("holds no colour from the old palette", () => {
+    expect(offenders(/#(4f46e5|6366f1|4338ca|3730a3|f4f5ff|d7d5f7|eef0fe|f0eeec|6b655d|f5f4f2|fafaf9|1a1a1a|e7e5e1|f59e0b|2563eb|888888)\b|rgba\((79, ?70, ?229|26, ?24, ?22)/i)).toEqual([]);
+  });
+});

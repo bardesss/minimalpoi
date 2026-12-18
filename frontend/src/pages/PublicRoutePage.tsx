@@ -47,7 +47,7 @@ function routeDetailFromPublic(view: PublicRouteView): RouteDetail {
 function CenteredMessage({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.pageBg, padding: 24 }}>
-      <p style={{ fontFamily: theme.font.ui, fontSize: 14, color: theme.color.textBody, textAlign: "center", maxWidth: 360 }}>{children}</p>
+      <p style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textBody, textAlign: "center", maxWidth: 360 }}>{children}</p>
     </div>
   );
 }
@@ -87,8 +87,6 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route
       submitLabel="Unlock"
       error={error}
       submitDisabled={busy || rateLimited}
-      logoSize={28}
-      headingSize={15}
       width={320}
     >
       <AuthField id="public-route-password" label="Password" type="password" value={password} onChange={setPassword} disabled={rateLimited} autoFocus />
@@ -139,11 +137,11 @@ export default function PublicRoutePage() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: theme.color.pageBg }}>
       <header style={{ padding: "12px 20px", borderBottom: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0, flex: "none" }}>
-        <p style={{ margin: 0, fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder }}>
+        <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder }}>
           Read-only shared route
         </p>
-        <h1 style={{ margin: "2px 0 0", fontSize: 18, fontWeight: 800, color: theme.color.textPrimary }}>{route.name}</h1>
-        <p style={{ margin: "2px 0 0", fontSize: 12.5, color: theme.color.textSecondary }}>
+        <h1 style={{ margin: "2px 0 0", fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
+        <p style={{ margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
           {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
         </p>
       </header>
@@ -189,7 +187,7 @@ export default function PublicRoutePage() {
       </div>
 
       <footer style={{ padding: "8px 20px", textAlign: "center", flex: "none" }}>
-        <p style={{ margin: 0, fontSize: 11, color: theme.color.textPlaceholder }}>Made with MinimalPOI</p>
+        <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Made with MinimalPOI</p>
       </footer>
     </div>
   );

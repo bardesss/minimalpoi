@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { Category, Poi } from "../../types/api";
-import { theme, tintFromColor } from "../../theme";
+import { figureStyle, theme, tintFromColor } from "../../theme";
+import { readableOn } from "../../lib/contrast";
 import { safeImageCss, safeLinkHref, safeMailtoHref } from "../../lib/safeUrl";
 import { formatPhoneDisplay, telHref } from "../../lib/phone";
 import { CategoryIcon } from "../../lib/categoryIcon";
@@ -8,7 +9,7 @@ import { useIsCoarsePointer } from "../../lib/useMediaQuery";
 import PoiActions from "../PoiActions";
 import PlaceActionRow from "./PlaceActionRow";
 
-const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
 export function CloseButton({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
   const coarse = useIsCoarsePointer();
@@ -18,7 +19,7 @@ export function CloseButton({ onClick, style }: { onClick: () => void; style?: C
       type="button"
       aria-label="Close"
       onClick={onClick}
-      style={{ width: size, height: size, borderRadius: "50%", border: "none", background: "rgba(255,255,255,.92)", boxShadow: "0 2px 8px rgba(0,0,0,.18)", cursor: "pointer", fontSize: coarse ? 20 : 16, flex: "none", ...style }}
+      style={{ width: size, height: size, border: `1px solid ${theme.color.ink}`, background: theme.color.surface0, color: theme.color.ink, cursor: "pointer", fontSize: coarse ? theme.text.title : theme.text.lead, flex: "none", ...style }}
     >
       ×
     </button>
@@ -28,7 +29,7 @@ export function CloseButton({ onClick, style }: { onClick: () => void; style?: C
 export function CategoryPill({ category }: { category: Category | undefined }) {
   const color = category?.color ?? theme.color.fallbackPin;
   return (
-    <span style={{ padding: "4px 12px", borderRadius: theme.radius.pill, background: color, color: "#fff", fontWeight: 700, fontSize: 12, whiteSpace: "nowrap" }}>
+    <span style={{ padding: "4px 12px", borderRadius: theme.radius.pill, background: color, color: readableOn(color), fontWeight: 700, fontSize: theme.text.small, whiteSpace: "nowrap" }}>
       {category?.name ?? "Uncategorized"}
     </span>
   );
@@ -68,8 +69,8 @@ export function DetailSummary({ poi, compact = false }: { poi: Poi; compact?: bo
   const clamp = compact ? oneLine : undefined;
   return (
     <div style={{ padding: "18px 20px 0" }}>
-      <h2 title={compact ? poi.name : undefined} style={{ margin: 0, fontSize: 21, fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, ...clamp }}>{poi.name}</h2>
-      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: "8px 0 12px", fontSize: 13.5, color: theme.color.textSecondary, ...clamp }}>📍 {poi.address}</p>}
+      <h2 title={compact ? poi.name : undefined} style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", lineHeight: 1.15, ...clamp }}>{poi.name}</h2>
+      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: "8px 0 12px", fontSize: theme.text.body, color: theme.color.textSecondary, ...clamp }}>📍 {poi.address}</p>}
       {!poi.address && <div style={{ height: 12 }} />}
       <PlaceActionRow poi={poi} />
     </div>
@@ -83,19 +84,19 @@ export function DetailBody({ poi }: { poi: Poi }) {
   const tel = telHref(poi.phone);
   return (
     <div style={{ padding: "0 20px 20px" }}>
-      <p style={{ margin: "0 0 16px", fontFamily: theme.font.mono, fontSize: 11.5, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
+      <p style={{ margin: "0 0 16px", ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
 
       {(poi.phone || poi.website || poi.email) && (
-        <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: 16 }}>
+        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: 16 }}>
           {poi.phone && (tel
-            ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: 13, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
-            : <div style={{ padding: "11px 14px", fontSize: 13, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}
+            ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
+            : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}
           {poi.website && (websiteHref
-            ? <a href={websiteHref} target="_blank" rel="noreferrer" style={{ display: "block", padding: "11px 14px", fontSize: 13, fontWeight: 600, color: theme.color.link, textDecoration: "none" }}>{poi.website.replace(/^https?:\/\//, "")}</a>
-            : <div style={{ padding: "11px 14px", fontSize: 13, fontWeight: 600, color: theme.color.textBody }}>{poi.website.replace(/^https?:\/\//, "")}</div>)}
+            ? <a href={websiteHref} target="_blank" rel="noreferrer" style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.link, textDecoration: "underline" }}>{poi.website.replace(/^https?:\/\//, "")}</a>
+            : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.textBody }}>{poi.website.replace(/^https?:\/\//, "")}</div>)}
           {poi.email && (mailtoHref
-            ? <a href={mailtoHref} style={{ display: "block", padding: "11px 14px", fontSize: 13, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{poi.email}</a>
-            : <div style={{ padding: "11px 14px", fontSize: 13, fontWeight: 500 }}>{poi.email}</div>)}
+            ? <a href={mailtoHref} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{poi.email}</a>
+            : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{poi.email}</div>)}
         </div>
       )}
 
@@ -104,7 +105,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
           <p style={sectionLabel}>Tags</p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {poi.tags.map((t) => (
-              <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.surface1, color: theme.color.textMuted, fontSize: 12, fontWeight: 600 }}>{t}</span>
+              <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.surface1, color: theme.color.textMuted, fontSize: theme.text.small, fontWeight: 600 }}>{t}</span>
             ))}
           </div>
         </div>
@@ -113,7 +114,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       {poi.notes && (
         <div>
           <p style={sectionLabel}>Notes</p>
-          <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
+          <p style={{ margin: 0, fontSize: theme.text.body, lineHeight: 1.55, color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
         </div>
       )}
 

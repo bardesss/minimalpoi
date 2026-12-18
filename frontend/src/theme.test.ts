@@ -2,10 +2,6 @@ import { describe, expect, it } from "vitest";
 import { theme, tintFromColor, inputStyle, monoInputStyle, textareaStyle, ghostButtonStyle, fieldLabelStyle, toggleChipStyle, resultButtonStyle, routeDayColors, routeDayColor } from "./theme";
 
 describe("theme", () => {
-  it("exposes the brand indigo", () => {
-    expect(theme.color.primary).toBe("#4f46e5");
-  });
-
   it("derives a light tint mixed 85% toward white", () => {
     // (225,87,76) -> (251,230,228)
     expect(tintFromColor("#E1574C")).toBe("#fbe6e4");
@@ -26,14 +22,14 @@ describe("shared input styles", () => {
 
 describe("shared style tokens", () => {
   it("fieldLabelStyle matches the settings label object", () => {
-    expect(fieldLabelStyle).toMatchObject({ fontSize: 12, fontWeight: 700, color: theme.color.textBody, marginBottom: 6, display: "block" });
+    expect(fieldLabelStyle).toMatchObject({ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody, marginBottom: 6, display: "block" });
   });
-  it("toggleChipStyle only tints when active", () => {
+  it("toggleChipStyle only gains the ink edge when active", () => {
     expect(toggleChipStyle(false)).toMatchObject({ ...ghostButtonStyle, padding: "6px 12px" });
-    expect(toggleChipStyle(true)).toMatchObject({ borderColor: theme.color.deepIndigoText, color: theme.color.deepIndigoText });
+    expect(toggleChipStyle(true)).toMatchObject({ border: `1px solid ${theme.color.ink}` });
   });
   it("resultButtonStyle is a left-aligned pick button", () => {
-    expect(resultButtonStyle).toMatchObject({ textAlign: "left", padding: "8px 10px", border: `1px solid ${theme.color.borderSubtle}` });
+    expect(resultButtonStyle).toMatchObject({ textAlign: "left", padding: "8px 10px", border: `1px solid ${theme.color.borderStd}` });
   });
 });
 

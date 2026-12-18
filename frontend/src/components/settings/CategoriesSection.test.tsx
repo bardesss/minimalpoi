@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { server } from "../../test/msw";
 import { renderWithProviders } from "../../test/utils";
 import CategoriesSection from "./CategoriesSection";
+import { DEFAULT_CATEGORY_COLOR } from "../../theme";
 
 describe("CategoriesSection", () => {
   it("lists categories and creates a new one", async () => {
@@ -20,6 +21,6 @@ describe("CategoriesSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /add category/i }));
     await userEvent.type(screen.getByLabelText(/category name/i), "Bars");
     await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
-    await waitFor(() => expect(created).toMatchObject({ name: "Bars" }));
+    await waitFor(() => expect(created).toMatchObject({ name: "Bars", color: DEFAULT_CATEGORY_COLOR }));
   });
 });

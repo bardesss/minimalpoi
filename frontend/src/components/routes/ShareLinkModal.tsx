@@ -115,11 +115,11 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
           <button type="button" aria-label="Close" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={onClose}>×</button>
         </div>
 
-        {error && <p role="status" style={{ fontSize: 13, color: theme.color.dangerText, marginTop: 0 }}>{error}</p>}
+        {error && <p role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText, marginTop: 0 }}>{error}</p>}
 
         {!share ? (
           <>
-            <p style={{ fontSize: 13, color: theme.color.textSecondary, marginTop: 0 }}>
+            <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, marginTop: 0 }}>
               Anyone with this link can view a read-only copy of this route.
             </p>
             <button type="button" style={primaryButtonStyle} onClick={onCreate} disabled={busy}>Create public link</button>
@@ -132,7 +132,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <p style={{ fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>Expires</p>
+              <p style={{ fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>Expires</p>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
                 <button type="button" style={toggleChipStyle(expiryPreset === "never")} aria-pressed={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</button>
                 <button type="button" style={toggleChipStyle(expiryPreset === "7d")} aria-pressed={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</button>
@@ -152,7 +152,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label htmlFor="share-link-password" style={{ display: "block", fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>
+              <label htmlFor="share-link-password" style={{ display: "block", fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>
                 Password
               </label>
               <div style={{ display: "flex", gap: 8 }}>

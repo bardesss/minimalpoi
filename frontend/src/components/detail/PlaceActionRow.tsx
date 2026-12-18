@@ -22,7 +22,7 @@ const actionStyle = {
   background: theme.color.tintBg,
   color: theme.color.deepIndigoText,
   fontFamily: theme.font.ui,
-  fontSize: 12,
+  fontSize: theme.text.small,
   fontWeight: 700,
   textDecoration: "none",
   cursor: "pointer",
@@ -31,7 +31,7 @@ const actionStyle = {
 
 function ActionLink({ href, icon, label, external = false }: { href: string; icon: ReactNode; label: string; external?: boolean }) {
   return (
-    <a href={href} style={actionStyle} className="hover-btn" {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
+    <a href={href} style={actionStyle} className="hover-tint" {...(external ? { target: "_blank", rel: "noreferrer" } : {})}>
       {icon}
       {label}
     </a>
@@ -76,10 +76,10 @@ export default function PlaceActionRow({ poi }: { poi: Poi }) {
   }
 
   return (
-    <div ref={rowRef} role="group" aria-label="Place actions" className="no-scrollbar" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 0 16px" }}>
+    <div ref={rowRef} role="group" aria-label="Place actions" className="no-scrollbar ring-inside" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 0 16px" }}>
       <ActionLink href={directions} icon={<Navigation size={18} aria-hidden />} label="Directions" external />
       {tel && <ActionLink href={tel} icon={<Phone size={18} aria-hidden />} label="Call" />}
-      <button type="button" onClick={share} style={actionStyle} className="hover-btn">
+      <button type="button" onClick={share} style={actionStyle} className="hover-tint">
         <Share2 size={18} aria-hidden />
         Share
       </button>

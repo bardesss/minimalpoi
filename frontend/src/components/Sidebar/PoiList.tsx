@@ -73,7 +73,8 @@ export default function PoiList({
     // The skeleton stands in for the real grid, so it uses the real grid's
     // column count and row height. A fixed 2-column skeleton reflows the moment
     // the data lands at list density (1 column) or above 1600px (3).
-    const placeholderHeight = density === "list" ? 52 : 130;
+    // Heights without the gap: the grid below adds it.
+    const placeholderHeight = density === "list" ? 48 : 119;
     return (
       <div
         data-testid="poi-skeleton"
@@ -100,7 +101,7 @@ export default function PoiList({
         <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
           {filtersActive ? "Nothing matches these filters" : "No places yet"}
         </p>
-        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: 13 }}>
+        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: theme.text.body }}>
           {filtersActive
             ? "Your places are still there. Change the filters or clear the search to see them."
             : 'Add your first place with the "+ Add place" button on the map.'}

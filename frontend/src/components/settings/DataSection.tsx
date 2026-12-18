@@ -8,12 +8,12 @@ import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
 import { ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
 
-const rowLabel = { fontSize: 13, fontWeight: 800, letterSpacing: "-.01em" } as const;
+const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
 // Visually hidden but still focusable (same recipe as ImagePicker), so the
 // keyboard can reach the file input; index.css outlines the sibling label.
 const hiddenInputStyle = { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" } as const;
 
-const rowHint = { margin: "2px 0 0", fontSize: 12, color: theme.color.textSecondary } as const;
+const rowHint = { margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary } as const;
 
 export default function DataSection() {
   const { user } = useAuth();
@@ -99,9 +99,9 @@ export default function DataSection() {
         <label htmlFor="data-import-file" style={{ ...ghostButtonStyle, display: "inline-block", marginTop: 8 }}>
           {importPois.isPending ? "Importing…" : "Choose file"}
         </label>
-        {importError && <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, marginTop: 8 }}>{importError}</div>}
+        {importError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{importError}</div>}
         {result && (
-          <div role="status" style={{ fontSize: 12.5, color: theme.color.textBody, marginTop: 8 }}>
+          <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8 }}>
             <div style={{ fontWeight: 700 }}>{result.created} added · {result.skipped} skipped (duplicates)</div>
             {(result.images_skipped ?? 0) > 0 && (
               <div style={{ marginTop: 4, color: theme.color.textSecondary }}>
@@ -122,7 +122,7 @@ export default function DataSection() {
         <button type="button" onClick={onExport} disabled={exporting} style={{ ...primaryButtonStyle, marginTop: 10, opacity: exporting ? 0.6 : 1 }}>
           {exporting ? "Exporting…" : "Export GeoJSON"}
         </button>
-        {exportError && <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, marginTop: 8 }}>{exportError}</div>}
+        {exportError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{exportError}</div>}
       </div>
 
       {isAdmin && (
@@ -136,7 +136,7 @@ export default function DataSection() {
             <button type="button" onClick={onDownloadBackup} disabled={backingUp} style={{ ...primaryButtonStyle, marginTop: 10, opacity: backingUp ? 0.6 : 1 }}>
               {backingUp ? "Preparing…" : "Download backup"}
             </button>
-            {backupError && <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, marginTop: 8 }}>{backupError}</div>}
+            {backupError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{backupError}</div>}
           </div>
           <div>
             <div style={rowLabel}>Restore from backup</div>
@@ -147,8 +147,8 @@ export default function DataSection() {
               Type <code>RESTORE</code> to confirm.
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, maxWidth: 360 }}>
-              <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: 12 }} />
-              <label htmlFor="restore-confirm" style={{ fontSize: 12, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
+              <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small }} />
+              <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
               <input id="restore-confirm" style={inputStyle} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
               <button
                 type="button"
@@ -159,8 +159,8 @@ export default function DataSection() {
                 {restore.isPending ? "Restoring…" : "Restore now"}
               </button>
             </div>
-            {restoreError && <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, marginTop: 8 }}>{restoreError}</div>}
-            {restoreSummary && <div role="status" style={{ fontSize: 12.5, color: theme.color.textBody, marginTop: 8, fontWeight: 700 }}>{restoreSummary}</div>}
+            {restoreError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{restoreError}</div>}
+            {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8, fontWeight: 700 }}>{restoreSummary}</div>}
           </div>
         </div>
       )}

@@ -24,7 +24,7 @@ function iconBtnStyle(size: number): CSSProperties {
     height: size,
     fontFamily: theme.font.ui,
     fontWeight: 700,
-    fontSize: size >= 36 ? 16 : 13,
+    fontSize: size >= 36 ? theme.text.lead : theme.text.body,
     cursor: "pointer",
     lineHeight: 1,
   };
@@ -169,11 +169,10 @@ function RouteNodeRow({
           flex: "none",
           width: 26,
           height: 26,
-          borderRadius: "50%",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          fontSize: 13,
+          fontSize: theme.text.body,
           fontFamily: theme.font.ui,
           fontWeight: 700,
           background: isStay ? theme.color.tintBg : theme.color.surface1,
@@ -199,7 +198,7 @@ function RouteNodeRow({
 
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: 14, color: theme.color.textPrimary }}>{node.name}</span>
+          <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{node.name}</span>
           {node.poi_id != null && (
             <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.textMuted }}>
               <Bookmark size={13} />
@@ -231,7 +230,7 @@ function RouteNodeRow({
         </div>
 
         {hasMeta && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: 11, color: theme.color.textPlaceholder }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
             {category && (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
                 <CategoryIcon name={category.icon} size={12} color={category.color} />
@@ -259,11 +258,11 @@ function RouteNodeRow({
         {isStay && (
           <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
             {node.arrive_date && node.depart_date && (
-              <span style={{ fontFamily: theme.font.ui, fontSize: 11.5, color: theme.color.textCoord }}>
+              <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.textCoord }}>
                 {formatDateRange(node.arrive_date, node.depart_date)}
               </span>
             )}
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: theme.color.textSecondary }}>
+            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: theme.text.small, color: theme.color.textSecondary }}>
               {canEdit && (
                 <button type="button" aria-label="One fewer night" style={iconBtn} disabled={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) - 1)}>−</button>
               )}
@@ -276,7 +275,7 @@ function RouteNodeRow({
         )}
 
         {node.notes && (
-          <p style={{ margin: "4px 0 0", fontSize: 12.5, lineHeight: 1.5, color: theme.color.textBody }}>{node.notes}</p>
+          <p style={{ margin: "4px 0 0", fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.textBody }}>{node.notes}</p>
         )}
 
         {children}

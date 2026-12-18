@@ -96,7 +96,6 @@ export default function CountrySelect({
             background: theme.color.surface0,
             border: `1px solid ${theme.color.borderStd}`,
             borderRadius: theme.radius.card,
-            boxShadow: theme.shadow.expand,
             padding: 6,
           }}
         >
@@ -130,7 +129,7 @@ export default function CountrySelect({
                   background: selected ? theme.color.tintBg : "transparent",
                   color: theme.color.textBody,
                   fontFamily: theme.font.ui,
-                  fontSize: 13,
+                  fontSize: theme.text.body,
                   textAlign: "left",
                 }}
               >
@@ -141,7 +140,7 @@ export default function CountrySelect({
             );
           })}
           {filtered.length === 0 && (
-            <div style={{ padding: 8, fontSize: 12.5, color: theme.color.textSecondary }}>No match</div>
+            <div style={{ padding: 8, fontSize: theme.text.small, color: theme.color.textSecondary }}>No match</div>
           )}
         </div>
       )}

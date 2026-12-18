@@ -87,7 +87,7 @@ test("unauthenticated user lands on login", async () => {
   );
   renderApp("/");
   await waitFor(() =>
-    expect(screen.getByRole("heading", { name: "MinimalPOI" })).toBeInTheDocument(),
+    expect(screen.getByRole("heading", { name: "Log in" })).toBeInTheDocument(),
   );
 });
 

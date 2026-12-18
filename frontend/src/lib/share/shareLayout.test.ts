@@ -14,7 +14,7 @@ describe("shareLayout", () => {
       expect(L.stats.y).toBeLessThanOrEqual(spec.height);
       expect(L.title.x + L.title.maxWidth).toBeLessThanOrEqual(spec.width);
       expect(L.dates.y).toBeLessThanOrEqual(spec.height);
-      expect(L.wordmark.y + L.wordmark.fontSize).toBeLessThanOrEqual(spec.height);
+      expect(L.wordmark.fontSize).toBeLessThanOrEqual(L.logo.size);   // the plate is logo.size high
       expect(L.stats.y).toBeLessThanOrEqual(spec.height);
       expect(L.stats.x + L.stats.gap * 2).toBeLessThanOrEqual(spec.width);   // 3 stat cells at x, x+gap, x+2*gap
       expect(L.scrimHeight).toBeLessThanOrEqual(spec.height);

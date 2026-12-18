@@ -94,11 +94,11 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
     <div style={{ display: "grid", gap: 8 }}>
       {selected ? (
         <div style={{ display: "grid", gap: 8 }}>
-          <div style={{ fontFamily: theme.font.ui, fontSize: 13, color: theme.color.textPrimary }}>
+          <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>
             <strong>{selected.name}</strong>
-            {selected.address && <div style={{ fontSize: 11.5, color: theme.color.textPlaceholder }}>{selected.address}</div>}
+            {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{selected.address}</div>}
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
             <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
             Also save to my places
           </label>
@@ -122,21 +122,21 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             <button type="button" style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }} onClick={runSearch} disabled={busy}>{busy ? "Searching…" : "Search"}</button>
           </div>
           {results.length > 0 && (
-            <div className="poi-scroll" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
+            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
               {results.map((r) => (
                 <button key={r.place_id} type="button" onClick={() => selectResult(r)} style={resultButtonStyle}>
-                  <div style={{ fontFamily: theme.font.ui, fontSize: 13, color: theme.color.textPrimary }}>{r.name}</div>
-                  {r.address && <div style={{ fontSize: 11.5, color: theme.color.textPlaceholder }}>{r.address}</div>}
+                  <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
+                  {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</div>}
                 </button>
               ))}
             </div>
           )}
           {results.some((r) => r.source === "osm") && (
-            <div style={{ fontSize: 11, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
+            <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
           )}
         </>
       )}
-      {gError && <div role="status" style={{ fontSize: 12, color: theme.color.dangerText }}>{gError}</div>}
+      {gError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{gError}</div>}
     </div>
   );
 }

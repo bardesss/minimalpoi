@@ -1,5 +1,5 @@
 import { Navigation } from "lucide-react";
-import { theme } from "../../theme";
+import { figureStyle, theme } from "../../theme";
 import { formatTravel } from "../../lib/formatTravel";
 import { formatTemps, weatherLook } from "../../lib/weatherCode";
 import type { DayForecast } from "../../types/api";
@@ -45,17 +45,17 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
         aria-expanded={!collapsed}
         style={{ display: "flex", alignItems: "baseline", gap: 8, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
-        <span aria-hidden style={{ fontSize: 9, color: theme.color.textPlaceholder }}>{collapsed ? "▸" : "▾"}</span>
+        <span aria-hidden style={{ fontSize: theme.text.micro, color: theme.color.textPlaceholder }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
           <span
             data-testid="day-color"
             aria-hidden
-            style={{ width: 10, height: 10, borderRadius: "50%", background: color, flex: "none", alignSelf: "center" }}
+            style={{ width: 10, height: 10, background: color, flex: "none", alignSelf: "center" }}
           />
         )}
-        <span style={{ fontFamily: theme.font.ui, fontSize: 13, fontWeight: 800, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
-        <span style={{ fontSize: 11, fontWeight: 700, color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
-        {collapsed && <span style={{ fontSize: 11, fontWeight: 700, color: theme.color.textCoord }}>· {stopCount} stops</span>}
+        <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
+        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textCoord }}>· {stopCount} stops</span>}
       </button>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none", marginLeft: "auto" }}>
         {look && WeatherIcon && (
@@ -67,12 +67,12 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
           >
             <WeatherIcon size={14} aria-hidden />
             {temps && (
-              <span style={{ fontFamily: theme.font.mono, fontSize: 11 }}>{temps}</span>
+              <span style={{ ...figureStyle, fontSize: theme.text.small }}>{temps}</span>
             )}
           </span>
         )}
         {distance_m > 0 && (
-          <span style={{ fontFamily: theme.font.mono, fontSize: 11, color: theme.color.textCoord }}>
+          <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>
             {formatTravel(distance_m, duration_s)}
           </span>
         )}
