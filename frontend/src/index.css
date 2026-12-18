@@ -60,6 +60,7 @@ button, input, select, textarea { font-family: inherit; }
 .maplibregl-popup-content { border-radius: 0; border: 2px solid #1B2228; box-shadow: none; }
 .maplibregl-ctrl-group button { width: 30px; height: 30px; }
 .maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-button { border-radius: 0 !important; }
 
 /* Horizontal scroll strips (category chips on mobile): hide the scrollbar. */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }

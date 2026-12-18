@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import BottomSheet from "./BottomSheet";
 import MenuButton from "./MenuButton";
+import dayTabsSource from "./routes/DayTabs.tsx?raw";
 import { MapInsetsProvider, useMapInsetsReader } from "../map/useMapInsets";
 import type { Insets } from "../map/mapInsets";
 
@@ -111,7 +112,7 @@ describe("BottomSheet", () => {
 
   it("stacks the handle row above the content and positions the slots without transforms", () => {
     render(<BottomSheet label="Places" headerLeft={<span>L</span>} headerRight={<span>R</span>}><div /></BottomSheet>);
-    expect(screen.getByTestId("sheet-handle").style.zIndex).toBe("1");
+    expect(screen.getByTestId("sheet-handle").style.zIndex).toBe("3");
     for (const text of ["L", "R"]) {
       const slot = screen.getByText(text).parentElement as HTMLElement;
       expect(slot.style.transform).toBe("");
@@ -181,5 +182,11 @@ describe("BottomSheet", () => {
     expect(grip).toHaveAttribute("aria-valuetext", "full");
     fireEvent.keyDown(grip, { key: "Enter" });
     expect(grip).toHaveAttribute("aria-valuetext", "peek");
+  });
+
+  it("keeps menus opened from the handle above the sticky day strip", () => {
+    render(<BottomSheet>content</BottomSheet>);
+    const strip = Number(/zIndex: (\d+)/.exec(dayTabsSource)?.[1]);
+    expect(Number(screen.getByTestId("sheet-handle").style.zIndex)).toBeGreaterThan(strip);
   });
 });

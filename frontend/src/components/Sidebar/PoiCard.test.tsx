@@ -78,6 +78,7 @@ describe("PoiCard", () => {
     const icon = screen.getByTestId("card-icon");
     expect(icon.style.left).toBe("34px");
     expect(icon.style.right).toBe("");
-    expect(screen.getByLabelText(/average rating 3.5/i).style.right).toBe("8px");
+    // The rating makes room for the 20px tick, which sits 8px from the edge.
+    expect(screen.getByLabelText(/average rating 3.5/i).style.right).toBe("34px");
   });
 });

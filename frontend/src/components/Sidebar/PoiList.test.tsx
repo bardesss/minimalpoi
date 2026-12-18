@@ -129,9 +129,16 @@ describe("PoiList", () => {
     });
 
     it("sizes its placeholders like the rows they stand in for", () => {
+      // 52px is the row plus its 4px gap, and the skeleton grid has that gap too.
       renderLoading("list");
       const first = screen.getByTestId("poi-skeleton").firstElementChild as HTMLElement;
-      expect(first.style.height).toBe("52px");
+      expect(first.style.height).toBe("48px");
+    });
+
+    it("sizes its card placeholders like a card without a photo", () => {
+      renderLoading("cards");
+      const first = screen.getByTestId("poi-skeleton").firstElementChild as HTMLElement;
+      expect(first.style.height).toBe("119px");
     });
   });
 

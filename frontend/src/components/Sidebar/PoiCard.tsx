@@ -69,7 +69,7 @@ function PoiCard({
           <span
             aria-label="Visited by you"
             title="Visited"
-            style={{ position: "absolute", right: 8, bottom: 8, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, background: theme.color.primary, color: "#fff", fontSize: theme.text.small, fontWeight: 700, lineHeight: 1, border: "1.5px solid #fff" }}
+            style={{ position: "absolute", right: 8, bottom: thumb ? 8 : 12, display: "inline-flex", alignItems: "center", justifyContent: "center", width: 20, height: 20, background: theme.color.primary, color: "#fff", fontSize: theme.text.small, fontWeight: 700, lineHeight: 1, border: "1.5px solid #fff" }}
           >
             <span aria-hidden>✓</span>
           </span>
@@ -77,7 +77,7 @@ function PoiCard({
         {poi.avg_rating != null && (
           <span
             aria-label={`Average rating ${poi.avg_rating.toFixed(1)} from ${poi.rating_count} ${poi.rating_count === 1 ? "rating" : "ratings"}`}
-            style={{ position: "absolute", right: 8, top: 8, display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", background: "rgba(0,0,0,.6)", color: "#fff", fontSize: theme.text.small, fontWeight: 700, lineHeight: 1.4 }}
+            style={{ position: "absolute", right: visited && !thumb ? 34 : 8, top: thumb ? 8 : 11, display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", background: "rgba(0,0,0,.6)", color: "#fff", fontSize: theme.text.small, fontWeight: 700, lineHeight: 1.4 }}
           >
             {/* Inherits the badge's white: starActive is ink and would vanish here. */}
             <span aria-hidden>★</span>

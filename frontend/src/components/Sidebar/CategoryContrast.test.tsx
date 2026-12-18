@@ -28,3 +28,12 @@ it("draws the rating star in the photo badge's white, not in ink", () => {
   expect(badge.style.color).toBe("rgb(255, 255, 255)");
   expect(screen.getByText("★").style.color).toBe("");
 });
+
+it("keeps the visited tick clear of the rating on a card without a photo", () => {
+  const poi = { id: 1, name: "A", tags: [], avg_rating: 4.5, rating_count: 2, image_url: null, address: null } as unknown as Poi;
+  render(<PoiCard poi={poi} category={dark} selected={false} onSelect={() => {}} visited />);
+  const tick = screen.getByLabelText("Visited by you");
+  // The band is only 44px high, too low to stack them: they sit side by side.
+  const tickLeftEdge = parseInt(tick.style.right) + parseInt(tick.style.width);
+  expect(parseInt(screen.getByLabelText(/Average rating/).style.right)).toBeGreaterThan(tickLeftEdge);
+});

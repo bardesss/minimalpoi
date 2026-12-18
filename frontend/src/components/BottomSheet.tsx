@@ -100,8 +100,9 @@ export default function BottomSheet({
         style={{
           position: "relative",
           // Own stacking layer above the content, so a menu opened from a slot
-          // paints over the search box / list rows below.
-          zIndex: 1,
+          // paints over the search box, the list rows and the sticky day strip
+          // (z-index 2) below.
+          zIndex: 3,
           flex: "none",
           minHeight: 44,
           display: "flex",

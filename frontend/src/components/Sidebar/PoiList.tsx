@@ -73,7 +73,8 @@ export default function PoiList({
     // The skeleton stands in for the real grid, so it uses the real grid's
     // column count and row height. A fixed 2-column skeleton reflows the moment
     // the data lands at list density (1 column) or above 1600px (3).
-    const placeholderHeight = density === "list" ? 52 : 130;
+    // Heights without the gap: the grid below adds it.
+    const placeholderHeight = density === "list" ? 48 : 119;
     return (
       <div
         data-testid="poi-skeleton"

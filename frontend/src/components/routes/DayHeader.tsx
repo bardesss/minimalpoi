@@ -54,8 +54,8 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
           />
         )}
         <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
-        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textCoord }}>· {stopCount} stops</span>}
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
+        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textCoord }}>· {stopCount} stops</span>}
       </button>
       <div style={{ display: "flex", alignItems: "center", gap: 12, flex: "none", marginLeft: "auto" }}>
         {look && WeatherIcon && (

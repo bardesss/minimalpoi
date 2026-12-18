@@ -30,6 +30,10 @@ describe("index.css identity", () => {
     expect(ruleFor(".on-ink :focus-visible")).toContain(`outline-color: ${theme.color.page}`);
   });
 
+  it("squares off the MapLibre attribution, which ships with a pill shape", () => {
+    expect(ruleFor(".maplibregl-ctrl-attrib.maplibregl-compact")).toContain("border-radius: 0");
+  });
+
   it("uses only token colours", () => {
     const tokens = new Set(Object.values(theme.color).map((v) => v.toLowerCase()));
     const used = [...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([h]) => h.toLowerCase());

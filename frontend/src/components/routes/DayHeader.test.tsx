@@ -18,6 +18,12 @@ describe("DayHeader", () => {
     expect(screen.queryByText(/3 stops/)).not.toBeInTheDocument();
   });
 
+  it("keeps the day and the stop count whole on a narrow screen", () => {
+    render(<DayHeader {...base} collapsed onToggle={() => {}} onNavigate={() => {}} />);
+    expect(screen.getByText("Day 3").style.whiteSpace).toBe("nowrap");
+    expect(screen.getByText(/3 stops/).style.whiteSpace).toBe("nowrap");
+  });
+
   it("fires onToggle when the day header is clicked", async () => {
     const onToggle = vi.fn();
     render(<DayHeader {...base} collapsed={false} onToggle={onToggle} onNavigate={() => {}} />);
