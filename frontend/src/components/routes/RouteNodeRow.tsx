@@ -1,6 +1,8 @@
 import { memo, type CSSProperties, type ReactNode } from "react";
 import type { Category, Poi, RouteNode } from "../../types/api";
-import { theme } from "../../theme";
+import { PLATE, theme } from "../../theme";
+import type { StopState } from "../../lib/stopState";
+import StopPlate, { LineColumn, RowCaption } from "./StopPlate";
 import { useIsMobile, useIsCoarsePointer } from "../../lib/useMediaQuery";
 import { useDeleteNode, useUpdateNode } from "../../queries/hooks";
 import { useSortable } from "@dnd-kit/sortable";
@@ -34,8 +36,8 @@ function iconBtnStyle(size: number): CSSProperties {
 // One stop or multi-night stay. Dragging happens via the grip handle only
 // (never the whole row, to avoid nesting an interactive role inside the row's
 // own action buttons) unless `pinned` (start/end places, which never
-// reorder). Stays (★) show arrive→depart dates and a nights stepper; stops
-// (·) just show their name.
+// reorder). Stays show arrive→depart dates and a nights stepper; stops just
+// show their name. The plate sits on the route line, see StopPlate.
 //
 // Wrapped in React.memo at the bottom of the file: hovering any row sets
 // hoverNodeId on RoutesPage, which re-renders every row (each carrying a
@@ -48,6 +50,11 @@ function RouteNodeRow({
   canEdit,
   pinned = false,
   seq,
+  state = "ahead",
+  lineBefore = null,
+  lineAfter = null,
+  gutter = 0,
+  caption,
   children,
   onHover,
   ordered,
@@ -61,6 +68,16 @@ function RouteNodeRow({
   canEdit: boolean;
   pinned?: boolean;
   seq?: number;
+  state?: StopState;
+  /** The route line's colour above and below the plate; null ends it there.
+   * Plain strings, like everything else the memo below compares. */
+  lineBefore?: string | null;
+  lineAfter?: string | null;
+  /** Width kept free left of the plate in rows without a grip, so the line
+   * runs straight past them. */
+  gutter?: number;
+  /** A small label above the name, for the start and end points. */
+  caption?: string;
   children?: ReactNode;
   onHover?: (id: number | null) => void;
   /** The route's flat ordered nodes, used only to find what follows this one.
@@ -140,12 +157,13 @@ function RouteNodeRow({
       onBlur={() => onHover?.(null)}
       style={{
         display: "flex",
-        gap: 10,
+        gap: PLATE.gap,
         alignItems: "flex-start",
         padding: `${theme.space.md}px 0`,
         ...sortableStyle,
       }}
     >
+      {!draggable && gutter > 0 && <span aria-hidden style={{ flex: "none", width: gutter }} />}
       {draggable && (
         <span
           {...handleDrag}
@@ -164,24 +182,13 @@ function RouteNodeRow({
           <GripVertical size={bigGrip ? 20 : 16} />
         </span>
       )}
-      <span
-        aria-hidden
-        style={{
-          flex: "none",
-          width: 26,
-          height: 26,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: theme.text.body,
-          fontFamily: theme.font.ui,
-          fontWeight: 700,
-          background: theme.color.rail,
-          color: isStay ? theme.color.ink : theme.color.inkMuted,
-        }}
-      >
-        {node.role === "start" ? "▶" : node.role === "end" ? "■" : seq != null ? seq : isStay ? "★" : "·"}
-      </span>
+      <LineColumn before={isDragging ? null : lineBefore} after={isDragging ? null : lineAfter} bleed={theme.space.md}>
+        <StopPlate
+          label={node.role === "start" ? "▶" : node.role === "end" ? "■" : seq != null ? String(seq) : isStay ? "★" : "·"}
+          state={state}
+          stay={isStay}
+        />
+      </LineColumn>
 
       {thumb && (
         <span
@@ -198,8 +205,12 @@ function RouteNodeRow({
       )}
 
       <div style={{ flex: 1, minWidth: 0 }}>
+        {caption && <RowCaption>{caption}</RowCaption>}
         <div style={{ display: "flex", alignItems: "center", gap: theme.space.md }}>
-          <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{node.name}</span>
+          <span data-testid="stop-name" style={{ minWidth: 0, overflowWrap: "anywhere", fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, lineHeight: 1.3, color: theme.color.ink }}>{node.name}</span>
+          {state === "unavailable" && (
+            <span style={{ flex: "none", padding: "1px 5px", background: theme.color.delay, color: theme.color.surface0, fontFamily: theme.font.cond, fontSize: theme.text.micro, fontWeight: 700, whiteSpace: "nowrap" }}>Place deleted</span>
+          )}
           {node.poi_id != null && (
             <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.inkMuted }}>
               <Bookmark size={13} />

@@ -47,6 +47,11 @@ export default function StopPlate({ label, state, stay }: { label: string; state
   );
 }
 
+/** The small label above the start and end points of a route. */
+export function RowCaption({ children }: { children: ReactNode }) {
+  return <p style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.inkMuted }}>{children}</p>;
+}
+
 const WIDTH = 3;
 const line = (color: string): CSSProperties => ({ position: "absolute", left: (PLATE.size - WIDTH) / 2, width: WIDTH, background: color });
 

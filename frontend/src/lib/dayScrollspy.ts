@@ -3,11 +3,13 @@
  * negative once the card has scrolled past. */
 export type VisibleDay = { key: string; top: number };
 
+/** The day strip is sticky at the top of the scroll container, so this much of
+ * it is always covered. */
+export const DAY_STRIP_HEIGHT = 48;
+
 /** How far down the scroll container a day has to come before it counts as
- * owning the view. The day-chip strip is sticky at the top of that container
- * and about 42px tall, so a card crossing this line is the first thing under
- * the chips. */
-export const SPY_TOP_LINE = 56;
+ * owning the view: just under the day strip. */
+export const SPY_TOP_LINE = DAY_STRIP_HEIGHT + 8;
 
 /**
  * Which day's chip to highlight, given the days on screen and whether the

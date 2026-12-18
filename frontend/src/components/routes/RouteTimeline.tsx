@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
-import { ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
+import { PLATE, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
 import RouteNodeRow from "./RouteNodeRow";
@@ -17,7 +17,10 @@ import { useToday } from "../../lib/useToday";
 import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
-import { useIsMobile } from "../../lib/useMediaQuery";
+import { useIsCoarsePointer, useIsMobile } from "../../lib/useMediaQuery";
+import { stopStates } from "../../lib/stopState";
+import { DAY_STRIP_HEIGHT } from "../../lib/dayScrollspy";
+import StopPlate, { LineColumn, RowCaption } from "./StopPlate";
 import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
 import Button from "../ui/Button";
 import SectionLabel from "../ui/SectionLabel";
@@ -40,10 +43,9 @@ const SPY_SETTLE_MS = 1200;
 const SCROLLER = ".poi-scroll";
 
 const dayCardStyle = {
-  border: `1px solid ${theme.color.line}`,
-  borderRadius: theme.radius.card,
-  padding: theme.space.lg,
-  marginBottom: 10,
+  marginBottom: theme.space.xxl,
+  // A day scrolled to from the strip stops below it: the strip is sticky.
+  scrollMarginTop: DAY_STRIP_HEIGHT,
 } as const;
 
 // A droppable target for an empty day, so a stop dragged there lands on that day
@@ -55,7 +57,6 @@ function EmptyDayDropZone({ id, expanded, children }: { id: string; expanded: bo
     <div
       ref={setNodeRef}
       style={{
-        marginLeft: 36,
         minHeight: expanded ? undefined : 12,
         borderRadius: theme.radius.input,
         border: `1.5px dashed ${isOver ? theme.color.ink : "transparent"}`,
@@ -94,6 +95,7 @@ export default function RouteTimeline({
   focusDayKey = null,
   focusTick = 0,
   onVisibleDayChange,
+  missingPoiIds,
 }: {
   route: RouteDetail;
   canEdit: boolean;
@@ -121,8 +123,13 @@ export default function RouteTimeline({
    * in here; the public share view and the weather-off state pass nothing, so
    * every header renders exactly as it did before. */
   forecastByDay?: Record<string, DayForecast>;
+  /** Places the route links to that were deleted. Needs a stable identity. */
+  missingPoiIds?: ReadonlySet<number>;
 }) {
   const isMobile = useIsMobile();
+  const isCoarse = useIsCoarsePointer();
+  // The width of the rows' grip, kept free in every row of an editable route.
+  const gutter = canEdit ? (isMobile || isCoarse ? 40 : 26) : 0;
   const nodes = route.nodes;
   const legByPair = useMemo(() => {
     const m = new Map<string, RouteDetail["legs"][number]>();
@@ -137,6 +144,7 @@ export default function RouteTimeline({
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const today = useToday();
+  const states = useMemo(() => stopStates(route, today, missingPoiIds), [route, today, missingPoiIds]);
   const [overrides, setOverrides] = useState<Record<string, boolean>>({});
   // One modal serves both scopes: a whole day from its header, and a single hop
   // from a stop's row. Kept here rather than per row so only one can be open.
@@ -344,56 +352,40 @@ export default function RouteTimeline({
     addNode.mutate(body);
   }
 
+  /** A row of the diagram without a stop of its own: what it holds lines up
+   * with the stops' names, and the line can run past it. */
+  function lineRow(children: ReactNode, { line = null, plate }: { line?: string | null; plate?: { before: string | null; after: string | null; el: ReactNode } } = {}) {
+    return (
+      <div style={{ display: "flex", gap: PLATE.gap, padding: `${theme.space.sm}px 0` }}>
+        {gutter > 0 && <span aria-hidden style={{ flex: "none", width: gutter }} />}
+        <LineColumn before={plate ? plate.before : line} after={plate ? plate.after : line} bleed={theme.space.sm}>{plate?.el}</LineColumn>
+        <div style={{ flex: 1, minWidth: 0, alignSelf: "center" }}>{children}</div>
+      </div>
+    );
+  }
+
   // Start/end are pinned, display-only bookends of the itinerary: the start
   // rides at the top of the first day, the end at the bottom of the last day,
   // each with a clear "Starting point" / "Ending point" caption. They're edited
-  // via the route form modal, not inline — here they either render the row or a
-  // muted hint. Both collapse to nothing when there's nothing to show (read-only
-  // route with no endpoints set).
-  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.ink, margin: `0 0 ${theme.space.xs}px` } as const;
-  const hintStyle = { margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted } as const;
+  // via the route form modal, not inline, so here they either render the row or
+  // a muted hint. Both collapse to nothing when there's nothing to show
+  // (read-only route with no endpoints set). `line` joins them to the stops of
+  // their day; null when that day has none.
+  const hint = (caption: string, text: string) => lineRow(<><RowCaption>{caption}</RowCaption><p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>{text}</p></>);
 
-  const startContent = startNode ? (
-    <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} />
-  ) : canEdit ? (
-    <p style={hintStyle}>No start set — use Edit.</p>
-  ) : null;
-  const startSlot = startContent && (
-    <div style={{ paddingBottom: theme.space.md, marginBottom: theme.space.xs, borderBottom: `1px solid ${theme.color.line}` }}>
-      <p style={pinLabel}>Starting point</p>
-      {startContent}
-    </div>
-  );
+  const startSlot = (line: string | null) => startNode ? (
+    <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Starting point" state={states.get(startNode.id)} lineAfter={line} gutter={gutter} />
+  ) : canEdit ? hint("Starting point", "No start set — use Edit.") : null;
 
-  const endContent = route.round_trip ? (
-    // Round trip: the return to the start IS the last stop, so show it as a proper
-    // pinned row (matching the start row) rather than a faint caption. The backend
-    // mirrors the start onto an end node; fall back to a caption only if it isn't
-    // there yet (e.g. no start set).
-    endNode ? (
-      <RouteNodeRow
-        node={{ ...endNode, name: `Return to ${startNode?.name ?? "start"}` }}
-        routeId={route.id}
-        canEdit={false}
-        pinned
-        onHover={onHoverNode}
-      />
-    ) : (
-      <p style={{ margin: `0 0 ${theme.space.sm}px`, fontSize: theme.text.body, color: theme.color.inkSoft }}>
-        Return to {startNode?.name ?? "start"}
-      </p>
-    )
-  ) : endNode ? (
-    <RouteNodeRow node={endNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} />
-  ) : canEdit ? (
-    <p style={hintStyle}>No end set — use Edit.</p>
-  ) : null;
-  const endSlot = endContent && (
-    <div style={{ paddingTop: theme.space.md, marginTop: theme.space.xs, borderTop: `1px solid ${theme.color.line}` }}>
-      <p style={pinLabel}>Ending point</p>
-      {endContent}
-    </div>
-  );
+  // Round trip: the return to the start IS the last stop, so show it as a proper
+  // pinned row (matching the start row) rather than a faint caption. The backend
+  // mirrors the start onto an end node; fall back to a caption only if it isn't
+  // there yet (e.g. no start set).
+  const endName = route.round_trip ? `Return to ${startNode?.name ?? "start"}` : endNode?.name;
+  const endSlot = (line: string | null) => endNode ? (
+    <RouteNodeRow node={{ ...endNode, name: endName! }} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Ending point" state={states.get(endNode.id)} lineBefore={line} gutter={gutter} />
+  ) : route.round_trip ? lineRow(<><RowCaption>Ending point</RowCaption><p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>{endName}</p></>)
+    : canEdit ? hint("Ending point", "No end set — use Edit.") : null;
 
   return (
     <div>
@@ -404,6 +396,12 @@ export default function RouteTimeline({
             const expanded = isExpanded(group.dayKey);
             const isPast = isDayPassed(group.dayKey, today);
             const cover = stayCovering(route.nodes, group.dayKey);
+            // The route line through this day: green once travelled, otherwise
+            // the day's own colour, as on the map.
+            const line = isPast ? theme.color.live : routeDayColor(gi);
+            const hasStops = group.nodes.length > 0;
+            const isFirst = gi === 0;
+            const isLast = gi === dayGroups.length - 1;
             return (
               <div
                 key={group.dayKey}
@@ -424,33 +422,44 @@ export default function RouteTimeline({
                   color={isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi)}
                   forecast={forecastByDay[group.dayKey]}
                 />
-                {expanded && gi === 0 && startSlot && <div style={{ marginTop: theme.space.md }}>{startSlot}</div>}
-                {expanded && cover && (
-                  <p data-testid="stay-cover" style={{ margin: `${theme.space.md}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
+                {expanded && isFirst && startSlot(hasStops ? line : null)}
+                {expanded && cover && lineRow(
+                  <p data-testid="stay-cover" style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkSoft, overflowWrap: "anywhere" }}>
                     Staying at <strong style={{ fontWeight: 700, color: theme.color.ink }}>{cover.node.name}</strong> (night {cover.night} of {cover.nights})
-                  </p>
+                  </p>,
+                  { plate: {
+                    before: null,
+                    after: hasStops ? line : null,
+                    el: <StopPlate label={String((indexById.get(cover.node.id) ?? 0) + 1)} state={states.get(cover.node.id) ?? "ahead"} stay />,
+                  } },
                 )}
-                {group.nodes.length === 0 && expanded && (
+                {!hasStops && expanded && lineRow(
                   <EmptyDayDropZone id={`day:${gi}`} expanded={expanded}>
                     {!cover && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>No stops yet.</p>}
-                  </EmptyDayDropZone>
+                  </EmptyDayDropZone>,
                 )}
-                {expanded && group.nodes.map((n) => {
+                {expanded && group.nodes.map((n, k) => {
                   const i = indexById.get(n.id)!;
                   const prev = i > 0 ? middle[i - 1] : undefined;
                   const inbound = prev ? legByPair.get(`${prev.id}:${n.id}`) : undefined;
                   // Straight out of the stable map, so the memo-wrapped row
                   // sees the same object identity across parent renders.
                   const poi = n.poi_id != null ? poiById[n.poi_id] : undefined;
+                  const joinedAbove = k > 0 || inbound != null || cover != null || (isFirst && startNode != null);
+                  const joinedBelow = k < group.nodes.length - 1 || (isLast && endNode != null);
                   const category = poi?.category_id != null ? categoryById.get(poi.category_id) : undefined;
                   return (
                     <div key={n.id}>
-                      {inbound && <LegRow leg={inbound} />}
+                      {inbound && <LegRow leg={inbound} color={line} gutter={gutter} />}
                       <RouteNodeRow
                         node={n}
                         routeId={route.id}
                         canEdit={canEdit}
                         seq={(indexById.get(n.id) ?? 0) + 1}
+                        state={states.get(n.id)}
+                        lineBefore={joinedAbove ? line : null}
+                        lineAfter={joinedBelow ? line : null}
+                        gutter={gutter}
                         onHover={onHoverNode}
                         ordered={middle}
                         onNavigate={navigateHop}
@@ -468,9 +477,8 @@ export default function RouteTimeline({
                     </div>
                   );
                 })}
-                {expanded && canEdit && (
-                  <div style={{ margin: "4px 0 0 36px" }}>
-                    <div style={{ display: "flex", gap: theme.space.md }}>
+                {expanded && canEdit && lineRow(
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
                       <Button
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
                         style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
@@ -487,27 +495,25 @@ export default function RouteTimeline({
                           + Add stay
                         </Button>
                       )}
-                    </div>
-                  </div>
+                    </div>,
+                    { line: isLast && endNode && hasStops ? line : null },
                 )}
-                {expanded && gi === dayGroups.length - 1 && endSlot && <div style={{ marginTop: theme.space.md }}>{endSlot}</div>}
+                {expanded && isLast && endSlot(hasStops ? line : null)}
               </div>
             );
           })}
           {dayGroups.length === 0 && (
             <div data-testid="day-card" style={dayCardStyle}>
-              {startSlot}
-              {canEdit ? (
-                <div style={{ margin: "10px 0" }}>
-                  <div style={{ display: "flex", gap: theme.space.md }}>
-                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
-                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</Button>
-                  </div>
+              {startSlot(null)}
+              {lineRow(canEdit ? (
+                <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
+                  <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
+                  <Button onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</Button>
                 </div>
               ) : (
-                <p style={{ margin: "10px 0", fontSize: theme.text.body, color: theme.color.inkMuted }}>No stops yet.</p>
-              )}
-              {endSlot}
+                <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No stops yet.</p>
+              ))}
+              {endSlot(null)}
             </div>
           )}
         </SortableContext>
