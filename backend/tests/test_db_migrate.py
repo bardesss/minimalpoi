@@ -299,3 +299,23 @@ def test_trip_purge_is_a_no_op_on_a_clean_database(data_dir):
 
     assert {t: _cols(db.engine, t) for t in ("poi", "category", "settings")} == before
     db.reset_engine()
+
+
+def test_map_tile_attribution_is_added_to_an_existing_settings_row(tmp_path):
+    from sqlmodel import Session
+
+    engine = create_engine(f"sqlite:///{tmp_path / 'old.db'}")
+    SQLModel.metadata.create_all(engine)
+    with Session(engine) as session:
+        session.add(models.Settings(id=1, map_tile_url="https://t.example/{z}/{x}/{y}.png"))
+        session.commit()
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE settings DROP COLUMN map_tile_attribution"))
+
+    dbmod._add_missing_columns(engine)
+
+    with Session(engine) as session:
+        row = session.get(models.Settings, 1)
+        assert row.map_tile_attribution is None
+        assert row.map_tile_url == "https://t.example/{z}/{x}/{y}.png"
+    engine.dispose()

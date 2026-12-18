@@ -54,6 +54,8 @@ export interface PoiFilter {
 
 export interface MapSettings {
   map_tile_url: string;
+  /** Credit for raster tiles, as plain text. Empty means OpenStreetMap. */
+  map_tile_attribution: string | null;
   default_map_center_lat: number;
   default_map_center_lng: number;
   default_map_zoom: number;
@@ -132,6 +134,7 @@ export interface SettingsUpdate {
   google_api_key?: string | null;
   nominatim_url?: string | null;
   map_tile_url?: string;
+  map_tile_attribution?: string | null;
   default_map_center_lat?: number;
   default_map_center_lng?: number;
   default_map_zoom?: number;

@@ -1,8 +1,9 @@
+import { AttributionControl, type Map as MlMap } from "maplibre-gl";
 import { describe, expect, it } from "vitest";
 import type { MapSettings } from "../types/api";
-import { MAP_FONT, resolveMapStyle } from "./style";
+import { MAP_FONT, mapStyleKey, resolveMapStyle } from "./style";
 
-const base: MapSettings = { map_tile_url: "", default_map_center_lat: 52, default_map_center_lng: 4, default_map_zoom: 11, routes_enabled: false, weather_enabled: false };
+const base: MapSettings = { map_tile_url: "", map_tile_attribution: null, default_map_center_lat: 52, default_map_center_lng: 4, default_map_zoom: 11, routes_enabled: false, weather_enabled: false };
 
 describe("resolveMapStyle", () => {
   it("passes a style.json URL straight through", () => {
@@ -29,6 +30,61 @@ describe("resolveMapStyle", () => {
     expect(s.sources["raster-tiles"]).toMatchObject({ type: "raster", tiles: [tpl], tileSize: 256 });
     expect(s.layers[0]).toMatchObject({ id: "raster-layer", type: "raster", source: "raster-tiles" });
     expect(typeof s.glyphs).toBe("string");
+  });
+});
+
+/** The attribution a raster style declares, rendered by MapLibre's own control. */
+function renderedAttribution(attribution: string | null): HTMLElement {
+  const style = resolveMapStyle({ ...base, map_tile_url: RASTER, map_tile_attribution: attribution });
+  if (typeof style === "string") throw new Error("expected a raster style");
+  const source = style.sources["raster-tiles"];
+  const map = {
+    style: { stylesheet: style, tileManagers: { tiles: { used: true, getSource: () => source } } },
+    on: () => {},
+    _getUIString: (key: string) => key,
+    getCanvasContainer: () => document.createElement("div"),
+  } as unknown as MlMap;
+  const el = new AttributionControl({}).onAdd(map);
+  return el.querySelector<HTMLElement>(".maplibregl-ctrl-attrib-inner")!;
+}
+
+const RASTER = "https://tiles.example/{z}/{x}/{y}.png";
+
+describe("raster attribution", () => {
+  it.each([null, "", "   "])("credits OpenStreetMap when the setting is %j", (value) => {
+    expect(renderedAttribution(value).textContent).toBe("© OpenStreetMap contributors");
+  });
+
+  it("shows the configured text instead of the default", () => {
+    expect(renderedAttribution("  © Example Maps ").textContent).toBe("© Example Maps");
+  });
+
+  it.each([
+    "<img src=x onerror=alert(1)>",
+    "<script>alert(1)</script>",
+    '<a href="javascript:alert(1)">Maps</a>',
+    "Tom & Jerry's \"Maps\" &lt;b&gt;",
+  ])("renders %s as plain text", (value) => {
+    const inner = renderedAttribution(value);
+    expect(inner.textContent).toBe(value);
+    expect(inner.children).toHaveLength(0);
+  });
+
+  it("leaves vector styles unchanged", () => {
+    const url = "https://tiles.openfreemap.org/styles/positron";
+    expect(resolveMapStyle({ ...base, map_tile_url: url, map_tile_attribution: "© Example Maps" })).toBe(url);
+  });
+});
+
+describe("mapStyleKey", () => {
+  it("changes with the attribution of a raster basemap", () => {
+    const raster = { ...base, map_tile_url: RASTER };
+    expect(mapStyleKey({ ...raster, map_tile_attribution: "© A" })).not.toBe(mapStyleKey(raster));
+  });
+
+  it("ignores the attribution for a vector style, which does not use it", () => {
+    const vector = { ...base, map_tile_url: "https://tiles.example/style.json" };
+    expect(mapStyleKey({ ...vector, map_tile_attribution: "© A" })).toBe(mapStyleKey(vector));
   });
 });
 

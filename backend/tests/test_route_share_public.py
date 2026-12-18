@@ -108,3 +108,11 @@ def test_public_view_omits_notes_and_poi_id(client):
     node = r.json()["route"]["nodes"][0]
     assert "notes" not in node and "poi_id" not in node
     assert "private door code" not in r.text
+
+
+def test_public_route_carries_the_tile_attribution(client):
+    _setup(client); rid = _route_with_node(client)
+    client.patch("/api/settings", json={"map_tile_attribution": "© Example Maps"})
+    tok = client.put(f"/api/routes/{rid}/share", json={}).json()["token"]
+    route = _anon(client).get(f"/api/public/routes/{tok}").json()["route"]
+    assert route["map"]["map_tile_attribution"] == "© Example Maps"

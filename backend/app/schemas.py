@@ -282,6 +282,7 @@ class CommentRead(SQLModel):
 class MapSettingsRead(SQLModel):
     """Public, map-only view — safe for any logged-in member (no secret fields)."""
     map_tile_url: str
+    map_tile_attribution: str | None
     default_map_center_lat: float
     default_map_center_lng: float
     default_map_zoom: float
@@ -293,6 +294,7 @@ class SettingsRead(SQLModel):
     google_api_key_set: bool
     nominatim_url: str | None
     map_tile_url: str
+    map_tile_attribution: str | None
     default_map_center_lat: float
     default_map_center_lng: float
     default_map_zoom: float
@@ -305,6 +307,7 @@ class SettingsUpdate(SQLModel):
     google_api_key: str | None = None
     nominatim_url: str | None = None
     map_tile_url: str | None = None
+    map_tile_attribution: ShortText | None = None
     default_map_center_lat: Lat | None = None
     default_map_center_lng: Lng | None = None
     default_map_zoom: Finite | None = None
@@ -498,6 +501,7 @@ class ShareInfo(SQLModel):
 
 class PublicMapSettings(SQLModel):
     map_tile_url: str
+    map_tile_attribution: str | None
     default_map_center_lat: float
     default_map_center_lng: float
     default_map_zoom: float

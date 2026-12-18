@@ -46,7 +46,7 @@ const openRoute: PublicRouteResponse = {
     legs: [],
     total_distance_m: 0,
     total_duration_s: 0,
-    map: { map_tile_url: "", default_map_center_lat: 45.9, default_map_center_lng: 6.87, default_map_zoom: 10 },
+    map: { map_tile_url: "", map_tile_attribution: null, default_map_center_lat: 45.9, default_map_center_lng: 6.87, default_map_zoom: 10 },
   },
 };
 

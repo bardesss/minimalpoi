@@ -96,7 +96,8 @@ def _view(session, route: Route) -> PublicRouteView:
         ],
         total_distance_m=d["totals"]["distance_m"], total_duration_s=d["totals"]["duration_s"],
         map=PublicMapSettings(
-            map_tile_url=s.map_tile_url, default_map_center_lat=s.default_map_center_lat,
+            map_tile_url=s.map_tile_url, map_tile_attribution=s.map_tile_attribution,
+            default_map_center_lat=s.default_map_center_lat,
             default_map_center_lng=s.default_map_center_lng, default_map_zoom=s.default_map_zoom,
         ),
     )
