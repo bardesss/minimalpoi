@@ -123,4 +123,5 @@ export function redrawPinImages(map: MlMap, points: GeoJSON.FeatureCollection) {
     const pin = plateName(props);
     if (map.hasImage(pin)) map.updateImage(pin, plateImage(props));
   }
+  map.triggerRepaint(); // an idle map would keep showing the old ones
 }

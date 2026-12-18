@@ -11,7 +11,7 @@ import type { ShareFormatSpec, ShareVariant } from "./shareFormats";
 import { drawPlate, plateLabel } from "../../map/routePins";
 import { routeDayColor, theme } from "../../theme";
 
-/** A route-line segment or point feature's day index (from `routeLine`'s
+/** A route-line segment's day index (from `routeLine`'s
  * `day` property), defaulting to 0 — matching `routeLine`'s own default so an
  * undated route (no `dayIndexByNode` entries) draws everything in day 0's
  * colour. */

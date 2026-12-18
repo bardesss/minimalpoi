@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "./routeDays";
+import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, nodesToFrame, type DayGroup, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "./routeDays";
 import type { RouteDetail, RouteLeg, RouteNode } from "../types/api";
 
 function stay(id: number, position: number, name: string, arrive: string, depart: string, nights: number): RouteNode {
@@ -183,6 +183,19 @@ describe("dayOffsetForDrop", () => {
     // drag S1 (arrival) to just after S2 (departure day, key 2026-07-16) at position 3.5
     expect(dayOffsetForDrop(multi, groups, 3, 3.5, 2)).toBe(2); // depart day = offset 2
   });
+});
+
+describe("nodesToFrame", () => {
+  const at = (dayKey: string, ...names: string[]) => ({ dayKey, nodes: names.map((name) => ({ name, kind: "stop" })) }) as unknown as DayGroup;
+  const hut = { name: "Hut", kind: "stay", arrive_date: "2026-10-09", depart_date: "2026-10-12" } as RouteNode;
+  const groups = [at("2026-10-09", "Hut"), at("2026-10-10", "Lake"), at("2026-10-11"), at("2026-10-12"), at("2026-10-13", "Town")];
+  const frame = (i: number) => nodesToFrame([hut], groups, i).map((n) => n.name);
+
+  it("takes the day's stops with the one it drives from", () => expect(frame(1)).toEqual(["Hut", "Lake"]));
+  it("shows where you sleep on a day without stops", () => expect(frame(2)).toEqual(["Hut"]));
+  it("falls back to the last stop before a day without stops or stay", () => expect(frame(3)).toEqual(["Lake"]));
+  it("looks past empty days for where a day drives from", () => expect(frame(4)).toEqual(["Lake", "Town"]));
+  it("has nothing before the first day", () => expect(frame(0)).toEqual(["Hut"]));
 });
 
 describe("stayCovering", () => {

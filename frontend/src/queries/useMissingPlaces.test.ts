@@ -26,6 +26,15 @@ describe("useMissingPlaces", () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
+  it("keeps the same empty set when only one of the two is refreshed", () => {
+    const refetch = vi.fn();
+    const all = [{ id: 7 }, { id: 8 }] as Poi[];
+    const { result, rerender } = renderHook(({ at }) => useMissingPlaces({ data: route, dataUpdatedAt: at }, { data: all, dataUpdatedAt: 150, refetch }), { initialProps: { at: 100 } });
+    const first = result.current;
+    rerender({ at: 200 });
+    expect(result.current).toBe(first);
+  });
+
   it("waits for the list to load", () => {
     const { result, refetch } = run(200, 0, undefined);
     expect(result.current.size).toBe(0);

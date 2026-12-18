@@ -21,7 +21,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     styleLoad: () => { for (const fn of state.onStyleLoad.splice(0)) fn(); },
     onStyleLoad: [] as (() => void)[],
     style: null as unknown,
-    fits: [] as unknown[],
+    repaints: 0, fits: [] as unknown[],
     click: {} as Record<string, (e: unknown) => void>,
     popupAt: null as unknown,
     popups: [] as { closeOnClick?: boolean; focusAfterOpen?: boolean }[],
@@ -52,6 +52,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
       if (state.images.has(id)) throw new Error(`image ${id} added twice`);
       state.images.set(id, img);
     }
+    triggerRepaint() { state.repaints++; }
     updateImage(id: string, img: unknown) {
       if (!state.images.has(id)) throw new Error(`image ${id} does not exist`);
       state.images.set(id, img);
@@ -253,6 +254,17 @@ describe("choosing a day", () => {
     expect(state.fits).toEqual([[[5, 52.002], [5, 52.003]], [[5, 52.002], [5, 52.003]]]);
   });
 
+  it("frames a day clicked while the basemap is changing", () => {
+    const view = render(chosen(1));
+    act(() => state.load());
+    const dark = { ...settings, map_tile_url: "https://tiles.example/dark" };
+    view.rerender(ui([], dark, null, { focusNodes: day, focusTick: 1 }));
+    view.rerender(ui([], dark, null, { focusNodes: day, focusTick: 2 }));
+    expect(state.fits).toHaveLength(1);
+    act(() => state.onStyleLoad.forEach((fn) => fn()));
+    expect(state.fits).toHaveLength(2);
+  });
+
   it("leaves the camera alone when only the data is refreshed", () => {
     const view = render(chosen(1));
     act(() => state.load());
@@ -273,6 +285,7 @@ describe("the plates' web font", () => {
     const before = pinOps(3);
     await act(async () => loaded());
     expect(pinOps(3)).not.toBe(before);
+    expect(state.repaints).toBe(1); // an idle map does not draw a new image by itself
     expect(pinOps(3)).toEqual(before);
   });
 

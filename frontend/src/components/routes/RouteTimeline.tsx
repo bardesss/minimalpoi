@@ -19,9 +19,8 @@ import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsCoarsePointer, useIsMobile } from "../../lib/useMediaQuery";
 import { stopStates } from "../../lib/stopState";
-import { DAY_STRIP_HEIGHT } from "../../lib/dayScrollspy";
 import StopPlate, { LineColumn, RowCaption } from "./StopPlate";
-import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
+import { DAY_STRIP_HEIGHT, activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
 import Button from "../ui/Button";
 import SectionLabel from "../ui/SectionLabel";
 

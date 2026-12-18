@@ -231,6 +231,18 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     map.addLayer(highlightLayer(highlightRef.current ?? -1));
   };
 
+  // Frames the chosen day, or the whole route, when its stops moved or the day
+  // was clicked. A tick that drops to 0 is the page switching routes, not a click.
+  const frameRoute = (map: MlMap) => {
+    const target = focusNodesRef.current ?? nodesRef.current;
+    const sig = routeSignature(target);
+    const clicked = focusTickRef.current > lastFitTickRef.current;
+    lastFitTickRef.current = focusTickRef.current;
+    if (!clicked && sig === lastFitSigRef.current) return;
+    fitToNodes(map, target);
+    lastFitSigRef.current = sig;
+  };
+
   // Init once.
   useEffect(() => {
     if (!containerRef.current) return;
@@ -252,10 +264,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     map.on("load", () => {
       addRouteContent(map);
-      const target = focusNodesRef.current ?? nodesRef.current;
-      fitToNodes(map, target);
-      lastFitSigRef.current = routeSignature(target);
-      lastFitTickRef.current = focusTickRef.current;
+      frameRoute(map);
       whenPlateFontLoads(() => {
         if (mapRef.current === map) redrawPinImages(map, drawnRoute().points);
       });
@@ -392,15 +401,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const { line, points } = routeLine(nodes, legs, passedNodeIds, dayIndexByNode, states);
     lineSrc.setData(line);
     pointSrc.setData(withPinImages(map, points));
-    const target = focusNodes ?? nodes;
-    const sig = routeSignature(target);
-    // A tick that drops to 0 is the page switching routes, not a click.
-    const clicked = focusTick > lastFitTickRef.current;
-    lastFitTickRef.current = focusTick;
-    if (clicked || sig !== lastFitSigRef.current) {
-      fitToNodes(map, target);
-      lastFitSigRef.current = sig;
-    }
+    frameRoute(map);
   }, [nodes, legs, passedNodeIds, dayIndexByNode, states, focusNodes, focusTick]);
 
   // Swap the basemap when the tile URL or raster attribution changes.
@@ -412,7 +413,10 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(resolveMapStyle(settings), { diff: false });
-    map.once("style.load", () => addRouteContent(map));
+    map.once("style.load", () => {
+      addRouteContent(map);
+      frameRoute(map); // for a day clicked in the meantime
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [styleKey]);
 

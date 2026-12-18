@@ -190,7 +190,6 @@ describe("RouteTimeline collapse", () => {
 
   it("expands a collapsed past day when its header is clicked", async () => {
     render(<RouteTimeline route={pastFuture} canEdit={false} />);
-    // Only a collapsed day shows the "· N stops" suffix, so this name is unique.
     await userEvent.click(screen.getByRole("button", { name: /1 stop$/ }));
     expect(getStop("PastTown")).toBeInTheDocument();
   });
@@ -573,6 +572,7 @@ describe("the route line", () => {
     wrap(<RouteTimeline route={trip} canEdit missingPoiIds={new Set([9])} />);
     expect(plates(3)).toEqual([["4", "unavailable"]]);
     expect(card(3).getByText("Place deleted")).toBeInTheDocument();
+    expect(card(3).queryByLabelText("Saved place")).not.toBeInTheDocument();
   });
 
   it("draws no line on a day with one stop or with none", () => {

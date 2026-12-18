@@ -185,6 +185,19 @@ describe("RoutesPage day chips and the map camera", () => {
     }
   });
 
+  it("gives the map and the itinerary the same stop states", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 6, 15, 12) });
+    detail.nodes[2].poi_id = 99; // not in the list of places
+    try {
+      renderPage();
+      expect([...(mapProps.current.states as Map<number, string>)]).toEqual([[1, "done"], [2, "now"], [3, "unavailable"]]);
+      expect(screen.getByText("Place deleted")).toBeInTheDocument();
+    } finally {
+      detail.nodes[2].poi_id = null;
+      vi.useRealTimers();
+    }
+  });
+
   it("names the day keys the chips and the cards agree on", () => {
     const { cards, chips } = renderPage();
     expect(chips()).toHaveLength(dayKeys.length);

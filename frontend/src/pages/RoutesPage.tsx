@@ -22,7 +22,7 @@ import { passedNodeIds } from "../lib/dayState";
 import { stopStates, type StopState } from "../lib/stopState";
 import { useMissingPlaces } from "../queries/useMissingPlaces";
 import { useToday } from "../lib/useToday";
-import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay } from "../lib/routeDays";
+import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
@@ -152,13 +152,9 @@ export default function RoutesPage() {
   // Derived from `chosenDay` and never from `visibleDayKey`: scrolling the
   // itinerary must not touch the camera.
   const focusNodes = useMemo(() => {
-    if (chosenDay.key == null) return null;
     const gi = dayGroups.findIndex((g) => g.dayKey === chosenDay.key);
-    if (gi === -1) return null;
-    const prev = gi > 0 ? dayGroups[gi - 1].nodes : [];
-    const inbound = prev[prev.length - 1];
-    return [...(inbound ? [inbound] : []), ...dayGroups[gi].nodes];
-  }, [chosenDay.key, dayGroups]);
+    return detail && gi !== -1 ? nodesToFrame(detail.nodes, dayGroups, gi) : null;
+  }, [chosenDay.key, dayGroups, detail]);
   const canAddFromMap = selectedId != null && canEdit;
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);

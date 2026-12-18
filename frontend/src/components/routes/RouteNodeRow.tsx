@@ -211,7 +211,7 @@ function RouteNodeRow({
           {state === "unavailable" && (
             <span style={{ flex: "none", padding: "1px 5px", background: theme.color.delay, color: theme.color.surface0, fontFamily: theme.font.cond, fontSize: theme.text.micro, fontWeight: 700, whiteSpace: "nowrap" }}>Place deleted</span>
           )}
-          {node.poi_id != null && (
+          {node.poi_id != null && state !== "unavailable" && (
             <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.inkMuted }}>
               <Bookmark size={13} />
             </span>

@@ -2,6 +2,8 @@ import { useEffect, useMemo } from "react";
 import type { Poi, RouteDetail } from "../types/api";
 import { missingPlaces } from "../lib/stopState";
 
+const NONE: ReadonlySet<number> = new Set();
+
 /** The places a route links to that were deleted.
  *
  * Only judged on a list of places at least as new as the route. When the route
@@ -18,5 +20,6 @@ export function useMissingPlaces(
   useEffect(() => {
     if (ask) void refetch();
   }, [ask, route.dataUpdatedAt, refetch]);
-  return useMemo(() => (stale ? new Set<number>() : unknown), [stale, unknown]);
+  // One shared empty set: a new one would redraw the map for nothing.
+  return stale || unknown.size === 0 ? NONE : unknown;
 }
