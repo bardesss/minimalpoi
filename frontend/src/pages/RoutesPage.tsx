@@ -27,8 +27,7 @@ import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
 import Button from "../components/ui/Button";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import SectionLabel from "../components/ui/SectionLabel";
 
 export default function RoutesPage() {
   const { user, signOut } = useAuth();
@@ -198,7 +197,7 @@ export default function RoutesPage() {
     <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16 }}>
       {selectedId == null ? (
         <>
-          <p style={sectionLabel}>Your routes</p>
+          <SectionLabel>Your routes</SectionLabel>
           {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
           <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
             {(routesQuery.data ?? []).map((r) => (

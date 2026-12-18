@@ -8,8 +8,7 @@ import { useToast } from "./Toast";
 import { theme } from "../theme";
 import Button from "./ui/Button";
 import { Textarea } from "./ui/Input";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import SectionLabel from "./ui/SectionLabel";
 
 /** Read-only star rating shown next to a reviewer's name. */
 function RatingStars({ value }: { value: number }) {
@@ -181,12 +180,12 @@ export default function PoiActions({ poiId }: { poiId: number }) {
 
   return (
     <div style={{ marginTop: 18 }}>
-      <p style={sectionLabel}>Reviews</p>
+      <SectionLabel>Reviews</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
         {/* Your review */}
         {showEditor ? (
           <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-            <p style={{ ...sectionLabel, margin: 0 }}>Your review</p>
+            <SectionLabel style={{ margin: 0 }}>Your review</SectionLabel>
             <RatePicker value={rating} onRate={setRating} />
             <Textarea
               style={{ background: theme.color.surface0, resize: "vertical", minHeight: 56, lineHeight: 1.5 }}

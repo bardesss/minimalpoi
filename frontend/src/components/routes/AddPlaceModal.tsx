@@ -8,6 +8,7 @@ import ManualPointPanel from "./placePanels/ManualPointPanel";
 import type { PlaceSelection } from "./placePanels/placeSelection";
 import Button from "../ui/Button";
 import { Input } from "../ui/Input";
+import CloseButton from "../ui/CloseButton";
 
 
 type Method = "saved" | "search" | "manual";
@@ -51,7 +52,7 @@ export default function AddPlaceModal({
             <Button aria-label="Back" onClick={() => setMethod(null)} size="xs">←</Button>
           )}
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", flex: 1 }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ width: 30, height: 30, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <CloseButton onClick={onClose} />
         </div>
 
         <div style={{ padding: "0 20px 20px", display: "grid", gap: 10 }}>

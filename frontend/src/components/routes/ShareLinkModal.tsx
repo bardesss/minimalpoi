@@ -8,6 +8,7 @@ import Button from "../ui/Button";
 import { ChoiceChip } from "../ui/Chip";
 import { FieldError } from "../ui/Field";
 import { Input } from "../ui/Input";
+import SectionLabel from "../ui/SectionLabel";
 
 type ExpiryPreset = "never" | "7d" | "30d" | "custom";
 
@@ -137,7 +138,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <p style={{ fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>Expires</p>
+              <SectionLabel>Expires</SectionLabel>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
                 <ChoiceChip selected={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</ChoiceChip>
                 <ChoiceChip selected={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</ChoiceChip>
@@ -156,9 +157,9 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label htmlFor="share-link-password" style={{ display: "block", fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>
+              <SectionLabel htmlFor="share-link-password">
                 Password
-              </label>
+              </SectionLabel>
               <div style={{ display: "flex", gap: 8 }}>
                 <Input
                   id="share-link-password"

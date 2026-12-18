@@ -1,12 +1,13 @@
 import type { Category } from "../types/api";
 import { figureStyle, theme } from "../theme";
 import Panel from "./ui/Panel";
+import SectionLabel from "./ui/SectionLabel";
 
 export default function Legend({ categories, counts, uncategorizedCount = 0 }: { categories: Category[]; counts: Record<number, number>; uncategorizedCount?: number }) {
   if (categories.length === 0 && uncategorizedCount === 0) return null;
   return (
     <Panel edge="ink" style={{ position: "absolute", left: 16, bottom: 16, zIndex: 600, maxWidth: 200, padding: "12px 14px" }}>
-      <div style={{ fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, marginBottom: 8 }}>Categories</div>
+      <SectionLabel>Categories</SectionLabel>
       {categories.map((c) => (
         <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "2px 0" }}>
           <span style={{ width: 9, height: 9, background: c.color }} />

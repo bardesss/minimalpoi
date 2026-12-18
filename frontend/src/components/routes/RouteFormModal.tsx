@@ -10,8 +10,8 @@ import Button from "../ui/Button";
 import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import CloseButton from "../ui/CloseButton";
+import SectionLabel from "../ui/SectionLabel";
 
 /** Human label for a chosen start/end place — a saved place name, or the ad-hoc point's name. */
 function pointLabel(body: RouteNodeCreate, poiName: (id: number) => string | undefined): string {
@@ -124,7 +124,7 @@ export default function RouteFormModal({
     >
         <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? theme.text.title : theme.text.body, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <CloseButton onClick={onClose} size={isMobile ? 44 : 30} />
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -154,7 +154,7 @@ export default function RouteFormModal({
           )}
 
           <div>
-            <p style={sectionLabel}>Start place</p>
+            <SectionLabel>Start place</SectionLabel>
             {startLabel ? (
               <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
                 <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
@@ -172,7 +172,7 @@ export default function RouteFormModal({
 
           {!roundTrip && (
             <div>
-              <p style={sectionLabel}>End place</p>
+              <SectionLabel>End place</SectionLabel>
               {endLabel ? (
                 <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
                   <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>

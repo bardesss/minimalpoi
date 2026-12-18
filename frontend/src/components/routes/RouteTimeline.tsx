@@ -20,12 +20,11 @@ import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
 import Button from "../ui/Button";
+import SectionLabel from "../ui/SectionLabel";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
 const NO_FORECASTS: Record<string, DayForecast> = {};
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
 // How long a click-driven smooth scroll is given to arrive before the scrollspy
 // starts reporting again. Only a backstop: a report for the clicked day clears
@@ -398,7 +397,7 @@ export default function RouteTimeline({
 
   return (
     <div>
-      <p style={sectionLabel}>Itinerary</p>
+      <SectionLabel>Itinerary</SectionLabel>
       <DndContext sensors={sensors} collisionDetection={sortableCollision} onDragEnd={onDragEnd}>
         <SortableContext items={middle.map((n) => n.id)} strategy={verticalListSortingStrategy}>
           {dayGroups.map((group, gi) => {

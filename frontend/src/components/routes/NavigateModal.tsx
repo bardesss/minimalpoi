@@ -4,6 +4,7 @@ import Button from "../ui/Button";
 import { appleMapsUrl, coordsText, googleMapsDirUrl, toGpx, type Waypoint } from "../../lib/routeNav";
 import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
+import CloseButton from "../ui/CloseButton";
 
 // Fallback picker when the OS share sheet is unavailable (desktop). Reuses the
 // app's overlay + card styling. Each action fires then closes. `title` names
@@ -66,7 +67,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
             <Navigation size={16} aria-hidden />
             {title}
           </strong>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ width: 28, height: 28, borderRadius: theme.radius.icon, border: "none", background: theme.color.surface1, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <CloseButton onClick={onClose} size={28} />
         </div>
         {canShare && (
           <Button style={rowStyle} onClick={shareOs}>Share…</Button>

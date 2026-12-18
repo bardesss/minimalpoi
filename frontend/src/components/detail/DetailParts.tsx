@@ -8,22 +8,12 @@ import { CategoryIcon } from "../../lib/categoryIcon";
 import { useIsCoarsePointer } from "../../lib/useMediaQuery";
 import PoiActions from "../PoiActions";
 import PlaceActionRow from "./PlaceActionRow";
+import SectionLabel from "../ui/SectionLabel";
+import CloseButton from "../ui/CloseButton";
 
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
-
-export function CloseButton({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
-  const coarse = useIsCoarsePointer();
-  const size = coarse ? 44 : 32;
-  return (
-    <button
-      type="button"
-      aria-label="Close"
-      onClick={onClick}
-      style={{ width: size, height: size, border: `1px solid ${theme.color.ink}`, background: theme.color.surface0, color: theme.color.ink, cursor: "pointer", fontSize: coarse ? theme.text.title : theme.text.lead, flex: "none", ...style }}
-    >
-      ×
-    </button>
-  );
+/** Floats over the photo. Finger sized on touch screens. */
+export function DetailCloseButton({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
+  return <CloseButton framed size={useIsCoarsePointer() ? 44 : 32} onClick={onClick} style={style} />;
 }
 
 export function CategoryPill({ category }: { category: Category | undefined }) {
@@ -102,7 +92,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
 
       {poi.tags.length > 0 && (
         <div style={{ marginBottom: 16 }}>
-          <p style={sectionLabel}>Tags</p>
+          <SectionLabel>Tags</SectionLabel>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
             {poi.tags.map((t) => (
               <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.surface1, color: theme.color.textMuted, fontSize: theme.text.small, fontWeight: 600 }}>{t}</span>
@@ -113,7 +103,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
 
       {poi.notes && (
         <div>
-          <p style={sectionLabel}>Notes</p>
+          <SectionLabel>Notes</SectionLabel>
           <p style={{ margin: 0, fontSize: theme.text.body, lineHeight: 1.55, color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
         </div>
       )}

@@ -11,6 +11,7 @@ import { theme } from "../theme";
 import { formatDateRange } from "../lib/formatDate";
 import { dayIndexByNode } from "../lib/routeDays";
 import { AuthCard, AuthField } from "../components/AuthCard";
+import SectionLabel from "../components/ui/SectionLabel";
 
 // The public view never tracks passed stops; a module-level constant so
 // RouteMap gets the same Set identity every render instead of a fresh one.
@@ -137,9 +138,9 @@ export default function PublicRoutePage() {
   return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: theme.color.pageBg }}>
       <header style={{ padding: "12px 20px", borderBottom: `1px solid ${theme.color.borderSubtle}`, background: theme.color.surface0, flex: "none" }}>
-        <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder }}>
+        <SectionLabel style={{ margin: 0 }}>
           Read-only shared route
-        </p>
+        </SectionLabel>
         <h1 style={{ margin: "2px 0 0", fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
         <p style={{ margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
           {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
