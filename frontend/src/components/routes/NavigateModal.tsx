@@ -58,10 +58,10 @@ export default function NavigateModal({ title, waypoints, onClose }: {
     <ModalShell
       onClose={onClose}
       backdropProps={{ "data-testid": "navmodal-backdrop" }}
-      cardStyle={{ background: theme.color.surface0, borderRadius: theme.radius.modal, boxShadow: theme.shadow.modal, padding: 20, width: 320, maxWidth: "92vw" }}
+      cardStyle={{ background: theme.color.surface0, borderRadius: theme.radius.modal, border: theme.rule.edge, padding: 20, width: 320, maxWidth: "92vw" }}
     >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <strong style={{ fontSize: 14, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: 8 }}>
+          <strong style={{ fontSize: theme.text.body, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: 8 }}>
             <Navigation size={16} aria-hidden />
             {title}
           </strong>

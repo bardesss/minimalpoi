@@ -7,7 +7,7 @@ import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/h
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "./ModalShell";
 
-const sectionLabel = { fontSize: 11, fontWeight: 800, textTransform: "uppercase", letterSpacing: ".04em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
 /** Human label for a chosen start/end place — a saved place name, or the ad-hoc point's name. */
 function pointLabel(body: RouteNodeCreate, poiName: (id: number) => string | undefined): string {
@@ -119,8 +119,8 @@ export default function RouteFormModal({
       ) : null}
     >
         <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
-          <h2 style={{ margin: 0, fontSize: 19, fontWeight: 800, letterSpacing: "-.02em" }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? 20 : 14, borderRadius: theme.radius.icon, border: "none", background: "#f5f4f2", color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
+          <button type="button" aria-label="Close" onClick={onClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? theme.text.title : theme.text.body, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -155,7 +155,7 @@ export default function RouteFormModal({
             <p style={sectionLabel}>Start place</p>
             {startLabel ? (
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
-                <span style={{ fontFamily: theme.font.ui, fontSize: 13, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
+                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
                 <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("start")}>Change</button>
               </div>
             ) : (
@@ -163,7 +163,7 @@ export default function RouteFormModal({
             )}
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
             <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
             Round trip (end where you start)
           </label>
@@ -173,7 +173,7 @@ export default function RouteFormModal({
               <p style={sectionLabel}>End place</p>
               {endLabel ? (
                 <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
-                  <span style={{ fontFamily: theme.font.ui, fontSize: 13, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
+                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
                   <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("end")}>Change</button>
                 </div>
               ) : (
@@ -184,7 +184,7 @@ export default function RouteFormModal({
         </div>
 
         <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
-          {error && <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, textAlign: "right" }}>{error}</div>}
+          {error && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{error}</div>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button type="button" onClick={onClose} style={ghostButtonStyle}>Cancel</button>
             <button type="submit" disabled={!canSave || pending} style={primaryButtonStyle}>{saveLabel}</button>

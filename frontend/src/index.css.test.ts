@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 // (jsdom does not apply @media CSS to computed styles, so a content assertion
 // is the practical regression guard for these CSS-only fixes).
 import css from "./index.css?raw";
+import { theme } from "./theme";
 
 describe("index.css mobile ergonomics", () => {
   it("bumps inputs to 16px under the mobile media query (iOS zoom fix)", () => {
@@ -14,5 +15,29 @@ describe("index.css mobile ergonomics", () => {
 
   it("sets overscroll-behavior to stop pull-to-refresh from inner lists", () => {
     expect(/overscroll-behavior:\s*none/.test(css)).toBe(true);
+  });
+});
+
+const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
+const ruleFor = (selector: string) => rules.filter((r) => r.sel.split(",").some((s) => s.trim() === selector)).map((r) => r.body).join(";");
+
+describe("index.css identity", () => {
+  it.each(["button:focus-visible", "a:focus-visible", "input:focus-visible", "select:focus-visible", "textarea:focus-visible"])("%s shows a 2px ring", (sel) => {
+    expect(ruleFor(sel)).toContain(`outline: 2px solid ${theme.color.ink}`);
+  });
+
+  it("turns the ring light inside an ink band", () => {
+    expect(ruleFor(".on-ink :focus-visible")).toContain(`outline-color: ${theme.color.page}`);
+  });
+
+  it("uses only token colours", () => {
+    const tokens = new Set(Object.values(theme.color).map((v) => v.toLowerCase()));
+    const used = [...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([h]) => h.toLowerCase());
+    expect(used.filter((h) => !tokens.has(h))).toEqual([]);
+  });
+
+  it("casts no shadows and rounds nothing but the spinner", () => {
+    expect([...css.matchAll(/box-shadow:\s*([^;]+);/g)].map(([, v]) => v).filter((v) => !v.startsWith("none"))).toEqual([]);
+    expect(rules.filter((r) => /border-radius:\s*[1-9]/.test(r.body)).map((r) => r.sel)).toEqual([".app-spinner"]);
   });
 });

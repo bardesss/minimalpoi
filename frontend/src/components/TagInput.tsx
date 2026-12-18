@@ -34,7 +34,7 @@ const chipStyle: CSSProperties = {
   background: theme.color.tintBg,
   border: `1px solid ${theme.color.tintBorder}`,
   color: theme.color.deepIndigoText,
-  fontSize: 12.5,
+  fontSize: theme.text.small,
   fontWeight: 600,
   fontFamily: theme.font.ui,
 };
@@ -50,7 +50,7 @@ const removeBtnStyle: CSSProperties = {
   background: "transparent",
   color: theme.color.deepIndigoText,
   cursor: "pointer",
-  fontSize: 14,
+  fontSize: theme.text.body,
   lineHeight: 1,
 };
 
@@ -58,10 +58,9 @@ const innerInputStyle: CSSProperties = {
   flex: 1,
   minWidth: 80,
   border: "none",
-  outline: "none",
   background: "transparent",
   fontFamily: theme.font.ui,
-  fontSize: "13.5px",
+  fontSize: theme.text.body,
   color: theme.color.textPrimary,
   padding: "4px 2px",
 };
@@ -73,9 +72,8 @@ const dropdownStyle: CSSProperties = {
   right: 0,
   marginTop: 4,
   background: theme.color.surface0,
-  border: `1px solid ${theme.color.borderCard}`,
+  border: theme.rule.edge,
   borderRadius: theme.radius.input,
-  boxShadow: theme.shadow.expand,
   zIndex: 30,
   maxHeight: 220,
   overflowY: "auto",
@@ -182,7 +180,7 @@ export default function TagInput({
 
   return (
     <div style={{ position: "relative" }} data-dialog-escape={open && filtered.length > 0 ? "ignore" : undefined}>
-      <div style={boxStyle} onClick={() => document.getElementById(inputId ?? "")?.focus()}>
+      <div className="focus-box" style={boxStyle} onClick={() => document.getElementById(inputId ?? "")?.focus()}>
         {value.map((tag, i) => (
           <span key={`${tag}-${i}`} style={chipStyle}>
             {tag}
@@ -240,14 +238,14 @@ export default function TagInput({
                 padding: "9px 10px",
                 borderRadius: theme.radius.icon,
                 cursor: "pointer",
-                fontSize: 13,
+                fontSize: theme.text.body,
                 fontFamily: theme.font.ui,
                 color: theme.color.textBody,
                 background: i === highlight ? theme.color.tintBg : "transparent",
               }}
             >
               <span>{s.tag}</span>
-              <span style={{ color: theme.color.textPlaceholder, fontSize: 12 }}>{s.count}</span>
+              <span style={{ color: theme.color.textPlaceholder, fontSize: theme.text.small }}>{s.count}</span>
             </li>
           ))}
         </ul>

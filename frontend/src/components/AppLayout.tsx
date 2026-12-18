@@ -25,13 +25,13 @@ export interface AppLayoutProps {
 
 const reopenBtn = {
   position: "absolute", top: 16, left: 16, zIndex: 1100, background: "#fff",
-  border: `1px solid ${theme.color.borderCard}`, borderRadius: 11, padding: "10px 14px",
-  boxShadow: theme.shadow.expand, fontFamily: theme.font.ui, fontWeight: 700, fontSize: 13, cursor: "pointer",
+  border: theme.rule.edge, padding: "10px 14px",
+  fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer",
 } as const;
 
 function CountBadge({ n }: { n: number }) {
   return (
-    <span style={{ fontSize: 12, fontWeight: 700, color: theme.color.textSecondary, whiteSpace: "nowrap" }}>
+    <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary, whiteSpace: "nowrap" }}>
       {n} {n === 1 ? "place" : "places"}
     </span>
   );
@@ -73,7 +73,7 @@ export default function AppLayout(props: AppLayoutProps) {
         style={{
           width: props.collapsed ? 0 : sidebarWidth,
           flex: "none",
-          borderRight: props.collapsed ? "none" : `1px solid ${theme.color.borderCard}`,
+          borderRight: props.collapsed ? "none" : theme.rule.edge,
           background: "#fff",
           display: "flex",
           flexDirection: "column",

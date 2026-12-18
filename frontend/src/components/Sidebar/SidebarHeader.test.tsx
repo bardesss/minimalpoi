@@ -3,9 +3,9 @@ import { render, screen } from "@testing-library/react";
 import SidebarHeader from "./SidebarHeader";
 
 describe("SidebarHeader", () => {
-  it("renders the full tagline", () => {
+  it("renders the wordmark", () => {
     render(<SidebarHeader onCollapse={vi.fn()} />);
-    expect(screen.getByText("Points of Interest Manager")).toBeInTheDocument();
+    expect(screen.getByText("MinimalPOI")).toBeInTheDocument();
   });
 
   it("renders the nav slot when provided", () => {

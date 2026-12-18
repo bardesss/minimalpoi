@@ -28,7 +28,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard ariaLabel="Log in" heading="MinimalPOI" onSubmit={onSubmit} submitLabel="Log in" error={error}>
+    <AuthCard ariaLabel="Log in" heading="Log in" onSubmit={onSubmit} submitLabel="Log in" error={error}>
       <AuthField id="login-username" label="Username" value={username} onChange={setUsername} />
       <AuthField id="login-password" label="Password" type="password" value={password} onChange={setPassword} />
     </AuthCard>

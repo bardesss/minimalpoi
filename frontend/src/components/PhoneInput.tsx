@@ -107,7 +107,7 @@ export default function PhoneInput({
         />
       </div>
       {invalid && (
-        <p style={{ margin: "4px 0 0", fontSize: 11.5, color: theme.color.dangerText }}>
+        <p style={{ margin: "4px 0 0", fontSize: theme.text.small, color: theme.color.dangerText }}>
           Not a valid number yet — it’ll be saved as entered.
         </p>
       )}

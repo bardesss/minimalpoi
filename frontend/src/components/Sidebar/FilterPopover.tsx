@@ -92,7 +92,7 @@ export default function FilterPopover({
         {active && (
           <span
             aria-hidden
-            style={{ position: "absolute", top: 2, right: 2, width: 7, height: 7, borderRadius: "50%", background: theme.color.primary }}
+            style={{ position: "absolute", top: 2, right: 2, width: 7, height: 7, background: theme.color.primary }}
           />
         )}
       </button>
@@ -102,7 +102,7 @@ export default function FilterPopover({
           <div
             ref={panelRef}
             onKeyDown={onPanelKeyDown}
-            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, background: "#fff", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input, boxShadow: theme.shadow.modal, padding: 10, display: "flex", flexDirection: "column", gap: 8, minWidth: 200 }}
+            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, background: "#fff", border: theme.rule.edge, borderRadius: theme.radius.input, padding: 10, display: "flex", flexDirection: "column", gap: 8, minWidth: 200 }}
           >
             <FilterControls
               visited={visited}

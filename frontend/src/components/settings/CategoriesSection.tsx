@@ -5,12 +5,13 @@ import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { DEFAULT_CATEGORY_COLOR, dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { readableOn } from "../../lib/contrast";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
 interface Draft { id: number | null; name: string; color: string; icon: string | null; }
-const EMPTY: Draft = { id: null, name: "", color: theme.color.primary, icon: null };
+const EMPTY: Draft = { id: null, name: "", color: DEFAULT_CATEGORY_COLOR, icon: null };
 
 export default function CategoriesSection() {
   const categories = useCategories().data ?? [];
@@ -50,10 +51,10 @@ export default function CategoriesSection() {
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {categories.map((c) => (
           <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
-            <span style={{ width: 24, height: 24, borderRadius: 6, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
-              <CategoryIcon name={c.icon} size={14} color="#fff" />
+            <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
             </span>
-            <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{c.name}</span>
+            <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{c.name}</span>
             {canModify(user, c.created_by) && (
               <>
                 <button type="button" onClick={() => startEdit(c)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Edit</button>

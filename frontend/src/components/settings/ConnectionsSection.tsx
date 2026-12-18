@@ -19,7 +19,7 @@ export default function ConnectionsSection() {
     setNominatim(s.nominatim_url ?? "");
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: 13, color: theme.color.textSecondary }}>Loading…</p>;
+  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>Loading…</p>;
 
   async function submit() {
     const patch: SettingsUpdate = { nominatim_url: nn(nominatim) };

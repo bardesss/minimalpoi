@@ -34,7 +34,7 @@ interface Props {
 
 const DRAFT_PIN_LABEL = "Place location (drag to move)";
 
-const VISITED_RING_COLOR = "#4f46e5";
+const VISITED_RING_COLOR = theme.color.ink;
 
 function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpression>, selectedId: number | null, highlightId: number | null) {
   map.addLayer({
@@ -44,7 +44,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     filter: ["has", "point_count"],
     paint: {
       "circle-color": "#ffffff",
-      "circle-stroke-color": "#1a1a1a",
+      "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26],
     },
@@ -55,7 +55,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "pois",
     filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": MAP_FONT, "text-size": 13 },
-    paint: { "text-color": "#1a1a1a" },
+    paint: { "text-color": theme.color.ink },
   });
   // Visited halo: a larger filled circle drawn behind the dot, so visited
   // places read as a colored ring at a glance.

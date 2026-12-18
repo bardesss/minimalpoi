@@ -235,7 +235,7 @@ export default function PoiFormModal({
 
   const caption = (field: string) =>
     fieldSources[field] ? (
-      <span style={{ fontFamily: theme.font.mono, fontSize: 11, color: theme.color.textPlaceholder }}>from {fieldSources[field]}</span>
+      <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>from {fieldSources[field]}</span>
     ) : null;
 
   async function submit() {
@@ -347,7 +347,7 @@ export default function PoiFormModal({
     <div
       style={
         isMobile
-          ? { position: "fixed", inset: 0, zIndex: 2000, background: isAdd ? "transparent" : "rgba(26,24,22,.42)", backdropFilter: isAdd ? "none" : "blur(2px)", pointerEvents: isAdd ? "none" : "auto", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fadeIn .16s ease" }
+          ? { position: "fixed", inset: 0, zIndex: 2000, background: isAdd ? "transparent" : "rgba(27,34,40,.5)", backdropFilter: isAdd ? "none" : "blur(2px)", pointerEvents: isAdd ? "none" : "auto", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fadeIn .16s ease" }
           // Desktop: docked to the sidebar column, not a full-screen overlay —
           // the rest of the page (map included) stays interactive around it.
           : { position: "fixed", top: 0, left: 0, bottom: 0, width: sidebarWidth, zIndex: 1500 }
@@ -362,14 +362,14 @@ export default function PoiFormModal({
         className="poi-scroll"
         style={
           isMobile
-            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", background: "#fff", borderRadius: "18px 18px 0 0", paddingBottom: "env(safe-area-inset-bottom)", boxShadow: theme.shadow.modal, animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
+            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", background: "#fff", paddingBottom: "env(safe-area-inset-bottom)", border: theme.rule.edge, animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
             // Desktop: fills the docked column and scrolls internally.
-            : { width: "100%", height: "100%", background: "#fff", borderRight: `1px solid ${theme.color.borderCard}`, boxShadow: theme.shadow.detail, overflowY: "auto", pointerEvents: "auto" }
+            : { width: "100%", height: "100%", background: "#fff", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
         }
       >
         {picking ? (
           <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 24px" }}>
-            <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
+            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
             <div style={{ display: "flex", gap: 10 }}>
               <button type="button" onClick={cancelPick} style={{ ...ghostButtonStyle, flex: 1, minHeight: 44 }}>Cancel</button>
               <button ref={useThisLocationRef} type="button" onClick={confirmPick} style={{ ...primaryButtonStyle, flex: 1, minHeight: 44 }}>Use this location</button>
@@ -378,8 +378,8 @@ export default function PoiFormModal({
         ) : (
         <>
         <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
-          <h2 id="poi-form-title" style={{ margin: 0, fontSize: 19, fontWeight: 800, letterSpacing: "-.02em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
-          <button type="button" aria-label="Close" onClick={requestClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? 20 : 14, borderRadius: theme.radius.icon, border: "none", background: "#f5f4f2", color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
+          <button type="button" aria-label="Close" onClick={requestClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? theme.text.title : theme.text.body, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
         </div>
 
         <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
@@ -395,7 +395,7 @@ export default function PoiFormModal({
           <ImagePicker imageUrl={imageUrl} onImageUrl={setImageUrl} onUploadingChange={setUploading} onUploadImage={onUploadImage} mobile={isMobile} />
 
           {duplicateId != null && (
-            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, color: theme.color.deepIndigoText, fontSize: 12.5 }}>
+            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, color: theme.color.deepIndigoText, fontSize: theme.text.small }}>
               This looks like a possible duplicate of an existing place. You can still save it.
             </div>
           )}
@@ -463,7 +463,7 @@ export default function PoiFormModal({
               </button>
             );
             const locateStatus = locateError && (
-              <p role="status" style={{ margin: 0, fontSize: 11.5, color: theme.color.dangerText }}>{locateError}</p>
+              <p role="status" style={{ margin: 0, fontSize: theme.text.small, color: theme.color.dangerText }}>{locateError}</p>
             );
             if (isMobile) {
               const hasCoords = lat !== "" && lng !== "";
@@ -471,7 +471,7 @@ export default function PoiFormModal({
               const lngNum = Number(lng);
               return (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span style={{ fontFamily: theme.font.mono, fontSize: 13, color: theme.color.textCoord }}>
+                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.textCoord }}>
                     {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
                       ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
                       : "No location yet"}
@@ -484,7 +484,7 @@ export default function PoiFormModal({
                   </div>
                   {locateStatus}
                   <details open={coordsOpen} onToggle={(e) => setCoordsOpen(e.currentTarget.open)}>
-                    <summary style={{ fontSize: 12, fontWeight: 700, color: theme.color.textBody, cursor: "pointer" }}>Edit coordinates</summary>
+                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody, cursor: "pointer" }}>Edit coordinates</summary>
                     <div style={{ marginTop: 10 }}>{coordFields}</div>
                   </details>
                 </div>
@@ -493,7 +493,7 @@ export default function PoiFormModal({
             return (
               <>
                 {coordFields}
-                <p style={{ margin: "-6px 0 0", fontSize: 11.5, color: theme.color.textPlaceholder }}>
+                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
                   Click the map or drag the pin to set the location.
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -529,7 +529,7 @@ export default function PoiFormModal({
 
         <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
           {saveError && (
-            <div role="alert" style={{ fontSize: 12.5, color: theme.color.dangerText, textAlign: "right" }}>{saveError}</div>
+            <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{saveError}</div>
           )}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <button type="button" onClick={requestClose} style={ghostButtonStyle}>Cancel</button>
@@ -545,9 +545,9 @@ export default function PoiFormModal({
           aria-hidden="true"
           style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, pointerEvents: "none", zIndex: 2001 }}
         >
-          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 2, marginTop: -1, background: theme.color.primary, boxShadow: "0 0 0 1px #fff" }} />
-          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: theme.color.primary, boxShadow: "0 0 0 1px #fff" }} />
-          <div style={{ position: "absolute", top: "50%", left: "50%", width: 8, height: 8, marginTop: -4, marginLeft: -4, borderRadius: "50%", background: theme.color.primary, boxShadow: "0 0 0 2px #fff" }} />
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 4, marginTop: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 4, marginLeft: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.primary, border: `2px solid ${theme.color.surface0}` }} />
         </div>
       )}
     </div>

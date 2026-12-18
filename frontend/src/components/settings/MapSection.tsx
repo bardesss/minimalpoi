@@ -29,7 +29,7 @@ export default function MapSection() {
     setWeatherEnabled(s.weather_enabled);
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: 13, color: theme.color.textSecondary }}>Loading…</p>;
+  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>Loading…</p>;
 
   async function submit() {
     // Turning this on from a page that isn't HTTPS sets a cookie the browser
@@ -72,19 +72,19 @@ export default function MapSection() {
         <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lng">Default center lng</label><input id="m-lng" style={inputStyle} value={lng} onChange={(e) => setLng(e.target.value)} /></div>
         <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-zoom">Default zoom</label><input id="m-zoom" style={inputStyle} value={zoom} onChange={(e) => setZoom(e.target.value)} /></div>
       </div>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={cookieSecure} onChange={(e) => setCookieSecure(e.target.checked)} /> Secure cookie (enable behind HTTPS)
       </label>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={routesEnabled} onChange={(e) => setRoutesEnabled(e.target.checked)} /> Enable Route planner (adds the Routes view)
       </label>
       <div>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 700 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
           <input type="checkbox" checked={weatherEnabled} onChange={(e) => setWeatherEnabled(e.target.checked)} /> Show weather on routes
         </label>
         {/* A self-hosting audience wants to know exactly what leaves the server
             before turning this on, so spell it out rather than link to a doc. */}
-        <p style={{ margin: "4px 0 0 24px", fontSize: 12, color: theme.color.textSecondary }}>
+        <p style={{ margin: "4px 0 0 24px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
           Off by default. When on, the server (never your browser) asks{" "}
           <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
           only the coordinates of each day&rsquo;s first stop, rounded to 2 decimal places (about

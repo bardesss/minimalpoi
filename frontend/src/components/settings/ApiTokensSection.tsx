@@ -55,7 +55,7 @@ export default function ApiTokensSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <p style={{ fontSize: 13, color: theme.color.textSecondary, margin: 0 }}>
+      <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, margin: 0 }}>
         API tokens let external tools (like an MCP client) act on your behalf. Keep them secret.
       </p>
 
@@ -65,36 +65,36 @@ export default function ApiTokensSection() {
           <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{mcpUrl}</code>
           <button type="button" aria-label="Copy MCP server URL" onClick={() => copy(mcpUrl, "url")} style={{ ...ghostButtonStyle, padding: "6px 14px", flexShrink: 0 }}>{copied === "url" ? "Copied" : "Copy"}</button>
         </div>
-        <p style={{ fontSize: 12, color: theme.color.textSecondary, margin: 0 }}>
+        <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: 0 }}>
           Streamable HTTP transport, with the header <code style={{ fontFamily: theme.font.mono }}>Authorization: Bearer &lt;token&gt;</code>.
         </p>
       </div>
 
       {revealed && (
         <div style={{ border: `1px solid ${theme.color.tintBorder}`, background: theme.color.tintBg, borderRadius: theme.radius.card, padding: 14, display: "flex", flexDirection: "column", gap: 8 }}>
-          <p style={{ margin: 0, fontSize: 12.5, fontWeight: 700, color: theme.color.deepIndigoText }}>
+          <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.deepIndigoText }}>
             Copy this token now — it won&apos;t be shown again.
           </p>
           <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
             <code style={{ ...monoInputStyle, flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <button type="button" aria-label="Copy token" onClick={() => copy(revealed.token, "token")} style={{ ...primaryButtonStyle, padding: "6px 14px", flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</button>
           </div>
-          <button type="button" onClick={() => setRevealed(null)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: 12, fontWeight: 700, color: theme.color.textSecondary, cursor: "pointer" }}>
+          <button type="button" onClick={() => setRevealed(null)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary, cursor: "pointer" }}>
             Done
           </button>
         </div>
       )}
 
       {tokens.length === 0 ? (
-        <p style={{ fontSize: 13, color: theme.color.textSecondary, margin: 0 }}>No API tokens yet.</p>
+        <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, margin: 0 }}>No API tokens yet.</p>
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {tokens.map((t) => (
             <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input, flexWrap: "wrap" }}>
-              <span style={{ flex: 1, minWidth: 100, fontSize: 13.5, fontWeight: 700 }}>{t.name}</span>
-              <span style={{ fontSize: 12, color: theme.color.textSecondary, fontFamily: theme.font.mono }}>{t.prefix}…</span>
-              <span style={{ fontSize: 11.5, color: theme.color.textPlaceholder }}>Created {formatDate(t.created_at)}</span>
-              <span style={{ fontSize: 11.5, color: theme.color.textPlaceholder }}>Last used {formatDate(t.last_used_at)}</span>
+              <span style={{ flex: 1, minWidth: 100, fontSize: theme.text.body, fontWeight: 700 }}>{t.name}</span>
+              <span style={{ fontSize: theme.text.small, color: theme.color.textSecondary, fontFamily: theme.font.mono }}>{t.prefix}…</span>
+              <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Created {formatDate(t.created_at)}</span>
+              <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Last used {formatDate(t.last_used_at)}</span>
               <button type="button" aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Revoke</button>
             </div>
           ))}

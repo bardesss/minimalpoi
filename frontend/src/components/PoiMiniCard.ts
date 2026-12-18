@@ -49,7 +49,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
     close.setAttribute("aria-label", "Close");
     close.textContent = "×";
     const closeSize = bigTap ? "44px" : "26px";
-    close.style.cssText = `position:absolute;top:6px;right:6px;width:${closeSize};height:${closeSize};border-radius:50%;border:none;background:rgba(255,255,255,.92);box-shadow:0 1px 5px rgba(0,0,0,.2);cursor:pointer;font-size:15px;line-height:1;display:flex;align-items:center;justify-content:center;`;
+    close.style.cssText = `position:absolute;top:6px;right:6px;width:${closeSize};height:${closeSize};border:1px solid ${theme.color.ink};background:${theme.color.surface0};color:${theme.color.ink};cursor:pointer;font-size:${theme.text.lead}px;line-height:1;display:flex;align-items:center;justify-content:center;`;
     close.addEventListener("click", onClose);
     root.style.position = "relative";
     root.appendChild(close);
@@ -57,7 +57,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
 
   const name = document.createElement("div");
   name.textContent = poi.name;
-  name.style.cssText = `font-weight:700;font-size:13.5px;color:${theme.color.textPrimary};`;
+  name.style.cssText = `font-weight:700;font-size:${theme.text.body}px;color:${theme.color.textPrimary};`;
   root.appendChild(name);
 
   const host = poiWebsiteHost(poi.website);
@@ -68,7 +68,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
     a.target = "_blank";
     a.rel = "noreferrer";
     a.textContent = host;
-    a.style.cssText = `display:block;margin-top:2px;font-size:12px;font-weight:600;color:${theme.color.link};text-decoration:none;`;
+    a.style.cssText = `display:block;margin-top:2px;font-size:${theme.text.small}px;font-weight:600;color:${theme.color.link};text-decoration:underline;`;
     root.appendChild(a);
   }
 
@@ -79,7 +79,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = "Open";
-    open.style.cssText = `margin-top:10px;width:100%;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:1px solid ${theme.color.borderStd};background:${theme.color.surface0};color:${theme.color.textBody};font-weight:700;font-size:12px;cursor:pointer;`;
+    open.style.cssText = `margin-top:10px;width:100%;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:1px solid ${theme.color.borderStd};background:${theme.color.surface0};color:${theme.color.textBody};font-weight:700;font-size:${theme.text.small}px;cursor:pointer;`;
     open.addEventListener("click", onOpen);
     root.appendChild(open);
   }
@@ -91,7 +91,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.style.cssText = `flex:1;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:none;background:${theme.color.primary};color:#fff;font-size:12px;font-weight:700;cursor:pointer;`;
+      b.style.cssText = `flex:1;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:none;background:${theme.color.primary};color:${theme.color.surface0};font-size:${theme.text.small}px;font-weight:700;cursor:pointer;`;
       b.addEventListener("click", () => onAdd(kind));
       return b;
     };

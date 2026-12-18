@@ -100,7 +100,7 @@ export default function PoiList({
         <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
           {filtersActive ? "Nothing matches these filters" : "No places yet"}
         </p>
-        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: 13 }}>
+        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: theme.text.body }}>
           {filtersActive
             ? "Your places are still there. Change the filters or clear the search to see them."
             : 'Add your first place with the "+ Add place" button on the map.'}

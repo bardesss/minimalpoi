@@ -22,7 +22,7 @@ const actionStyle = {
   background: theme.color.tintBg,
   color: theme.color.deepIndigoText,
   fontFamily: theme.font.ui,
-  fontSize: 12,
+  fontSize: theme.text.small,
   fontWeight: 700,
   textDecoration: "none",
   cursor: "pointer",

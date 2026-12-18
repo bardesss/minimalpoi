@@ -60,9 +60,9 @@ export function EnrichSection({
         />
         <button type="button" onClick={runEnrich} disabled={enriching} style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }}>{enriching ? "Enriching…" : "Enrich"}</button>
       </div>
-      {enrichError && <div role="status" style={{ fontSize: 12, color: theme.color.dangerText }}>{enrichError}</div>}
+      {enrichError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{enrichError}</div>}
       {filledCount > 0 && enrichHost && (
-        <div role="status" style={{ fontSize: 12, color: theme.color.deepIndigoText, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
+        <div role="status" style={{ fontSize: theme.text.small, color: theme.color.deepIndigoText, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
           Filled {filledCount} fields from {enrichHost} — review before saving.
         </div>
       )}

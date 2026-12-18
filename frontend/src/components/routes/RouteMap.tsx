@@ -45,7 +45,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     filter: ["has", "point_count"],
     paint: {
       "circle-color": "#ffffff",
-      "circle-stroke-color": "#1a1a1a",
+      "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24],
     },
@@ -56,7 +56,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "route-pois",
     filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": MAP_FONT, "text-size": 12 },
-    paint: { "text-color": "#1a1a1a" },
+    paint: { "text-color": theme.color.ink },
   });
   map.addLayer({
     id: "route-poi-unclustered",
@@ -261,7 +261,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
         paint: {
           "circle-radius": 17,
           "circle-color": "rgba(0,0,0,0)",
-          "circle-stroke-color": "#f59e0b",
+          "circle-stroke-color": theme.color.ink,
           "circle-stroke-width": 3,
         },
       });

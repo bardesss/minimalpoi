@@ -75,34 +75,20 @@ async function idleMap(opts: ShareRenderOptions): Promise<{ map: MlMap; containe
   }
 }
 
-// The lucide "map-pin" icon (24×24 viewBox) — the exact path BrandLogo renders,
-// so the share image's mark matches the app logo instead of a plain dot.
-const MAP_PIN_PATH = "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0";
-
-function drawMapPin(ctx: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  const s = size / 24;
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(s, s);
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 2.4; // matches BrandLogo's strokeWidth, measured in the 24-unit space
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.stroke(new Path2D(MAP_PIN_PATH));
-  ctx.beginPath();
-  ctx.arc(12, 10, 3, 0, Math.PI * 2);
-  ctx.stroke();
-  ctx.restore();
-}
-
-function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
+/** The wordmark plate from components/Wordmark.tsx, drawn on canvas. */
+function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, height: number, fontSize: number) {
+  const pad = height * 0.28;
+  const square = fontSize * 0.9;
+  ctx.font = `700 ${fontSize}px 'Barlow Semi Condensed', system-ui, sans-serif`;
+  ctx.textAlign = "left";
+  ctx.textBaseline = "middle";
+  const name = "MINIMALPOI";
+  ctx.fillStyle = theme.color.ink;
+  ctx.fillRect(x, y, pad * 2.6 + square + ctx.measureText(name).width, height);
+  ctx.fillStyle = theme.color.platform;
+  ctx.fillRect(x + pad, y + (height - square) / 2, square, square);
+  ctx.fillStyle = theme.color.page;
+  ctx.fillText(name, x + pad * 1.6 + square, y + height / 2);
 }
 
 export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> {
@@ -207,18 +193,9 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
       ctx.fillText(value, x, L.stats.y + L.stats.valueSize + 6);
     });
 
-    // 7. Branding — gradient logo mark + wordmark (bottom-left).
-    const grad = ctx.createLinearGradient(L.logo.x, L.logo.y, L.logo.x + L.logo.size, L.logo.y + L.logo.size);
-    grad.addColorStop(0, "#6366f1");
-    grad.addColorStop(1, "#4f46e5");
-    ctx.fillStyle = grad;
-    roundRect(ctx, L.logo.x, L.logo.y, L.logo.size, L.logo.size, Math.round(L.logo.size * 0.28));
-    ctx.fill();
-    const iconSize = L.logo.size * 0.56;
-    drawMapPin(ctx, L.logo.x + (L.logo.size - iconSize) / 2, L.logo.y + (L.logo.size - iconSize) / 2, iconSize);
-    ctx.fillStyle = ink;
-    ctx.font = `800 ${L.wordmark.fontSize}px system-ui, sans-serif`;
-    ctx.fillText("MinimalPOI", L.wordmark.x, L.wordmark.y);
+    // 7. Branding: the wordmark plate (top-left).
+    drawWordmark(ctx, L.logo.x, L.logo.y, L.logo.size, L.wordmark.fontSize);
+    ctx.textBaseline = "alphabetic";
 
     // 8. Basemap attribution (map variant only) — the exact string the basemap declares.
     if (variant === "map") {

@@ -50,12 +50,13 @@ export default function NavToggle() {
   return (
     <nav
       aria-label="Sections"
+      className="on-paper"
       style={{
         display: "inline-flex",
         gap: 3,
         padding: 3,
         background: theme.color.surface0,
-        border: `1px solid ${theme.color.borderCard}`,
+        border: `1px solid ${theme.color.borderStd}`,
         borderRadius: theme.radius.icon,
       }}
     >

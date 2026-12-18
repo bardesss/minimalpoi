@@ -46,7 +46,7 @@ export default function ListToolbar({
         />
       </div>
       {count != null && (
-        <span style={{ fontSize: 12, fontWeight: 700, color: theme.color.textPrimary, whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textPrimary, whiteSpace: "nowrap" }}>
           {count} {count === 1 ? "place" : "places"}
         </span>
       )}

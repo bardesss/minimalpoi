@@ -49,11 +49,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             style={{
               padding: "10px 16px",
               borderRadius: theme.radius.input,
-              fontSize: 13,
+              fontSize: theme.text.body,
               fontWeight: 700,
               color: "#fff",
               background: t.kind === "error" ? theme.color.dangerText : theme.color.primary,
-              boxShadow: theme.shadow.modal,
               animation: "popIn .18s ease",
             }}
           >

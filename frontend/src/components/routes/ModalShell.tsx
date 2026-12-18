@@ -9,7 +9,7 @@ export interface ModalShellProps {
   children: ReactNode;
   /** aria-label; when set applies role="dialog" + aria-modal. Omit for an unlabeled backdrop (NavigateModal keeps its data-testid instead). */
   label?: string;
-  /** Backdrop tint: "warm" = rgba(26,24,22,.42)+blur(2px)+fadeIn (app default); "dark" = rgba(0,0,0,0.5), no blur/animation (share modals). */
+  /** Backdrop tint: "warm" = rgba(27,34,40,.5)+blur(2px)+fadeIn (app default); "dark" = rgba(0,0,0,0.5), no blur/animation (share modals). */
   tint?: "warm" | "dark";
   /** Dock the card to the bottom as a sheet on mobile and apply the sheet frame. */
   mobileSheet?: boolean;
@@ -60,7 +60,7 @@ export default function ModalShell({
     display: "flex",
     justifyContent: "center",
     alignItems: sheet ? "flex-end" : "center",
-    background: tint === "dark" ? "rgba(0,0,0,0.5)" : "rgba(26,24,22,.42)",
+    background: tint === "dark" ? "rgba(0,0,0,0.5)" : "rgba(27,34,40,.5)",
     ...(tint === "warm" ? { backdropFilter: "blur(2px)", animation: "fadeIn .16s ease" } : {}),
   };
 
@@ -72,9 +72,9 @@ export default function ModalShell({
         maxHeight: isMobile ? "92vh" : "90vh",
         overflowY: "auto",
         background: "#fff",
-        borderRadius: isMobile ? "18px 18px 0 0" : theme.radius.modal,
+        borderRadius: theme.radius.modal,
         paddingBottom: isMobile ? "env(safe-area-inset-bottom)" : undefined,
-        boxShadow: theme.shadow.modal,
+        border: theme.rule.edge,
         animation: isMobile ? "sheetUp .26s cubic-bezier(.32,.72,0,1)" : "popIn .2s ease",
       }
     : {};

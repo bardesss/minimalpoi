@@ -19,7 +19,7 @@ const chipBase = {
   padding: "5px 11px",
   borderRadius: theme.radius.pill,
   fontFamily: theme.font.ui,
-  fontSize: 12,
+  fontSize: theme.text.small,
   fontWeight: 700,
   cursor: "pointer",
   whiteSpace: "nowrap",
@@ -116,7 +116,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
             <span
               aria-hidden
               data-testid="day-tab-dot"
-              style={{ width: 8, height: 8, borderRadius: "50%", background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
+              style={{ width: 8, height: 8, background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
             />
             Day {gi + 1}
             {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.textPlaceholder : theme.color.textSecondary }}>{truncate(name)}</span>}

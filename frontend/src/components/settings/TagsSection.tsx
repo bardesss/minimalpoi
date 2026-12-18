@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useToast } from "../Toast";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
+import { figureStyle, dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
 
 export default function TagsSection() {
   const tags = useTags().data ?? [];
@@ -31,7 +31,7 @@ export default function TagsSection() {
     });
   }
 
-  if (tags.length === 0) return <p style={{ fontSize: 13, color: theme.color.textSecondary }}>No tags yet. Tags you add to places show up here.</p>;
+  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>No tags yet. Tags you add to places show up here.</p>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -45,15 +45,15 @@ export default function TagsSection() {
             </>
           ) : (
             <>
-              <span style={{ flex: 1, fontSize: 13.5, fontWeight: 700 }}>{t.tag}</span>
-              <span style={{ fontSize: 12, color: theme.color.textSecondary, fontFamily: theme.font.mono }}>{t.count}</span>
+              <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
+              <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textSecondary }}>{t.count}</span>
               <button type="button" aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Rename</button>
               <button type="button" aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>
             </>
           )}
         </div>
       ))}
-      <p style={{ fontSize: 11.5, color: theme.color.textPlaceholder, margin: "4px 0 0" }}>Renaming a tag into an existing one merges them.</p>
+      <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: "4px 0 0" }}>Renaming a tag into an existing one merges them.</p>
     </div>
   );
 }

@@ -33,7 +33,7 @@ const selectStyle = {
   background: "transparent",
   color: theme.color.textMuted,
   fontFamily: theme.font.ui,
-  fontSize: 11.5,
+  fontSize: theme.text.small,
   fontWeight: 700,
   cursor: "pointer",
 } as const;
@@ -42,7 +42,7 @@ const wrapStyle = {
   display: "inline-flex",
   alignItems: "center",
   gap: 4,
-  border: `1px solid ${theme.color.borderSubtle}`,
+  border: `1px solid ${theme.color.borderStd}`,
   borderRadius: theme.radius.pill,
   background: theme.color.surface0,
   padding: "3px 8px",
@@ -106,7 +106,7 @@ export default function FilterControls({
           ))}
         </select>
       </span>
-      <span role="group" aria-label="Map view" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderSubtle}`, overflow: "hidden" }}>
+      <span role="group" aria-label="Map view" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
         {VIEW_MODES.map(({ mode, label, title }) => {
           const viewActive = viewMode === mode;
           return (
@@ -116,14 +116,14 @@ export default function FilterControls({
               aria-pressed={viewActive}
               onClick={() => onViewModeChange(mode)}
               title={title}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: 11.5, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.primary : "transparent", color: viewActive ? "#fff" : theme.color.textMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.primary : "transparent", color: viewActive ? "#fff" : theme.color.textMuted }}
             >
               {label}
             </button>
           );
         })}
       </span>
-      <span role="group" aria-label="List layout" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderSubtle}`, overflow: "hidden" }}>
+      <span role="group" aria-label="List layout" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
         {DENSITIES.map(({ value, label }) => {
           const active = density === value;
           return (
@@ -132,7 +132,7 @@ export default function FilterControls({
               type="button"
               aria-pressed={active}
               onClick={() => onDensityChange(value)}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: 11.5, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: active ? theme.color.primary : "transparent", color: active ? "#fff" : theme.color.textMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: active ? theme.color.primary : "transparent", color: active ? "#fff" : theme.color.textMuted }}
             >
               {label}
             </button>

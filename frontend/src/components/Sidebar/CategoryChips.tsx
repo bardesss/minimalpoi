@@ -1,5 +1,6 @@
 import type { Category } from "../../types/api";
 import { theme } from "../../theme";
+import { readableOn } from "../../lib/contrast";
 import { UNCATEGORIZED_ID } from "../../lib/filterPois";
 import { useHorizontalWheel } from "../../lib/useHorizontalWheel";
 
@@ -33,7 +34,7 @@ export default function CategoryChips({
         const active = activeIds.includes(c.id);
         return (
           <button key={c.id} type="button" onClick={() => onToggle(c.id)} style={chip(active, c.color, scroll)} aria-pressed={active}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: active ? "#fff" : c.color, display: "inline-block", flex: "none" }} />
+            <span style={{ width: 8, height: 8, background: active ? readableOn(c.color) : c.color, display: "inline-block", flex: "none" }} />
             {c.name}
           </button>
         );
@@ -42,7 +43,7 @@ export default function CategoryChips({
         const active = activeIds.includes(UNCATEGORIZED_ID);
         return (
           <button type="button" onClick={() => onToggle(UNCATEGORIZED_ID)} style={chip(active, theme.color.fallbackPin, scroll)} aria-pressed={active}>
-            <span style={{ width: 8, height: 8, borderRadius: "50%", background: active ? "#fff" : theme.color.fallbackPin, display: "inline-block", flex: "none" }} />
+            <span style={{ width: 8, height: 8, background: active ? readableOn(theme.color.fallbackPin) : theme.color.fallbackPin, display: "inline-block", flex: "none" }} />
             Uncategorized
           </button>
         );
@@ -58,11 +59,11 @@ function chip(active: boolean, color: string, scroll = false) {
     gap: 6,
     padding: scroll ? "9px 14px" : "6px 11px",
     borderRadius: theme.radius.pill,
-    border: `1px solid ${active ? color : theme.color.borderStd}`,
+    border: `1px solid ${active ? theme.color.ink : theme.color.borderStd}`,
     background: active ? color : "#fff",
-    color: active ? "#fff" : theme.color.textMuted,
+    color: active ? readableOn(color) : theme.color.textMuted,
     fontFamily: theme.font.ui,
-    fontSize: scroll ? 13 : 12,
+    fontSize: scroll ? theme.text.body : theme.text.small,
     fontWeight: 600,
     cursor: "pointer",
     whiteSpace: "nowrap" as const,

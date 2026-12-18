@@ -1,5 +1,5 @@
 import type { RouteLeg } from "../../types/api";
-import { theme } from "../../theme";
+import { figureStyle, theme } from "../../theme";
 import { formatTravel } from "../../lib/formatTravel";
 
 // A travel segment between two consecutive nodes. Shows an "est." pill when the
@@ -7,9 +7,9 @@ import { formatTravel } from "../../lib/formatTravel";
 export default function LegRow({ leg }: { leg: RouteLeg }) {
   const estimate = leg.source === "estimate";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0 4px 26px", color: theme.color.textSecondary, fontSize: 12 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "4px 0 4px 26px", color: theme.color.textSecondary, fontSize: theme.text.small }}>
       <span aria-hidden style={{ color: theme.color.textPlaceholder }}>↓</span>
-      <span style={{ fontFamily: theme.font.mono, fontSize: 11.5 }}>{formatTravel(leg.distance_m, leg.duration_s)}</span>
+      <span style={{ ...figureStyle, fontSize: theme.text.small }}>{formatTravel(leg.distance_m, leg.duration_s)}</span>
       {estimate && (
         <span
           style={{
@@ -17,7 +17,7 @@ export default function LegRow({ leg }: { leg: RouteLeg }) {
             borderRadius: theme.radius.pill,
             background: theme.color.tintBg,
             color: theme.color.deepIndigoText,
-            fontSize: 10,
+            fontSize: theme.text.micro,
             fontWeight: 700,
             textTransform: "uppercase",
             letterSpacing: ".03em",

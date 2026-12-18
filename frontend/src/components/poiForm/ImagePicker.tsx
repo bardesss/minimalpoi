@@ -75,8 +75,8 @@ export function ImagePicker({
           <button type="button" onClick={() => onImageUrl(null)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Remove image</button>
         )}
       </div>
-      {uploading && <span role="status" style={{ fontSize: 12, color: theme.color.textPlaceholder }}>Uploading…</span>}
-      {uploadError && <div role="status" style={{ fontSize: 12, color: theme.color.dangerText }}>{uploadError}</div>}
+      {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Uploading…</span>}
+      {uploadError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{uploadError}</div>}
     </div>
   );
 }
