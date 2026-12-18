@@ -9,6 +9,18 @@ describe("resolveMapStyle", () => {
     const url = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
     expect(resolveMapStyle({ ...base, map_tile_url: url })).toBe(url);
   });
+  it("passes a style URL without a .json suffix straight through", () => {
+    const url = "https://tiles.openfreemap.org/styles/positron";
+    expect(resolveMapStyle({ ...base, map_tile_url: url })).toBe(url);
+  });
+  it.each(["https://tiles.example/{quadkey}.png", "https://wms.example/?bbox={bbox-epsg-3857}"])(
+    "builds a raster style for %s",
+    (tpl) => {
+      expect(resolveMapStyle({ ...base, map_tile_url: tpl })).toMatchObject({
+        sources: { "raster-tiles": { type: "raster", tiles: [tpl] } },
+      });
+    },
+  );
   it("builds a raster style for a {z}/{x}/{y} template", () => {
     const tpl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
     const style = resolveMapStyle({ ...base, map_tile_url: tpl });
@@ -21,13 +33,11 @@ describe("resolveMapStyle", () => {
 });
 
 describe("MAP_FONT", () => {
-  // The raster style's glyph server hosts only these two stacks. Asking for
-  // anything else (it used to be "Open Sans Bold") 404s the glyph request, and
-  // every label we draw — cluster counts, route node numbers — silently
-  // disappears on the raster path.
-  const SERVED_BY_GLYPH_HOST = ["Open Sans Semibold", "Noto Sans Regular"];
+  // Stacks served by both the raster path's glyph server and OpenFreeMap, the
+  // default style. Any other stack 404s on at least one of them.
+  const SERVED_BY_BOTH_GLYPH_HOSTS = ["Noto Sans Regular", "Noto Sans Bold"];
 
-  it("uses a fontstack the glyph server actually serves", () => {
-    expect(SERVED_BY_GLYPH_HOST).toContain(MAP_FONT[0]);
+  it("uses a fontstack both glyph servers actually serve", () => {
+    expect(SERVED_BY_BOTH_GLYPH_HOSTS).toContain(MAP_FONT[0]);
   });
 });

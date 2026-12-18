@@ -37,7 +37,7 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 - **Two view modes** — switch between *fit-to-results* (auto-frames whatever the filters show) and a *fixed center & zoom*; your choice is remembered.
 - **Ratings at a glance** — every place shows its **average rating and review count**, aggregated across everyone's visits.
 - **Duplicate detection** — warns you before you save the same spot twice.
-- **Customizable basemap** — admins set the map tile source and the default center & zoom.
+- **Customizable basemap** — admins set the map tile source and the default center & zoom. New installs use [OpenFreeMap](https://openfreemap.org/), which needs no API key.
 - **Mobile-first** — on phones the list, filters, and detail open as draggable bottom sheets over a full-screen map.
 
 ### 🔗 Enrichment & quick entry

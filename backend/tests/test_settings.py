@@ -5,7 +5,7 @@ def _setup_admin(client):
 def test_settings_defaults_and_secret_handling(client):
     _setup_admin(client)
     got = client.get("/api/settings").json()
-    assert got["map_tile_url"] == "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+    assert got["map_tile_url"] == "https://tiles.openfreemap.org/styles/positron"
     assert got["nominatim_url"] == "https://nominatim.openstreetmap.org"
     assert got["google_api_key_set"] is False
 
