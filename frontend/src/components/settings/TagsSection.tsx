@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useToast } from "../Toast";
-import { figureStyle, dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
+import { figureStyle, theme } from "../../theme";
+import Button from "../ui/Button";
+import { Input } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 export default function TagsSection() {
   const tags = useTags().data ?? [];
@@ -31,29 +34,29 @@ export default function TagsSection() {
     });
   }
 
-  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>No tags yet. Tags you add to places show up here.</p>;
+  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>No tags yet. Tags you add to places show up here.</p>;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
-        <div key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
           {editing === t.tag ? (
             <>
-              <input aria-label={`New name for ${t.tag}`} style={{ ...inputStyle, flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
-              <button type="button" onClick={save} style={{ ...primaryButtonStyle, padding: "6px 14px" }}>Save</button>
-              <button type="button" onClick={() => setEditing(null)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Cancel</button>
+              <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
+              <Button onClick={save} variant="primary" size="sm">Save</Button>
+              <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
             </>
           ) : (
             <>
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
-              <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textSecondary }}>{t.count}</span>
-              <button type="button" aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Rename</button>
-              <button type="button" aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} style={{ ...dangerButtonStyle, padding: "6px 12px" }}>Delete</button>
+              <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
+              <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
+              <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
             </>
           )}
-        </div>
+        </Panel>
       ))}
-      <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: "4px 0 0" }}>Renaming a tag into an existing one merges them.</p>
+      <p style={{ fontSize: theme.text.small, color: theme.color.inkMuted, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
     </div>
   );
 }

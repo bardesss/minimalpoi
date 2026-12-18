@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { type CountryCode, getCountries, getCountryCallingCode } from "libphonenumber-js";
 import Flag from "./Flag";
-import { inputStyle, theme } from "../theme";
+import { theme } from "../theme";
+import { Input } from "./ui/Input";
+import { controlStyle } from "./ui/styles";
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -65,18 +67,18 @@ export default function CountrySelect({
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         style={{
-          ...inputStyle,
+          ...controlStyle(),
           width: "auto",
           display: "flex",
           alignItems: "center",
-          gap: 6,
+          gap: theme.space.sm,
           cursor: "pointer",
           whiteSpace: "nowrap",
         }}
       >
         <Flag code={value} />
         <span>+{current?.calling}</span>
-        <span aria-hidden style={{ marginLeft: 2, color: theme.color.textInputIcon }}>▾</span>
+        <span aria-hidden style={{ marginLeft: theme.space.xxs, color: theme.color.inkMuted }}>▾</span>
       </button>
 
       {open && (
@@ -94,18 +96,18 @@ export default function CountrySelect({
             overflowY: "auto",
             WebkitOverflowScrolling: "touch",
             background: theme.color.surface0,
-            border: `1px solid ${theme.color.borderStd}`,
+            border: `1px solid ${theme.color.edge}`,
             borderRadius: theme.radius.card,
-            padding: 6,
+            padding: theme.space.sm,
           }}
         >
-          <input
+          <Input
             autoFocus
             aria-label="Search country"
             placeholder="Search…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            style={{ ...inputStyle, marginBottom: 6 }}
+            style={{ marginBottom: theme.space.sm }}
           />
           {filtered.map((c) => {
             const selected = c.code === value;
@@ -120,14 +122,14 @@ export default function CountrySelect({
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 8,
+                  gap: theme.space.md,
                   width: "100%",
                   padding: "10px 8px",  // comfortable touch target on mobile
                   border: "none",
                   borderRadius: theme.radius.tag,
                   cursor: "pointer",
-                  background: selected ? theme.color.tintBg : "transparent",
-                  color: theme.color.textBody,
+                  background: selected ? theme.color.rail : "transparent",
+                  color: theme.color.ink,
                   fontFamily: theme.font.ui,
                   fontSize: theme.text.body,
                   textAlign: "left",
@@ -135,12 +137,12 @@ export default function CountrySelect({
               >
                 <Flag code={c.code} />
                 <span style={{ flex: 1 }}>{c.name}</span>
-                <span style={{ color: theme.color.textSecondary }}>+{c.calling}</span>
+                <span style={{ color: theme.color.inkSoft }}>+{c.calling}</span>
               </button>
             );
           })}
           {filtered.length === 0 && (
-            <div style={{ padding: 8, fontSize: theme.text.small, color: theme.color.textSecondary }}>No match</div>
+            <div style={{ padding: theme.space.md, fontSize: theme.text.small, color: theme.color.inkSoft }}>No match</div>
           )}
         </div>
       )}

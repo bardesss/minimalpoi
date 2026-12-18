@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../../theme";
+import { theme } from "../../theme";
 import MenuButton from "../MenuButton";
+import Button from "../ui/Button";
 
 /**
  * Edit + a "⋯" menu holding Delete, with an inline confirmation. `footer` is
@@ -18,7 +19,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   const returnFocusRef = useRef(false);
   const compact = layout === "header";
   // 44px minimum in both layouts: coarse-pointer tablets use the footer layout.
-  const small = { padding: compact ? "8px 12px" : undefined, minHeight: 44 };
+  const small = { ...(compact ? { padding: `${theme.space.md}px ${theme.space.lg}px` } : {}), minHeight: 44 };
 
   useEffect(() => {
     if (confirming) {
@@ -58,25 +59,25 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
 
   if (confirming) {
     return (
-      <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: 8, flex: 1 }}>
-        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.dangerText }}>Delete this place?</span>
-        <button ref={cancelRef} type="button" onClick={cancel} style={{ ...ghostButtonStyle, ...small }}>Cancel</button>
-        <button type="button" onClick={confirmDelete} style={{ ...dangerButtonStyle, ...small }}>Delete</button>
+      <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: theme.space.md, flex: 1 }}>
+        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.delay }}>Delete this place?</span>
+        <Button ref={cancelRef} onClick={cancel} style={small}>Cancel</Button>
+        <Button onClick={confirmDelete} variant="danger" style={small}>Delete</Button>
       </div>
     );
   }
 
   return (
-    <div ref={rootRef} style={{ display: "flex", alignItems: "center", gap: compact ? 6 : 9, flex: compact ? undefined : 1 }}>
-      <button type="button" aria-label="Edit place" onClick={onEdit} style={compact ? { ...ghostButtonStyle, ...small } : { ...primaryButtonStyle, flex: 1, minHeight: 44 }}>
+    <div ref={rootRef} style={{ display: "flex", alignItems: "center", gap: compact ? theme.space.sm : 9, flex: compact ? undefined : 1 }}>
+      <Button aria-label="Edit place" onClick={onEdit} variant={compact ? "ghost" : "primary"} style={compact ? small : { flex: 1, minHeight: 44 }}>
         {compact ? "Edit" : "Edit place"}
-      </button>
+      </Button>
       <MenuButton
         label="⋯"
         ariaLabel="More actions"
         menuLabel="Place actions"
         placement={compact ? "below" : "above"}
-        triggerStyle={{ ...ghostButtonStyle, padding: "0 14px", minHeight: 44, fontSize: theme.text.title, lineHeight: 1 }}
+        triggerStyle={{ padding: "0 14px", minHeight: 44, fontSize: theme.text.title, lineHeight: 1 }}
         items={[{ key: "delete", label: "Delete place", danger: true, onSelect: () => setConfirming(true) }]}
       />
       {trailing}

@@ -13,14 +13,14 @@ const actionStyle = {
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
-  gap: 4,
+  gap: theme.space.xs,
   minWidth: 64,
   minHeight: 56,
   padding: "8px 10px",
   borderRadius: theme.radius.card,
   border: "none",
-  background: theme.color.tintBg,
-  color: theme.color.deepIndigoText,
+  background: theme.color.rail,
+  color: theme.color.ink,
   fontFamily: theme.font.ui,
   fontSize: theme.text.small,
   fontWeight: 700,
@@ -76,7 +76,7 @@ export default function PlaceActionRow({ poi }: { poi: Poi }) {
   }
 
   return (
-    <div ref={rowRef} role="group" aria-label="Place actions" className="no-scrollbar ring-inside" style={{ display: "flex", gap: 8, overflowX: "auto", margin: "0 0 16px" }}>
+    <div ref={rowRef} role="group" aria-label="Place actions" className="no-scrollbar ring-inside" style={{ display: "flex", gap: theme.space.md, overflowX: "auto", margin: `0 0 ${theme.space.xl}px` }}>
       <ActionLink href={directions} icon={<Navigation size={18} aria-hidden />} label="Directions" external />
       {tel && <ActionLink href={tel} icon={<Phone size={18} aria-hidden />} label="Call" />}
       <button type="button" onClick={share} style={actionStyle} className="hover-tint">

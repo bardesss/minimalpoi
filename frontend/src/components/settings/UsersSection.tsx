@@ -3,7 +3,11 @@ import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from "../../que
 import { useAuth } from "../../auth/AuthContext";
 import { useToast } from "../Toast";
 import type { Role, UserRead } from "../../types/api";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
+import { Field } from "../ui/Field";
+import { Input, Select } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 
 export default function UsersSection() {
@@ -66,46 +70,52 @@ export default function UsersSection() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
       {users.map((u) => {
         const locked = isOnlyAdmin(u);
         return (
-          <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input, flexWrap: "wrap" }}>
-            <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}> (you)</span>}</span>
-            <select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ ...inputStyle, width: "auto", padding: "6px 8px" }}>
+          <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}> (you)</span>}</span>
+            <Select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ width: "auto", padding: `${theme.space.sm}px ${theme.space.md}px` }}>
               <option value="member">Member</option>
               <option value="admin">Admin</option>
-            </select>
-            <button type="button" onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>{u.disabled ? "Enable" : "Disable"}</button>
-            <button type="button" onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} style={{ ...ghostButtonStyle, padding: "6px 12px" }}>Reset password</button>
-            <button type="button" aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} style={{ ...dangerButtonStyle, padding: "6px 12px", opacity: locked ? 0.5 : 1 }}>Delete</button>
+            </Select>
+            <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
+            <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} size="sm">Reset password</Button>
+            <Button aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} variant="danger" size="sm">Delete</Button>
             {resetFor === u.id && (
-              <div style={{ display: "flex", gap: 8, width: "100%", marginTop: 6 }}>
-                <input aria-label={`New password for ${u.username}`} type="password" style={{ ...inputStyle, flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />
-                <button type="button" onClick={() => saveReset(u)} style={{ ...primaryButtonStyle, padding: "6px 14px" }}>Save</button>
+              <div style={{ display: "flex", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
+                <Input aria-label={`New password for ${u.username}`} type="password" style={{ flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />
+                <Button onClick={() => saveReset(u)} variant="primary" size="sm">Save</Button>
               </div>
             )}
-          </div>
+          </Panel>
         );
       })}
 
       {adding ? (
-        <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
-          <div><label style={fieldLabelStyle} htmlFor="nu-name">Username</label><input id="nu-name" style={inputStyle} value={newName} onChange={(e) => setNewName(e.target.value)} /></div>
-          <div><label style={fieldLabelStyle} htmlFor="nu-pass">Password</label><input id="nu-pass" type="password" style={inputStyle} value={newPass} onChange={(e) => setNewPass(e.target.value)} /></div>
-          <div><label style={fieldLabelStyle} htmlFor="nu-role">Role</label>
-            <select id="nu-role" style={inputStyle} value={newRole} onChange={(e) => setNewRole(e.target.value as Role)}>
-              <option value="member">Member</option>
-              <option value="admin">Admin</option>
-            </select>
-          </div>
+        <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
+          <Field id="nu-name" label="Username">
+            {(control) => <Input {...control} value={newName} onChange={(e) => setNewName(e.target.value)} />}
+          </Field>
+          <Field id="nu-pass" label="Password">
+            {(control) => <Input {...control} type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} />}
+          </Field>
+          <Field id="nu-role" label="Role">
+            {(control) => (
+              <Select {...control} value={newRole} onChange={(e) => setNewRole(e.target.value as Role)}>
+                <option value="member">Member</option>
+                <option value="admin">Admin</option>
+              </Select>
+            )}
+          </Field>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={() => setAdding(false)} style={ghostButtonStyle}>Cancel</button>
-            <button type="button" onClick={create} style={primaryButtonStyle}>Create</button>
+            <Button onClick={() => setAdding(false)}>Cancel</Button>
+            <Button onClick={create} variant="primary">Create</Button>
           </div>
-        </div>
+        </Panel>
       ) : (
-        <button type="button" onClick={() => setAdding(true)} style={{ ...ghostButtonStyle, alignSelf: "flex-start" }}>+ Add user</button>
+        <Button onClick={() => setAdding(true)} style={{ alignSelf: "flex-start" }}>+ Add user</Button>
       )}
     </div>
   );

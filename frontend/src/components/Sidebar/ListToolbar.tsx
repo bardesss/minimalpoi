@@ -32,8 +32,8 @@ export default function ListToolbar({
   count?: number;
 }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap", padding: "8px 20px", borderBottom: `1px solid ${theme.color.borderSubtle}` }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", minWidth: 0 }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, flexWrap: "wrap", padding: "8px 20px", borderBottom: `1px solid ${theme.color.line}` }}>
+      <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap", minWidth: 0 }}>
         <FilterControls
           visited={visited}
           onVisitedChange={onVisitedChange}
@@ -46,7 +46,7 @@ export default function ListToolbar({
         />
       </div>
       {count != null && (
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textPrimary, whiteSpace: "nowrap" }}>
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, whiteSpace: "nowrap" }}>
           {count} {count === 1 ? "place" : "places"}
         </span>
       )}

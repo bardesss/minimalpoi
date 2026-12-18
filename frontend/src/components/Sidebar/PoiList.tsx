@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Category, Poi } from "../../types/api";
 import type { ListDensity } from "../../lib/listDensityPref";
 import { theme } from "../../theme";
+import Button from "../ui/Button";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import PoiCard from "./PoiCard";
 import PoiRow from "./PoiRow";
@@ -79,29 +80,29 @@ export default function PoiList({
       <div
         data-testid="poi-skeleton"
         className="poi-scroll"
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? "8px 12px 12px" : 12, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? 4 : 10, gridAutoRows: "min-content", alignContent: "start" }}
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? theme.space.xs : 10, gridAutoRows: "min-content", alignContent: "start" }}
       >
         {Array.from({ length: cols * 3 }).map((_, i) => (
-          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.surface1 }} />
+          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
         ))}
       </div>
     );
   }
   if (isError) {
     return (
-      <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 12 }}>
-        <p style={{ color: theme.color.textSecondary, margin: 0 }}>Couldn't load places.</p>
-        <button type="button" onClick={onRetry} style={{ ...ghostRetry }}>Retry</button>
+      <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.lg }}>
+        <p style={{ color: theme.color.inkSoft, margin: 0 }}>Couldn't load places.</p>
+        <Button onClick={onRetry} style={{ padding: `${theme.space.md}px ${theme.space.xl}px` }}>Retry</Button>
       </div>
     );
   }
   if (pois.length === 0) {
     return (
-      <div style={{ flex: 1, padding: 24, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 8, textAlign: "center" }}>
-        <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
+      <div style={{ flex: 1, padding: theme.space.xxl, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.md, textAlign: "center" }}>
+        <p style={{ fontWeight: 700, color: theme.color.ink, margin: 0 }}>
           {filtersActive ? "Nothing matches these filters" : "No places yet"}
         </p>
-        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: theme.text.body }}>
+        <p style={{ color: theme.color.inkMuted, margin: 0, fontSize: theme.text.body }}>
           {filtersActive
             ? "Your places are still there. Change the filters or clear the search to see them."
             : 'Add your first place with the "+ Add place" button on the map.'}
@@ -110,7 +111,7 @@ export default function PoiList({
     );
   }
   return (
-    <div ref={parentRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? "8px 12px 12px" : 12 }}>
+    <div ref={parentRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg }}>
       <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}>
         {rowVirtualizer.getVirtualItems().map((vr) => {
           const start = vr.index * cols;
@@ -128,8 +129,8 @@ export default function PoiList({
                 transform: `translateY(${vr.start}px)`,
                 display: "grid",
                 gridTemplateColumns: `repeat(${cols}, 1fr)`,
-                gap: density === "list" ? 4 : 10,
-                paddingBottom: density === "list" ? 4 : 10,
+                gap: density === "list" ? theme.space.xs : 10,
+                paddingBottom: density === "list" ? theme.space.xs : 10,
               }}
             >
               {rowPois.map((p) =>
@@ -146,14 +147,3 @@ export default function PoiList({
     </div>
   );
 }
-
-const ghostRetry = {
-  background: theme.color.surface0,
-  color: theme.color.textBody,
-  border: `1px solid ${theme.color.borderStd}`,
-  borderRadius: theme.radius.input,
-  padding: "8px 16px",
-  fontFamily: theme.font.ui,
-  fontWeight: 700,
-  cursor: "pointer",
-} as const;

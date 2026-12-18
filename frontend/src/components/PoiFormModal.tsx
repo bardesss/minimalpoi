@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
 import { ApiError } from "../api/client";
-import { ghostButtonStyle, inputStyle, monoInputStyle, primaryButtonStyle, textareaStyle, theme, fieldLabelStyle } from "../theme";
+import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
 import { useDialog } from "../lib/useDialog";
@@ -12,6 +12,11 @@ import TagInput from "./TagInput";
 import { ImagePicker } from "./poiForm/ImagePicker";
 import { EnrichSection } from "./poiForm/EnrichSection";
 import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
+import Button from "./ui/Button";
+import { Field, FieldError, FieldLabel } from "./ui/Field";
+import { Input, Select, Textarea } from "./ui/Input";
+import Panel from "./ui/Panel";
+import CloseButton from "./ui/CloseButton";
 
 // Parse a single coordinate field into a finite number, or null when it isn't
 // usable. Accepts a decimal comma ("52,3676") as long as it's a lone value —
@@ -235,7 +240,7 @@ export default function PoiFormModal({
 
   const caption = (field: string) =>
     fieldSources[field] ? (
-      <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>from {fieldSources[field]}</span>
+      <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.inkMuted }}>from {fieldSources[field]}</span>
     ) : null;
 
   async function submit() {
@@ -354,36 +359,37 @@ export default function PoiFormModal({
       }
       onClick={onBackdropClick}
     >
-      <div
+      <Panel
         ref={dialogRef}
         role="dialog"
         aria-modal={modal}
+        edge={isMobile ? "ink" : "none"}
         {...(picking ? { "aria-label": "Pick a location on the map" } : { "aria-labelledby": "poi-form-title" })}
         className="poi-scroll"
         style={
           isMobile
-            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", background: "#fff", paddingBottom: "env(safe-area-inset-bottom)", border: theme.rule.edge, animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
+            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", paddingBottom: "env(safe-area-inset-bottom)", animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
             // Desktop: fills the docked column and scrolls internally.
-            : { width: "100%", height: "100%", background: "#fff", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
+            : { width: "100%", height: "100%", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
         }
       >
         {picking ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: "18px 24px" }}>
-            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
+          <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
+            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Pan the map so the crosshair marks the spot.</p>
             <div style={{ display: "flex", gap: 10 }}>
-              <button type="button" onClick={cancelPick} style={{ ...ghostButtonStyle, flex: 1, minHeight: 44 }}>Cancel</button>
-              <button ref={useThisLocationRef} type="button" onClick={confirmPick} style={{ ...primaryButtonStyle, flex: 1, minHeight: 44 }}>Use this location</button>
+              <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
+              <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
             </div>
           </div>
         ) : (
         <>
-        <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
+        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
-          <button type="button" aria-label="Close" onClick={requestClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? theme.text.title : theme.text.body, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <CloseButton onClick={requestClose} size={isMobile ? 44 : 30} />
         </div>
 
         <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div style={{ padding: "0 24px 8px", display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
           {isAdd && onSearchPlaces && (
             <PlaceSearchSection onSearchPlaces={onSearchPlaces} onPickPlace={onPickPlace} onApplyDraft={applyDraft} />
           )}
@@ -395,45 +401,46 @@ export default function PoiFormModal({
           <ImagePicker imageUrl={imageUrl} onImageUrl={setImageUrl} onUploadingChange={setUploading} onUploadImage={onUploadImage} mobile={isMobile} />
 
           {duplicateId != null && (
-            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, color: theme.color.deepIndigoText, fontSize: theme.text.small }}>
+            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.rail, border: `1px solid ${theme.color.line}`, color: theme.color.ink, fontSize: theme.text.small }}>
               This looks like a possible duplicate of an existing place. You can still save it.
             </div>
           )}
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-name">Name</label>
-            <input id="poi-name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />
+            <FieldLabel htmlFor="poi-name">Name</FieldLabel>
+            <Input id="poi-name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />
             {caption("name")}
           </div>
 
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 12 }}>
+          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: theme.space.lg }}>
+            <Field id="poi-category" label="Category" style={{ flex: 1 }}>
+              {(control) => (
+                <Select {...control} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                  <option value="">Uncategorized</option>
+                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                </Select>
+              )}
+            </Field>
             <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="poi-category">Category</label>
-              <select id="poi-category" style={inputStyle} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                <option value="">Uncategorized</option>
-                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-              </select>
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="poi-tags">Tags</label>
+              <FieldLabel htmlFor="poi-tags">Tags</FieldLabel>
               <TagInput inputId="poi-tags" value={tags} onChange={setTags} suggestions={tagSuggestions} />
             </div>
           </div>
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-address">Address</label>
-            <input id="poi-address" style={inputStyle} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street 12, Amsterdam" />
+            <FieldLabel htmlFor="poi-address">Address</FieldLabel>
+            <Input id="poi-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street 12, Amsterdam" />
             {caption("address")}
           </div>
 
           {(() => {
             const coordFields = (
-              <div style={{ display: "flex", gap: 12 }}>
+              <div style={{ display: "flex", gap: theme.space.lg }}>
                 <div style={{ flex: 1 }}>
-                  <label style={fieldLabelStyle} htmlFor="poi-lat">Latitude</label>
-                  <input
+                  <FieldLabel htmlFor="poi-lat">Latitude</FieldLabel>
+                  <Input
                     id="poi-lat"
-                    style={monoInputStyle}
+                    mono
                     value={lat}
                     onChange={(e) => {
                       setSaveError(null);
@@ -451,27 +458,27 @@ export default function PoiFormModal({
                   {caption("lat")}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <label style={fieldLabelStyle} htmlFor="poi-lng">Longitude</label>
-                  <input id="poi-lng" style={monoInputStyle} value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />
+                  <FieldLabel htmlFor="poi-lng">Longitude</FieldLabel>
+                  <Input id="poi-lng" mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />
                   {caption("lng")}
                 </div>
               </div>
             );
             const locateButton = isAdd && canLocate && (
-              <button type="button" onClick={useMyLocation} disabled={locating} style={{ ...ghostButtonStyle, alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
-                {locating ? "Locating…" : "Use my location"}
-              </button>
+              <Button onClick={useMyLocation} pending={locating} pendingLabel="Locating…" style={{ alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
+                Use my location
+              </Button>
             );
             const locateStatus = locateError && (
-              <p role="status" style={{ margin: 0, fontSize: theme.text.small, color: theme.color.dangerText }}>{locateError}</p>
+              <FieldError role="status">{locateError}</FieldError>
             );
             if (isMobile) {
               const hasCoords = lat !== "" && lng !== "";
               const latNum = Number(lat);
               const lngNum = Number(lng);
               return (
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.textCoord }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
+                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.inkMuted }}>
                     {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
                       ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
                       : "No location yet"}
@@ -479,12 +486,12 @@ export default function PoiFormModal({
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     {locateButton}
                     {isAdd && (
-                      <button ref={pickOnMapRef} type="button" onClick={() => setPicking(true)} style={{ ...ghostButtonStyle, alignSelf: "flex-start", minHeight: 44 }}>Pick on map</button>
+                      <Button ref={pickOnMapRef} onClick={() => setPicking(true)} style={{ alignSelf: "flex-start", minHeight: 44 }}>Pick on map</Button>
                     )}
                   </div>
                   {locateStatus}
                   <details open={coordsOpen} onToggle={(e) => setCoordsOpen(e.currentTarget.open)}>
-                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody, cursor: "pointer" }}>Edit coordinates</summary>
+                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}>Edit coordinates</summary>
                     <div style={{ marginTop: 10 }}>{coordFields}</div>
                   </details>
                 </div>
@@ -493,10 +500,10 @@ export default function PoiFormModal({
             return (
               <>
                 {coordFields}
-                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
+                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
                   Click the map or drag the pin to set the location.
                 </p>
-                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
                   {locateButton}
                   {locateStatus}
                 </div>
@@ -505,49 +512,47 @@ export default function PoiFormModal({
           })()}
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-phone">Phone</label>
+            <FieldLabel htmlFor="poi-phone">Phone</FieldLabel>
             <PhoneInput id="poi-phone" value={phone} onChange={setPhone} />
             {caption("phone")}
           </div>
 
-          <div>
-            <label style={fieldLabelStyle} htmlFor="poi-email">Email</label>
-            <input id="poi-email" type="email" style={inputStyle} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />
-          </div>
+          <Field id="poi-email" label="Email">
+            {(control) => <Input {...control} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />}
+          </Field>
 
           <div>
-            <label style={fieldLabelStyle} htmlFor="poi-website">Website</label>
-            <input id="poi-website" type="url" inputMode="url" style={inputStyle} value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />
+            <FieldLabel htmlFor="poi-website">Website</FieldLabel>
+            <Input id="poi-website" type="url" inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />
             {caption("website")}
           </div>
 
-          <div>
-            <label style={fieldLabelStyle} htmlFor="poi-notes">Notes</label>
-            <textarea id="poi-notes" rows={3} style={textareaStyle} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything worth remembering…" />
-          </div>
+          <Field id="poi-notes" label="Notes">
+            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything worth remembering…" />}
+          </Field>
         </div>
 
-        <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
+        <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
           {saveError && (
-            <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{saveError}</div>
+            <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
           )}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={requestClose} style={ghostButtonStyle}>Cancel</button>
-            <button type="submit" disabled={saving || uploading} style={primaryButtonStyle}>{saving ? "Saving…" : mode === "add" ? "Add place" : "Save changes"}</button>
+            <Button onClick={requestClose}>Cancel</Button>
+            <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
           </div>
         </div>
         </form>
         </>
         )}
-      </div>
+      </Panel>
       {picking && (
         <div
           aria-hidden="true"
           style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, pointerEvents: "none", zIndex: 2001 }}
         >
-          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 4, marginTop: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
-          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 4, marginLeft: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
-          <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.primary, border: `2px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 4, marginTop: -2, background: theme.color.ink, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 4, marginLeft: -2, background: theme.color.ink, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.ink, border: `2px solid ${theme.color.surface0}` }} />
         </div>
       )}
     </div>

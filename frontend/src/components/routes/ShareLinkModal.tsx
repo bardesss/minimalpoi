@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
-import { ghostButtonStyle, primaryButtonStyle, dangerButtonStyle, inputStyle, theme, toggleChipStyle } from "../../theme";
+import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
+import Button from "../ui/Button";
+import { ChoiceChip } from "../ui/Chip";
+import { FieldError } from "../ui/Field";
+import { Input } from "../ui/Input";
+import SectionLabel from "../ui/SectionLabel";
 
 type ExpiryPreset = "never" | "7d" | "30d" | "custom";
 
@@ -108,74 +113,74 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
       label="Public link"
       onClose={onClose}
       tint="dark"
-      cardStyle={{ background: theme.color.surface0, borderRadius: theme.radius.modal, padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
+      edge="none"
+      cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>
           <strong style={{ fontFamily: theme.font.ui }}>Public link</strong>
-          <button type="button" aria-label="Close" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={onClose}>×</button>
+          <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
-        {error && <p role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText, marginTop: 0 }}>{error}</p>}
+        {error && <FieldError role="status" style={{ fontSize: theme.text.body, marginBottom: 14 }}>{error}</FieldError>}
 
         {!share ? (
           <>
-            <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, marginTop: 0 }}>
+            <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft, marginTop: 0 }}>
               Anyone with this link can view a read-only copy of this route.
             </p>
-            <button type="button" style={primaryButtonStyle} onClick={onCreate} disabled={busy}>Create public link</button>
+            <Button variant="primary" onClick={onCreate} disabled={busy}>Create public link</Button>
           </>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              <input readOnly aria-label="Public link URL" value={url ?? ""} style={{ ...inputStyle, flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
-              <button type="button" style={ghostButtonStyle} onClick={onCopy}>{copied ? "Copied" : "Copy"}</button>
+            <div style={{ display: "flex", gap: theme.space.md, marginBottom: 14 }}>
+              <Input readOnly aria-label="Public link URL" value={url ?? ""} style={{ flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
+              <Button onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <p style={{ fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>Expires</p>
-              <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
-                <button type="button" style={toggleChipStyle(expiryPreset === "never")} aria-pressed={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "7d")} aria-pressed={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "30d")} aria-pressed={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "custom")} aria-pressed={expiryPreset === "custom"} onClick={() => setExpiryPreset("custom")} disabled={busy}>Custom</button>
+              <SectionLabel>Expires</SectionLabel>
+              <div style={{ display: "flex", gap: theme.space.sm, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? theme.space.md : 0 }}>
+                <ChoiceChip selected={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "custom"} onClick={() => setExpiryPreset("custom")} disabled={busy}>Custom</ChoiceChip>
               </div>
               {expiryPreset === "custom" && (
-                <input
+                <Input
                   type="date"
                   aria-label="Custom expiry date"
                   value={customDate}
                   onChange={(e) => onCustomDateChange(e.target.value)}
-                  style={inputStyle}
                   disabled={busy}
                 />
               )}
             </div>
 
             <div style={{ marginBottom: 14 }}>
-              <label htmlFor="share-link-password" style={{ display: "block", fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>
+              <SectionLabel htmlFor="share-link-password">
                 Password
-              </label>
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
+              </SectionLabel>
+              <div style={{ display: "flex", gap: theme.space.md }}>
+                <Input
                   id="share-link-password"
                   type="password"
                   placeholder={share.password_set ? "New password" : "Optional password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ ...inputStyle, flex: 1 }}
+                  style={{ flex: 1 }}
                 />
-                <button type="button" style={ghostButtonStyle} onClick={onSetPassword} disabled={!password || busy}>
+                <Button onClick={onSetPassword} disabled={!password || busy}>
                   {share.password_set ? "Change" : "Set"}
-                </button>
+                </Button>
                 {share.password_set && (
-                  <button type="button" style={ghostButtonStyle} onClick={onRemovePassword} disabled={busy}>Remove</button>
+                  <Button onClick={onRemovePassword} disabled={busy}>Remove</Button>
                 )}
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: 8, justifyContent: "space-between" }}>
-              <button type="button" style={ghostButtonStyle} onClick={onRegenerate} disabled={busy}>Regenerate</button>
-              <button type="button" style={dangerButtonStyle} onClick={onRevoke} disabled={busy}>Revoke</button>
+            <div style={{ display: "flex", gap: theme.space.md, justifyContent: "space-between" }}>
+              <Button onClick={onRegenerate} disabled={busy}>Regenerate</Button>
+              <Button variant="danger" onClick={onRevoke} disabled={busy}>Revoke</Button>
             </div>
           </>
         )}

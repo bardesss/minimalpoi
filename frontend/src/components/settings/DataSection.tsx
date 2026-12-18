@@ -6,14 +6,18 @@ import { triggerDownload } from "../../lib/download";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
+import { buttonStyle } from "../ui/styles";
+import { FieldError } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
 // Visually hidden but still focusable (same recipe as ImagePicker), so the
 // keyboard can reach the file input; index.css outlines the sibling label.
 const hiddenInputStyle = { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" } as const;
 
-const rowHint = { margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary } as const;
+const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft } as const;
 
 export default function DataSection() {
   const { user } = useAuth();
@@ -91,52 +95,52 @@ export default function DataSection() {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.xl }}>
       <div>
         <div style={rowLabel}>Import places</div>
         <p style={rowHint}>Upload a GeoJSON or CSV file. Likely duplicates are skipped.</p>
         <input id="data-import-file" type="file" accept=".json,.geojson,.csv" onChange={onFile} style={hiddenInputStyle} className="photo-file-input" />
-        <label htmlFor="data-import-file" style={{ ...ghostButtonStyle, display: "inline-block", marginTop: 8 }}>
+        <label htmlFor="data-import-file" className="hover-btn" style={{ ...buttonStyle(), display: "inline-block", marginTop: theme.space.md }}>
           {importPois.isPending ? "Importing…" : "Choose file"}
         </label>
-        {importError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{importError}</div>}
+        {importError && <FieldError style={{ marginTop: theme.space.md }}>{importError}</FieldError>}
         {result && (
-          <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8 }}>
+          <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, marginTop: theme.space.md }}>
             <div style={{ fontWeight: 700 }}>{result.created} added · {result.skipped} skipped (duplicates)</div>
             {(result.images_skipped ?? 0) > 0 && (
-              <div style={{ marginTop: 4, color: theme.color.textSecondary }}>
+              <div style={{ marginTop: theme.space.xs, color: theme.color.inkSoft }}>
                 {result.images_skipped} places imported without their image (remote image limit per import reached).
               </div>
             )}
             {result.errors.length > 0 && (
-              <ul style={{ margin: "8px 0 0", paddingLeft: 18, color: theme.color.textSecondary }}>
+              <ul style={{ margin: `${theme.space.md}px 0 0`, paddingLeft: 18, color: theme.color.inkSoft }}>
                 {result.errors.map((er) => <li key={er.row}>row {er.row}: {er.reason}</li>)}
               </ul>
             )}
           </div>
         )}
       </div>
-      <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>
+      <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14 }}>
         <div style={rowLabel}>Export places</div>
         <p style={rowHint}>Download all your places as a GeoJSON backup.</p>
-        <button type="button" onClick={onExport} disabled={exporting} style={{ ...primaryButtonStyle, marginTop: 10, opacity: exporting ? 0.6 : 1 }}>
-          {exporting ? "Exporting…" : "Export GeoJSON"}
-        </button>
-        {exportError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{exportError}</div>}
+        <Button onClick={onExport} pending={exporting} pendingLabel="Exporting…" variant="primary" style={{ marginTop: 10 }}>
+          Export GeoJSON
+        </Button>
+        {exportError && <FieldError style={{ marginTop: theme.space.md }}>{exportError}</FieldError>}
       </div>
 
       {isAdmin && (
-        <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
             <div style={rowLabel}>Full backup</div>
             <p style={rowHint}>
               Download a complete archive of <em>all</em> data — places, photos, users, teams, comments, ratings and settings.
               The file contains secrets (password hashes, saved API keys); keep it private.
             </p>
-            <button type="button" onClick={onDownloadBackup} disabled={backingUp} style={{ ...primaryButtonStyle, marginTop: 10, opacity: backingUp ? 0.6 : 1 }}>
-              {backingUp ? "Preparing…" : "Download backup"}
-            </button>
-            {backupError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{backupError}</div>}
+            <Button onClick={onDownloadBackup} pending={backingUp} pendingLabel="Preparing…" variant="primary" style={{ marginTop: 10 }}>
+              Download backup
+            </Button>
+            {backupError && <FieldError style={{ marginTop: theme.space.md }}>{backupError}</FieldError>}
           </div>
           <div>
             <div style={rowLabel}>Restore from backup</div>
@@ -146,21 +150,22 @@ export default function DataSection() {
               All existing API tokens are revoked; create new ones after restoring.
               Type <code>RESTORE</code> to confirm.
             </p>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 8, maxWidth: 360 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, marginTop: theme.space.md, maxWidth: 360 }}>
               <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small }} />
-              <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
-              <input id="restore-confirm" style={inputStyle} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
-              <button
-                type="button"
+              <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Type RESTORE to confirm</label>
+              <Input id="restore-confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
+              <Button
                 onClick={onRestore}
-                disabled={!restoreFile || confirmText !== "RESTORE" || restore.isPending}
-                style={{ ...primaryButtonStyle, opacity: !restoreFile || confirmText !== "RESTORE" || restore.isPending ? 0.5 : 1 }}
+                disabled={!restoreFile || confirmText !== "RESTORE"}
+                pending={restore.isPending}
+                pendingLabel="Restoring…"
+                variant="primary"
               >
-                {restore.isPending ? "Restoring…" : "Restore now"}
-              </button>
+                Restore now
+              </Button>
             </div>
-            {restoreError && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, marginTop: 8 }}>{restoreError}</div>}
-            {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: 8, fontWeight: 700 }}>{restoreSummary}</div>}
+            {restoreError && <FieldError style={{ marginTop: theme.space.md }}>{restoreError}</FieldError>}
+            {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, marginTop: theme.space.md, fontWeight: 700 }}>{restoreSummary}</div>}
           </div>
         </div>
       )}

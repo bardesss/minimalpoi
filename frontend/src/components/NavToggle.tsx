@@ -30,8 +30,8 @@ const seg = (active: boolean): CSSProperties => ({
   width: 34,
   height: 30,
   borderRadius: theme.radius.icon,
-  color: active ? "#fff" : theme.color.textSecondary,
-  background: active ? theme.color.primary : "transparent",
+  color: active ? theme.color.surface0 : theme.color.inkSoft,
+  background: active ? theme.color.ink : "transparent",
 });
 
 /**
@@ -56,7 +56,7 @@ export default function NavToggle() {
         gap: 3,
         padding: 3,
         background: theme.color.surface0,
-        border: `1px solid ${theme.color.borderStd}`,
+        border: `1px solid ${theme.color.edge}`,
         borderRadius: theme.radius.icon,
       }}
     >

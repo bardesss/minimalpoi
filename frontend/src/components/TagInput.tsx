@@ -14,13 +14,13 @@ const boxStyle: CSSProperties = {
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",
-  gap: 6,
+  gap: theme.space.sm,
   width: "100%",
   minHeight: 40,
-  padding: "6px 8px",
-  border: `1px solid ${theme.color.borderStd}`,
+  padding: `${theme.space.sm}px ${theme.space.md}px`,
+  border: `1px solid ${theme.color.edge}`,
   borderRadius: theme.radius.input,
-  background: theme.color.pageBg,
+  background: theme.color.page,
   boxSizing: "border-box",
   cursor: "text",
 };
@@ -28,12 +28,12 @@ const boxStyle: CSSProperties = {
 const chipStyle: CSSProperties = {
   display: "inline-flex",
   alignItems: "center",
-  gap: 4,
-  padding: "2px 4px 2px 8px",
+  gap: theme.space.xs,
+  padding: `${theme.space.xxs}px ${theme.space.xs}px ${theme.space.xxs}px ${theme.space.md}px`,
   borderRadius: theme.radius.tag,
-  background: theme.color.tintBg,
-  border: `1px solid ${theme.color.tintBorder}`,
-  color: theme.color.deepIndigoText,
+  background: theme.color.rail,
+  border: `1px solid ${theme.color.line}`,
+  color: theme.color.ink,
   fontSize: theme.text.small,
   fontWeight: 600,
   fontFamily: theme.font.ui,
@@ -48,7 +48,7 @@ const removeBtnStyle: CSSProperties = {
   border: "none",
   borderRadius: theme.radius.icon,
   background: "transparent",
-  color: theme.color.deepIndigoText,
+  color: theme.color.ink,
   cursor: "pointer",
   fontSize: theme.text.body,
   lineHeight: 1,
@@ -61,8 +61,8 @@ const innerInputStyle: CSSProperties = {
   background: "transparent",
   fontFamily: theme.font.ui,
   fontSize: theme.text.body,
-  color: theme.color.textPrimary,
-  padding: "4px 2px",
+  color: theme.color.ink,
+  padding: `${theme.space.xs}px ${theme.space.xxs}px`,
 };
 
 const dropdownStyle: CSSProperties = {
@@ -70,14 +70,14 @@ const dropdownStyle: CSSProperties = {
   top: "100%",
   left: 0,
   right: 0,
-  marginTop: 4,
+  marginTop: theme.space.xs,
   background: theme.color.surface0,
   border: theme.rule.edge,
   borderRadius: theme.radius.input,
   zIndex: 30,
   maxHeight: 220,
   overflowY: "auto",
-  padding: 4,
+  padding: theme.space.xs,
   listStyle: "none",
   margin: 0,
 };
@@ -234,18 +234,18 @@ export default function TagInput({
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                gap: 12,
+                gap: theme.space.lg,
                 padding: "9px 10px",
                 borderRadius: theme.radius.icon,
                 cursor: "pointer",
                 fontSize: theme.text.body,
                 fontFamily: theme.font.ui,
-                color: theme.color.textBody,
-                background: i === highlight ? theme.color.tintBg : "transparent",
+                color: theme.color.ink,
+                background: i === highlight ? theme.color.rail : "transparent",
               }}
             >
               <span>{s.tag}</span>
-              <span style={{ color: theme.color.textPlaceholder, fontSize: theme.text.small }}>{s.count}</span>
+              <span style={{ color: theme.color.inkMuted, fontSize: theme.text.small }}>{s.count}</span>
             </li>
           ))}
         </ul>

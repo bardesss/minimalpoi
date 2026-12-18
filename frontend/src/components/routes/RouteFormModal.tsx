@@ -1,13 +1,17 @@
 import { useState } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError } from "../../api/client";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "./ModalShell";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import Button from "../ui/Button";
+import { Field, FieldError } from "../ui/Field";
+import { Input, Select } from "../ui/Input";
+import Panel from "../ui/Panel";
+import CloseButton from "../ui/CloseButton";
+import SectionLabel from "../ui/SectionLabel";
 
 /** Human label for a chosen start/end place — a saved place name, or the ad-hoc point's name. */
 function pointLabel(body: RouteNodeCreate, poiName: (id: number) => string | undefined): string {
@@ -118,76 +122,74 @@ export default function RouteFormModal({
         />
       ) : null}
     >
-        <div style={{ position: "sticky", top: 0, background: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
+        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
-          <button type="button" aria-label="Close" onClick={onClose} style={{ width: isMobile ? 44 : 30, height: isMobile ? 44 : 30, fontSize: isMobile ? theme.text.title : theme.text.body, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer" }}>×</button>
+          <CloseButton onClick={onClose} size={isMobile ? 44 : 30} />
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
-        <div style={{ padding: "0 24px 8px", display: "flex", flexDirection: "column", gap: 14 }}>
-          <div>
-            <label style={fieldLabelStyle} htmlFor="route-name">Name</label>
-            <input id="route-name" aria-label="Route name" style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />
-          </div>
+        <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
+          <Field id="route-name" label="Name">
+            {(control) => <Input {...control} aria-label="Route name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />}
+          </Field>
 
-          <div style={{ display: "flex", gap: 12 }}>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="route-start">Start date</label>
-              <input id="route-start" aria-label="Start date" type="date" style={inputStyle} value={startDate} onChange={(e) => setStartDate(e.target.value)} />
-            </div>
-            <div style={{ flex: 1 }}>
-              <label style={fieldLabelStyle} htmlFor="route-end">End date (optional)</label>
-              <input id="route-end" aria-label="End date (optional)" type="date" style={inputStyle} value={endDate} onChange={(e) => setEndDate(e.target.value)} />
-            </div>
+          <div style={{ display: "flex", gap: theme.space.lg }}>
+            <Field id="route-start" label="Start date" style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
+            </Field>
+            <Field id="route-end" label="End date (optional)" style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="End date (optional)" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
+            </Field>
           </div>
 
           {teamOptions.length > 0 && (
-            <div>
-              <label style={fieldLabelStyle} htmlFor="route-team">Team (optional)</label>
-              <select id="route-team" aria-label="Team (optional)" style={inputStyle} value={teamId} onChange={(e) => setTeamId(e.target.value)}>
-                <option value="">No team</option>
-                {teamOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-              </select>
-            </div>
+            <Field id="route-team" label="Team (optional)">
+              {(control) => (
+                <Select {...control} aria-label="Team (optional)" value={teamId} onChange={(e) => setTeamId(e.target.value)}>
+                  <option value="">No team</option>
+                  {teamOptions.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
+                </Select>
+              )}
+            </Field>
           )}
 
           <div>
-            <p style={sectionLabel}>Start place</p>
+            <SectionLabel>Start place</SectionLabel>
             {startLabel ? (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
-                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
-                <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("start")}>Change</button>
-              </div>
+              <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
+                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>▶ {startLabel}</span>
+                <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
+              </Panel>
             ) : (
-              <button type="button" style={{ ...ghostButtonStyle, padding: "6px 12px" }} onClick={() => setPicking("start")}>+ Set start place</button>
+              <Button size="sm" onClick={() => setPicking("start")}>+ Set start place</Button>
             )}
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
             <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
             Round trip (end where you start)
           </label>
 
           {!roundTrip && (
             <div>
-              <p style={sectionLabel}>End place</p>
+              <SectionLabel>End place</SectionLabel>
               {endLabel ? (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
-                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
-                  <button type="button" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={() => setPicking("end")}>Change</button>
-                </div>
+                <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
+                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>■ {endLabel}</span>
+                  <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
+                </Panel>
               ) : (
-                <button type="button" style={{ ...ghostButtonStyle, padding: "6px 12px" }} onClick={() => setPicking("end")}>+ Set end place</button>
+                <Button size="sm" onClick={() => setPicking("end")}>+ Set end place</Button>
               )}
             </div>
           )}
         </div>
 
-        <div style={{ position: "sticky", bottom: 0, background: "#fff", display: "flex", flexDirection: "column", gap: 8, padding: "14px 24px 22px" }}>
-          {error && <div role="alert" style={{ fontSize: theme.text.small, color: theme.color.dangerText, textAlign: "right" }}>{error}</div>}
+        <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
+          {error && <FieldError style={{ textAlign: "right" }}>{error}</FieldError>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <button type="button" onClick={onClose} style={ghostButtonStyle}>Cancel</button>
-            <button type="submit" disabled={!canSave || pending} style={primaryButtonStyle}>{saveLabel}</button>
+            <Button onClick={onClose}>Cancel</Button>
+            <Button type="submit" disabled={!canSave} pending={pending} variant="primary">{saveLabel}</Button>
           </div>
         </div>
         </form>

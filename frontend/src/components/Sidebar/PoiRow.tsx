@@ -23,7 +23,7 @@ function PoiRow({
   /** Hover/focus in (id) and out (null) — drives the map pin highlight. */
   onHover?: (id: number | null) => void;
 }) {
-  const color = category?.color ?? theme.color.fallbackPin;
+  const color = category?.color ?? theme.color.inkMuted;
   const thumb = safeImageCss(poi.image_url);
   const city = poi.city ?? cityFromAddress(poi.address);
   const countryCode = poi.country_code ?? countryCodeFromAddress(poi.address);
@@ -46,16 +46,16 @@ function PoiRow({
         padding: "4px 10px",
         textAlign: "left",
         cursor: "pointer",
-        background: selected ? theme.color.tintBg : theme.color.surface0,
-        border: selected ? `1.5px solid ${theme.color.primary}` : `1px solid ${theme.color.borderSubtle}`,
+        background: selected ? theme.color.rail : theme.color.surface0,
+        border: selected ? `1.5px solid ${theme.color.ink}` : `1px solid ${theme.color.line}`,
         borderRadius: theme.radius.card,
       }}
     >
-      <span aria-hidden style={{ flex: "none", width: 12, height: 12, background: color, border: "2px solid #fff" }} />
+      <span aria-hidden style={{ flex: "none", width: 12, height: 12, background: color, border: `2px solid ${theme.color.surface0}` }} />
       <span style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 1 }}>
-        <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{poi.name}</span>
+        <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{poi.name}</span>
         {(city || countryCode) && (
-          <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
+          <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted, display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
             {city && <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{city}</span>}
             <Flag code={countryCode} />
           </span>
@@ -64,13 +64,13 @@ function PoiRow({
       {poi.avg_rating != null && (
         <span
           aria-label={`Average rating ${poi.avg_rating.toFixed(1)} from ${poi.rating_count} ${poi.rating_count === 1 ? "rating" : "ratings"}`}
-          style={{ flex: "none", fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary }}
+          style={{ flex: "none", fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft }}
         >
-          <span aria-hidden style={{ color: theme.color.starActive }}>★</span> {poi.avg_rating.toFixed(1)}
+          <span aria-hidden style={{ color: theme.color.ink }}>★</span> {poi.avg_rating.toFixed(1)}
         </span>
       )}
       {visited && (
-        <span aria-label="Visited by you" title="Visited" style={{ flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, background: theme.color.primary, color: "#fff", fontSize: theme.text.small, fontWeight: 700 }}>
+        <span aria-label="Visited by you" title="Visited" style={{ flex: "none", display: "inline-flex", alignItems: "center", justifyContent: "center", width: 18, height: 18, background: theme.color.ink, color: theme.color.surface0, fontSize: theme.text.small, fontWeight: 700 }}>
           <span aria-hidden>✓</span>
         </span>
       )}

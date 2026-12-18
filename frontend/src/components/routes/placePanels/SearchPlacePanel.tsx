@@ -2,8 +2,11 @@ import { useState } from "react";
 import type { PlaceSearchResult, PoiCreate, PoiDraft } from "../../../types/api";
 import type { PlaceSelection } from "./placeSelection";
 import { ApiError } from "../../../api/client";
-import { ghostButtonStyle, inputStyle, primaryButtonStyle, resultButtonStyle, theme } from "../../../theme";
+import { theme } from "../../../theme";
 import { useCreatePoi, usePlaceDraft, useSearchPlaces } from "../../../queries/hooks";
+import Button from "../../ui/Button";
+import { FieldError } from "../../ui/Field";
+import { Input } from "../../ui/Input";
 
 function toPoiCreate(draft: PoiDraft): PoiCreate {
   return {
@@ -91,52 +94,51 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
   }
 
   return (
-    <div style={{ display: "grid", gap: 8 }}>
+    <div style={{ display: "grid", gap: theme.space.md }}>
       {selected ? (
-        <div style={{ display: "grid", gap: 8 }}>
-          <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>
+        <div style={{ display: "grid", gap: theme.space.md }}>
+          <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink }}>
             <strong>{selected.name}</strong>
-            {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{selected.address}</div>}
+            {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{selected.address}</div>}
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
             <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
             Also save to my places
           </label>
-          <div style={{ display: "flex", gap: 8 }}>
-            <button type="button" style={primaryButtonStyle} onClick={addSelected} disabled={busy}>Add place</button>
-            <button type="button" style={ghostButtonStyle} onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</button>
+          <div style={{ display: "flex", gap: theme.space.md }}>
+            <Button variant="primary" onClick={addSelected} disabled={busy}>Add place</Button>
+            <Button onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</Button>
           </div>
         </div>
       ) : (
         <>
-          <div style={{ display: "flex", gap: 8 }}>
-            <input
+          <div style={{ display: "flex", gap: theme.space.md }}>
+            <Input
               aria-label="Search places"
               placeholder="Search places…"
-              style={inputStyle}
               value={gQuery}
               onChange={(e) => setGQuery(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
               enterKeyHint="search"
             />
-            <button type="button" style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }} onClick={runSearch} disabled={busy}>{busy ? "Searching…" : "Search"}</button>
+            <Button style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
           </div>
           {results.length > 0 && (
-            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
+            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>
               {results.map((r) => (
-                <button key={r.place_id} type="button" onClick={() => selectResult(r)} style={resultButtonStyle}>
-                  <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
-                  {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</div>}
-                </button>
+                <Button key={r.place_id} variant="row" onClick={() => selectResult(r)}>
+                  <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
+                  {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{r.address}</div>}
+                </Button>
               ))}
             </div>
           )}
           {results.some((r) => r.source === "osm") && (
-            <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
+            <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Results from OpenStreetMap</div>
           )}
         </>
       )}
-      {gError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{gError}</div>}
+      {gError && <FieldError role="status">{gError}</FieldError>}
     </div>
   );
 }

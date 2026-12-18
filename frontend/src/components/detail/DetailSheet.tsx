@@ -2,7 +2,7 @@ import { theme } from "../../theme";
 import type { Category, Poi } from "../../types/api";
 import { useDialog } from "../../lib/useDialog";
 import BottomSheet from "../BottomSheet";
-import { CategoryPill, CloseButton, DetailBody, DetailHero, DetailSummary } from "./DetailParts";
+import { CategoryPill, DetailCloseButton, DetailBody, DetailHero, DetailSummary } from "./DetailParts";
 import DetailControls from "./DetailControls";
 import { useResetScrollOn } from "./useResetScrollOn";
 
@@ -18,10 +18,10 @@ export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, 
   return (
     <BottomSheet label={poi.name} initial="peek" insetKey="detail-sheet" handleLabel="Drag to resize details">
       <div ref={dialogRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "0 16px" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `0 ${theme.space.xl}px` }}>
           <CategoryPill category={category} />
           <span style={{ flex: 1 }} />
-          <DetailControls key={poi.id} layout="header" onEdit={onEdit} onDelete={onDelete} canModify={canModify} trailing={<CloseButton onClick={onClose} style={{ border: "none", background: theme.color.rail }} />} />
+          <DetailControls key={poi.id} layout="header" onEdit={onEdit} onDelete={onDelete} canModify={canModify} trailing={<DetailCloseButton onClick={onClose} style={{ border: "none", background: theme.color.rail }} />} />
         </div>
         <DetailSummary poi={poi} compact />
         <DetailHero poi={poi} category={category} compact />

@@ -1,5 +1,5 @@
 import type { ExpressionSpecification, Map as MlMap, SymbolLayerSpecification } from "maplibre-gl";
-import { ROUTE_PASSED_COLOR, routeDayColor } from "../theme";
+import { ROUTE_PASSED_COLOR, routeDayColor, theme } from "../theme";
 import { MAP_FONT } from "./style";
 
 // Pin geometry in CSS pixels: a 12px disc inside a 2px ring, plus a pixel of
@@ -51,17 +51,17 @@ function drawPin(props: PinProps, ratio: number): ImageData {
   const color = routeDayColor(props.day);
   const solid = props.passed || props.kind === "stay";
   if (props.passed) {
-    disc(RADIUS + RING, "#ffffff");
+    disc(RADIUS + RING, theme.color.surface0);
     ctx.globalAlpha = 0.55;
     disc(RADIUS + RING, ROUTE_PASSED_COLOR);
     ctx.globalAlpha = 0.75;
   } else {
-    disc(RADIUS + RING / 2, solid ? color : "#ffffff");
+    disc(RADIUS + RING / 2, solid ? color : theme.color.surface0);
     ctx.strokeStyle = color;
     ctx.lineWidth = RING;
     ctx.stroke();
   }
-  ctx.fillStyle = solid ? "#ffffff" : color;
+  ctx.fillStyle = solid ? theme.color.surface0 : color;
   ctx.font = `700 ${props.role ? 13 : 12}px ${CANVAS_FONT}`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";

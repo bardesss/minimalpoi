@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { theme, tintFromColor, inputStyle, monoInputStyle, textareaStyle, ghostButtonStyle, fieldLabelStyle, toggleChipStyle, resultButtonStyle, routeDayColors, routeDayColor } from "./theme";
+import { theme, tintFromColor, routeDayColors, routeDayColor } from "./theme";
 
 describe("theme", () => {
   it("derives a light tint mixed 85% toward white", () => {
@@ -9,27 +9,6 @@ describe("theme", () => {
 
   it("normalizes shorthand and casing", () => {
     expect(tintFromColor("#fff")).toBe("#ffffff");
-  });
-});
-
-describe("shared input styles", () => {
-  it("do not suppress the focus outline (focus-visible handles it in CSS)", () => {
-    for (const s of [inputStyle, monoInputStyle, textareaStyle]) {
-      expect(s.outline).not.toBe("none");
-    }
-  });
-});
-
-describe("shared style tokens", () => {
-  it("fieldLabelStyle matches the settings label object", () => {
-    expect(fieldLabelStyle).toMatchObject({ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody, marginBottom: 6, display: "block" });
-  });
-  it("toggleChipStyle only gains the ink edge when active", () => {
-    expect(toggleChipStyle(false)).toMatchObject({ ...ghostButtonStyle, padding: "6px 12px" });
-    expect(toggleChipStyle(true)).toMatchObject({ border: `1px solid ${theme.color.ink}` });
-  });
-  it("resultButtonStyle is a left-aligned pick button", () => {
-    expect(resultButtonStyle).toMatchObject({ textAlign: "left", padding: "8px 10px", border: `1px solid ${theme.color.borderStd}` });
   });
 });
 
@@ -57,7 +36,6 @@ describe("contrast", () => {
   });
 
   it("hint/coordinate text meets WCAG AA on white", () => {
-    expect(contrastOnWhite(theme.color.textPlaceholder)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastOnWhite(theme.color.textCoord)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastOnWhite(theme.color.inkMuted)).toBeGreaterThanOrEqual(4.5);
   });
 });

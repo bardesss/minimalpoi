@@ -45,7 +45,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "route-pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": "#ffffff",
+      "circle-color": theme.color.surface0,
       "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24],
@@ -64,7 +64,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "route-pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
   });
 }
 
@@ -104,7 +104,7 @@ function addRouteLayers(map: MlMap) {
     },
     paint: {
       "text-color": ["case", ["get", "passed"], PASSED_COLOR, DAY_COLOR_EXPRESSION as never],
-      "text-halo-color": "#ffffff",
+      "text-halo-color": theme.color.surface0,
       "text-halo-width": 1.5,
       "text-opacity": ["case", ["get", "passed"], 0.5, 1],
     },
@@ -184,7 +184,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
   // Plain category color for a POI (the mini card applies its own tint).
   const categoryColorFor = (poi: Poi) =>
-    categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.fallbackPin;
+    categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.inkMuted;
 
   // Our sources and layers, from the latest props. Runs on load and again after
   // a basemap change, since setStyle drops them. Both can run on one style when
@@ -289,7 +289,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     // On-route pins: click opens a pinned card (Open only — it's already on the
     // route); hover shows a transient preview, mirroring MapView's pattern.
-    const routePointHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+    const routePointHoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
 
     map.on("click", "route-points", (e) => {
       const f = topPin(e.features);
@@ -308,7 +308,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
           })
         : buildPoiMiniCard({
             poi: { name: node.name, image_url: null, website: null } as unknown as Poi,
-            color: theme.color.fallbackPin,
+            color: theme.color.inkMuted,
             pinned: true,
             onClose: () => popup.remove(),
             bigTap: isMobileRef.current,
@@ -333,7 +333,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
       const poi = node.poi_id != null ? poiByIdRef.current[node.poi_id] : undefined;
       const card = poi
         ? buildPoiMiniCard({ poi, color: categoryColorFor(poi), pinned: false })
-        : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.fallbackPin, pinned: false });
+        : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.inkMuted, pinned: false });
       routePointHoverPopup.setLngLat([node.lng, node.lat]).setDOMContent(card).addTo(map);
     });
     map.on("mouseleave", "route-points", () => { routePointHoverPopup.remove(); });
@@ -434,9 +434,9 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const poi = node.poi_id != null ? poiByIdRef.current[node.poi_id] : undefined;
     const card = poi
       ? buildPoiMiniCard({ poi, color: categoryColorFor(poi), pinned: false })
-      : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.fallbackPin, pinned: false });
+      : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.inkMuted, pinned: false });
     if (!hoverCardRef.current) {
-      hoverCardRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+      hoverCardRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
     }
     hoverCardRef.current.setLngLat([node.lng, node.lat]).setDOMContent(card).addTo(map);
   }, [highlightNodeId]);

@@ -141,12 +141,12 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
       const dayColor = routeDayColor(segmentDay(props));
       ctx.beginPath();
       ctx.arc(p.x, p.y, pinR, 0, Math.PI * 2);
-      ctx.fillStyle = props.role || isStay ? dayColor : "#ffffff";
+      ctx.fillStyle = props.role || isStay ? dayColor : theme.color.surface0;
       ctx.fill();
       ctx.lineWidth = Math.round(pinR * 0.28);
       ctx.strokeStyle = dayColor;
       ctx.stroke();
-      ctx.fillStyle = props.role || isStay ? "#ffffff" : dayColor;
+      ctx.fillStyle = props.role || isStay ? theme.color.surface0 : dayColor;
       ctx.font = `700 ${Math.round(pinR * 1.1)}px system-ui, sans-serif`;
       ctx.fillText(props.role === "start" ? "▶" : props.role === "end" ? "■" : String(props.seq ?? ""), p.x, p.y);
     }
@@ -167,8 +167,8 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
     }
 
     const onDark = variant === "map";
-    const ink = onDark ? "#ffffff" : theme.color.textPrimary;
-    const sub = onDark ? "rgba(255,255,255,0.85)" : theme.color.textSecondary;
+    const ink = onDark ? theme.color.surface0 : theme.color.ink;
+    const sub = onDark ? "rgba(255,255,255,0.85)" : theme.color.inkSoft;
 
     // 5. Title + dates (top-left).
     ctx.textAlign = "left";

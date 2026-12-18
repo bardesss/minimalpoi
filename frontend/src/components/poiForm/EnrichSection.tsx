@@ -1,6 +1,9 @@
 import { useState } from "react";
 import type { PoiDraft } from "../../types/api";
-import { ghostButtonStyle, inputStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
+import { FieldError, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 
 // The "enrich from URL" sub-flow. Owns the URL text, in-flight flag and its own
@@ -43,26 +46,25 @@ export function EnrichSection({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-      <label style={fieldLabelStyle} htmlFor="poi-enrich-url">Enrich from URL</label>
-      <div style={{ display: "flex", gap: 8 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
+      <FieldLabel htmlFor="poi-enrich-url">Enrich from URL</FieldLabel>
+      <div style={{ display: "flex", gap: theme.space.md }}>
         {/* Rendered inside the parent <form>, so Enter must be swallowed here
             or it would submit the form instead of running enrichment. */}
-        <input
+        <Input
           id="poi-enrich-url"
           type="url"
           inputMode="url"
-          style={inputStyle}
           value={enrichUrlText}
           onChange={(e) => setEnrichUrlText(e.target.value)}
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runEnrich(); } }}
           placeholder="Paste a Google Maps or website link"
         />
-        <button type="button" onClick={runEnrich} disabled={enriching} style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }}>{enriching ? "Enriching…" : "Enrich"}</button>
+        <Button onClick={runEnrich} pending={enriching} pendingLabel="Enriching…" style={{ whiteSpace: "nowrap" }}>Enrich</Button>
       </div>
-      {enrichError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{enrichError}</div>}
+      {enrichError && <FieldError role="status">{enrichError}</FieldError>}
       {filledCount > 0 && enrichHost && (
-        <div role="status" style={{ fontSize: theme.text.small, color: theme.color.deepIndigoText, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
+        <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, background: theme.color.rail, border: `1px solid ${theme.color.line}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
           Filled {filledCount} fields from {enrichHost} — review before saving.
         </div>
       )}

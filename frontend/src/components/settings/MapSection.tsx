@@ -3,7 +3,10 @@ import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
-import { inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
+import { Field, FieldLabel } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 
 export default function MapSection() {
@@ -32,7 +35,7 @@ export default function MapSection() {
     setWeatherEnabled(s.weather_enabled);
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>Loading…</p>;
+  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
 
   async function submit() {
     // Turning this on from a page that isn't HTTPS sets a cookie the browser
@@ -70,33 +73,41 @@ export default function MapSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div><label style={fieldLabelStyle} htmlFor="m-tile">Map tile style URL</label><input id="m-tile" style={inputStyle} value={tileUrl} onChange={(e) => setTileUrl(e.target.value)} /></div>
+      <Field id="m-tile" label="Map tile style URL">
+        {(control) => <Input {...control} value={tileUrl} onChange={(e) => setTileUrl(e.target.value)} />}
+      </Field>
       <div>
-        <label style={fieldLabelStyle} htmlFor="m-attribution">Raster tile attribution</label>
-        <input id="m-attribution" style={inputStyle} maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
-        <p id="m-attribution-help" style={{ margin: "4px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <FieldLabel htmlFor="m-attribution">Raster tile attribution</FieldLabel>
+        <Input id="m-attribution" maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
+        <p id="m-attribution-help" style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
           Plain text, shown on the map, on shared route pages and in shared images. Leave empty to
           credit OpenStreetMap. Only used for raster tile URLs; vector styles bring their own.
         </p>
       </div>
-      <div style={{ display: "flex", gap: 12 }}>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lat">Default center lat</label><input id="m-lat" style={inputStyle} value={lat} onChange={(e) => setLat(e.target.value)} /></div>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lng">Default center lng</label><input id="m-lng" style={inputStyle} value={lng} onChange={(e) => setLng(e.target.value)} /></div>
-        <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-zoom">Default zoom</label><input id="m-zoom" style={inputStyle} value={zoom} onChange={(e) => setZoom(e.target.value)} /></div>
+      <div style={{ display: "flex", gap: theme.space.lg }}>
+        <Field id="m-lat" label="Default center lat" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lat} onChange={(e) => setLat(e.target.value)} />}
+        </Field>
+        <Field id="m-lng" label="Default center lng" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lng} onChange={(e) => setLng(e.target.value)} />}
+        </Field>
+        <Field id="m-zoom" label="Default zoom" style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={zoom} onChange={(e) => setZoom(e.target.value)} />}
+        </Field>
       </div>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={cookieSecure} onChange={(e) => setCookieSecure(e.target.checked)} /> Secure cookie (enable behind HTTPS)
       </label>
-      <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+      <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={routesEnabled} onChange={(e) => setRoutesEnabled(e.target.checked)} /> Enable Route planner (adds the Routes view)
       </label>
       <div>
-        <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.body, fontWeight: 700 }}>
+        <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
           <input type="checkbox" checked={weatherEnabled} onChange={(e) => setWeatherEnabled(e.target.checked)} /> Show weather on routes
         </label>
         {/* A self-hosting audience wants to know exactly what leaves the server
             before turning this on, so spell it out rather than link to a doc. */}
-        <p style={{ margin: "4px 0 0 24px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <p style={{ margin: `${theme.space.xs}px 0 0 ${theme.space.xxl}px`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
           Off by default. When on, the server (never your browser) asks{" "}
           <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
           only the coordinates of each day&rsquo;s first stop, rounded to 2 decimal places (about
@@ -105,7 +116,7 @@ export default function MapSection() {
         </p>
       </div>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="button" onClick={submit} disabled={update.isPending} style={primaryButtonStyle}>{update.isPending ? "Saving…" : "Save map settings"}</button>
+        <Button onClick={submit} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save map settings</Button>
       </div>
     </div>
   );

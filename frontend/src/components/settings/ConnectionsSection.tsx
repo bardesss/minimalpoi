@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { SettingsUpdate } from "../../types/api";
-import { inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
+import { theme } from "../../theme";
+import Button from "../ui/Button";
+import { Field } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 const nn = (s: string) => (s.trim() === "" ? null : s.trim());
 
@@ -19,7 +22,7 @@ export default function ConnectionsSection() {
     setNominatim(s.nominatim_url ?? "");
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>Loading…</p>;
+  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
 
   async function submit() {
     const patch: SettingsUpdate = { nominatim_url: nn(nominatim) };
@@ -35,13 +38,14 @@ export default function ConnectionsSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div>
-        <label style={fieldLabelStyle} htmlFor="c-gkey">Google API key <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>({s.google_api_key_set ? "set" : "not set"})</span></label>
-        <input id="c-gkey" type="password" style={inputStyle} value={googleKey} onChange={(e) => setGoogleKey(e.target.value)} placeholder="Enter to change" />
-      </div>
-      <div><label style={fieldLabelStyle} htmlFor="c-nom">Nominatim URL</label><input id="c-nom" style={inputStyle} value={nominatim} onChange={(e) => setNominatim(e.target.value)} /></div>
+      <Field id="c-gkey" label={<>Google API key <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>({s.google_api_key_set ? "set" : "not set"})</span></>}>
+        {(control) => <Input {...control} type="password" value={googleKey} onChange={(e) => setGoogleKey(e.target.value)} placeholder="Enter to change" />}
+      </Field>
+      <Field id="c-nom" label="Nominatim URL">
+        {(control) => <Input {...control} value={nominatim} onChange={(e) => setNominatim(e.target.value)} />}
+      </Field>
       <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <button type="button" onClick={submit} disabled={update.isPending} style={primaryButtonStyle}>{update.isPending ? "Saving…" : "Save connections"}</button>
+        <Button onClick={submit} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save connections</Button>
       </div>
     </div>
   );

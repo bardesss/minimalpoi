@@ -16,12 +16,13 @@ import { CategoryIcon } from "../../lib/categoryIcon";
 
 function iconBtnStyle(size: number): CSSProperties {
   return {
-    border: `1px solid ${theme.color.borderStd}`,
+    border: `1px solid ${theme.color.edge}`,
     background: theme.color.surface0,
-    color: theme.color.textBody,
+    color: theme.color.ink,
     borderRadius: theme.radius.icon,
     width: size,
     height: size,
+    padding: 0,
     fontFamily: theme.font.ui,
     fontWeight: 700,
     fontSize: size >= 36 ? theme.text.lead : theme.text.body,
@@ -141,7 +142,7 @@ function RouteNodeRow({
         display: "flex",
         gap: 10,
         alignItems: "flex-start",
-        padding: "8px 0",
+        padding: `${theme.space.md}px 0`,
         ...sortableStyle,
       }}
     >
@@ -155,7 +156,7 @@ function RouteNodeRow({
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            color: theme.color.textMuted,
+            color: theme.color.inkMuted,
             cursor: "grab",
             touchAction: "none",
           }}
@@ -175,8 +176,8 @@ function RouteNodeRow({
           fontSize: theme.text.body,
           fontFamily: theme.font.ui,
           fontWeight: 700,
-          background: isStay ? theme.color.tintBg : theme.color.surface1,
-          color: isStay ? theme.color.deepIndigoText : theme.color.textMuted,
+          background: theme.color.rail,
+          color: isStay ? theme.color.ink : theme.color.inkMuted,
         }}
       >
         {node.role === "start" ? "▶" : node.role === "end" ? "■" : seq != null ? seq : isStay ? "★" : "·"}
@@ -197,15 +198,15 @@ function RouteNodeRow({
       )}
 
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{node.name}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: theme.space.md }}>
+          <span style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{node.name}</span>
           {node.poi_id != null && (
-            <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.textMuted }}>
+            <span aria-label="Saved place" title="Saved place" style={{ flex: "none", display: "inline-flex", color: theme.color.inkMuted }}>
               <Bookmark size={13} />
             </span>
           )}
           {canEdit && (
-            <span style={{ marginLeft: "auto", display: "flex", gap: 4, alignItems: "center" }}>
+            <span style={{ marginLeft: "auto", display: "flex", gap: theme.space.xs, alignItems: "center" }}>
               {hasNext && (
                 <button
                   type="button"
@@ -230,9 +231,9 @@ function RouteNodeRow({
         </div>
 
         {hasMeta && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginTop: 3, flexWrap: "wrap", fontSize: theme.text.small, color: theme.color.inkMuted }}>
             {category && (
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 4, minWidth: 0 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: theme.space.xs, minWidth: 0 }}>
                 <CategoryIcon name={category.icon} size={12} color={category.color} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{category.name}</span>
               </span>
@@ -248,7 +249,7 @@ function RouteNodeRow({
                 aria-label={`Average rating ${poi.avg_rating.toFixed(1)} from ${poi.rating_count} ${poi.rating_count === 1 ? "rating" : "ratings"}`}
                 style={{ display: "inline-flex", alignItems: "center", gap: 3, fontWeight: 700 }}
               >
-                <span aria-hidden style={{ color: theme.color.starActive }}>★</span>
+                <span aria-hidden style={{ color: theme.color.ink }}>★</span>
                 {poi.avg_rating.toFixed(1)} ({poi.rating_count})
               </span>
             )}
@@ -256,13 +257,13 @@ function RouteNodeRow({
         )}
 
         {isStay && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 4, flexWrap: "wrap" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, marginTop: theme.space.xs, flexWrap: "wrap" }}>
             {node.arrive_date && node.depart_date && (
-              <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.textCoord }}>
+              <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.inkMuted }}>
                 {formatDateRange(node.arrive_date, node.depart_date)}
               </span>
             )}
-            <span style={{ display: "flex", alignItems: "center", gap: 6, fontSize: theme.text.small, color: theme.color.textSecondary }}>
+            <span style={{ display: "flex", alignItems: "center", gap: theme.space.sm, fontSize: theme.text.small, color: theme.color.inkSoft }}>
               {canEdit && (
                 <button type="button" aria-label="One fewer night" style={iconBtn} disabled={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) - 1)}>−</button>
               )}
@@ -275,7 +276,7 @@ function RouteNodeRow({
         )}
 
         {node.notes && (
-          <p style={{ margin: "4px 0 0", fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.textBody }}>{node.notes}</p>
+          <p style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.ink }}>{node.notes}</p>
         )}
 
         {children}

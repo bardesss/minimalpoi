@@ -5,16 +5,17 @@ import {
   useUpdateComment, useUpsertVisit, useVisits,
 } from "../queries/hooks";
 import { useToast } from "./Toast";
-import { dangerButtonStyle, ghostButtonStyle, inputStyle, primaryButtonStyle, theme } from "../theme";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import { theme } from "../theme";
+import Button from "./ui/Button";
+import { Textarea } from "./ui/Input";
+import SectionLabel from "./ui/SectionLabel";
 
 /** Read-only star rating shown next to a reviewer's name. */
 function RatingStars({ value }: { value: number }) {
   return (
-    <span aria-label={`Rated ${value}`} style={{ color: theme.color.starActive, fontSize: theme.text.body, letterSpacing: 1 }}>
+    <span aria-label={`Rated ${value}`} style={{ color: theme.color.ink, fontSize: theme.text.body, letterSpacing: 1 }}>
       {"★".repeat(value)}
-      <span style={{ color: theme.color.starInactive }}>{"★".repeat(5 - value)}</span>
+      <span style={{ color: theme.color.edge }}>{"★".repeat(5 - value)}</span>
     </span>
   );
 }
@@ -29,7 +30,7 @@ function RatePicker({ value, onRate, size = 26 }: { value: number; onRate: (n: n
           type="button"
           aria-label={`Rate ${n}`}
           onClick={() => onRate(n)}
-          style={{ border: "none", background: "none", cursor: "pointer", fontSize: size, lineHeight: 1, padding: 0, minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", color: value >= n ? theme.color.starActive : theme.color.starInactive }}
+          style={{ border: "none", background: "none", cursor: "pointer", fontSize: size, lineHeight: 1, padding: 0, minWidth: 44, minHeight: 44, display: "inline-flex", alignItems: "center", justifyContent: "center", color: value >= n ? theme.color.ink : theme.color.edge }}
         >
           {value >= n ? "★" : "☆"}
         </button>
@@ -169,41 +170,42 @@ export default function PoiActions({ poiId }: { poiId: number }) {
 
   function confirmBar(onConfirm: () => void, label: string) {
     return (
-      <span role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setConfirming(null); } }} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.dangerText }}>{label}</span>
-        <button type="button" autoFocus onClick={() => setConfirming(null)} disabled={busy} style={{ ...ghostButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>Cancel</button>
-        <button type="button" onClick={onConfirm} disabled={busy} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>Delete</button>
+      <span role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setConfirming(null); } }} style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm }}>
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.delay }}>{label}</span>
+        <Button autoFocus onClick={() => setConfirming(null)} disabled={busy} style={{ padding: "1px 8px", fontSize: theme.text.small }}>Cancel</Button>
+        <Button onClick={onConfirm} disabled={busy} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>Delete</Button>
       </span>
     );
   }
 
   return (
     <div style={{ marginTop: 18 }}>
-      <p style={sectionLabel}>Reviews</p>
-      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <SectionLabel>Reviews</SectionLabel>
+      <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
         {/* Your review */}
         {showEditor ? (
-          <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, padding: 14, display: "flex", flexDirection: "column", gap: 12 }}>
-            <p style={{ ...sectionLabel, margin: 0 }}>Your review</p>
+          <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
+            <SectionLabel style={{ margin: 0 }}>Your review</SectionLabel>
             <RatePicker value={rating} onRate={setRating} />
-            <textarea
-              style={{ ...inputStyle, background: theme.color.surface0, resize: "vertical", minHeight: 56, lineHeight: 1.5 }}
+            <Textarea
+              style={{ background: theme.color.surface0, resize: "vertical", minHeight: 56, lineHeight: 1.5 }}
               placeholder="Share a comment (optional)"
               value={text}
               onChange={(e) => setText(e.target.value)}
             />
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <button
-                type="button"
+              <Button
                 onClick={saveReview}
-                disabled={rating < 1 || busy}
+                disabled={rating < 1}
+                pending={busy}
                 aria-label="Save review"
-                style={{ ...primaryButtonStyle, flex: 1, opacity: rating < 1 || busy ? 0.45 : 1, cursor: rating < 1 || busy ? "not-allowed" : "pointer" }}
+                variant="primary"
+                style={{ flex: 1 }}
               >
                 {rating < 1 ? "Tap a star to rate" : "Save review"}
-              </button>
+              </Button>
               {editing && (
-                <button type="button" disabled={busy} onClick={() => setEditing(false)} style={{ border: "none", background: "none", padding: "0 6px", cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.textPlaceholder }}>
+                <button type="button" disabled={busy} onClick={() => setEditing(false)} style={{ border: "none", background: "none", padding: `0 ${theme.space.sm}px`, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkMuted }}>
                   Cancel
                 </button>
               )}
@@ -211,35 +213,35 @@ export default function PoiActions({ poiId }: { poiId: number }) {
           </div>
         ) : (
           <div style={{ fontSize: theme.text.body, lineHeight: 1.45 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 700 }}>{user?.username}</span>
               {myVisit?.rating != null && <RatingStars value={myVisit.rating} />}
               {confirming === "me" ? confirmBar(deleteMyReview, "Delete your review?") : (<>
-              <button type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.primary, textDecoration: "underline" }}>
+              <button type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
                 Edit
               </button>
-              <button type="button" aria-label="Delete review" onClick={() => setConfirming("me")} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>
+              <Button aria-label="Delete review" onClick={() => setConfirming("me")} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                 Delete
-              </button></>)}
+              </Button></>)}
             </div>
-            {myComment?.text && <div style={{ color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{myComment.text}</div>}
+            {myComment?.text && <div style={{ color: theme.color.ink, whiteSpace: "pre-wrap" }}>{myComment.text}</div>}
           </div>
         )}
 
         {/* Everyone else's reviews — read-only (admins may delete). */}
         {otherReviews.map((r) => (
           <div key={r.userId} style={{ fontSize: theme.text.body, lineHeight: 1.45 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 700 }}>{r.username}</span>
               {r.rating != null && <RatingStars value={r.rating} />}
-              {r.comments[0] && <span style={{ color: theme.color.textPlaceholder }}>· {new Date(r.comments[0].created_at).toLocaleDateString()}</span>}
+              {r.comments[0] && <span style={{ color: theme.color.inkMuted }}>· {new Date(r.comments[0].created_at).toLocaleDateString()}</span>}
               {isAdmin && r.comments.length > 0 && (confirming === r.userId ? confirmBar(() => deleteOtherReview(r.comments), `Delete ${r.username}'s review?`) : (
-                <button type="button" aria-label={`Delete ${r.username}'s review`} onClick={() => setConfirming(r.userId)} style={{ ...dangerButtonStyle, padding: "1px 8px", fontSize: theme.text.small }}>
+                <Button aria-label={`Delete ${r.username}'s review`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                   Delete
-                </button>
+                </Button>
               ))}
             </div>
-            {r.comments.map((c) => <div key={c.id} style={{ color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{c.text}</div>)}
+            {r.comments.map((c) => <div key={c.id} style={{ color: theme.color.ink, whiteSpace: "pre-wrap" }}>{c.text}</div>)}
           </div>
         ))}
       </div>

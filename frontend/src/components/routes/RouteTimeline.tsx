@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
-import { ghostButtonStyle, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
+import { ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
 import RouteNodeRow from "./RouteNodeRow";
@@ -19,12 +19,12 @@ import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { activeDayFromScroll, isScrolledToBottom } from "../../lib/dayScrollspy";
+import Button from "../ui/Button";
+import SectionLabel from "../ui/SectionLabel";
 
 const NO_POIS: Record<number, Poi> = {};
 const NO_CATEGORIES: Category[] = [];
 const NO_FORECASTS: Record<string, DayForecast> = {};
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
 // How long a click-driven smooth scroll is given to arrive before the scrollspy
 // starts reporting again. Only a backstop: a report for the clicked day clears
@@ -40,9 +40,9 @@ const SPY_SETTLE_MS = 1200;
 const SCROLLER = ".poi-scroll";
 
 const dayCardStyle = {
-  border: `1px solid ${theme.color.borderCard}`,
+  border: `1px solid ${theme.color.line}`,
   borderRadius: theme.radius.card,
-  padding: 12,
+  padding: theme.space.lg,
   marginBottom: 10,
 } as const;
 
@@ -58,10 +58,10 @@ function EmptyDayDropZone({ id, expanded, children }: { id: string; expanded: bo
         marginLeft: 36,
         minHeight: expanded ? undefined : 12,
         borderRadius: theme.radius.input,
-        border: `1.5px dashed ${isOver ? theme.color.primary : "transparent"}`,
-        background: isOver ? theme.color.tintBg : "transparent",
-        padding: expanded ? "8px 10px" : 2,
-        marginTop: 6,
+        border: `1.5px dashed ${isOver ? theme.color.ink : "transparent"}`,
+        background: isOver ? theme.color.rail : "transparent",
+        padding: expanded ? "8px 10px" : theme.space.xxs,
+        marginTop: theme.space.sm,
         transition: "background .12s, border-color .12s",
       }}
     >
@@ -350,8 +350,8 @@ export default function RouteTimeline({
   // via the route form modal, not inline — here they either render the row or a
   // muted hint. Both collapse to nothing when there's nothing to show (read-only
   // route with no endpoints set).
-  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.deepIndigoText, margin: "0 0 4px" } as const;
-  const hintStyle = { margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder } as const;
+  const pinLabel = { fontSize: theme.text.micro, fontWeight: 700, textTransform: "uppercase", letterSpacing: ".05em", color: theme.color.ink, margin: `0 0 ${theme.space.xs}px` } as const;
+  const hintStyle = { margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted } as const;
 
   const startContent = startNode ? (
     <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} />
@@ -359,7 +359,7 @@ export default function RouteTimeline({
     <p style={hintStyle}>No start set — use Edit.</p>
   ) : null;
   const startSlot = startContent && (
-    <div style={{ paddingBottom: 8, marginBottom: 4, borderBottom: `1px solid ${theme.color.borderSubtle}` }}>
+    <div style={{ paddingBottom: theme.space.md, marginBottom: theme.space.xs, borderBottom: `1px solid ${theme.color.line}` }}>
       <p style={pinLabel}>Starting point</p>
       {startContent}
     </div>
@@ -379,7 +379,7 @@ export default function RouteTimeline({
         onHover={onHoverNode}
       />
     ) : (
-      <p style={{ margin: "0 0 6px", fontSize: theme.text.body, color: theme.color.textSecondary }}>
+      <p style={{ margin: `0 0 ${theme.space.sm}px`, fontSize: theme.text.body, color: theme.color.inkSoft }}>
         Return to {startNode?.name ?? "start"}
       </p>
     )
@@ -389,7 +389,7 @@ export default function RouteTimeline({
     <p style={hintStyle}>No end set — use Edit.</p>
   ) : null;
   const endSlot = endContent && (
-    <div style={{ paddingTop: 8, marginTop: 4, borderTop: `1px solid ${theme.color.borderSubtle}` }}>
+    <div style={{ paddingTop: theme.space.md, marginTop: theme.space.xs, borderTop: `1px solid ${theme.color.line}` }}>
       <p style={pinLabel}>Ending point</p>
       {endContent}
     </div>
@@ -397,7 +397,7 @@ export default function RouteTimeline({
 
   return (
     <div>
-      <p style={sectionLabel}>Itinerary</p>
+      <SectionLabel>Itinerary</SectionLabel>
       <DndContext sensors={sensors} collisionDetection={sortableCollision} onDragEnd={onDragEnd}>
         <SortableContext items={middle.map((n) => n.id)} strategy={verticalListSortingStrategy}>
           {dayGroups.map((group, gi) => {
@@ -424,15 +424,15 @@ export default function RouteTimeline({
                   color={isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi)}
                   forecast={forecastByDay[group.dayKey]}
                 />
-                {expanded && gi === 0 && startSlot && <div style={{ marginTop: 8 }}>{startSlot}</div>}
+                {expanded && gi === 0 && startSlot && <div style={{ marginTop: theme.space.md }}>{startSlot}</div>}
                 {expanded && cover && (
-                  <p data-testid="stay-cover" style={{ margin: "8px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
-                    Staying at <strong style={{ fontWeight: 700, color: theme.color.textBody }}>{cover.node.name}</strong> (night {cover.night} of {cover.nights})
+                  <p data-testid="stay-cover" style={{ margin: `${theme.space.md}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
+                    Staying at <strong style={{ fontWeight: 700, color: theme.color.ink }}>{cover.node.name}</strong> (night {cover.night} of {cover.nights})
                   </p>
                 )}
                 {group.nodes.length === 0 && expanded && (
                   <EmptyDayDropZone id={`day:${gi}`} expanded={expanded}>
-                    {!cover && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>No stops yet.</p>}
+                    {!cover && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>No stops yet.</p>}
                   </EmptyDayDropZone>
                 )}
                 {expanded && group.nodes.map((n) => {
@@ -470,29 +470,27 @@ export default function RouteTimeline({
                 })}
                 {expanded && canEdit && (
                   <div style={{ margin: "4px 0 0 36px" }}>
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button
-                        type="button"
+                    <div style={{ display: "flex", gap: theme.space.md }}>
+                      <Button
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
-                        style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
+                        style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                         onClick={() => setAddTarget({ scope: "day", gi, kind: "stop" })}
                       >
                         + Add stop
-                      </button>
+                      </Button>
                       {!group.nodes.some((n) => n.kind === "stay") && (
-                        <button
-                          type="button"
+                        <Button
                           aria-label={`Add stay to ${formatDayLabel(group.dayKey)}`}
-                          style={{ ...ghostButtonStyle, padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
+                          style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
                           onClick={() => setAddTarget({ scope: "day", gi, kind: "stay" })}
                         >
                           + Add stay
-                        </button>
+                        </Button>
                       )}
                     </div>
                   </div>
                 )}
-                {expanded && gi === dayGroups.length - 1 && endSlot && <div style={{ marginTop: 8 }}>{endSlot}</div>}
+                {expanded && gi === dayGroups.length - 1 && endSlot && <div style={{ marginTop: theme.space.md }}>{endSlot}</div>}
               </div>
             );
           })}
@@ -501,13 +499,13 @@ export default function RouteTimeline({
               {startSlot}
               {canEdit ? (
                 <div style={{ margin: "10px 0" }}>
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <button type="button" style={ghostButtonStyle} onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</button>
-                    <button type="button" style={ghostButtonStyle} onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</button>
+                  <div style={{ display: "flex", gap: theme.space.md }}>
+                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
+                    <Button onClick={() => setAddTarget({ scope: "empty", kind: "stop" })}>+ Add stop</Button>
                   </div>
                 </div>
               ) : (
-                <p style={{ margin: "10px 0", fontSize: theme.text.body, color: theme.color.textPlaceholder }}>No stops yet.</p>
+                <p style={{ margin: "10px 0", fontSize: theme.text.body, color: theme.color.inkMuted }}>No stops yet.</p>
               )}
               {endSlot}
             </div>

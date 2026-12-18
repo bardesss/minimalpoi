@@ -43,7 +43,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": "#ffffff",
+      "circle-color": theme.color.surface0,
       "circle-stroke-color": theme.color.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26],
@@ -64,28 +64,28 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "pois",
     filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "visited"], true]],
-    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
   });
   map.addLayer({
     id: "unclustered",
     type: "circle",
     source: "pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": "#ffffff", "circle-stroke-width": 2 },
+    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 2 },
   });
   map.addLayer({
     id: "poi-hover",
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], highlightId ?? -1],
-    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": theme.color.primary, "circle-stroke-width": 3 },
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": theme.color.ink, "circle-stroke-width": 3 },
   });
   map.addLayer({
     id: "poi-selected",
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], selectedId ?? -1],
-    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": "#ffffff", "circle-stroke-width": 3 },
+    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 3 },
   });
 }
 
@@ -198,8 +198,8 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     // (thumbnail, name, website) on individual markers so you get a preview
     // without clicking. buildPoiMiniCard sets user strings via textContent /
     // safe helpers (never innerHTML), so this stays safe from injection.
-    const catColor = (id: number | null) => categoriesRef.current.find((c) => c.id === id)?.color ?? theme.color.fallbackPin;
-    const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "220px" });
+    const catColor = (id: number | null) => categoriesRef.current.find((c) => c.id === id)?.color ?? theme.color.inkMuted;
+    const hoverPopup = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
     for (const layer of ["unclustered", "clusters"]) {
       map.on("mouseenter", layer, () => { map.getCanvas().style.cursor = "pointer"; });
       map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; });
@@ -242,7 +242,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
       return;
     }
     if (!draftMarkerRef.current) {
-      const marker = new maplibregl.Marker({ draggable: true, color: theme.color.primary });
+      const marker = new maplibregl.Marker({ draggable: true, color: theme.color.ink });
       marker.setLngLat([draftPin.lng, draftPin.lat]).addTo(map);
       marker.getElement().setAttribute("aria-label", DRAFT_PIN_LABEL);
       marker.on("dragend", () => {

@@ -1,6 +1,10 @@
 import type { FormEvent, ReactNode } from "react";
-import { inputStyle, primaryButtonStyle, theme } from "../theme";
+import { theme } from "../theme";
 import Wordmark from "./Wordmark";
+import Button from "./ui/Button";
+import { FieldError } from "./ui/Field";
+import { Input } from "./ui/Input";
+import Band from "./ui/Band";
 
 export interface AuthFieldProps {
   id: string;
@@ -15,11 +19,10 @@ export interface AuthFieldProps {
 export function AuthField({ id, label, value, onChange, type = "text", disabled, autoFocus }: AuthFieldProps) {
   return (
     <>
-      <label htmlFor={id} style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>{label}</label>
-      <input
+      <label htmlFor={id} style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>{label}</label>
+      <Input
         id={id}
         type={type}
-        style={inputStyle}
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
@@ -57,20 +60,20 @@ export function AuthCard({
   width = 360,
 }: AuthCardProps) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.pageBg }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.page }}>
       <form
         onSubmit={onSubmit}
         aria-label={ariaLabel}
         style={{ width, background: theme.color.surface0, border: theme.rule.edge }}
       >
-        <div style={{ padding: `${theme.space.xl}px ${theme.space.xxl}px`, background: theme.color.ink }}>
+        <Band style={{ padding: `${theme.space.xl}px ${theme.space.xxl}px` }}>
           <Wordmark size="lg" />
-        </div>
+        </Band>
         <div style={{ padding: theme.space.xxl, display: "flex", flexDirection: "column", gap: 14 }}>
           <h1 style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700 }}>{heading}</h1>
           {children}
-          {error && <p role="alert" style={{ margin: 0, color: theme.color.dangerText, fontSize: theme.text.body }}>{error}</p>}
-          <button type="submit" style={{ ...primaryButtonStyle, marginTop: 4 }} disabled={submitDisabled}>{submitLabel}</button>
+          {error && <FieldError style={{ fontSize: theme.text.body }}>{error}</FieldError>}
+          <Button type="submit" variant="primary" style={{ marginTop: theme.space.xs }} disabled={submitDisabled}>{submitLabel}</Button>
         </div>
       </form>
     </div>

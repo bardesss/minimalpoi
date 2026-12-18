@@ -2,7 +2,7 @@ import { createPortal } from "react-dom";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useDialog, type UseDialogOptions } from "../../lib/useDialog";
-import { theme } from "../../theme";
+import Panel from "../ui/Panel";
 
 export interface ModalShellProps {
   onClose: () => void;
@@ -16,6 +16,8 @@ export interface ModalShellProps {
   /** Desktop card width in px for sheet modals (100% on mobile). */
   desktopWidth?: number;
   zIndex?: number;
+  /** The card's edge, see Panel. */
+  edge?: "ink" | "none";
   /** Styles merged onto the card AFTER the shell's frame styles. */
   cardStyle?: CSSProperties;
   cardClassName?: string;
@@ -43,6 +45,7 @@ export default function ModalShell({
   mobileSheet = false,
   desktopWidth,
   zIndex = 2100,
+  edge = "ink",
   cardStyle,
   cardClassName,
   dialogOptions,
@@ -71,10 +74,7 @@ export default function ModalShell({
         maxWidth: "100%",
         maxHeight: isMobile ? "92vh" : "90vh",
         overflowY: "auto",
-        background: "#fff",
-        borderRadius: theme.radius.modal,
         paddingBottom: isMobile ? "env(safe-area-inset-bottom)" : undefined,
-        border: theme.rule.edge,
         animation: isMobile ? "sheetUp .26s cubic-bezier(.32,.72,0,1)" : "popIn .2s ease",
       }
     : {};
@@ -83,9 +83,9 @@ export default function ModalShell({
 
   return createPortal(
     <div {...backdropProps} {...roleProps} onClick={onBackdropClick} style={backdropStyle}>
-      <div ref={dialogRef} className={cardClassName} onClick={(e) => e.stopPropagation()} style={{ ...frameStyle, ...cardStyle }}>
+      <Panel edge={edge} ref={dialogRef} className={cardClassName} onClick={(e) => e.stopPropagation()} style={{ ...frameStyle, ...cardStyle }}>
         {children}
-      </div>
+      </Panel>
       {afterCard}
     </div>,
     document.body,

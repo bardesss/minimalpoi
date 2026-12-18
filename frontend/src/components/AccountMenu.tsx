@@ -15,18 +15,18 @@ export default function AccountMenu({ username, role, onLogout, onOpenSettings, 
     <MenuButton
       ariaLabel={updateAvailable ? `Account (${username}), update available` : `Account (${username})`}
       menuLabel={`Account: ${username}, ${roleLabel}`}
-      triggerStyle={{ position: "relative", width: 36, height: 36, padding: 0, border: `1px solid ${theme.color.ink}`, background: theme.color.surface0, color: theme.color.ink, fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer", flex: "none" }}
+      triggerStyle={{ position: "relative", width: 36, height: 36, padding: 0, border: `1px solid ${theme.color.ink}`, flex: "none" }}
       label={
         <>
           {username.slice(0, 1).toUpperCase()}
           {updateAvailable && (
-            <span aria-hidden style={{ position: "absolute", top: -1, right: -1, width: 10, height: 10, background: theme.color.primary, border: "2px solid #fff" }} />
+            <span aria-hidden style={{ position: "absolute", top: -1, right: -1, width: 10, height: 10, background: theme.color.ink, border: `2px solid ${theme.color.surface0}` }} />
           )}
         </>
       }
       heading={
         <div style={{ lineHeight: 1.2 }}>
-          <div style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>{username}</div>
+          <div style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>{username}</div>
           <span style={{ display: "inline-block", marginTop: 3, padding: "2px 9px", borderRadius: theme.radius.pill, fontSize: theme.text.small, fontWeight: 700, background: badge.bg, color: badge.fg }}>{roleLabel}</span>
         </div>
       }

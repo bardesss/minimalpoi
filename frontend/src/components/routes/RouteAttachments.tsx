@@ -34,26 +34,26 @@ export default function RouteAttachments({
   }
 
   return (
-    <div style={{ marginTop: 8 }}>
+    <div style={{ marginTop: theme.space.md }}>
       {attachments.length > 0 && (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 4 }}>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: theme.space.xs }}>
           {attachments.map((a) => (
-            <li key={a.id} style={{ display: "flex", alignItems: "center", gap: 8, fontSize: theme.text.small }}>
+            <li key={a.id} style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small }}>
               <a
                 href={attachmentUrl(routeId, a.id)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: theme.color.link, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                style={{ color: theme.color.ink, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
               >
                 📎 {a.filename}
               </a>
-              <span style={{ color: theme.color.textPlaceholder }}>{prettySize(a.size)}</span>
+              <span style={{ color: theme.color.inkMuted }}>{prettySize(a.size)}</span>
               {canEdit && (
                 <button
                   type="button"
                   aria-label={`Delete ${a.filename}`}
                   onClick={() => del.mutate(a.id)}
-                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.dangerText, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
+                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.delay, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
                 >
                   ×
                 </button>
@@ -64,7 +64,7 @@ export default function RouteAttachments({
       )}
       {canEdit && (
         <label
-          style={{ display: "inline-flex", alignItems: "center", gap: 6, marginTop: attachments.length ? 6 : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.deepIndigoText, cursor: "pointer" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm, marginTop: attachments.length ? theme.space.sm : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}
         >
           + Add file
           <input

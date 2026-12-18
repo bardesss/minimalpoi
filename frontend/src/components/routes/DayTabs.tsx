@@ -14,7 +14,7 @@ const truncate = (s: string) => (s.length > NAME_MAX ? `${s.slice(0, NAME_MAX - 
 const chipBase = {
   display: "flex",
   alignItems: "center",
-  gap: 6,
+  gap: theme.space.sm,
   flex: "none",
   padding: "5px 11px",
   borderRadius: theme.radius.pill,
@@ -70,15 +70,15 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
         top: 0,
         zIndex: 2,
         display: "flex",
-        gap: 6,
+        gap: theme.space.sm,
         overflowX: "auto",
         // Bleeds over the panel's 16px padding so chips scrolling out of the
         // strip aren't visible beside it, and sits on the panel's own white so
         // the day cards pass behind it rather than through it.
         margin: "0 -16px 10px",
-        padding: "6px 16px 8px",
+        padding: `${theme.space.sm}px ${theme.space.xl}px ${theme.space.md}px`,
         background: theme.color.surface0,
-        borderBottom: `1px solid ${theme.color.borderSubtle}`,
+        borderBottom: `1px solid ${theme.color.line}`,
       }}
     >
       <button
@@ -87,9 +87,9 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
         aria-current={activeKey == null ? "true" : undefined}
         style={{
           ...chipBase,
-          color: activeKey == null ? theme.color.deepIndigoText : theme.color.textSecondary,
-          background: activeKey == null ? theme.color.tintBg : theme.color.surface0,
-          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.borderStd}`,
+          color: activeKey == null ? theme.color.ink : theme.color.inkSoft,
+          background: activeKey == null ? theme.color.rail : theme.color.surface0,
+          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.edge}`,
         }}
       >
         Overview
@@ -108,9 +108,9 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
             data-testid="day-tab"
             style={{
               ...chipBase,
-              color: isPast ? theme.color.textPlaceholder : active ? theme.color.deepIndigoText : theme.color.textBody,
-              background: active ? theme.color.tintBg : theme.color.surface0,
-              border: `1px solid ${active ? theme.color.ink : theme.color.borderStd}`,
+              color: isPast ? theme.color.inkMuted : theme.color.ink,
+              background: active ? theme.color.rail : theme.color.surface0,
+              border: `1px solid ${active ? theme.color.ink : theme.color.edge}`,
             }}
           >
             <span
@@ -119,7 +119,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
               style={{ width: 8, height: 8, background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
             />
             Day {gi + 1}
-            {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.textPlaceholder : theme.color.textSecondary }}>{truncate(name)}</span>}
+            {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.inkMuted : theme.color.inkSoft }}>{truncate(name)}</span>}
           </button>
         );
       })}

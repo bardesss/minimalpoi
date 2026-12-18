@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { dangerButtonStyle, ghostButtonStyle, primaryButtonStyle, theme } from "../theme";
+import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
 import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
@@ -26,8 +26,8 @@ import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
-
-const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
+import Button from "../components/ui/Button";
+import SectionLabel from "../components/ui/SectionLabel";
 
 export default function RoutesPage() {
   const { user, signOut } = useAuth();
@@ -194,47 +194,41 @@ export default function RoutesPage() {
 
 
   const panel = (
-    <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: 16 }}>
+    <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: theme.space.xl }}>
       {selectedId == null ? (
         <>
-          <p style={sectionLabel}>Your routes</p>
-          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
-          <div style={{ display: "grid", gap: 8, marginBottom: 20 }}>
+          <SectionLabel>Your routes</SectionLabel>
+          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
+          <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
             {(routesQuery.data ?? []).map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => navigate("/routes/" + r.id)}
-                className="hover-row"
-                style={{ textAlign: "left", padding: "10px 12px", borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderStd}`, background: theme.color.surface0, cursor: "pointer" }}
-              >
-                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
-                <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: 2 }}>
+              <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
+                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
+                <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
-              </button>
+              </Button>
             ))}
             {routesQuery.data?.length === 0 && (
-              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.textPlaceholder }}>No routes yet. Create your first one.</p>
+              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No routes yet. Create your first one.</p>
             )}
           </div>
 
-          <button type="button" className="hover-btn-primary" style={primaryButtonStyle} onClick={() => setNewRouteOpen(true)}>+ New route</button>
+          <Button variant="primary" onClick={() => setNewRouteOpen(true)}>+ New route</Button>
         </>
       ) : (
         <>
-          <button type="button" className="hover-btn" style={{ ...ghostButtonStyle, padding: "6px 12px", marginBottom: 12 }} onClick={() => navigate("/routes")}>← All routes</button>
-          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
+          <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
+          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
-                <h2 style={{ margin: "0 0 4px", fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
-                <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.ink }}>{detail.name}</h2>
+                <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.inkSoft }}>
                   {formatDateRange(detail.start_date, detail.end_date ?? detail.scheduled_end_date)}
                   {detail.end_date && detail.end_date !== detail.scheduled_end_date && (
-                    <span style={{ color: theme.color.textPlaceholder }}> · scheduled: {formatDate(detail.scheduled_end_date)}</span>
+                    <span style={{ color: theme.color.inkMuted }}> · scheduled: {formatDate(detail.scheduled_end_date)}</span>
                   )}
-                  {detail.team_name && <span style={{ color: theme.color.textPlaceholder }}> · team: {detail.team_name}</span>}
+                  {detail.team_name && <span style={{ color: theme.color.inkMuted }}> · team: {detail.team_name}</span>}
                   {detail.total_distance_m > 0 && <> · {formatTravel(detail.total_distance_m, detail.total_duration_s)}</>}
                 </p>
               </div>
@@ -247,13 +241,13 @@ export default function RoutesPage() {
                   today={today}
                 />
               )}
-              <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
-                {canEdit && <button type="button" className="hover-btn" style={{ ...ghostButtonStyle, padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</button>}
+              <div style={{ display: "flex", gap: theme.space.md, flexWrap: "wrap", marginBottom: theme.space.lg }}>
+                {canEdit && <Button style={{ padding: isMobile ? "11px 14px" : `${theme.space.sm}px ${theme.space.lg}px` }} onClick={() => setEditingRoute(true)}>Edit</Button>}
                 <MenuButton
                   label="Share ▾"
                   menuLabel="Share route"
                   align="left"
-                  triggerStyle={{ ...ghostButtonStyle, padding: isMobile ? "11px 14px" : "6px 12px", whiteSpace: "nowrap" }}
+                  triggerStyle={{ padding: isMobile ? "11px 14px" : `${theme.space.sm}px ${theme.space.lg}px`, whiteSpace: "nowrap" }}
                   items={shareItems}
                 />
               </div>
@@ -272,12 +266,12 @@ export default function RoutesPage() {
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
                   {confirmDel ? (
-                    <div style={{ display: "flex", gap: 8 }}>
-                      <button type="button" style={dangerButtonStyle} onClick={onDeleteRoute} disabled={deleteRoute.isPending}>Confirm delete</button>
-                      <button type="button" className="hover-btn" style={ghostButtonStyle} onClick={() => setConfirmDel(false)}>Cancel</button>
+                    <div style={{ display: "flex", gap: theme.space.md }}>
+                      <Button variant="danger" onClick={onDeleteRoute} pending={deleteRoute.isPending}>Confirm delete</Button>
+                      <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
                     </div>
                   ) : (
-                    <button type="button" className="hover-btn" style={ghostButtonStyle} onClick={() => setConfirmDel(true)}>Delete route</button>
+                    <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
                   )}
                 </div>
               )}

@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
-import { ROUTE_PASSED_COLOR, routeDayColors } from "../../theme";
+import { ROUTE_PASSED_COLOR, routeDayColors, theme } from "../../theme";
 import RouteMap from "./RouteMap";
 
 type Points = GeoJSON.FeatureCollection;
@@ -22,6 +22,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     fits: [] as unknown[],
     click: {} as Record<string, (e: unknown) => void>,
     popupAt: null as unknown,
+    popups: [] as { closeOnClick?: boolean; focusAfterOpen?: boolean }[],
     // Set when point data names an image that is not registered yet: MapLibre
     // would draw nothing for that pin.
     missing: [] as string[],
@@ -63,6 +64,7 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
     remove() {}
   }
   class FakePopup {
+    constructor(options: never) { state.popups.push(options); }
     setLngLat(at: unknown) { state.popupAt = at; return this; }
     setDOMContent() { return this; }
     addTo() { return this; }
@@ -84,9 +86,9 @@ const node = (id: number, kind: "stay" | "stop", role: "start" | "end" | null = 
 const nodes = [node(1, "stop", "start"), node(2, "stop"), node(3, "stay"), node(4, "stop"), node(5, "stay", "end")];
 const days = new Map([[1, 0], [2, 0], [3, 1], [4, 1], [5, 2]]);
 
-const ui = (passed: number[] = [], mapSettings = settings) => (
+const ui = (passed: number[] = [], mapSettings = settings, highlight: number | null = null) => (
   <RouteMap nodes={nodes} legs={[]} pois={[]} categories={[]} settings={mapSettings} canAdd={false}
-    onAddNode={() => {}} passedNodeIds={new Set(passed)} highlightNodeId={null} poiById={{}}
+    onAddNode={() => {}} passedNodeIds={new Set(passed)} highlightNodeId={highlight} poiById={{}}
     onOpenPoi={() => {}} dayIndexByNode={days} />
 );
 function mount(passed: number[] = []) {
@@ -159,10 +161,10 @@ describe("RouteMap pins", () => {
     expect(pinOps(3).slice(-3)).toEqual([
       { op: "fill", color: routeDayColors[1], alpha: 1 },
       { op: "stroke", color: routeDayColors[1], alpha: 1 },
-      { op: "text", color: "#ffffff", alpha: 1, text: "2" },
+      { op: "text", color: theme.color.surface0, alpha: 1, text: "2" },
     ]);
     expect(pinOps(4).slice(-3)).toEqual([
-      { op: "fill", color: "#ffffff", alpha: 1 },
+      { op: "fill", color: theme.color.surface0, alpha: 1 },
       { op: "stroke", color: routeDayColors[1], alpha: 1 },
       { op: "text", color: routeDayColors[1], alpha: 1, text: "3" },
     ]);
@@ -176,7 +178,7 @@ describe("RouteMap pins", () => {
   it("dims a passed pin without letting the pin below show through", () => {
     mount([2]);
     const ops = pinOps(2);
-    expect(ops[0]).toEqual({ op: "fill", color: "#ffffff", alpha: 1 });
+    expect(ops[0]).toEqual({ op: "fill", color: theme.color.surface0, alpha: 1 });
     expect(ops[1]).toMatchObject({ op: "fill", color: ROUTE_PASSED_COLOR });
     expect(ops[1].alpha).toBeLessThan(1);
     expect(labelOf(2)).toEqual(["1"]);
@@ -204,6 +206,21 @@ describe("RouteMap pins", () => {
     act(() => state.click["route-points"]({ features }));
     expect(state.popupAt).toEqual([nodes[3].lng, nodes[3].lat]);
   });
+});
+
+it("leaves keyboard focus where it is when a preview popup opens", () => {
+  state.popups = [];
+  mount().rerender(ui([], settings, 2));
+  // closeOnClick: false marks the previews shown while hovering or focusing a row.
+  const previews = state.popups.filter((p) => p.closeOnClick === false);
+  expect(previews).toHaveLength(2);
+  expect(previews.every((p) => p.focusAfterOpen === false)).toBe(true);
+
+  // A card opened by clicking a pin does take focus, so its buttons are next.
+  state.popups = [];
+  act(() => state.click["route-points"]({ features: [{ properties: { id: nodes[2].id, order: 2 } }] }));
+  expect(state.popups).toHaveLength(1);
+  expect(state.popups[0].focusAfterOpen).not.toBe(false);
 });
 
 describe("RouteMap basemap changes around the first load", () => {

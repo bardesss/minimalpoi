@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
 import type { MapSettings, RouteDetail } from "../../types/api";
-import { ghostButtonStyle, primaryButtonStyle, theme, toggleChipStyle } from "../../theme";
+import { theme } from "../../theme";
 import { SHARE_FORMATS, shareFormat, type ShareFormat, type ShareVariant } from "../../lib/share/shareFormats";
 import { shareFilename, sharePdfFilename } from "../../lib/share/shareFilename";
 import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
+import Button from "../ui/Button";
+import { ChoiceChip } from "../ui/Chip";
+import { FieldError } from "../ui/Field";
 
 const VARIANTS: { key: ShareVariant; label: string }[] = [
   { key: "map", label: "Map background" },
@@ -86,38 +89,39 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
       label={heading}
       onClose={onClose}
       tint="dark"
-      cardStyle={{ background: theme.color.surface0, borderRadius: theme.radius.modal, padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
+      edge="none"
+      cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>
           <strong style={{ fontFamily: theme.font.ui }}>{heading}</strong>
-          <button type="button" aria-label="Close" style={{ ...ghostButtonStyle, padding: "4px 10px" }} onClick={onClose}>×</button>
+          <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
-        <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: theme.space.sm, marginBottom: theme.space.md, flexWrap: "wrap" }}>
           {SHARE_FORMATS.map((f) => (
-            <button key={f.key} type="button" style={toggleChipStyle(format === f.key)} onClick={() => setFormat(f.key)}>{f.label}</button>
+            <ChoiceChip key={f.key} selected={format === f.key} onClick={() => setFormat(f.key)}>{f.label}</ChoiceChip>
           ))}
-          <button type="button" style={toggleChipStyle(format === "pdf")} onClick={() => setFormat("pdf")}>PDF</button>
+          <ChoiceChip selected={format === "pdf"} onClick={() => setFormat("pdf")}>PDF</ChoiceChip>
         </div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: theme.space.sm, marginBottom: theme.space.lg, flexWrap: "wrap" }}>
           {VARIANTS.map((v) => (
-            <button key={v.key} type="button" style={toggleChipStyle(variant === v.key)} onClick={() => setVariant(v.key)}>{v.label}</button>
+            <ChoiceChip key={v.key} selected={variant === v.key} onClick={() => setVariant(v.key)}>{v.label}</ChoiceChip>
           ))}
         </div>
 
-        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.surface1, borderRadius: theme.radius.input, marginBottom: 12, overflow: "hidden" }}>
-          {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Rendering…</span>
-            : error ? <span role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText }}>{error}</span>
+        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.rail, borderRadius: theme.radius.input, marginBottom: theme.space.lg, overflow: "hidden" }}>
+          {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Rendering…</span>
+            : error ? <FieldError role="status" style={{ fontSize: theme.text.body }}>{error}</FieldError>
             : url ? <img src={url} alt="Route preview" style={{ maxWidth: "100%", maxHeight: 360 }} />
             : null}
         </div>
         {format === "pdf" && (
-          <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: "0 0 12px" }}>PDF: map above + full day-by-day itinerary.</p>
+          <p style={{ fontSize: theme.text.small, color: theme.color.inkSoft, margin: `0 0 ${theme.space.lg}px` }}>PDF: map above + full day-by-day itinerary.</p>
         )}
 
-        <div style={{ display: "flex", gap: 8 }}>
-          <button type="button" style={primaryButtonStyle} onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</button>
-          {canShare && <button type="button" style={ghostButtonStyle} onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</button>}
+        <div style={{ display: "flex", gap: theme.space.md }}>
+          <Button variant="primary" onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</Button>
+          {canShare && <Button onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</Button>}
         </div>
     </ModalShell>
   );

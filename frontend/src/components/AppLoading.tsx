@@ -1,5 +1,6 @@
 import { theme } from "../theme";
 import Wordmark from "./Wordmark";
+import Band from "./ui/Band";
 
 // Full-screen branded splash shown while the first-run/setup check and the
 // auth check are in flight, replacing the bare "Loading…" text that used to
@@ -18,12 +19,12 @@ export default function AppLoading() {
         alignItems: "center",
         justifyContent: "center",
         gap: 18,
-        background: theme.color.pageBg,
+        background: theme.color.page,
       }}
     >
-      <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, background: theme.color.ink }}>
+      <Band style={{ padding: `${theme.space.lg}px ${theme.space.xl}px` }}>
         <Wordmark size="lg" />
-      </div>
+      </Band>
       <div className="app-spinner" aria-hidden />
     </div>
   );

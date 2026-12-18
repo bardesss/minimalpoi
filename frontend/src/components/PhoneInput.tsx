@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   type CountryCode,
   getCountryCallingCode,
   parsePhoneNumber,
 } from "libphonenumber-js";
 import CountrySelect from "./CountrySelect";
-import { inputStyle, theme } from "../theme";
+import { FieldError } from "./ui/Field";
+import { Input } from "./ui/Input";
+import { theme } from "../theme";
 
 const DEFAULT_COUNTRY: CountryCode = "NL";
 
@@ -38,6 +40,7 @@ export default function PhoneInput({
   id?: string;
 }) {
   const init = parseInitial(value);
+  const errorId = useId();
   const [country, setCountry] = useState<CountryCode>(init.country);
   const [national, setNational] = useState(init.national);
   const [invalid, setInvalid] = useState(false);
@@ -85,7 +88,7 @@ export default function PhoneInput({
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 8 }}>
+      <div style={{ display: "flex", gap: theme.space.md }}>
         <CountrySelect
           value={country}
           onChange={(c) => {
@@ -93,7 +96,7 @@ export default function PhoneInput({
             emit(c, national);
           }}
         />
-        <input
+        <Input
           id={id}
           type="tel"
           inputMode="tel"
@@ -103,13 +106,15 @@ export default function PhoneInput({
             setNational(e.target.value);
             emit(country, e.target.value);
           }}
-          style={{ ...inputStyle, flex: 1, borderColor: invalid ? theme.color.dangerText : undefined }}
+          invalid={invalid}
+          aria-describedby={invalid ? errorId : undefined}
+          style={{ flex: 1 }}
         />
       </div>
       {invalid && (
-        <p style={{ margin: "4px 0 0", fontSize: theme.text.small, color: theme.color.dangerText }}>
+        <FieldError id={errorId} role="status" style={{ marginTop: theme.space.xs }}>
           Not a valid number yet — it’ll be saved as entered.
-        </p>
+        </FieldError>
       )}
     </div>
   );

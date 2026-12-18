@@ -22,6 +22,13 @@ const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}
 const ruleFor = (selector: string) => rules.filter((r) => r.sel.split(",").some((s) => s.trim() === selector)).map((r) => r.body).join(";");
 
 describe("index.css identity", () => {
+  it("keeps every hover look to devices that hover, so none sticks after a tap", () => {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const outside = plain.replace(/@media \(hover: hover\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "");
+    expect(plain).toMatch(/\.hover-btn:not\(:disabled\):hover/);
+    expect(outside.match(/\.hover-[^{]*:hover/g)).toBeNull();
+  });
+
   it.each(["button:focus-visible", "a:focus-visible", "input:focus-visible", "select:focus-visible", "textarea:focus-visible"])("%s shows a 2px ring", (sel) => {
     expect(ruleFor(sel)).toContain(`outline: 2px solid ${theme.color.ink}`);
   });
@@ -44,7 +51,7 @@ describe("index.css identity", () => {
 
   it("gives tinted buttons a hover fill that differs from their resting fill", () => {
     expect(ruleFor(".hover-tint:hover")).toContain(theme.color.line);
-    expect(theme.color.line).not.toBe(theme.color.tintBg);
+    expect(theme.color.line).not.toBe(theme.color.rail);
   });
 
   it("does not make a hovered card look selected", () => {

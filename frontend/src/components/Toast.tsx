@@ -37,7 +37,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           zIndex: 4000,
           display: "flex",
           flexDirection: "column",
-          gap: 8,
+          gap: theme.space.md,
           alignItems: "center",
           pointerEvents: "none",
         }}
@@ -51,8 +51,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               borderRadius: theme.radius.input,
               fontSize: theme.text.body,
               fontWeight: 700,
-              color: "#fff",
-              background: t.kind === "error" ? theme.color.dangerText : theme.color.primary,
+              color: theme.color.surface0,
+              background: t.kind === "error" ? theme.color.delay : theme.color.ink,
               animation: "popIn .18s ease",
             }}
           >
