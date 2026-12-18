@@ -60,7 +60,7 @@ function EmptyDayDropZone({ id, expanded, children }: { id: string; expanded: bo
         borderRadius: theme.radius.input,
         border: `1.5px dashed ${isOver ? theme.color.ink : "transparent"}`,
         background: isOver ? theme.color.rail : "transparent",
-        padding: expanded ? "8px 10px" : 2,
+        padding: expanded ? "8px 10px" : theme.space.xxs,
         marginTop: theme.space.sm,
         transition: "background .12s, border-color .12s",
       }}

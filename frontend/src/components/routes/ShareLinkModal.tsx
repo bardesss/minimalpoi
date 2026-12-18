@@ -139,7 +139,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
 
             <div style={{ marginBottom: 14 }}>
               <SectionLabel>Expires</SectionLabel>
-              <div style={{ display: "flex", gap: theme.space.sm, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
+              <div style={{ display: "flex", gap: theme.space.sm, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? theme.space.md : 0 }}>
                 <ChoiceChip selected={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</ChoiceChip>
                 <ChoiceChip selected={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</ChoiceChip>
                 <ChoiceChip selected={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</ChoiceChip>

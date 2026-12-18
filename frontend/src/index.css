@@ -103,23 +103,25 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* Hover affordance utility classes (Slice 0 Task 6): add alongside existing
    inline styles via className, do not convert inline styles to CSS. */
 .hover-card { transition: border-color .14s ease; }
-/* !important: these elements set the same properties inline, and inline styles
-   otherwise beat external-stylesheet :hover rules. */
-/* Not ink: an ink border marks the selected card. */
-.hover-card:hover { border-color: #7E888D !important; }
-
 .hover-btn { transition: background .14s ease, border-color .14s ease, color .14s ease; }
-.hover-btn:not(:disabled):hover { background: #E7EBED !important; }
-/* For buttons that already rest on the rail tint. */
 .hover-tint { transition: background .14s ease; }
-.hover-tint:hover { background: #D5DBDE !important; }
-.hover-btn-primary:not(:disabled):hover { background: #2B343B !important; }
-
 .hover-fab { transition: background .14s ease; }
-.hover-fab:hover { background: #2B343B !important; }
-
 .hover-row { transition: background .12s ease; }
-.hover-row:hover { background: #E7EBED !important; }
+.filter-chip { transition: all .12s; }
+
+/* Only where a pointer can hover: a touch screen keeps :hover after a tap. */
+@media (hover: hover) {
+  /* !important: these elements set the same properties inline, and inline styles
+     otherwise beat external-stylesheet :hover rules. */
+  /* Not ink: an ink border marks the selected card. */
+  .hover-card:hover { border-color: #7E888D !important; }
+  .hover-btn:not(:disabled):hover { background: #E7EBED !important; }
+  /* For buttons that already rest on the rail tint. */
+  .hover-tint:hover { background: #D5DBDE !important; }
+  .hover-btn-primary:not(:disabled):hover { background: #2B343B !important; }
+  .hover-fab:hover { background: #2B343B !important; }
+  .hover-row:hover { background: #E7EBED !important; }
+}
 
 /* Visually-hidden file inputs (ImagePicker) still take keyboard focus; show
    the ring on the styled <label> button that follows each one in the DOM. */

@@ -44,10 +44,9 @@ export function FilterChip({ color, roomy = false, children, ...props }: ChipPro
     cursor: "pointer",
     whiteSpace: "nowrap",
     flex: "none",
-    transition: "all .12s",
   };
   return (
-    <ChipButton {...props} look={look}>
+    <ChipButton {...props} className="filter-chip" look={look}>
       {color && <span style={{ width: 8, height: 8, background: props.selected ? readableOn(color) : color, display: "inline-block", flex: "none" }} />}
       {children}
     </ChipButton>

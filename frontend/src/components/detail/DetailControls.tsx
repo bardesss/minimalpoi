@@ -68,7 +68,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   }
 
   return (
-    <div ref={rootRef} style={{ display: "flex", alignItems: "center", gap: compact ? 6 : 9, flex: compact ? undefined : 1 }}>
+    <div ref={rootRef} style={{ display: "flex", alignItems: "center", gap: compact ? theme.space.sm : 9, flex: compact ? undefined : 1 }}>
       <Button aria-label="Edit place" onClick={onEdit} variant={compact ? "ghost" : "primary"} style={compact ? small : { flex: 1, minHeight: 44 }}>
         {compact ? "Edit" : "Edit place"}
       </Button>

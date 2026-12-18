@@ -42,7 +42,7 @@ describe("inline styles use the tokens", () => {
     // Values between the steps (5, 7, 10, 14...) are left as they are.
     const step = `(?:${Object.values(theme.space).join("|")})`;
     const key = "(?:padding|margin)(?:Top|Right|Bottom|Left|Inline|Block)?|gap|rowGap|columnGap";
-    expect(offenders(new RegExp(`\\b(?:${key}): (?:${step}(?=[,\\s}])|["'](?:(?:0|${step}px)(?: |(?=["'])))+["'])`))).toEqual([]);
+    expect(offenders(new RegExp(`\\b(?:${key}): (?:[^,{}]*[?:] )?(?:${step}(?=[,\\s}])|["'](?:(?:0|${step}px)(?: |(?=["'])))+["'])`))).toEqual([]);
   });
 
   it("holds no colour from the old palette", () => {

@@ -205,4 +205,10 @@ it("leaves keyboard focus where it is when a preview popup opens", () => {
   const previews = state.popups.filter((p) => p.closeOnClick === false);
   expect(previews).toHaveLength(2);
   expect(previews.every((p) => p.focusAfterOpen === false)).toBe(true);
+
+  // A card opened by clicking a pin does take focus, so its buttons are next.
+  state.popups = [];
+  act(() => state.click["route-points"]({ features: [{ properties: { id: nodes[2].id, order: 2 } }] }));
+  expect(state.popups).toHaveLength(1);
+  expect(state.popups[0].focusAfterOpen).not.toBe(false);
 });

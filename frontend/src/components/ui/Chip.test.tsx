@@ -30,6 +30,12 @@ describe("ChoiceChip", () => {
 });
 
 describe("FilterChip", () => {
+  it("leaves its transition to the stylesheet", () => {
+    render(<FilterChip selected>All</FilterChip>);
+    expect(look("All").transition).toBe("");
+    expect(screen.getByRole("button", { name: "All" })).toHaveClass("filter-chip");
+  });
+
   it("fills with its category colour when selected and keeps the text readable on a pale one", () => {
     render(<><FilterChip selected color="#ffe9a8">Pale</FilterChip><FilterChip selected color="#0f766e">Dark</FilterChip></>);
     expect(look("Pale").background).toBe(rgb("#ffe9a8"));

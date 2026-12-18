@@ -242,12 +242,12 @@ export default function RoutesPage() {
                 />
               )}
               <div style={{ display: "flex", gap: theme.space.md, flexWrap: "wrap", marginBottom: theme.space.lg }}>
-                {canEdit && <Button style={{ padding: isMobile ? "11px 14px" : "6px 12px" }} onClick={() => setEditingRoute(true)}>Edit</Button>}
+                {canEdit && <Button style={{ padding: isMobile ? "11px 14px" : `${theme.space.sm}px ${theme.space.lg}px` }} onClick={() => setEditingRoute(true)}>Edit</Button>}
                 <MenuButton
                   label="Share ▾"
                   menuLabel="Share route"
                   align="left"
-                  triggerStyle={{ padding: isMobile ? "11px 14px" : "6px 12px", whiteSpace: "nowrap" }}
+                  triggerStyle={{ padding: isMobile ? "11px 14px" : `${theme.space.sm}px ${theme.space.lg}px`, whiteSpace: "nowrap" }}
                   items={shareItems}
                 />
               </div>
