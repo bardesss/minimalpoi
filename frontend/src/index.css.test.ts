@@ -44,7 +44,7 @@ describe("index.css identity", () => {
 
   it("gives tinted buttons a hover fill that differs from their resting fill", () => {
     expect(ruleFor(".hover-tint:hover")).toContain(theme.color.line);
-    expect(theme.color.line).not.toBe(theme.color.tintBg);
+    expect(theme.color.line).not.toBe(theme.color.rail);
   });
 
   it("does not make a hovered card look selected", () => {

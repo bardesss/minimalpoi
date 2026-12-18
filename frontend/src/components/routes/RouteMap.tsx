@@ -184,7 +184,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
   // Plain category color for a POI (the mini card applies its own tint).
   const categoryColorFor = (poi: Poi) =>
-    categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.fallbackPin;
+    categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.inkMuted;
 
   // Our sources and layers, from the latest props. Runs on load and again after
   // a basemap change, since setStyle drops them.
@@ -306,7 +306,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
           })
         : buildPoiMiniCard({
             poi: { name: node.name, image_url: null, website: null } as unknown as Poi,
-            color: theme.color.fallbackPin,
+            color: theme.color.inkMuted,
             pinned: true,
             onClose: () => popup.remove(),
             bigTap: isMobileRef.current,
@@ -331,7 +331,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
       const poi = node.poi_id != null ? poiByIdRef.current[node.poi_id] : undefined;
       const card = poi
         ? buildPoiMiniCard({ poi, color: categoryColorFor(poi), pinned: false })
-        : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.fallbackPin, pinned: false });
+        : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.inkMuted, pinned: false });
       routePointHoverPopup.setLngLat([node.lng, node.lat]).setDOMContent(card).addTo(map);
     });
     map.on("mouseleave", "route-points", () => { routePointHoverPopup.remove(); });
@@ -432,7 +432,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const poi = node.poi_id != null ? poiByIdRef.current[node.poi_id] : undefined;
     const card = poi
       ? buildPoiMiniCard({ poi, color: categoryColorFor(poi), pinned: false })
-      : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.fallbackPin, pinned: false });
+      : buildPoiMiniCard({ poi: { name: node.name, image_url: null, website: null } as unknown as Poi, color: theme.color.inkMuted, pinned: false });
     if (!hoverCardRef.current) {
       hoverCardRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, focusAfterOpen: false, offset: 12, maxWidth: "220px" });
     }

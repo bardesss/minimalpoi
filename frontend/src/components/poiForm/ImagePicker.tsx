@@ -55,7 +55,7 @@ export function ImagePicker({
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       <FieldLabel htmlFor="poi-image">Photo</FieldLabel>
       {safeImage && (
-        <div aria-label="Image preview" style={{ width: 96, height: 64, borderRadius: theme.radius.input, backgroundImage: `url(${safeImage})`, backgroundSize: "cover", backgroundPosition: "center", border: `1px solid ${theme.color.borderCard}` }} />
+        <div aria-label="Image preview" style={{ width: 96, height: 64, borderRadius: theme.radius.input, backgroundImage: `url(${safeImage})`, backgroundSize: "cover", backgroundPosition: "center", border: `1px solid ${theme.color.line}` }} />
       )}
       <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         {onUploadImage && (
@@ -78,7 +78,7 @@ export function ImagePicker({
           <Button onClick={() => onImageUrl(null)} size="sm">Remove image</Button>
         )}
       </div>
-      {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Uploading…</span>}
+      {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Uploading…</span>}
       {uploadError && <FieldError role="status">{uploadError}</FieldError>}
     </div>
   );

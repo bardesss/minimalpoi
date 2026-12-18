@@ -19,7 +19,7 @@ export default function AppLoading() {
         alignItems: "center",
         justifyContent: "center",
         gap: 18,
-        background: theme.color.pageBg,
+        background: theme.color.page,
       }}
     >
       <Band style={{ padding: `${theme.space.lg}px ${theme.space.xl}px` }}>

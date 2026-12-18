@@ -57,7 +57,7 @@ export default function AddPlaceModal({
 
         <div style={{ padding: "0 20px 20px", display: "grid", gap: 10 }}>
           {kind === "stay" && method !== null && (
-            <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
+            <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
               Nights
               <Input
                 aria-label="Nights"

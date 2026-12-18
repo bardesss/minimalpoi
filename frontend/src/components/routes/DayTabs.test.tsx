@@ -106,9 +106,9 @@ describe("DayTabs", () => {
     const chips = screen.getAllByTestId("day-tab");
     const dots = screen.getAllByTestId("day-tab-dot");
     // 07-14 is before TODAY; 07-16 is not.
-    expect(chips[0].style.color).toBe(hexToRgb(theme.color.textPlaceholder));
+    expect(chips[0].style.color).toBe(hexToRgb(theme.color.inkMuted));
     expect(dots[0].style.background).toBe(hexToRgb(ROUTE_PASSED_COLOR));
-    expect(chips[2].style.color).toBe(hexToRgb(theme.color.textBody));
+    expect(chips[2].style.color).toBe(hexToRgb(theme.color.ink));
     expect(dots[2].style.background).not.toBe(hexToRgb(ROUTE_PASSED_COLOR));
   });
 

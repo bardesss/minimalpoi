@@ -109,14 +109,14 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
           ))}
         </div>
 
-        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.surface1, borderRadius: theme.radius.input, marginBottom: theme.space.lg, overflow: "hidden" }}>
-          {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Rendering…</span>
+        <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.rail, borderRadius: theme.radius.input, marginBottom: theme.space.lg, overflow: "hidden" }}>
+          {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Rendering…</span>
             : error ? <FieldError role="status" style={{ fontSize: theme.text.body }}>{error}</FieldError>
             : url ? <img src={url} alt="Route preview" style={{ maxWidth: "100%", maxHeight: 360 }} />
             : null}
         </div>
         {format === "pdf" && (
-          <p style={{ fontSize: theme.text.small, color: theme.color.textSecondary, margin: `0 0 ${theme.space.lg}px` }}>PDF: map above + full day-by-day itinerary.</p>
+          <p style={{ fontSize: theme.text.small, color: theme.color.inkSoft, margin: `0 0 ${theme.space.lg}px` }}>PDF: map above + full day-by-day itinerary.</p>
         )}
 
         <div style={{ display: "flex", gap: theme.space.md }}>

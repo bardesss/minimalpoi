@@ -2,8 +2,7 @@ import { act, render } from "@testing-library/react";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
-import { ROUTE_PASSED_COLOR, routeDayColors } from "../../theme";
-import { theme } from "../../theme";
+import { ROUTE_PASSED_COLOR, routeDayColors, theme } from "../../theme";
 import RouteMap from "./RouteMap";
 
 type Points = GeoJSON.FeatureCollection;

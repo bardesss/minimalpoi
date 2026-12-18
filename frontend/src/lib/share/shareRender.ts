@@ -167,8 +167,8 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
     }
 
     const onDark = variant === "map";
-    const ink = onDark ? theme.color.surface0 : theme.color.textPrimary;
-    const sub = onDark ? "rgba(255,255,255,0.85)" : theme.color.textSecondary;
+    const ink = onDark ? theme.color.surface0 : theme.color.ink;
+    const sub = onDark ? "rgba(255,255,255,0.85)" : theme.color.inkSoft;
 
     // 5. Title + dates (top-left).
     ctx.textAlign = "left";

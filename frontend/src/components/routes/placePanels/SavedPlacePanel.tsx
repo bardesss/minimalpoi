@@ -19,7 +19,7 @@ export default function SavedPlacePanel({ onPick }: { onPick: (sel: PlaceSelecti
             {p.name}
           </Button>
         ))}
-        {pois.length === 0 && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>No matching places.</p>}
+        {pois.length === 0 && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>No matching places.</p>}
       </div>
     </div>
   );

@@ -17,7 +17,7 @@ const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-
 // keyboard can reach the file input; index.css outlines the sibling label.
 const hiddenInputStyle = { position: "absolute", width: 1, height: 1, opacity: 0, overflow: "hidden" } as const;
 
-const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.textSecondary } as const;
+const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft } as const;
 
 export default function DataSection() {
   const { user } = useAuth();
@@ -105,22 +105,22 @@ export default function DataSection() {
         </label>
         {importError && <FieldError style={{ marginTop: theme.space.md }}>{importError}</FieldError>}
         {result && (
-          <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: theme.space.md }}>
+          <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, marginTop: theme.space.md }}>
             <div style={{ fontWeight: 700 }}>{result.created} added · {result.skipped} skipped (duplicates)</div>
             {(result.images_skipped ?? 0) > 0 && (
-              <div style={{ marginTop: theme.space.xs, color: theme.color.textSecondary }}>
+              <div style={{ marginTop: theme.space.xs, color: theme.color.inkSoft }}>
                 {result.images_skipped} places imported without their image (remote image limit per import reached).
               </div>
             )}
             {result.errors.length > 0 && (
-              <ul style={{ margin: `${theme.space.md}px 0 0`, paddingLeft: 18, color: theme.color.textSecondary }}>
+              <ul style={{ margin: `${theme.space.md}px 0 0`, paddingLeft: 18, color: theme.color.inkSoft }}>
                 {result.errors.map((er) => <li key={er.row}>row {er.row}: {er.reason}</li>)}
               </ul>
             )}
           </div>
         )}
       </div>
-      <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>
+      <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14 }}>
         <div style={rowLabel}>Export places</div>
         <p style={rowHint}>Download all your places as a GeoJSON backup.</p>
         <Button onClick={onExport} pending={exporting} pendingLabel="Exporting…" variant="primary" style={{ marginTop: 10 }}>
@@ -130,7 +130,7 @@ export default function DataSection() {
       </div>
 
       {isAdmin && (
-        <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
           <div>
             <div style={rowLabel}>Full backup</div>
             <p style={rowHint}>
@@ -152,7 +152,7 @@ export default function DataSection() {
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, marginTop: theme.space.md, maxWidth: 360 }}>
               <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small }} />
-              <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Type RESTORE to confirm</label>
+              <label htmlFor="restore-confirm" style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Type RESTORE to confirm</label>
               <Input id="restore-confirm" value={confirmText} onChange={(e) => setConfirmText(e.target.value)} placeholder="RESTORE" />
               <Button
                 onClick={onRestore}
@@ -165,7 +165,7 @@ export default function DataSection() {
               </Button>
             </div>
             {restoreError && <FieldError style={{ marginTop: theme.space.md }}>{restoreError}</FieldError>}
-            {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.textBody, marginTop: theme.space.md, fontWeight: 700 }}>{restoreSummary}</div>}
+            {restoreSummary && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, marginTop: theme.space.md, fontWeight: 700 }}>{restoreSummary}</div>}
           </div>
         </div>
       )}

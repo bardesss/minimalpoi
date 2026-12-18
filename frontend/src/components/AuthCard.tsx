@@ -19,7 +19,7 @@ export interface AuthFieldProps {
 export function AuthField({ id, label, value, onChange, type = "text", disabled, autoFocus }: AuthFieldProps) {
   return (
     <>
-      <label htmlFor={id} style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>{label}</label>
+      <label htmlFor={id} style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>{label}</label>
       <Input
         id={id}
         type={type}
@@ -60,7 +60,7 @@ export function AuthCard({
   width = 360,
 }: AuthCardProps) {
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.pageBg }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.page }}>
       <form
         onSubmit={onSubmit}
         aria-label={ariaLabel}

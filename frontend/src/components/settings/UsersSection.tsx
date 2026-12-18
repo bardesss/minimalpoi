@@ -75,7 +75,7 @@ export default function UsersSection() {
         const locked = isOnlyAdmin(u);
         return (
           <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
-            <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}> (you)</span>}</span>
+            <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}> (you)</span>}</span>
             <Select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ width: "auto", padding: `${theme.space.sm}px ${theme.space.md}px` }}>
               <option value="member">Member</option>
               <option value="admin">Admin</option>

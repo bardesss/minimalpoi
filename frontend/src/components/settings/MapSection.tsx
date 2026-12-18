@@ -35,7 +35,7 @@ export default function MapSection() {
     setWeatherEnabled(s.weather_enabled);
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>Loading…</p>;
+  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
 
   async function submit() {
     // Turning this on from a page that isn't HTTPS sets a cookie the browser
@@ -79,7 +79,7 @@ export default function MapSection() {
       <div>
         <FieldLabel htmlFor="m-attribution">Raster tile attribution</FieldLabel>
         <Input id="m-attribution" maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
-        <p id="m-attribution-help" style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <p id="m-attribution-help" style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
           Plain text, shown on the map, on shared route pages and in shared images. Leave empty to
           credit OpenStreetMap. Only used for raster tile URLs; vector styles bring their own.
         </p>
@@ -107,7 +107,7 @@ export default function MapSection() {
         </label>
         {/* A self-hosting audience wants to know exactly what leaves the server
             before turning this on, so spell it out rather than link to a doc. */}
-        <p style={{ margin: `${theme.space.xs}px 0 0 ${theme.space.xxl}px`, fontSize: theme.text.small, color: theme.color.textSecondary }}>
+        <p style={{ margin: `${theme.space.xs}px 0 0 ${theme.space.xxl}px`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
           Off by default. When on, the server (never your browser) asks{" "}
           <strong style={{ fontWeight: 700 }}>open-meteo.com</strong> for a daily forecast and sends
           only the coordinates of each day&rsquo;s first stop, rounded to 2 decimal places (about

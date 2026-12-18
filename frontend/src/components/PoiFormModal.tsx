@@ -240,7 +240,7 @@ export default function PoiFormModal({
 
   const caption = (field: string) =>
     fieldSources[field] ? (
-      <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.textPlaceholder }}>from {fieldSources[field]}</span>
+      <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.inkMuted }}>from {fieldSources[field]}</span>
     ) : null;
 
   async function submit() {
@@ -375,7 +375,7 @@ export default function PoiFormModal({
       >
         {picking ? (
           <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
-            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody }}>Pan the map so the crosshair marks the spot.</p>
+            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Pan the map so the crosshair marks the spot.</p>
             <div style={{ display: "flex", gap: 10 }}>
               <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
               <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
@@ -401,7 +401,7 @@ export default function PoiFormModal({
           <ImagePicker imageUrl={imageUrl} onImageUrl={setImageUrl} onUploadingChange={setUploading} onUploadImage={onUploadImage} mobile={isMobile} />
 
           {duplicateId != null && (
-            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, color: theme.color.deepIndigoText, fontSize: theme.text.small }}>
+            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.rail, border: `1px solid ${theme.color.line}`, color: theme.color.ink, fontSize: theme.text.small }}>
               This looks like a possible duplicate of an existing place. You can still save it.
             </div>
           )}
@@ -478,7 +478,7 @@ export default function PoiFormModal({
               const lngNum = Number(lng);
               return (
                 <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.textCoord }}>
+                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.inkMuted }}>
                     {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
                       ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
                       : "No location yet"}
@@ -491,7 +491,7 @@ export default function PoiFormModal({
                   </div>
                   {locateStatus}
                   <details open={coordsOpen} onToggle={(e) => setCoordsOpen(e.currentTarget.open)}>
-                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textBody, cursor: "pointer" }}>Edit coordinates</summary>
+                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}>Edit coordinates</summary>
                     <div style={{ marginTop: 10 }}>{coordFields}</div>
                   </details>
                 </div>
@@ -500,7 +500,7 @@ export default function PoiFormModal({
             return (
               <>
                 {coordFields}
-                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.textPlaceholder }}>
+                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
                   Click the map or drag the pin to set the location.
                 </p>
                 <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
@@ -550,9 +550,9 @@ export default function PoiFormModal({
           aria-hidden="true"
           style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, pointerEvents: "none", zIndex: 2001 }}
         >
-          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 4, marginTop: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
-          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 4, marginLeft: -2, background: theme.color.primary, border: `1px solid ${theme.color.surface0}` }} />
-          <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.primary, border: `2px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: 4, marginTop: -2, background: theme.color.ink, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 4, marginLeft: -2, background: theme.color.ink, border: `1px solid ${theme.color.surface0}` }} />
+          <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.ink, border: `2px solid ${theme.color.surface0}` }} />
         </div>
       )}
     </div>

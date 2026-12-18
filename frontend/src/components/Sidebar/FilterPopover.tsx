@@ -92,7 +92,7 @@ export default function FilterPopover({
         {active && (
           <span
             aria-hidden
-            style={{ position: "absolute", top: 2, right: 2, width: 7, height: 7, background: theme.color.primary }}
+            style={{ position: "absolute", top: 2, right: 2, width: 7, height: 7, background: theme.color.ink }}
           />
         )}
       </Button>

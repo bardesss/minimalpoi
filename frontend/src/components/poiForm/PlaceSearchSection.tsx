@@ -74,7 +74,7 @@ export function PlaceSearchSection({
       </div>
       {searchError && <FieldError role="status">{searchError}</FieldError>}
       {results.length > 0 && (
-        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: theme.space.xs, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: theme.space.xs, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.line}`, borderRadius: theme.radius.input }}>
           {results.map((r) => (
             <li key={r.place_id}>
               <button
@@ -82,15 +82,15 @@ export function PlaceSearchSection({
                 onClick={() => pickPlace(r)}
                 style={{ width: "100%", textAlign: "left", padding: "8px 10px", background: "transparent", border: "none", cursor: "pointer", display: "flex", flexDirection: "column", gap: theme.space.xxs }}
               >
-                <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>{r.name}</span>
-                {r.address && <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</span>}
+                <span style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>{r.name}</span>
+                {r.address && <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{r.address}</span>}
               </button>
             </li>
           ))}
         </ul>
       )}
       {results.some((r) => r.source === "osm") && (
-        <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
+        <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Results from OpenStreetMap</div>
       )}
     </div>
   );

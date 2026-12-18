@@ -125,7 +125,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
 
         {!share ? (
           <>
-            <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary, marginTop: 0 }}>
+            <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft, marginTop: 0 }}>
               Anyone with this link can view a read-only copy of this route.
             </p>
             <Button variant="primary" onClick={onCreate} disabled={busy}>Create public link</Button>

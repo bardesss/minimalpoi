@@ -144,7 +144,7 @@ export default function MenuButton({
             }}
           >
             {heading != null && (
-              <div aria-hidden style={{ padding: "10px 12px 8px", borderBottom: `1px solid ${theme.color.borderSubtle}` }}>{heading}</div>
+              <div aria-hidden style={{ padding: "10px 12px 8px", borderBottom: `1px solid ${theme.color.line}` }}>{heading}</div>
             )}
             {items.map((item, i) => (
               <button
@@ -155,7 +155,7 @@ export default function MenuButton({
                 tabIndex={i === activeIndex ? 0 : -1}
                 className="hover-row"
                 onClick={() => select(item)}
-                style={{ textAlign: "left", padding: isMobile ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.dangerText : theme.color.textBody }}
+                style={{ textAlign: "left", padding: isMobile ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.delay : theme.color.ink }}
               >
                 {item.label}
               </button>

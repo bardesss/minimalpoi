@@ -45,7 +45,7 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
         aria-expanded={!collapsed}
         style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
-        <span aria-hidden style={{ fontSize: theme.text.micro, color: theme.color.textPlaceholder }}>{collapsed ? "▸" : "▾"}</span>
+        <span aria-hidden style={{ fontSize: theme.text.micro, color: theme.color.inkMuted }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
           <span
             data-testid="day-color"
@@ -53,9 +53,9 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
             style={{ width: 10, height: 10, background: color, flex: "none", alignSelf: "center" }}
           />
         )}
-        <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.textPlaceholder : theme.color.textPrimary }}>{label}</span>
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textPlaceholder }}>Day {dayNumber}</span>
-        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.textCoord }}>· {stopCount} stops</span>}
+        <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.inkMuted : theme.color.ink }}>{label}</span>
+        <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.inkMuted }}>Day {dayNumber}</span>
+        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.inkMuted }}>· {stopCount} stops</span>}
       </button>
       <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, flex: "none", marginLeft: "auto" }}>
         {look && WeatherIcon && (
@@ -63,7 +63,7 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
             data-testid="day-weather"
             title={look.label}
             aria-label={temps ? `${look.label}, ${temps}` : look.label}
-            style={{ display: "flex", alignItems: "center", gap: theme.space.xs, color: muted ? theme.color.textPlaceholder : theme.color.textCoord }}
+            style={{ display: "flex", alignItems: "center", gap: theme.space.xs, color: theme.color.inkMuted }}
           >
             <WeatherIcon size={14} aria-hidden />
             {temps && (
@@ -72,7 +72,7 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
           </span>
         )}
         {distance_m > 0 && (
-          <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>
+          <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkMuted }}>
             {formatTravel(distance_m, duration_s)}
           </span>
         )}
@@ -81,7 +81,7 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
           onClick={onNavigate}
           aria-label={`Navigate ${label}`}
           title="Navigate"
-          style={{ color: theme.color.link, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: isMobile ? 44 : undefined, minHeight: isMobile ? 44 : undefined }}
+          style={{ color: theme.color.ink, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: isMobile ? 44 : undefined, minHeight: isMobile ? 44 : undefined }}
         >
           <Navigation size={16} aria-hidden />
         </button>

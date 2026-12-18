@@ -1,4 +1,5 @@
-import { ghostButtonStyle, inputStyle, theme, type ThemeColor } from "./theme";
+import { theme, type ThemeColor } from "./theme";
+import { buttonStyle, controlStyle } from "./components/ui/styles";
 import { contrastRatio, readableOn } from "./lib/contrast";
 
 const c = theme.color;
@@ -6,11 +7,11 @@ const LIGHT = ["surface0", "page", "rail"] as const;
 const BANDS = ["ink", "inkRaised"] as const;
 
 /** Every colour token has a declared job, so a new one cannot skip this file. */
-const TEXT: ThemeColor[] = ["ink", "inkRaised", "inkSoft", "inkMuted", "delay", "primary", "primaryHover", "textPrimary", "textBody", "textSecondary", "textMuted", "textPlaceholder", "textCoord", "textInputIcon", "deepIndigoText", "link", "starActive", "dangerText", "fallbackPin"];
-const CONTROL_BORDER: ThemeColor[] = ["edge", "ink", "delay", "borderStd", "starInactive", "dangerBorder"];
-const SURFACE: ThemeColor[] = ["surface0", "surface1", "page", "pageBg", "rail", "tintBg", "mapBg"];
+const TEXT: ThemeColor[] = ["ink", "inkRaised", "inkSoft", "inkMuted", "delay"];
+const CONTROL_BORDER: ThemeColor[] = ["edge", "ink", "delay"];
+const SURFACE: ThemeColor[] = ["surface0", "page", "rail"];
 /** Decorative separators: WCAG 1.4.11 does not apply. Place cards and rows use them too; their text identifies them. */
-const DIVIDER: ThemeColor[] = ["line", "borderSubtle", "borderCard", "tintBorder"];
+const DIVIDER: ThemeColor[] = ["line"];
 /** Fills that carry ink text. */
 const FILL: ThemeColor[] = ["platform", "live"];
 
@@ -51,15 +52,13 @@ describe("token contrast", () => {
     expect(contrastRatio(c.live, c.surface0)).toBeGreaterThanOrEqual(3);
   });
 
-  it("keeps the ramps in the order their names promise", () => {
+  it("keeps the ink ramp in the order its names promise", () => {
     const onWhite = (k: ThemeColor) => contrastRatio(c[k], c.surface0);
     const base = (["ink", "inkRaised", "inkSoft", "inkMuted"] as const).map(onWhite);
     for (let i = 1; i < base.length; i++) expect(base[i]).toBeLessThan(base[i - 1]);
-    const text = (["textPrimary", "textBody", "textSecondary", "textMuted", "textPlaceholder"] as const).map(onWhite);
-    for (let i = 1; i < text.length; i++) expect(text[i]).toBeLessThanOrEqual(text[i - 1]);
   });
 
-  it.each([["inputStyle", inputStyle], ["ghostButtonStyle", ghostButtonStyle]])("%s draws an edge of at least 3:1", (_name, style) => {
+  it.each([["controls", controlStyle()], ["ghost buttons", buttonStyle("ghost")], ["danger buttons", buttonStyle("danger")]])("%s draw an edge of at least 3:1", (_name, style) => {
     const color = /#[0-9a-f]{6}/i.exec(String(style.border))![0];
     for (const bg of LIGHT) expect(contrastRatio(color, c[bg])).toBeGreaterThanOrEqual(3);
   });

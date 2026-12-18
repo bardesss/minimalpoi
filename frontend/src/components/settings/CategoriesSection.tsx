@@ -82,8 +82,8 @@ export default function CategoriesSection() {
             <FieldLabel>Icon</FieldLabel>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: theme.space.sm }}>
               {ICONS.map((name) => (
-                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.primary : theme.color.borderStd}`, background: draft.icon === name ? theme.color.tintBg : theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                  <CategoryIcon name={name} size={16} color={theme.color.textBody} />
+                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.ink : theme.color.edge}`, background: draft.icon === name ? theme.color.rail : theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                  <CategoryIcon name={name} size={16} color={theme.color.ink} />
                 </button>
               ))}
             </div>

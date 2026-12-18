@@ -316,7 +316,7 @@ describe("MapView", () => {
       const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
       render(<MapView {...baseProps(mapRef)} draftPin={{ lng: 4.9, lat: 52.37 }} />);
       expect(MarkerMock).toHaveBeenCalledTimes(1);
-      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: theme.color.primary }));
+      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: theme.color.ink }));
       const marker = markerInstances[0] as { setLngLat: ReturnType<typeof vi.fn>; addTo: ReturnType<typeof vi.fn>; getElement: () => HTMLElement };
       expect(marker.setLngLat).toHaveBeenCalledWith([4.9, 52.37]);
       expect(marker.addTo).toHaveBeenCalledWith(mapInstance);

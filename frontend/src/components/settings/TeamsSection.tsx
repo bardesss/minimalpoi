@@ -66,7 +66,7 @@ export default function TeamsSection() {
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
         {teams.map((t) => (
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
-            <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
+            <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
             {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
             {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => remove(t)} variant="danger" size="sm">Delete</Button>}
           </Panel>
@@ -97,8 +97,8 @@ export default function TeamsSection() {
         <Button onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}
 
-      <div style={{ borderTop: `1px solid ${theme.color.borderSubtle}`, paddingTop: 14 }}>
-        <FieldLabel htmlFor="pref-team">Preferred team <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>(visits count toward this team)</span></FieldLabel>
+      <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14 }}>
+        <FieldLabel htmlFor="pref-team">Preferred team <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>(visits count toward this team)</span></FieldLabel>
         <Select id="pref-team" style={{ maxWidth: 280 }} value={me?.preferred_team_id ?? ""} onChange={(e) => changePreferred(e.target.value)}>
           <option value="">None</option>
           {myTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}

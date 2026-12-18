@@ -63,7 +63,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
       cardStyle={{ padding: 20, width: 320, maxWidth: "92vw" }}
     >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
-          <strong style={{ fontSize: theme.text.body, color: theme.color.textPrimary, display: "flex", alignItems: "center", gap: theme.space.md }}>
+          <strong style={{ fontSize: theme.text.body, color: theme.color.ink, display: "flex", alignItems: "center", gap: theme.space.md }}>
             <Navigation size={16} aria-hidden />
             {title}
           </strong>
@@ -73,7 +73,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
           <Button style={rowStyle} onClick={shareOs}>Share…</Button>
         )}
         <Button style={rowStyle} onClick={() => openUrl(googleMapsDirUrl(waypoints))}>Open in Google Maps</Button>
-        <Button style={rowStyle} onClick={() => openUrl(appleMapsUrl(waypoints))}>Open in Apple Maps <span style={{ color: theme.color.textPlaceholder, fontWeight: 400 }}>· single stop</span></Button>
+        <Button style={rowStyle} onClick={() => openUrl(appleMapsUrl(waypoints))}>Open in Apple Maps <span style={{ color: theme.color.inkMuted, fontWeight: 400 }}>· single stop</span></Button>
         <Button style={rowStyle} onClick={downloadGpx}>Download GPX</Button>
         <Button style={{ ...rowStyle, marginBottom: 0 }} onClick={copyCoords}>Copy coordinates</Button>
     </ModalShell>

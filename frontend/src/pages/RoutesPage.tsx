@@ -198,18 +198,18 @@ export default function RoutesPage() {
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
-          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
+          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
           <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
             {(routesQuery.data ?? []).map((r) => (
               <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
-                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
-                <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: theme.space.xxs }}>
+                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
+                <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
               </Button>
             ))}
             {routesQuery.data?.length === 0 && (
-              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.textPlaceholder }}>No routes yet. Create your first one.</p>
+              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No routes yet. Create your first one.</p>
             )}
           </div>
 
@@ -218,17 +218,17 @@ export default function RoutesPage() {
       ) : (
         <>
           <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
-          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Loading…</p>}
+          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
-                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
-                <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
+                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.ink }}>{detail.name}</h2>
+                <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.inkSoft }}>
                   {formatDateRange(detail.start_date, detail.end_date ?? detail.scheduled_end_date)}
                   {detail.end_date && detail.end_date !== detail.scheduled_end_date && (
-                    <span style={{ color: theme.color.textPlaceholder }}> · scheduled: {formatDate(detail.scheduled_end_date)}</span>
+                    <span style={{ color: theme.color.inkMuted }}> · scheduled: {formatDate(detail.scheduled_end_date)}</span>
                   )}
-                  {detail.team_name && <span style={{ color: theme.color.textPlaceholder }}> · team: {detail.team_name}</span>}
+                  {detail.team_name && <span style={{ color: theme.color.inkMuted }}> · team: {detail.team_name}</span>}
                   {detail.total_distance_m > 0 && <> · {formatTravel(detail.total_distance_m, detail.total_duration_s)}</>}
                 </p>
               </div>

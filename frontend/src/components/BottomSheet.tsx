@@ -127,7 +127,7 @@ export default function BottomSheet({
           aria-valuetext={snap}
           tabIndex={0}
           onKeyDown={onGripKeyDown}
-          style={{ width: 40, height: 5, background: theme.color.borderStd }}
+          style={{ width: 40, height: 5, background: theme.color.edge }}
         />
         {headerRight && (
           <span onPointerDown={stopDrag} style={{ ...slot, right: 16 }}>{headerRight}</span>

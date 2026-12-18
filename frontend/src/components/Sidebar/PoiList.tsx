@@ -83,7 +83,7 @@ export default function PoiList({
         style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? "8px 12px 12px" : 12, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? 4 : 10, gridAutoRows: "min-content", alignContent: "start" }}
       >
         {Array.from({ length: cols * 3 }).map((_, i) => (
-          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.surface1 }} />
+          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
         ))}
       </div>
     );
@@ -91,7 +91,7 @@ export default function PoiList({
   if (isError) {
     return (
       <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.lg }}>
-        <p style={{ color: theme.color.textSecondary, margin: 0 }}>Couldn't load places.</p>
+        <p style={{ color: theme.color.inkSoft, margin: 0 }}>Couldn't load places.</p>
         <Button onClick={onRetry} style={{ padding: `${theme.space.md}px ${theme.space.xl}px` }}>Retry</Button>
       </div>
     );
@@ -99,10 +99,10 @@ export default function PoiList({
   if (pois.length === 0) {
     return (
       <div style={{ flex: 1, padding: theme.space.xxl, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.md, textAlign: "center" }}>
-        <p style={{ fontWeight: 700, color: theme.color.textPrimary, margin: 0 }}>
+        <p style={{ fontWeight: 700, color: theme.color.ink, margin: 0 }}>
           {filtersActive ? "Nothing matches these filters" : "No places yet"}
         </p>
-        <p style={{ color: theme.color.textPlaceholder, margin: 0, fontSize: theme.text.body }}>
+        <p style={{ color: theme.color.inkMuted, margin: 0, fontSize: theme.text.body }}>
           {filtersActive
             ? "Your places are still there. Change the filters or clear the search to see them."
             : 'Add your first place with the "+ Add place" button on the map.'}

@@ -1,4 +1,6 @@
-import { theme } from "./theme";
+import * as tokens from "./theme";
+
+const { theme } = tokens;
 
 // Scans the source for style literals that bypass the token module. Without it
 // the old look creeps back one inline style at a time.
@@ -45,5 +47,25 @@ describe("inline styles use the tokens", () => {
 
   it("holds no colour from the old palette", () => {
     expect(offenders(/#(4f46e5|6366f1|4338ca|3730a3|f4f5ff|d7d5f7|eef0fe|f0eeec|6b655d|f5f4f2|fafaf9|1a1a1a|e7e5e1|f59e0b|2563eb|888888)\b|rgba\((79, ?70, ?229|26, ?24, ?22)/i)).toEqual([]);
+  });
+});
+
+// The names from before the primitives. Tests are scanned too: one that still
+// builds on an old name would keep it alive.
+describe("removed theme names", () => {
+  const everything = import.meta.glob(["./**/*.{ts,tsx}", "!./theme.usage.test.ts"], { query: "?raw", import: "default", eager: true }) as Record<string, string>;
+  const STYLES = ["inputStyle", "monoInputStyle", "textareaStyle", "fieldLabelStyle", "primaryButtonStyle", "ghostButtonStyle", "dangerButtonStyle", "resultButtonStyle", "toggleChipStyle"];
+  const COLORS = ["primary", "textPrimary", "textBody", "deepIndigoText", "link", "starActive", "textSecondary", "textMuted", "textPlaceholder", "textInputIcon", "textCoord", "fallbackPin", "borderStd", "starInactive", "borderSubtle", "borderCard", "tintBorder", "surface1", "tintBg", "mapBg", "pageBg", "dangerText", "dangerBorder", "primaryHover"];
+  const found = (pattern: RegExp) => Object.entries(everything).flatMap(([file, src]) => src.split("\n").flatMap((line, i) => (pattern.test(line) ? [`${file}:${i + 1} ${line.trim().slice(0, 120)}`] : [])));
+
+  it("are not used anywhere", () => {
+    expect(Object.keys(everything)).toContain("./theme.ts");
+    expect(found(new RegExp(`\\b(${STYLES.join("|")})\\b`))).toEqual([]);
+    expect(found(new RegExp(`\\bcolor\\.(${COLORS.join("|")})\\b`))).toEqual([]);
+  });
+
+  it("are not defined again", () => {
+    expect(STYLES.filter((name) => name in tokens)).toEqual([]);
+    expect(COLORS.filter((name) => name in theme.color)).toEqual([]);
   });
 });

@@ -57,7 +57,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
 
   const name = document.createElement("div");
   name.textContent = poi.name;
-  name.style.cssText = `font-weight:700;font-size:${theme.text.body}px;color:${theme.color.textPrimary};`;
+  name.style.cssText = `font-weight:700;font-size:${theme.text.body}px;color:${theme.color.ink};`;
   root.appendChild(name);
 
   const host = poiWebsiteHost(poi.website);
@@ -68,7 +68,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
     a.target = "_blank";
     a.rel = "noreferrer";
     a.textContent = host;
-    a.style.cssText = `display:block;margin-top:2px;font-size:${theme.text.small}px;font-weight:600;color:${theme.color.link};text-decoration:underline;`;
+    a.style.cssText = `display:block;margin-top:2px;font-size:${theme.text.small}px;font-weight:600;color:${theme.color.ink};text-decoration:underline;`;
     root.appendChild(a);
   }
 
@@ -79,7 +79,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
     const open = document.createElement("button");
     open.type = "button";
     open.textContent = "Open";
-    open.style.cssText = `margin-top:10px;width:100%;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:1px solid ${theme.color.borderStd};background:${theme.color.surface0};color:${theme.color.textBody};font-weight:700;font-size:${theme.text.small}px;cursor:pointer;`;
+    open.style.cssText = `margin-top:10px;width:100%;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:1px solid ${theme.color.edge};background:${theme.color.surface0};color:${theme.color.ink};font-weight:700;font-size:${theme.text.small}px;cursor:pointer;`;
     open.addEventListener("click", onOpen);
     root.appendChild(open);
   }
@@ -91,7 +91,7 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
       const b = document.createElement("button");
       b.type = "button";
       b.textContent = label;
-      b.style.cssText = `flex:1;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:none;background:${theme.color.primary};color:${theme.color.surface0};font-size:${theme.text.small}px;font-weight:700;cursor:pointer;`;
+      b.style.cssText = `flex:1;padding:8px;height:${btnH};min-height:${minH};border-radius:${theme.radius.input};border:none;background:${theme.color.ink};color:${theme.color.surface0};font-size:${theme.text.small}px;font-weight:700;cursor:pointer;`;
       b.addEventListener("click", () => onAdd(kind));
       return b;
     };

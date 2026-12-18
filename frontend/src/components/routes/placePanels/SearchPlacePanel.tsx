@@ -97,11 +97,11 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
     <div style={{ display: "grid", gap: theme.space.md }}>
       {selected ? (
         <div style={{ display: "grid", gap: theme.space.md }}>
-          <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>
+          <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink }}>
             <strong>{selected.name}</strong>
-            {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{selected.address}</div>}
+            {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{selected.address}</div>}
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
             <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
             Also save to my places
           </label>
@@ -127,14 +127,14 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>
               {results.map((r) => (
                 <Button key={r.place_id} variant="row" onClick={() => selectResult(r)}>
-                  <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
-                  {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>{r.address}</div>}
+                  <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
+                  {r.address && <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{r.address}</div>}
                 </Button>
               ))}
             </div>
           )}
           {results.some((r) => r.source === "osm") && (
-            <div style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Results from OpenStreetMap</div>
+            <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Results from OpenStreetMap</div>
           )}
         </>
       )}

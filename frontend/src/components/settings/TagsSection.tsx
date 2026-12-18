@@ -34,7 +34,7 @@ export default function TagsSection() {
     });
   }
 
-  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.textSecondary }}>No tags yet. Tags you add to places show up here.</p>;
+  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>No tags yet. Tags you add to places show up here.</p>;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
@@ -49,14 +49,14 @@ export default function TagsSection() {
           ) : (
             <>
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
-              <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.textSecondary }}>{t.count}</span>
+              <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
               <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
               <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
             </>
           )}
         </Panel>
       ))}
-      <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
+      <p style={{ fontSize: theme.text.small, color: theme.color.inkMuted, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
     </div>
   );
 }

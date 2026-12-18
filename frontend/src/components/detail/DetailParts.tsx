@@ -17,7 +17,7 @@ export function DetailCloseButton({ onClick, style }: { onClick: () => void; sty
 }
 
 export function CategoryPill({ category }: { category: Category | undefined }) {
-  const color = category?.color ?? theme.color.fallbackPin;
+  const color = category?.color ?? theme.color.inkMuted;
   return (
     <span style={{ padding: `${theme.space.xs}px ${theme.space.lg}px`, borderRadius: theme.radius.pill, background: color, color: readableOn(color), fontWeight: 700, fontSize: theme.text.small, whiteSpace: "nowrap" }}>
       {category?.name ?? "Uncategorized"}
@@ -28,7 +28,7 @@ export function CategoryPill({ category }: { category: Category | undefined }) {
 /** Photo hero when the place has an image; otherwise a slim tinted band with
  * the category icon, so an empty 208px block doesn't push the details down. */
 export function DetailHero({ poi, category, compact = false, overlay }: { poi: Poi; category: Category | undefined; compact?: boolean; overlay?: ReactNode }) {
-  const color = category?.color ?? theme.color.fallbackPin;
+  const color = category?.color ?? theme.color.inkMuted;
   const tint = tintFromColor(color);
   const image = safeImageCss(poi.image_url);
   if (!image && compact) return null;
@@ -60,7 +60,7 @@ export function DetailSummary({ poi, compact = false }: { poi: Poi; compact?: bo
   return (
     <div style={{ padding: "18px 20px 0" }}>
       <h2 title={compact ? poi.name : undefined} style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", lineHeight: 1.15, ...clamp }}>{poi.name}</h2>
-      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: `${theme.space.md}px 0 ${theme.space.lg}px`, fontSize: theme.text.body, color: theme.color.textSecondary, ...clamp }}>📍 {poi.address}</p>}
+      {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: `${theme.space.md}px 0 ${theme.space.lg}px`, fontSize: theme.text.body, color: theme.color.inkSoft, ...clamp }}>📍 {poi.address}</p>}
       {!poi.address && <div style={{ height: 12 }} />}
       <PlaceActionRow poi={poi} />
     </div>
@@ -74,18 +74,18 @@ export function DetailBody({ poi }: { poi: Poi }) {
   const tel = telHref(poi.phone);
   return (
     <div style={{ padding: "0 20px 20px" }}>
-      <p style={{ margin: `0 0 ${theme.space.xl}px`, ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
+      <p style={{ margin: `0 0 ${theme.space.xl}px`, ...figureStyle, fontSize: theme.text.small, color: theme.color.inkMuted }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
 
       {(poi.phone || poi.website || poi.email) && (
-        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: theme.space.xl }}>
+        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, overflow: "hidden", marginBottom: theme.space.xl }}>
           {poi.phone && (tel
-            ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
+            ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.ink, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
             : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}
           {poi.website && (websiteHref
-            ? <a href={websiteHref} target="_blank" rel="noreferrer" style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.link, textDecoration: "underline" }}>{poi.website.replace(/^https?:\/\//, "")}</a>
-            : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.textBody }}>{poi.website.replace(/^https?:\/\//, "")}</div>)}
+            ? <a href={websiteHref} target="_blank" rel="noreferrer" style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.ink, textDecoration: "underline" }}>{poi.website.replace(/^https?:\/\//, "")}</a>
+            : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 600, color: theme.color.ink }}>{poi.website.replace(/^https?:\/\//, "")}</div>)}
           {poi.email && (mailtoHref
-            ? <a href={mailtoHref} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{poi.email}</a>
+            ? <a href={mailtoHref} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.ink, textDecoration: "none" }}>{poi.email}</a>
             : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{poi.email}</div>)}
         </div>
       )}
@@ -95,7 +95,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
           <SectionLabel>Tags</SectionLabel>
           <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.sm }}>
             {poi.tags.map((t) => (
-              <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.surface1, color: theme.color.textMuted, fontSize: theme.text.small, fontWeight: 600 }}>{t}</span>
+              <span key={t} style={{ padding: "5px 10px", borderRadius: theme.radius.tag, background: theme.color.rail, color: theme.color.inkMuted, fontSize: theme.text.small, fontWeight: 600 }}>{t}</span>
             ))}
           </div>
         </div>
@@ -104,7 +104,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       {poi.notes && (
         <div>
           <SectionLabel>Notes</SectionLabel>
-          <p style={{ margin: 0, fontSize: theme.text.body, lineHeight: 1.55, color: theme.color.textBody, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
+          <p style={{ margin: 0, fontSize: theme.text.body, lineHeight: 1.55, color: theme.color.ink, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
         </div>
       )}
 

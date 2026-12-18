@@ -31,7 +31,7 @@ const reopenBtn = {
 
 function CountBadge({ n }: { n: number }) {
   return (
-    <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.textSecondary, whiteSpace: "nowrap" }}>
+    <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, whiteSpace: "nowrap" }}>
       {n} {n === 1 ? "place" : "places"}
     </span>
   );
@@ -46,7 +46,7 @@ export default function AppLayout(props: AppLayoutProps) {
 
   if (isMobile) {
     return (
-      <div style={{ position: "relative", height: "100dvh", width: "100vw", background: theme.color.mapBg }}>
+      <div style={{ position: "relative", height: "100dvh", width: "100vw", background: theme.color.rail }}>
         {props.main}
         <BottomSheet
           label={props.sheetLabel}
@@ -68,7 +68,7 @@ export default function AppLayout(props: AppLayoutProps) {
   }
 
   return (
-    <div style={{ display: "flex", height: "100dvh", width: "100vw", background: theme.color.pageBg }}>
+    <div style={{ display: "flex", height: "100dvh", width: "100vw", background: theme.color.page }}>
       <aside
         style={{
           width: props.collapsed ? 0 : sidebarWidth,
@@ -99,7 +99,7 @@ export default function AppLayout(props: AppLayoutProps) {
           </div>
         )}
       </aside>
-      <main style={{ flex: 1, position: "relative", background: theme.color.mapBg }}>
+      <main style={{ flex: 1, position: "relative", background: theme.color.rail }}>
         {props.main}
         {props.collapsed && (
           <button type="button" onClick={props.onExpand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>

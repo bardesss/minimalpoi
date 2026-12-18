@@ -18,7 +18,7 @@ export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete
   useResetScrollOn(scrollRef, poi.id);
   return (
     <div ref={dialogRef} role="region" aria-label={poi.name} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: theme.color.surface0 }}>
-      <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, borderBottom: `1px solid ${theme.color.borderSubtle}`, flex: "none" }}>
+      <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, borderBottom: `1px solid ${theme.color.line}`, flex: "none" }}>
         <Button onClick={onClose} size="sm">← Back to list</Button>
       </div>
       <div ref={scrollRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
@@ -26,7 +26,7 @@ export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete
         <DetailSummary poi={poi} />
         <DetailBody poi={poi} />
       </div>
-      {canModify && <div style={{ display: "flex", padding: "14px 18px", borderTop: `1px solid ${theme.color.borderSubtle}`, flex: "none" }}>
+      {canModify && <div style={{ display: "flex", padding: "14px 18px", borderTop: `1px solid ${theme.color.line}`, flex: "none" }}>
         <DetailControls key={poi.id} layout="footer" onEdit={onEdit} onDelete={onDelete} />
       </div>}
     </div>

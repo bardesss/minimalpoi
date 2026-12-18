@@ -18,9 +18,9 @@ const boxStyle: CSSProperties = {
   width: "100%",
   minHeight: 40,
   padding: `${theme.space.sm}px ${theme.space.md}px`,
-  border: `1px solid ${theme.color.borderStd}`,
+  border: `1px solid ${theme.color.edge}`,
   borderRadius: theme.radius.input,
-  background: theme.color.pageBg,
+  background: theme.color.page,
   boxSizing: "border-box",
   cursor: "text",
 };
@@ -31,9 +31,9 @@ const chipStyle: CSSProperties = {
   gap: theme.space.xs,
   padding: `${theme.space.xxs}px ${theme.space.xs}px ${theme.space.xxs}px ${theme.space.md}px`,
   borderRadius: theme.radius.tag,
-  background: theme.color.tintBg,
-  border: `1px solid ${theme.color.tintBorder}`,
-  color: theme.color.deepIndigoText,
+  background: theme.color.rail,
+  border: `1px solid ${theme.color.line}`,
+  color: theme.color.ink,
   fontSize: theme.text.small,
   fontWeight: 600,
   fontFamily: theme.font.ui,
@@ -48,7 +48,7 @@ const removeBtnStyle: CSSProperties = {
   border: "none",
   borderRadius: theme.radius.icon,
   background: "transparent",
-  color: theme.color.deepIndigoText,
+  color: theme.color.ink,
   cursor: "pointer",
   fontSize: theme.text.body,
   lineHeight: 1,
@@ -61,7 +61,7 @@ const innerInputStyle: CSSProperties = {
   background: "transparent",
   fontFamily: theme.font.ui,
   fontSize: theme.text.body,
-  color: theme.color.textPrimary,
+  color: theme.color.ink,
   padding: `${theme.space.xs}px ${theme.space.xxs}px`,
 };
 
@@ -240,12 +240,12 @@ export default function TagInput({
                 cursor: "pointer",
                 fontSize: theme.text.body,
                 fontFamily: theme.font.ui,
-                color: theme.color.textBody,
-                background: i === highlight ? theme.color.tintBg : "transparent",
+                color: theme.color.ink,
+                background: i === highlight ? theme.color.rail : "transparent",
               }}
             >
               <span>{s.tag}</span>
-              <span style={{ color: theme.color.textPlaceholder, fontSize: theme.text.small }}>{s.count}</span>
+              <span style={{ color: theme.color.inkMuted, fontSize: theme.text.small }}>{s.count}</span>
             </li>
           ))}
         </ul>

@@ -43,17 +43,17 @@ export default function RouteAttachments({
                 href={attachmentUrl(routeId, a.id)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: theme.color.link, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                style={{ color: theme.color.ink, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
               >
                 📎 {a.filename}
               </a>
-              <span style={{ color: theme.color.textPlaceholder }}>{prettySize(a.size)}</span>
+              <span style={{ color: theme.color.inkMuted }}>{prettySize(a.size)}</span>
               {canEdit && (
                 <button
                   type="button"
                   aria-label={`Delete ${a.filename}`}
                   onClick={() => del.mutate(a.id)}
-                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.dangerText, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
+                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.delay, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
                 >
                   ×
                 </button>
@@ -64,7 +64,7 @@ export default function RouteAttachments({
       )}
       {canEdit && (
         <label
-          style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm, marginTop: attachments.length ? theme.space.sm : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.deepIndigoText, cursor: "pointer" }}
+          style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm, marginTop: attachments.length ? theme.space.sm : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}
         >
           + Add file
           <input

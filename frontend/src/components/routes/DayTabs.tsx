@@ -78,7 +78,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
         margin: "0 -16px 10px",
         padding: `${theme.space.sm}px ${theme.space.xl}px ${theme.space.md}px`,
         background: theme.color.surface0,
-        borderBottom: `1px solid ${theme.color.borderSubtle}`,
+        borderBottom: `1px solid ${theme.color.line}`,
       }}
     >
       <button
@@ -87,9 +87,9 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
         aria-current={activeKey == null ? "true" : undefined}
         style={{
           ...chipBase,
-          color: activeKey == null ? theme.color.deepIndigoText : theme.color.textSecondary,
-          background: activeKey == null ? theme.color.tintBg : theme.color.surface0,
-          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.borderStd}`,
+          color: activeKey == null ? theme.color.ink : theme.color.inkSoft,
+          background: activeKey == null ? theme.color.rail : theme.color.surface0,
+          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.edge}`,
         }}
       >
         Overview
@@ -108,9 +108,9 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
             data-testid="day-tab"
             style={{
               ...chipBase,
-              color: isPast ? theme.color.textPlaceholder : active ? theme.color.deepIndigoText : theme.color.textBody,
-              background: active ? theme.color.tintBg : theme.color.surface0,
-              border: `1px solid ${active ? theme.color.ink : theme.color.borderStd}`,
+              color: isPast ? theme.color.inkMuted : theme.color.ink,
+              background: active ? theme.color.rail : theme.color.surface0,
+              border: `1px solid ${active ? theme.color.ink : theme.color.edge}`,
             }}
           >
             <span
@@ -119,7 +119,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
               style={{ width: 8, height: 8, background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
             />
             Day {gi + 1}
-            {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.textPlaceholder : theme.color.textSecondary }}>{truncate(name)}</span>}
+            {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.inkMuted : theme.color.inkSoft }}>{truncate(name)}</span>}
           </button>
         );
       })}

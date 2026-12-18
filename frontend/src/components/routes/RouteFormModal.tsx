@@ -157,7 +157,7 @@ export default function RouteFormModal({
             <SectionLabel>Start place</SectionLabel>
             {startLabel ? (
               <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
-                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
+                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>▶ {startLabel}</span>
                 <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
               </Panel>
             ) : (
@@ -165,7 +165,7 @@ export default function RouteFormModal({
             )}
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.textBody }}>
+          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
             <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
             Round trip (end where you start)
           </label>
@@ -175,7 +175,7 @@ export default function RouteFormModal({
               <SectionLabel>End place</SectionLabel>
               {endLabel ? (
                 <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
-                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
+                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>■ {endLabel}</span>
                   <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </Panel>
               ) : (

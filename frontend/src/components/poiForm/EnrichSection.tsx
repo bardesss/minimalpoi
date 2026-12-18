@@ -64,7 +64,7 @@ export function EnrichSection({
       </div>
       {enrichError && <FieldError role="status">{enrichError}</FieldError>}
       {filledCount > 0 && enrichHost && (
-        <div role="status" style={{ fontSize: theme.text.small, color: theme.color.deepIndigoText, background: theme.color.tintBg, border: `1px solid ${theme.color.tintBorder}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
+        <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, background: theme.color.rail, border: `1px solid ${theme.color.line}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
           Filled {filledCount} fields from {enrichHost} — review before saving.
         </div>
       )}

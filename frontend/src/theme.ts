@@ -39,36 +39,7 @@ const base = {
 } as const;
 
 export const theme = {
-  color: {
-    ...base,
-    // Purpose names from before the palette, kept so call sites compile.
-    // Phase 2 removes them together with the style objects below.
-    primary: base.ink,
-    primaryHover: base.inkRaised,
-    tintBg: base.rail,
-    tintBorder: base.line,
-    deepIndigoText: base.ink,
-    pageBg: base.page,
-    surface1: base.rail,
-    mapBg: base.rail,
-    borderSubtle: base.line,
-    borderStd: base.edge,
-    borderCard: base.line,
-    textPrimary: base.ink,
-    textBody: base.ink,
-    textSecondary: base.inkSoft,
-    textMuted: base.inkMuted,
-    textPlaceholder: base.inkMuted,
-    textInputIcon: base.inkMuted,
-    textCoord: base.inkMuted,
-    /** Same colour as body text, so a link also needs an underline. */
-    link: base.ink,
-    starActive: base.ink,
-    starInactive: base.edge,
-    dangerText: base.delay,
-    dangerBorder: base.delay,
-    fallbackPin: base.inkMuted,
-  },
+  color: base,
   font: {
     ui: "'Barlow', system-ui, sans-serif",
     /** Headings, service information and figures. */
@@ -103,88 +74,6 @@ export const figureStyle: CSSProperties = {
   fontVariantNumeric: "tabular-nums",
 };
 
-export const inputStyle: CSSProperties = {
-  width: "100%",
-  padding: `10px ${theme.space.lg}px`,
-  border: `1px solid ${theme.color.borderStd}`,
-  borderRadius: theme.radius.input,
-  fontFamily: theme.font.ui,
-  fontSize: theme.text.body,
-  background: theme.color.surface0,
-  color: theme.color.textPrimary,
-  boxSizing: "border-box",
-};
-
-export const monoInputStyle: CSSProperties = {
-  ...inputStyle,
-  fontFamily: theme.font.mono,
-  fontSize: theme.text.small,
-};
-
-export const textareaStyle: CSSProperties = {
-  ...inputStyle,
-  resize: "vertical",
-  lineHeight: 1.5,
-};
-
-export const primaryButtonStyle: CSSProperties = {
-  background: theme.color.primary,
-  color: theme.color.surface0,
-  border: "none",
-  borderRadius: theme.radius.input,
-  padding: "11px 22px",
-  fontFamily: theme.font.ui,
-  fontWeight: 700,
-  fontSize: theme.text.body,
-  cursor: "pointer",
-};
-
-export const ghostButtonStyle: CSSProperties = {
-  background: theme.color.surface0,
-  color: theme.color.textBody,
-  border: `1px solid ${theme.color.borderStd}`,
-  borderRadius: theme.radius.input,
-  padding: "11px 18px",
-  fontFamily: theme.font.ui,
-  fontWeight: 700,
-  fontSize: theme.text.body,
-  cursor: "pointer",
-};
-
-export const dangerButtonStyle: CSSProperties = {
-  background: theme.color.surface0,
-  color: theme.color.dangerText,
-  border: `1px solid ${theme.color.dangerBorder}`,
-  borderRadius: theme.radius.input,
-  padding: "11px 16px",
-  fontFamily: theme.font.ui,
-  fontWeight: 700,
-  fontSize: theme.text.body,
-  cursor: "pointer",
-};
-
-/** The small bold caption above a form field, shared by every settings section and modal form. */
-export const fieldLabelStyle: CSSProperties = {
-  fontSize: theme.text.small,
-  fontWeight: 700,
-  color: theme.color.textBody,
-  marginBottom: 6,
-  display: "block",
-};
-
-/**
- * A compact toggle chip (share-modal format/variant pickers): a ghost button
- * with an ink edge while selected. Named `toggleChipStyle` rather than
- * `chipStyle` to stay distinct from TagInput's tag-pill chip.
- */
-export function toggleChipStyle(active: boolean): CSSProperties {
-  return {
-    ...ghostButtonStyle,
-    padding: "6px 12px",
-    ...(active ? { border: `1px solid ${theme.color.ink}`, background: theme.color.rail } : {}),
-  };
-}
-
 /** Per-day route colours, cycled by day index. Each clears 4.5:1 on white (the
  * map's 12px sequence labels are drawn in the day colour on white circles). On
  * the darker basemap, rose and amber drop to about 4.1–4.4:1 — still clear of
@@ -197,13 +86,3 @@ export function routeDayColor(dayIndex: number): string {
 
 /** Muted grey for days already travelled, shared by the map and the day cards. */
 export const ROUTE_PASSED_COLOR = "#a8a39b";
-
-/** A left-aligned row button for pickable search/saved results. */
-export const resultButtonStyle: CSSProperties = {
-  textAlign: "left",
-  padding: `${theme.space.md}px 10px`,
-  borderRadius: theme.radius.input,
-  border: `1px solid ${theme.color.borderStd}`,
-  background: theme.color.surface0,
-  cursor: "pointer",
-};

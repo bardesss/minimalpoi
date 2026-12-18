@@ -21,7 +21,7 @@ export default function AddFab({ onClick, mobile = false }: { onClick: () => voi
           alignItems: "center",
           justifyContent: "center",
           border: `2px solid ${theme.color.surface0}`,
-          background: theme.color.primary,
+          background: theme.color.ink,
           color: theme.color.surface0,
           fontSize: theme.text.hero,
           fontWeight: 700,
@@ -38,7 +38,7 @@ export default function AddFab({ onClick, mobile = false }: { onClick: () => voi
       type="button"
       onClick={onClick}
       className="hover-fab"
-      style={{ position: "absolute", right: 22, bottom: 36, zIndex: 700, padding: "14px 22px 14px 18px", border: `2px solid ${theme.color.surface0}`, background: theme.color.primary, color: theme.color.surface0, fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer" }}
+      style={{ position: "absolute", right: 22, bottom: 36, zIndex: 700, padding: "14px 22px 14px 18px", border: `2px solid ${theme.color.surface0}`, background: theme.color.ink, color: theme.color.surface0, fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer" }}
     >
       + Add place
     </button>

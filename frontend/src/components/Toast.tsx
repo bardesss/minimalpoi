@@ -52,7 +52,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
               fontSize: theme.text.body,
               fontWeight: 700,
               color: theme.color.surface0,
-              background: t.kind === "error" ? theme.color.dangerText : theme.color.primary,
+              background: t.kind === "error" ? theme.color.delay : theme.color.ink,
               animation: "popIn .18s ease",
             }}
           >

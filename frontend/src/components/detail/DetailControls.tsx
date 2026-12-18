@@ -60,7 +60,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   if (confirming) {
     return (
       <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: theme.space.md, flex: 1 }}>
-        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.dangerText }}>Delete this place?</span>
+        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.delay }}>Delete this place?</span>
         <Button ref={cancelRef} onClick={cancel} style={small}>Cancel</Button>
         <Button onClick={confirmDelete} variant="danger" style={small}>Delete</Button>
       </div>
