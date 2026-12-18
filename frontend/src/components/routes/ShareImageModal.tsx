@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import type { MapSettings, RouteDetail } from "../../types/api";
-import { theme, toggleChipStyle } from "../../theme";
+import { theme } from "../../theme";
 import { SHARE_FORMATS, shareFormat, type ShareFormat, type ShareVariant } from "../../lib/share/shareFormats";
 import { shareFilename, sharePdfFilename } from "../../lib/share/shareFilename";
 import { triggerDownload } from "../../lib/download";
 import ModalShell from "./ModalShell";
 import Button from "../ui/Button";
+import { ChoiceChip } from "../ui/Chip";
+import { FieldError } from "../ui/Field";
 
 const VARIANTS: { key: ShareVariant; label: string }[] = [
   { key: "map", label: "Map background" },
@@ -96,19 +98,19 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
 
         <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
           {SHARE_FORMATS.map((f) => (
-            <button key={f.key} type="button" style={toggleChipStyle(format === f.key)} onClick={() => setFormat(f.key)}>{f.label}</button>
+            <ChoiceChip key={f.key} selected={format === f.key} onClick={() => setFormat(f.key)}>{f.label}</ChoiceChip>
           ))}
-          <button type="button" style={toggleChipStyle(format === "pdf")} onClick={() => setFormat("pdf")}>PDF</button>
+          <ChoiceChip selected={format === "pdf"} onClick={() => setFormat("pdf")}>PDF</ChoiceChip>
         </div>
         <div style={{ display: "flex", gap: 6, marginBottom: 12, flexWrap: "wrap" }}>
           {VARIANTS.map((v) => (
-            <button key={v.key} type="button" style={toggleChipStyle(variant === v.key)} onClick={() => setVariant(v.key)}>{v.label}</button>
+            <ChoiceChip key={v.key} selected={variant === v.key} onClick={() => setVariant(v.key)}>{v.label}</ChoiceChip>
           ))}
         </div>
 
         <div style={{ minHeight: 160, display: "flex", alignItems: "center", justifyContent: "center", background: theme.color.surface1, borderRadius: theme.radius.input, marginBottom: 12, overflow: "hidden" }}>
           {busy ? <span style={{ fontSize: theme.text.body, color: theme.color.textPlaceholder }}>Rendering…</span>
-            : error ? <span role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText }}>{error}</span>
+            : error ? <FieldError role="status" style={{ fontSize: theme.text.body }}>{error}</FieldError>
             : url ? <img src={url} alt="Route preview" style={{ maxWidth: "100%", maxHeight: 360 }} />
             : null}
         </div>

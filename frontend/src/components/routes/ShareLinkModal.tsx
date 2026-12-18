@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
-import { inputStyle, theme, toggleChipStyle } from "../../theme";
+import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
 import Button from "../ui/Button";
+import { ChoiceChip } from "../ui/Chip";
+import { FieldError } from "../ui/Field";
+import { Input } from "../ui/Input";
 
 type ExpiryPreset = "never" | "7d" | "30d" | "custom";
 
@@ -116,7 +119,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
           <Button aria-label="Close" size="xs" onClick={onClose}>×</Button>
         </div>
 
-        {error && <p role="status" style={{ fontSize: theme.text.body, color: theme.color.dangerText, marginTop: 0 }}>{error}</p>}
+        {error && <FieldError role="status" style={{ fontSize: theme.text.body, marginBottom: 14 }}>{error}</FieldError>}
 
         {!share ? (
           <>
@@ -128,25 +131,24 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
         ) : (
           <>
             <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-              <input readOnly aria-label="Public link URL" value={url ?? ""} style={{ ...inputStyle, flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
+              <Input readOnly aria-label="Public link URL" value={url ?? ""} style={{ flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
               <Button onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
             </div>
 
             <div style={{ marginBottom: 14 }}>
               <p style={{ fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" }}>Expires</p>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: expiryPreset === "custom" ? 8 : 0 }}>
-                <button type="button" style={toggleChipStyle(expiryPreset === "never")} aria-pressed={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "7d")} aria-pressed={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "30d")} aria-pressed={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</button>
-                <button type="button" style={toggleChipStyle(expiryPreset === "custom")} aria-pressed={expiryPreset === "custom"} onClick={() => setExpiryPreset("custom")} disabled={busy}>Custom</button>
+                <ChoiceChip selected={expiryPreset === "never"} onClick={() => onExpiryChange("never")} disabled={busy}>Never</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "7d"} onClick={() => onExpiryChange("7d")} disabled={busy}>7 days</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "30d"} onClick={() => onExpiryChange("30d")} disabled={busy}>30 days</ChoiceChip>
+                <ChoiceChip selected={expiryPreset === "custom"} onClick={() => setExpiryPreset("custom")} disabled={busy}>Custom</ChoiceChip>
               </div>
               {expiryPreset === "custom" && (
-                <input
+                <Input
                   type="date"
                   aria-label="Custom expiry date"
                   value={customDate}
                   onChange={(e) => onCustomDateChange(e.target.value)}
-                  style={inputStyle}
                   disabled={busy}
                 />
               )}
@@ -157,13 +159,13 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                 Password
               </label>
               <div style={{ display: "flex", gap: 8 }}>
-                <input
+                <Input
                   id="share-link-password"
                   type="password"
                   placeholder={share.password_set ? "New password" : "Optional password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  style={{ ...inputStyle, flex: 1 }}
+                  style={{ flex: 1 }}
                 />
                 <Button onClick={onSetPassword} disabled={!password || busy}>
                   {share.password_set ? "Change" : "Set"}
