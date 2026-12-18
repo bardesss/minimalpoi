@@ -29,7 +29,7 @@ describe("shared style tokens", () => {
     expect(toggleChipStyle(true)).toMatchObject({ border: `1px solid ${theme.color.ink}` });
   });
   it("resultButtonStyle is a left-aligned pick button", () => {
-    expect(resultButtonStyle).toMatchObject({ textAlign: "left", padding: "8px 10px", border: `1px solid ${theme.color.borderSubtle}` });
+    expect(resultButtonStyle).toMatchObject({ textAlign: "left", padding: "8px 10px", border: `1px solid ${theme.color.borderStd}` });
   });
 });
 

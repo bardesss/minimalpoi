@@ -140,7 +140,7 @@ export default function PublicRoutePage() {
         <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder }}>
           Read-only shared route
         </p>
-        <h1 style={{ margin: "2px 0 0", fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
+        <h1 style={{ margin: "2px 0 0", fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.textPrimary }}>{route.name}</h1>
         <p style={{ margin: "2px 0 0", fontSize: theme.text.small, color: theme.color.textSecondary }}>
           {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
         </p>

@@ -87,7 +87,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       <p style={{ margin: "0 0 16px", ...figureStyle, fontSize: theme.text.small, color: theme.color.textCoord }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
 
       {(poi.phone || poi.website || poi.email) && (
-        <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: 16 }}>
+        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderSubtle}`, background: theme.color.pageBg, overflow: "hidden", marginBottom: 16 }}>
           {poi.phone && (tel
             ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.textBody, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
             : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}

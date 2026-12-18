@@ -9,7 +9,7 @@ const BANDS = ["ink", "inkRaised"] as const;
 const TEXT: ThemeColor[] = ["ink", "inkRaised", "inkSoft", "inkMuted", "delay", "primary", "primaryHover", "textPrimary", "textBody", "textSecondary", "textMuted", "textPlaceholder", "textCoord", "textInputIcon", "deepIndigoText", "link", "starActive", "dangerText", "fallbackPin"];
 const CONTROL_BORDER: ThemeColor[] = ["edge", "ink", "delay", "borderStd", "starInactive", "dangerBorder"];
 const SURFACE: ThemeColor[] = ["surface0", "surface1", "page", "pageBg", "rail", "tintBg", "mapBg"];
-/** Decorative separators: WCAG 1.4.11 does not apply, and no control may use them as its only edge. */
+/** Decorative separators: WCAG 1.4.11 does not apply. Place cards and rows use them too; their text identifies them. */
 const DIVIDER: ThemeColor[] = ["line", "borderSubtle", "borderCard", "tintBorder"];
 /** Fills that carry ink text. */
 const FILL: ThemeColor[] = ["platform", "live"];

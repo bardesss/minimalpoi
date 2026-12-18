@@ -89,7 +89,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
           ...chipBase,
           color: activeKey == null ? theme.color.deepIndigoText : theme.color.textSecondary,
           background: activeKey == null ? theme.color.tintBg : theme.color.surface0,
-          border: `1px solid ${activeKey == null ? theme.color.tintBorder : theme.color.borderStd}`,
+          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.borderStd}`,
         }}
       >
         Overview
@@ -110,7 +110,7 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
               ...chipBase,
               color: isPast ? theme.color.textPlaceholder : active ? theme.color.deepIndigoText : theme.color.textBody,
               background: active ? theme.color.tintBg : theme.color.surface0,
-              border: `1px solid ${active ? theme.color.tintBorder : theme.color.borderStd}`,
+              border: `1px solid ${active ? theme.color.ink : theme.color.borderStd}`,
             }}
           >
             <span

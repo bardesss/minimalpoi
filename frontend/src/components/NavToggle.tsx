@@ -50,7 +50,7 @@ export default function NavToggle() {
   return (
     <nav
       aria-label="Sections"
-      className="on-paper"
+      className="on-paper ring-inside"
       style={{
         display: "inline-flex",
         gap: 3,

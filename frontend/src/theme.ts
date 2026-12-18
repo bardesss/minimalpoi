@@ -203,7 +203,7 @@ export const resultButtonStyle: CSSProperties = {
   textAlign: "left",
   padding: `${theme.space.md}px 10px`,
   borderRadius: theme.radius.input,
-  border: `1px solid ${theme.color.borderSubtle}`,
+  border: `1px solid ${theme.color.borderStd}`,
   background: theme.color.surface0,
   cursor: "pointer",
 };

@@ -190,4 +190,16 @@ describe("DayTabs", () => {
       expect(strip.scrollLeft).toBeGreaterThan(24);
     });
   });
+
+  it("outlines the selected chip in ink and the others in the control edge", () => {
+    const edge = `1px solid ${hexToRgb(theme.color.edge)}`;
+    const ink = `1px solid ${hexToRgb(theme.color.ink)}`;
+    const { unmount } = renderTabs();
+    expect(screen.getByRole("button", { name: "Overview" }).style.border).toBe(ink);
+    expect(screen.getAllByTestId("day-tab").map((t) => t.style.border)).toEqual(groups.map(() => edge));
+    unmount();
+    renderTabs({ activeKey: TODAY });
+    expect(screen.getByRole("button", { name: "Overview" }).style.border).toBe(edge);
+    expect(screen.getAllByTestId("day-tab").map((t) => t.style.border)).toEqual(groups.map((g) => (g.dayKey === TODAY ? ink : edge)));
+  });
 });

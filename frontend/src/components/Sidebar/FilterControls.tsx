@@ -106,7 +106,7 @@ export default function FilterControls({
           ))}
         </select>
       </span>
-      <span role="group" aria-label="Map view" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
+      <span role="group" aria-label="Map view" className="ring-inside" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
         {VIEW_MODES.map(({ mode, label, title }) => {
           const viewActive = viewMode === mode;
           return (
@@ -123,7 +123,7 @@ export default function FilterControls({
           );
         })}
       </span>
-      <span role="group" aria-label="List layout" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
+      <span role="group" aria-label="List layout" className="ring-inside" style={{ display: "inline-flex", borderRadius: theme.radius.pill, border: `1px solid ${theme.color.borderStd}`, overflow: "hidden" }}>
         {DENSITIES.map(({ value, label }) => {
           const active = density === value;
           return (

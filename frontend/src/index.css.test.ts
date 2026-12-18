@@ -30,6 +30,27 @@ describe("index.css identity", () => {
     expect(ruleFor(".on-ink :focus-visible")).toContain(`outline-color: ${theme.color.page}`);
   });
 
+  it("draws the ring inside controls that a clipping parent would cut off", () => {
+    for (const sel of [".ring-inside :focus-visible", ".maplibregl-ctrl-group button:focus-visible", '[role="menuitem"]:focus-visible']) {
+      expect(ruleFor(sel)).toContain("outline-offset: -2px");
+    }
+  });
+
+  it("uses a light inside ring on the ink-filled segment", () => {
+    for (const sel of ['.ring-inside [aria-pressed="true"]:focus-visible', '.ring-inside [aria-current="page"]:focus-visible']) {
+      expect(ruleFor(sel)).toContain(`outline-color: ${theme.color.page}`);
+    }
+  });
+
+  it("gives tinted buttons a hover fill that differs from their resting fill", () => {
+    expect(ruleFor(".hover-tint:hover")).toContain(theme.color.line);
+    expect(theme.color.line).not.toBe(theme.color.tintBg);
+  });
+
+  it("does not make a hovered card look selected", () => {
+    expect(ruleFor(".hover-card:hover")).toContain(theme.color.edge);
+  });
+
   it("squares off the MapLibre attribution, which ships with a pill shape", () => {
     expect(ruleFor(".maplibregl-ctrl-attrib.maplibregl-compact")).toContain("border-radius: 0");
   });

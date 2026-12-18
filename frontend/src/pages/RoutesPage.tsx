@@ -206,7 +206,7 @@ export default function RoutesPage() {
                 type="button"
                 onClick={() => navigate("/routes/" + r.id)}
                 className="hover-row"
-                style={{ textAlign: "left", padding: "10px 12px", borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0, cursor: "pointer" }}
+                style={{ textAlign: "left", padding: "10px 12px", borderRadius: theme.radius.card, border: `1px solid ${theme.color.borderStd}`, background: theme.color.surface0, cursor: "pointer" }}
               >
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.textSecondary, marginTop: 2 }}>
@@ -228,7 +228,7 @@ export default function RoutesPage() {
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
-                <h2 style={{ margin: "0 0 4px", fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
+                <h2 style={{ margin: "0 0 4px", fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.textPrimary }}>{detail.name}</h2>
                 <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.textSecondary }}>
                   {formatDateRange(detail.start_date, detail.end_date ?? detail.scheduled_end_date)}
                   {detail.end_date && detail.end_date !== detail.scheduled_end_date && (

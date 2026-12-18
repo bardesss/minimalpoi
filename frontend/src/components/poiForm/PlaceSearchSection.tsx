@@ -72,7 +72,7 @@ export function PlaceSearchSection({
       </div>
       {searchError && <div role="status" style={{ fontSize: theme.text.small, color: theme.color.dangerText }}>{searchError}</div>}
       {results.length > 0 && (
-        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <ul className="ring-inside" style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 4, maxHeight: 200, overflowY: "auto", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
           {results.map((r) => (
             <li key={r.place_id}>
               <button

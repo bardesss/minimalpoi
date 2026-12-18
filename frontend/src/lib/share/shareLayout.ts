@@ -6,7 +6,7 @@ export interface ShareLayout {
   fitPadding: number;
   margin: number;
   logo: { x: number; y: number; size: number };
-  wordmark: { x: number; y: number; fontSize: number };
+  wordmark: { fontSize: number };
   title: { x: number; y: number; fontSize: number; maxWidth: number };
   dates: { x: number; y: number; fontSize: number };
   stats: { x: number; y: number; gap: number; labelSize: number; valueSize: number };
@@ -33,7 +33,7 @@ export function shareLayout(spec: ShareFormatSpec): ShareLayout {
     margin,
     // Brand: mark + wordmark, top-left.
     logo: { x: margin, y: margin, size: logoSize },
-    wordmark: { x: margin + logoSize + Math.round(width * 0.02), y: margin + Math.round(logoSize * 0.7), fontSize: Math.round(width * 0.03) },
+    wordmark: { fontSize: Math.round(width * 0.03) },
     // Title + dates: below the brand row.
     title: { x: margin, y: titleY, fontSize: titleSize, maxWidth: width - margin * 2 },
     dates: { x: margin, y: datesY, fontSize: Math.round(width * 0.026) },

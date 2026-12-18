@@ -91,8 +91,10 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .on-ink :focus-visible { outline-color: #F2F4F5; }
 /* White controls and menus sitting in that band go back to ink. */
 .on-ink .on-paper :focus-visible { outline-color: #1B2228; }
-/* Menu items fill a clipped panel, so their ring goes inside. */
-[role="menuitem"]:focus-visible { outline-offset: -2px; }
+/* These fill a parent that clips its content, so their ring goes inside. */
+.ring-inside :focus-visible, .maplibregl-ctrl-group button:focus-visible, [role="menuitem"]:focus-visible { outline-offset: -2px; }
+/* The selected segment is filled with ink: a light ring, inset so ink shows around it. */
+.ring-inside [aria-pressed="true"]:focus-visible, .ring-inside [aria-current="page"]:focus-visible { outline-color: #F2F4F5; outline-offset: -4px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -103,10 +105,14 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hover-card { transition: border-color .14s ease; }
 /* !important: these elements set the same properties inline, and inline styles
    otherwise beat external-stylesheet :hover rules. */
-.hover-card:hover { border-color: #1B2228 !important; }
+/* Not ink: an ink border marks the selected card. */
+.hover-card:hover { border-color: #7E888D !important; }
 
 .hover-btn { transition: background .14s ease, border-color .14s ease, color .14s ease; }
 .hover-btn:hover { background: #E7EBED !important; }
+/* For buttons that already rest on the rail tint. */
+.hover-tint { transition: background .14s ease; }
+.hover-tint:hover { background: #D5DBDE !important; }
 .hover-btn-primary:hover { background: #2B343B !important; }
 
 .hover-fab { transition: background .14s ease; }

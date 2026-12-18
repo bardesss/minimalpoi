@@ -122,7 +122,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             <button type="button" style={{ ...ghostButtonStyle, whiteSpace: "nowrap" }} onClick={runSearch} disabled={busy}>{busy ? "Searching…" : "Search"}</button>
           </div>
           {results.length > 0 && (
-            <div className="poi-scroll" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
+            <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 4 }}>
               {results.map((r) => (
                 <button key={r.place_id} type="button" onClick={() => selectResult(r)} style={resultButtonStyle}>
                   <div style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.textPrimary }}>{r.name}</div>
