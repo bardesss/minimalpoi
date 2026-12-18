@@ -110,3 +110,23 @@ def test_add_missing_indexes_backfills_on_postgres():
     assert "category_id" in indexed_columns()
     db._add_missing_indexes(engine)  # idempotent
     engine.dispose()
+
+
+@pytest.mark.skipif(POSTGRES is None, reason="needs a real Postgres")
+def test_map_tile_attribution_is_backfilled_on_postgres():
+    from sqlalchemy import create_engine, inspect, text
+    from sqlmodel import SQLModel
+
+    from app import db
+    from app import models  # noqa: F401 — registers all tables on SQLModel.metadata
+
+    engine = create_engine(POSTGRES)
+    SQLModel.metadata.create_all(engine)
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE settings DROP COLUMN map_tile_attribution"))
+
+    db._add_missing_columns(engine)
+
+    columns = {c["name"]: c for c in inspect(engine).get_columns("settings")}
+    assert columns["map_tile_attribution"]["nullable"] is True
+    engine.dispose()

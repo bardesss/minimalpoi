@@ -5,7 +5,7 @@ import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import type { Category, MapSettings, Poi } from "../types/api";
 import { categoryColorExpression } from "../map/colorExpression";
 import { toFeatureCollection } from "../map/featureCollection";
-import { MAP_FONT, resolveMapStyle } from "../map/style";
+import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../map/style";
 import { buildPoiMiniCard } from "./PoiMiniCard";
 import { theme } from "../theme";
 import { useApplyMapInsets } from "../map/useMapInsets";
@@ -292,12 +292,13 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     }
   }, [categories, mapRef]);
 
-  // Swap the basemap when the tile URL setting changes. setStyle drops our
+  // Swap the basemap when the tile URL or raster attribution changes. setStyle drops our
   // source and layers, so re-add them once the new style has loaded.
-  const lastTileUrlRef = useRef(settings.map_tile_url);
+  const styleKey = mapStyleKey(settings);
+  const lastStyleKeyRef = useRef(styleKey);
   useEffect(() => {
-    if (lastTileUrlRef.current === settings.map_tile_url) return;
-    lastTileUrlRef.current = settings.map_tile_url;
+    if (lastStyleKeyRef.current === styleKey) return;
+    lastStyleKeyRef.current = styleKey;
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(resolveMapStyle(settings), { diff: false });
@@ -305,7 +306,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
       addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [settings.map_tile_url, mapRef]);
+  }, [styleKey, mapRef]);
 
   // Update selection ring.
   useEffect(() => {

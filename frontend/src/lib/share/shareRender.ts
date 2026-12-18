@@ -227,7 +227,8 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
         ctx.fillStyle = "rgba(255,255,255,0.75)";
         ctx.font = `500 ${Math.round(format.width * 0.014)}px system-ui, sans-serif`;
         ctx.textAlign = "right";
-        ctx.fillText(attrib, format.width - 8, format.height - 8);
+        // maxWidth condenses a long credit so none of it falls off the image.
+        ctx.fillText(attrib, format.width - 8, format.height - 8, format.width - 16);
       }
     }
 

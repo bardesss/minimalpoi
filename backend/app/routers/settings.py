@@ -17,6 +17,7 @@ def _to_read(s: Settings) -> SettingsRead:
         google_api_key_set=bool(s.google_api_key_enc),
         nominatim_url=s.nominatim_url,
         map_tile_url=s.map_tile_url,
+        map_tile_attribution=s.map_tile_attribution,
         default_map_center_lat=s.default_map_center_lat,
         default_map_center_lng=s.default_map_center_lng,
         default_map_zoom=s.default_map_zoom,
@@ -32,6 +33,7 @@ def read_map_settings(session: SessionDep, _: CurrentUser) -> MapSettingsRead:
     s = get_or_create_settings(session)
     return MapSettingsRead(
         map_tile_url=s.map_tile_url,
+        map_tile_attribution=s.map_tile_attribution,
         default_map_center_lat=s.default_map_center_lat,
         default_map_center_lng=s.default_map_center_lng,
         default_map_zoom=s.default_map_zoom,

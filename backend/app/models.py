@@ -218,6 +218,9 @@ class Settings(SQLModel, table=True):
     map_tile_url: str = Field(
         default="https://tiles.openfreemap.org/styles/positron"
     )
+    # Credit shown for raster tiles. Empty means OpenStreetMap; vector styles
+    # declare their own and ignore this. Plain text: the client escapes it.
+    map_tile_attribution: str | None = Field(default=None)
     default_map_center_lat: float = Field(default=52.3676)
     default_map_center_lng: float = Field(default=4.9041)
     default_map_zoom: float = Field(default=11.0)

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { useToast } from "../Toast";
+import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
 import { inputStyle, primaryButtonStyle, theme, fieldLabelStyle } from "../../theme";
 
@@ -11,6 +12,7 @@ export default function MapSection() {
   const { notify } = useToast();
   const s = settings.data;
   const [tileUrl, setTileUrl] = useState("");
+  const [attribution, setAttribution] = useState("");
   const [lat, setLat] = useState("");
   const [lng, setLng] = useState("");
   const [zoom, setZoom] = useState("");
@@ -21,6 +23,7 @@ export default function MapSection() {
   useEffect(() => {
     if (!s) return;
     setTileUrl(s.map_tile_url);
+    setAttribution(s.map_tile_attribution ?? "");
     setLat(String(s.default_map_center_lat));
     setLng(String(s.default_map_center_lng));
     setZoom(String(s.default_map_zoom));
@@ -46,6 +49,7 @@ export default function MapSection() {
     }
     const patch: SettingsUpdate = {
       map_tile_url: tileUrl.trim(),
+      map_tile_attribution: attribution.trim() || null,
       cookie_secure: cookieSecure,
       routes_enabled: routesEnabled,
       weather_enabled: weatherEnabled,
@@ -67,6 +71,14 @@ export default function MapSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div><label style={fieldLabelStyle} htmlFor="m-tile">Map tile style URL</label><input id="m-tile" style={inputStyle} value={tileUrl} onChange={(e) => setTileUrl(e.target.value)} /></div>
+      <div>
+        <label style={fieldLabelStyle} htmlFor="m-attribution">Raster tile attribution</label>
+        <input id="m-attribution" style={inputStyle} maxLength={200} placeholder={DEFAULT_RASTER_ATTRIBUTION} aria-describedby="m-attribution-help" value={attribution} onChange={(e) => setAttribution(e.target.value)} />
+        <p id="m-attribution-help" style={{ margin: "4px 0 0", fontSize: 12, color: theme.color.textSecondary }}>
+          Plain text, shown on the map, on shared route pages and in shared images. Leave empty to
+          credit OpenStreetMap. Only used for raster tile URLs; vector styles bring their own.
+        </p>
+      </div>
       <div style={{ display: "flex", gap: 12 }}>
         <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lat">Default center lat</label><input id="m-lat" style={inputStyle} value={lat} onChange={(e) => setLat(e.target.value)} /></div>
         <div style={{ flex: 1 }}><label style={fieldLabelStyle} htmlFor="m-lng">Default center lng</label><input id="m-lng" style={inputStyle} value={lng} onChange={(e) => setLng(e.target.value)} /></div>

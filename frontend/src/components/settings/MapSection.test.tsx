@@ -8,7 +8,7 @@ import MapSection from "./MapSection";
 
 const FULL = {
   google_api_key_set: false, nominatim_url: null,
-  map_tile_url: "https://t.example/s.json", default_map_center_lat: 52, default_map_center_lng: 4,
+  map_tile_url: "https://t.example/s.json", map_tile_attribution: null, default_map_center_lat: 52, default_map_center_lng: 4,
   default_map_zoom: 11, cookie_secure: false, routes_enabled: false, weather_enabled: false,
 };
 
@@ -32,6 +32,30 @@ describe("MapSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
     await waitFor(() => expect(patched).not.toBeNull());
     expect(patched).not.toHaveProperty("default_map_center_lat");
+  });
+
+  it.each([
+    ["saves the trimmed tile attribution", null, " © Example Maps ", "© Example Maps"],
+    ["sends null when the tile attribution is cleared", "© Old", "", null],
+  ])("%s", async (_name, stored, typed, expected) => {
+    let patched: Record<string, unknown> | null = null;
+    const current = { ...FULL, map_tile_attribution: stored };
+    server.use(
+      http.get("/api/settings", () => HttpResponse.json(current)),
+      http.patch("/api/settings", async ({ request }) => {
+        patched = (await request.json()) as Record<string, unknown>;
+        return HttpResponse.json(current);
+      }),
+    );
+    renderWithProviders(<MapSection />);
+    await waitFor(() => expect(screen.getByLabelText(/tile style url/i)).toHaveValue(FULL.map_tile_url));
+    const field = screen.getByLabelText(/attribution/i);
+    expect(field).toHaveValue(stored ?? "");
+    await userEvent.clear(field);
+    if (typed) await userEvent.type(field, typed);
+    await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+    await waitFor(() => expect(patched).not.toBeNull());
+    expect(patched).toHaveProperty("map_tile_attribution", expected);
   });
 
   it("saves the Route planner toggle", async () => {
