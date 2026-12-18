@@ -158,6 +158,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   const poiByIdRef = useRef(poiById);
   const onOpenPoiRef = useRef(onOpenPoi);
   const dayIndexByNodeRef = useRef(dayIndexByNode);
+  const focusNodesRef = useRef(focusNodes);
   // The itinerary-hover mini card (Task 4): a single reused popup instance,
   // shown/hidden as highlightNodeId changes.
   const hoverCardRef = useRef<maplibregl.Popup | null>(null);
@@ -181,6 +182,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   poiByIdRef.current = poiById;
   onOpenPoiRef.current = onOpenPoi;
   dayIndexByNodeRef.current = dayIndexByNode;
+  focusNodesRef.current = focusNodes;
 
   // Plain category color for a POI (the mini card applies its own tint).
   const categoryColorFor = (poi: Poi) =>
@@ -239,8 +241,9 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     map.on("load", () => {
       addRouteContent(map);
-      fitToNodes(map, nodesRef.current);
-      lastFitSigRef.current = routeSignature(nodesRef.current);
+      const target = focusNodesRef.current ?? nodesRef.current;
+      fitToNodes(map, target);
+      lastFitSigRef.current = routeSignature(target);
     });
 
     map.on("click", "route-poi-clusters", (e) => {

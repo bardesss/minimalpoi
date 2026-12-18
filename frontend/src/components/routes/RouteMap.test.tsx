@@ -223,6 +223,16 @@ it("leaves keyboard focus where it is when a preview popup opens", () => {
   expect(state.popups[0].focusAfterOpen).not.toBe(false);
 });
 
+it("frames a day chosen before the map has loaded", () => {
+  render(
+    <RouteMap nodes={nodes} legs={[]} pois={[]} categories={[]} settings={settings} canAdd={false}
+      onAddNode={() => {}} passedNodeIds={new Set()} highlightNodeId={null} poiById={{}}
+      onOpenPoi={() => {}} dayIndexByNode={days} focusNodes={[nodes[1], nodes[2]]} />,
+  );
+  act(() => state.load());
+  expect(state.fits).toEqual([[[5, 52.002], [5, 52.003]]]);
+});
+
 describe("RouteMap basemap changes around the first load", () => {
   const withUrl = (name: string) => ui([], { ...settings, map_tile_url: `https://tiles.example/${name}` });
   const routeBounds = [[[5, 52.001], [5, 52.005]]];
