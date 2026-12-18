@@ -11,17 +11,33 @@ describe("DayHeader", () => {
     expect(screen.getByText("Day 3")).toBeInTheDocument();
   });
 
-  it("shows the stop count only when collapsed", () => {
-    const { rerender } = render(<DayHeader {...base} collapsed onToggle={() => {}} onNavigate={() => {}} />);
-    expect(screen.getByText(/3 stops/)).toBeInTheDocument();
-    rerender(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
-    expect(screen.queryByText(/3 stops/)).not.toBeInTheDocument();
+  it("is titled with the place, with the date and figures under it", () => {
+    render(<DayHeader {...base} place="Ütia de Börz" collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
+    const title = screen.getByTestId("day-title");
+    expect(title).toHaveTextContent("Ütia de Börz");
+    expect(title.style.whiteSpace).toBe("");
+    expect(title.style.overflowWrap).toBe("anywhere");
+    expect(title.nextElementSibling).toHaveTextContent("THU 16 JUL · Day 3 · 3 stops · 232 km · 4 h 28 min");
   });
 
-  it("keeps the day and the stop count whole on a narrow screen", () => {
-    render(<DayHeader {...base} collapsed onToggle={() => {}} onNavigate={() => {}} />);
-    expect(screen.getByText("Day 3").style.whiteSpace).toBe("nowrap");
-    expect(screen.getByText(/3 stops/).style.whiteSpace).toBe("nowrap");
+  it("is titled with the date when the day has no place, and counts one stop as one", () => {
+    render(<DayHeader {...base} distance_m={0} stopCount={1} collapsed onToggle={() => {}} onNavigate={() => {}} />);
+    expect(screen.getByTestId("day-title")).toHaveTextContent("THU 16 JUL");
+    expect(screen.getByTestId("day-title").nextElementSibling).toHaveTextContent(/^Day 3 · 1 stop$/);
+  });
+
+  it("sits on white with an ink rule under it", () => {
+    const { container } = render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
+    const header = container.firstChild as HTMLElement;
+    expect(header.style.background).toBe("rgb(255, 255, 255)");
+    expect(header.style.borderBottom).toBe("2px solid rgb(27, 34, 40)");
+  });
+
+  it("keeps each figure whole on a narrow screen", () => {
+    render(<DayHeader {...base} place="Fanes" collapsed onToggle={() => {}} onNavigate={() => {}} />);
+    for (const figure of ["THU 16 JUL", "Day 3", "3 stops", "232 km · 4 h 28 min"]) {
+      expect(screen.getByText(figure).style.whiteSpace).toBe("nowrap");
+    }
   });
 
   it("fires onToggle when the day header is clicked", async () => {
@@ -86,19 +102,6 @@ describe("DayHeader", () => {
   it("renders nothing for weather when no forecast is given", () => {
     render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
     expect(screen.queryByTestId("day-weather")).not.toBeInTheDocument();
-  });
-
-  // The date used to break at its spaces into "MA / 7 / DEC" once the forecast
-  // joined the driving total on the right of the same row.
-  it("keeps the date on one line and lets the row wrap instead", () => {
-    render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
-    const date = screen.getByText("THU 16 JUL");
-    expect(date.style.whiteSpace).toBe("nowrap");
-    const toggle = screen.getByRole("button", { name: /^THU 16 JUL/ });
-    // No `min-width: 0`, so the button keeps its content width and the cluster
-    // beside it is what moves to a second line when the sheet is too narrow.
-    expect(toggle.style.minWidth).toBe("");
-    expect(toggle.parentElement?.style.flexWrap).toBe("wrap");
   });
 
   it("gives the Navigate button a ≥44px touch target on mobile", () => {

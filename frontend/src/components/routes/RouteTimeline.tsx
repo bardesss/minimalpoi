@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Category, DayForecast, Poi, RouteDetail, RouteNode, RouteNodeCreate, RouteNodeKind } from "../../types/api";
-import { PLATE, ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
+import { PLATE, routeDayColor, theme } from "../../theme";
 import { useAddNode, useUpdateNode } from "../../queries/hooks";
 import LegRow from "./LegRow";
 import RouteNodeRow from "./RouteNodeRow";
@@ -8,7 +8,7 @@ import RouteAttachments from "./RouteAttachments";
 import AddPlaceModal from "./AddPlaceModal";
 import { DndContext, MouseSensor, TouchSensor, KeyboardSensor, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "../../lib/routeDays";
+import { dayAnchorName, groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "../../lib/routeDays";
 import { sortableCollision } from "../../lib/routeCollision";
 import { formatDayLabel } from "../../lib/formatDayLabel";
 import DayHeader from "./DayHeader";
@@ -411,6 +411,7 @@ export default function RouteTimeline({
               >
                 <DayHeader
                   label={formatDayLabel(group.dayKey)}
+                  place={dayAnchorName(route.nodes, group)}
                   dayNumber={gi + 1}
                   distance_m={group.driving_distance_m}
                   duration_s={group.driving_duration_s}
@@ -419,7 +420,7 @@ export default function RouteTimeline({
                   stopCount={group.nodes.length}
                   onToggle={() => toggleDay(group.dayKey)}
                   onNavigate={() => navigateDay(gi)}
-                  color={isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi)}
+                  color={line}
                   forecast={forecastByDay[group.dayKey]}
                 />
                 {expanded && isFirst && startSlot(hasStops ? line : null)}
