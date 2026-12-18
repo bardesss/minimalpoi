@@ -2,13 +2,14 @@ import { act, render } from "@testing-library/react";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
-import { ROUTE_PASSED_COLOR, routeDayColors, theme } from "../../theme";
+import { PLATE_LOOK, theme } from "../../theme";
+import type { StopState } from "../../lib/stopState";
 import RouteMap from "./RouteMap";
 
 type Points = GeoJSON.FeatureCollection;
 type Layer = { id: string; type: string; source: string; layout?: Record<string, unknown>; paint?: Record<string, unknown> };
 /** What one pin image paints, in paint order. Stands in for the pixels jsdom cannot make. */
-type Op = { op: "fill" | "stroke" | "text"; color: string; alpha: number; text?: string };
+type Op = { op: "rect" | "clear" | "text"; color?: string; at?: number[]; text?: string };
 
 // Enough of the map to record what RouteMap hands to MapLibre.
 const { state, FakeMap, FakePopup } = vi.hoisted(() => {
@@ -50,6 +51,10 @@ const { state, FakeMap, FakePopup } = vi.hoisted(() => {
       if (state.images.has(id)) throw new Error(`image ${id} added twice`);
       state.images.set(id, img);
     }
+    updateImage(id: string, img: unknown) {
+      if (!state.images.has(id)) throw new Error(`image ${id} does not exist`);
+      state.images.set(id, img);
+    }
     hasImage(id: string) { return state.images.has(id); }
     // Like MapLibre, a new style drops our sources, layers and images.
     setStyle(style: unknown) { state.style = style; state.layers = []; state.data = {}; state.images.clear(); }
@@ -86,10 +91,11 @@ const node = (id: number, kind: "stay" | "stop", role: "start" | "end" | null = 
 const nodes = [node(1, "stop", "start"), node(2, "stop"), node(3, "stay"), node(4, "stop"), node(5, "stay", "end")];
 const days = new Map([[1, 0], [2, 0], [3, 1], [4, 1], [5, 2]]);
 
-const ui = (passed: number[] = [], mapSettings = settings, highlight: number | null = null) => (
+const states = new Map<number, StopState>([[1, "done"], [2, "done"], [3, "now"], [4, "ahead"], [5, "unavailable"]]);
+const ui = (passed: number[] = [], mapSettings = settings, highlight: number | null = null, over: Partial<React.ComponentProps<typeof RouteMap>> = {}) => (
   <RouteMap nodes={nodes} legs={[]} pois={[]} categories={[]} settings={mapSettings} canAdd={false}
     onAddNode={() => {}} passedNodeIds={new Set(passed)} highlightNodeId={highlight} poiById={{}}
-    onOpenPoi={() => {}} dayIndexByNode={days} />
+    onOpenPoi={() => {}} dayIndexByNode={days} states={states} {...over} />
 );
 function mount(passed: number[] = []) {
   const view = render(ui(passed));
@@ -115,11 +121,11 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation((() => {
     const ops: Op[] = [];
     const ctx = {
-      globalAlpha: 1, fillStyle: "", strokeStyle: "",
-      scale() {}, beginPath() {}, arc() {},
-      fill() { ops.push({ op: "fill", color: ctx.fillStyle, alpha: ctx.globalAlpha }); },
-      stroke() { ops.push({ op: "stroke", color: ctx.strokeStyle, alpha: ctx.globalAlpha }); },
-      fillText(text: string) { ops.push({ op: "text", color: ctx.fillStyle, alpha: ctx.globalAlpha, text }); },
+      fillStyle: "",
+      scale() {},
+      fillRect(...at: number[]) { ops.push({ op: "rect", color: ctx.fillStyle, at }); },
+      clearRect(...at: number[]) { ops.push({ op: "clear", at }); },
+      fillText(text: string) { ops.push({ op: "text", color: ctx.fillStyle, text }); },
       getImageData: () => ops,
     };
     return ctx;
@@ -156,38 +162,39 @@ describe("RouteMap pins", () => {
     expect(errors).toEqual([]);
   });
 
-  it("fills stays, leaves stops hollow and colours both by day", () => {
+  it("draws each plate in its state, with the number in the colour that reads on it", () => {
     mount();
-    expect(pinOps(3).slice(-3)).toEqual([
-      { op: "fill", color: routeDayColors[1], alpha: 1 },
-      { op: "stroke", color: routeDayColors[1], alpha: 1 },
-      { op: "text", color: theme.color.surface0, alpha: 1, text: "2" },
-    ]);
-    expect(pinOps(4).slice(-3)).toEqual([
-      { op: "fill", color: theme.color.surface0, alpha: 1 },
-      { op: "stroke", color: routeDayColors[1], alpha: 1 },
-      { op: "text", color: routeDayColors[1], alpha: 1, text: "3" },
-    ]);
+    for (const [id, state] of states) {
+      const look = PLATE_LOOK[state];
+      const ops = pinOps(id);
+      expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", theme.color.surface0], ["rect", look.edge], ["rect", look.fill], ["text", look.text]]);
+    }
   });
 
-  it("keeps the start glyph readable on a hollow pin", () => {
+  it("puts a light edge around the ink one, so a plate shows on a dark basemap", () => {
     mount();
-    expect(pinOps(1).slice(-1)[0]).toMatchObject({ text: "▶", color: routeDayColors[0] });
+    const [halo, edge] = pinOps(4);
+    expect(halo.color).toBe("#FFFFFF");
+    expect(edge.color).toBe(theme.color.ink);
+    expect(halo.at![2]).toBeGreaterThan(edge.at![2]);
   });
 
-  it("dims a passed pin without letting the pin below show through", () => {
-    mount([2]);
-    const ops = pinOps(2);
-    expect(ops[0]).toEqual({ op: "fill", color: theme.color.surface0, alpha: 1 });
-    expect(ops[1]).toMatchObject({ op: "fill", color: ROUTE_PASSED_COLOR });
-    expect(ops[1].alpha).toBeLessThan(1);
-    expect(labelOf(2)).toEqual(["1"]);
+  it("gives a stay a heavier bottom edge than a stop", () => {
+    mount();
+    const fillHeight = (id: number) => pinOps(id)[2].at![3];
+    expect(fillHeight(3)).toBeLessThan(fillHeight(4));
+  });
+
+  it("treats a stop without a known state as ahead", () => {
+    render(ui([], settings, null, { states: new Map() }));
+    act(() => state.load());
+    expect(pinOps(3)[2].color).toBe(PLATE_LOOK.ahead.fill);
   });
 
   it("registers new pin images before redrawing the points", () => {
     const view = mount();
-    view.rerender(ui([1, 2, 3]));
-    expect(pinOps(3)).toContainEqual(expect.objectContaining({ op: "fill", color: ROUTE_PASSED_COLOR }));
+    view.rerender(ui([], settings, null, { states: new Map([[3, "done"]]) }));
+    expect(pinOps(3)[2].color).toBe(PLATE_LOOK.done.fill);
     expect(state.missing).toEqual([]);
   });
 
@@ -206,6 +213,65 @@ describe("RouteMap pins", () => {
     act(() => state.click["route-points"]({ features }));
     expect(state.popupAt).toEqual([nodes[3].lng, nodes[3].lat]);
   });
+});
+
+describe("RouteMap route line", () => {
+  const layer = (id: string) => (state.layers as Layer[]).find((l) => l.id === id)!;
+
+  it("has a white casing under it, for dark basemaps", () => {
+    mount();
+    const ids = (state.layers as Layer[]).map((l) => l.id);
+    expect(ids.indexOf("route-line-casing")).toBe(ids.indexOf("route-line") - 1);
+    expect(layer("route-line-casing").paint!["line-color"]).toBe(theme.color.surface0);
+    expect(layer("route-line-casing").paint!["line-width"]).toBeGreaterThan(layer("route-line").paint!["line-width"] as number);
+  });
+
+  it("turns green where it has been travelled", () => {
+    mount();
+    expect((layer("route-line").paint!["line-color"] as unknown[]).slice(0, 3)).toEqual(["case", ["get", "passed"], theme.color.live]);
+  });
+
+  it("frames the hovered stop with a light edge around the ink", () => {
+    mount();
+    const highlight = layer("route-point-highlight");
+    expect(highlight.type).toBe("symbol");
+    const ops = state.images.get(highlight.layout!["icon-image"] as string) as Op[];
+    expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", theme.color.surface0], ["rect", theme.color.ink], ["clear", undefined]]);
+  });
+});
+
+describe("choosing a day", () => {
+  const day = [nodes[1], nodes[2]];
+  const chosen = (focusTick: number, over: Partial<React.ComponentProps<typeof RouteMap>> = {}) => ui([], settings, null, { focusNodes: day, focusTick, ...over });
+
+  it("frames the day again when it is clicked again", () => {
+    const view = render(chosen(1));
+    act(() => state.load());
+    expect(state.fits).toHaveLength(1);
+    view.rerender(chosen(2));
+    expect(state.fits).toEqual([[[5, 52.002], [5, 52.003]], [[5, 52.002], [5, 52.003]]]);
+  });
+
+  it("leaves the camera alone when only the data is refreshed", () => {
+    const view = render(chosen(1));
+    act(() => state.load());
+    view.rerender(chosen(1, { focusNodes: [...day], nodes: [...nodes] }));
+    expect(state.fits).toHaveLength(1);
+  });
+});
+
+it("redraws the plates once the condensed font has loaded", async () => {
+  let loaded = () => {};
+  vi.stubGlobal("document", Object.assign(document, { fonts: { load: () => new Promise<void>((resolve) => { loaded = resolve; }) } }));
+  try {
+    mount();
+    const before = pinOps(3);
+    await act(async () => loaded());
+    expect(pinOps(3)).not.toBe(before);
+    expect(pinOps(3)).toEqual(before);
+  } finally {
+    delete (document as unknown as { fonts?: unknown }).fonts;
+  }
 });
 
 it("leaves keyboard focus where it is when a preview popup opens", () => {
@@ -227,7 +293,7 @@ it("frames a day chosen before the map has loaded", () => {
   render(
     <RouteMap nodes={nodes} legs={[]} pois={[]} categories={[]} settings={settings} canAdd={false}
       onAddNode={() => {}} passedNodeIds={new Set()} highlightNodeId={null} poiById={{}}
-      onOpenPoi={() => {}} dayIndexByNode={days} focusNodes={[nodes[1], nodes[2]]} />,
+      onOpenPoi={() => {}} dayIndexByNode={days} states={states} focusNodes={[nodes[1], nodes[2]]} />,
   );
   act(() => state.load());
   expect(state.fits).toEqual([[[5, 52.002], [5, 52.003]]]);

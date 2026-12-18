@@ -10,12 +10,11 @@ import { useIsMobile } from "../lib/useMediaQuery";
 import { theme } from "../theme";
 import { formatDateRange } from "../lib/formatDate";
 import { dayIndexByNode } from "../lib/routeDays";
+import { passedNodeIds } from "../lib/dayState";
+import { stopStates, type StopState } from "../lib/stopState";
+import { useToday } from "../lib/useToday";
 import { AuthCard, AuthField } from "../components/AuthCard";
 import SectionLabel from "../components/ui/SectionLabel";
-
-// The public view never tracks passed stops; a module-level constant so
-// RouteMap gets the same Set identity every render instead of a fresh one.
-const NO_PASSED: Set<number> = new Set();
 
 /** Adapts a `PublicRouteView` into the `RouteDetail` shape `RouteTimeline`
  * expects. Includes every field it actually reads (nodes, legs, round_trip,
@@ -111,6 +110,10 @@ export default function PublicRoutePage() {
   const detail = useMemo(() => (openView ? routeDetailFromPublic(openView) : null), [openView]);
   const dayIdx = useMemo(() => (detail ? dayIndexByNode(detail) : new Map<number, number>()), [detail]);
 
+  const today = useToday();
+  const passed = useMemo(() => (detail ? passedNodeIds(detail, today) : new Set<number>()), [detail, today]);
+  const states = useMemo(() => (detail ? stopStates(detail, today) : new Map<number, StopState>()), [detail, today]);
+
   if (isLoading) {
     return <CenteredMessage>Loading shared route…</CenteredMessage>;
   }
@@ -170,7 +173,8 @@ export default function PublicRoutePage() {
             settings={{ ...route.map, routes_enabled: true, weather_enabled: false }}
             canAdd={false}
             onAddNode={() => {}}
-            passedNodeIds={NO_PASSED}
+            passedNodeIds={passed}
+            states={states}
             dayIndexByNode={dayIdx}
             highlightNodeId={null}
             poiById={{}}

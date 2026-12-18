@@ -157,6 +157,10 @@ describe("RoutesPage day chips and the map camera", () => {
     fireEvent.click(chips()[1]);
     const framed = mapProps.current.focusNodes as RouteNode[];
     expect(framed.map((n) => n.name)).toContain("Ojai");
+    // Clicked again, the map is told again: the user may have panned away.
+    const tick = mapProps.current.focusTick as number;
+    fireEvent.click(chips()[1]);
+    expect(mapProps.current.focusTick).toBe(tick + 1);
   });
 
   it("scrolls back to a clicked day even when the scrollspy moved the highlight off it", () => {

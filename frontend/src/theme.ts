@@ -98,6 +98,3 @@ export const PLATE_LOOK: Record<StopState, { fill: string; edge: string; text: s
 /** Plate geometry in CSS pixels. A stay has a heavier bottom edge. `gap` is the
  * space between the columns of an itinerary row: grip, plate, content. */
 export const PLATE = { size: 26, edge: 2, stayEdge: 5, gap: 10 } as const;
-
-/** Muted grey for days already travelled, shared by the map and the day cards. */
-export const ROUTE_PASSED_COLOR = "#a8a39b";

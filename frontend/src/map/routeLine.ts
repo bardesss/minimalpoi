@@ -1,5 +1,6 @@
 import type { RouteLeg, RouteNode } from "../types/api";
 import { formatTravel } from "../lib/formatTravel";
+import type { StopState } from "../lib/stopState";
 import { decodePolyline } from "./polyline";
 
 export function routeLine(
@@ -7,13 +8,14 @@ export function routeLine(
   legs: RouteLeg[] = [],
   passedNodeIds: Set<number> = new Set(),
   dayIndexByNode: Map<number, number> = new Map(),
+  states: Map<number, StopState> = new Map(),
 ) {
   let seq = 0;
   const points: GeoJSON.FeatureCollection = {
     type: "FeatureCollection",
     features: nodes.map((n, order) => {
       const properties: Record<string, unknown> = {
-        order, kind: n.kind, name: n.name, id: n.id, passed: passedNodeIds.has(n.id),
+        order, kind: n.kind, name: n.name, id: n.id, state: states.get(n.id) ?? "ahead",
         day: dayIndexByNode.get(n.id) ?? 0,
       };
       // Role nodes (start/end) get a glyph; every other node gets the next

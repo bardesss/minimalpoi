@@ -19,6 +19,8 @@ import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds } from "../lib/dayState";
+import { stopStates, type StopState } from "../lib/stopState";
+import { useMissingPlaces } from "../queries/useMissingPlaces";
 import { useToday } from "../lib/useToday";
 import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
@@ -71,8 +73,8 @@ export default function RoutesPage() {
   // there even when it is already the chosen day.
   const [chosenDay, setChosenDay] = useState<{ key: string | null; tick: number }>({ key: null, tick: 0 });
   const [visibleDayKey, setVisibleDayKey] = useState<string | null>(null);
-  // Shared by the day strip below and the map's passed-stop dimming, and the
-  // same hook the itinerary uses, so the three cannot disagree about the date.
+  // Shared by the day strip and the map below, and the same hook the itinerary
+  // uses, so the three cannot disagree about the date.
   const today = useToday();
   const toast = useToast();
 
@@ -118,6 +120,11 @@ export default function RoutesPage() {
   const passed = useMemo(
     () => (detail ? passedNodeIds(detail, today) : new Set<number>()),
     [detail, today],
+  );
+  const missingPoiIds = useMissingPlaces(routeQuery, poisQuery);
+  const states = useMemo(
+    () => (detail ? stopStates(detail, today, missingPoiIds) : new Map<number, StopState>()),
+    [detail, today, missingPoiIds],
   );
   // Per-day forecast, keyed by the day cards' ISO dayKey. Nothing is requested
   // while the admin toggle is off, and an empty map leaves every header as it
@@ -262,6 +269,7 @@ export default function RoutesPage() {
                 focusDayKey={chosenDay.key}
                 focusTick={chosenDay.tick}
                 onVisibleDayChange={setVisibleDayKey}
+                missingPoiIds={missingPoiIds}
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
@@ -307,6 +315,8 @@ export default function RoutesPage() {
             poiById={poiById}
             onOpenPoi={openPoi}
             focusNodes={focusNodes}
+            focusTick={chosenDay.tick}
+            states={states}
           />
         ) : null}
         account={{

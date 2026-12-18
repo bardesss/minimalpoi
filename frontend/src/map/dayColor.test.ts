@@ -21,7 +21,7 @@ function minimalStyle(colorExpr: unknown): StyleSpecification {
         id: "route-line",
         type: "line",
         source: "pts",
-        paint: { "line-color": ["case", ["get", "passed"], "#a8a39b", colorExpr] as never },
+        paint: { "line-color": ["case", ["get", "passed"], "#3FA66B", colorExpr] as never },
       },
       {
         id: "route-points",
