@@ -23,6 +23,7 @@ export const samplePois: Poi[] = [
 
 export const sampleSettings: MapSettings = {
   map_tile_url: "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json",
+  map_tile_attribution: null,
   default_map_center_lat: 52.3676,
   default_map_center_lng: 4.9041,
   default_map_zoom: 11,

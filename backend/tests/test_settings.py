@@ -5,7 +5,7 @@ def _setup_admin(client):
 def test_settings_defaults_and_secret_handling(client):
     _setup_admin(client)
     got = client.get("/api/settings").json()
-    assert got["map_tile_url"] == "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+    assert got["map_tile_url"] == "https://tiles.openfreemap.org/styles/positron"
     assert got["nominatim_url"] == "https://nominatim.openstreetmap.org"
     assert got["google_api_key_set"] is False
 
@@ -84,3 +84,25 @@ def test_routes_enabled_defaults_false_and_toggles(client):
     client.patch("/api/settings", json={"routes_enabled": True})
     assert client.get("/api/settings").json()["routes_enabled"] is True
     assert client.get("/api/settings/map").json()["routes_enabled"] is True
+
+
+def test_map_tile_attribution_is_unset_by_default_and_reaches_members(client):
+    _setup_admin(client)
+    assert client.get("/api/settings").json()["map_tile_attribution"] is None
+    assert client.get("/api/settings/map").json()["map_tile_attribution"] is None
+    r = client.patch("/api/settings", json={"map_tile_attribution": "© Example Maps"})
+    assert r.json()["map_tile_attribution"] == "© Example Maps"
+    assert client.get("/api/settings/map").json()["map_tile_attribution"] == "© Example Maps"
+
+
+def test_map_tile_attribution_can_be_cleared(client):
+    _setup_admin(client)
+    client.patch("/api/settings", json={"map_tile_attribution": "© Example Maps"})
+    r = client.patch("/api/settings", json={"map_tile_attribution": None})
+    assert r.status_code == 200
+    assert r.json()["map_tile_attribution"] is None
+
+
+def test_map_tile_attribution_length_is_capped(client):
+    _setup_admin(client)
+    assert client.patch("/api/settings", json={"map_tile_attribution": "x" * 201}).status_code == 422

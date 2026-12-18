@@ -14,7 +14,13 @@ from sqlmodel import SQLModel, create_engine
 
 from . import models  # noqa: F401 — importing registers every table on SQLModel.metadata
 from .config import get_data_dir
-from .db import _add_missing_columns, _engine_config, dedupe_role_rows, reset_pg_sequences
+from .db import (
+    _add_missing_columns,
+    _engine_config,
+    dedupe_role_rows,
+    migrate_legacy_basemap_row,
+    reset_pg_sequences,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -156,16 +162,25 @@ def _repair_orphans(rows_by_table: dict[str, list[dict]]) -> dict[str, int]:
     return repairs
 
 
+def _read_rows(source_engine) -> dict[str, list[dict]]:
+    """All source rows by table. A column the source lacks is left out: the copy
+    may run before this release has ever started on the SQLite file, so the
+    startup backfill has not added it. The insert then applies the model default."""
+    insp = inspect(source_engine)
+    rows_by_table = {}
+    with source_engine.connect() as src:
+        for table in SQLModel.metadata.sorted_tables:
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            cols = [c for c in table.columns if c.name in have]
+            rows_by_table[table.name] = [dict(r._mapping) for r in src.execute(select(*cols))]
+    return rows_by_table
+
+
 def migrate(source_engine, target_engine) -> dict[str, int]:
     _require_postgres_target(target_engine)
     _require_empty_target(target_engine)
 
-    with source_engine.connect() as src:
-        rows_by_table = {
-            table.name: [dict(r._mapping) for r in src.execute(select(table))]
-            for table in SQLModel.metadata.sorted_tables
-        }
-
+    rows_by_table = _read_rows(source_engine)
     repairs = _repair_orphans(rows_by_table)
     for table_name, n in repairs.items():
         logger.warning("migration: repaired %d orphaned FK reference(s) in '%s'", n, table_name)
@@ -174,6 +189,8 @@ def migrate(source_engine, target_engine) -> dict[str, int]:
     cleared = dedupe_role_rows(rows_by_table.get("routenode", []))
     if cleared:
         logger.warning("migration: cleared role on %d duplicate start/end node(s)", cleared)
+    for row in rows_by_table.get("settings", []):
+        migrate_legacy_basemap_row(row)
 
     counts: dict[str, int] = {}
     with target_engine.begin() as dst:

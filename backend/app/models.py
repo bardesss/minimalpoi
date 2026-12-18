@@ -216,8 +216,11 @@ class Settings(SQLModel, table=True):
     google_api_key_enc: str | None = Field(default=None)
     nominatim_url: str | None = Field(default="https://nominatim.openstreetmap.org")
     map_tile_url: str = Field(
-        default="https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+        default="https://tiles.openfreemap.org/styles/positron"
     )
+    # Credit shown for raster tiles. Empty means OpenStreetMap; vector styles
+    # declare their own and ignore this. Plain text: the client escapes it.
+    map_tile_attribution: str | None = Field(default=None)
     default_map_center_lat: float = Field(default=52.3676)
     default_map_center_lng: float = Field(default=4.9041)
     default_map_zoom: float = Field(default=11.0)
@@ -233,6 +236,10 @@ class Settings(SQLModel, table=True):
     # so the additive column backfill (db._add_missing_columns) can add it in
     # place.
     weather_enabled: bool = Field(default=False)
+    # Internal, not in the API: True once db._migrate_legacy_basemap has looked
+    # at this row. Nullable on purpose: the additive column backfill then leaves
+    # NULL on rows from before this column, while new rows start out True.
+    legacy_basemap_checked: bool | None = Field(default=True)
 
 
 DELETED_USERNAME = "__deleted_user__"

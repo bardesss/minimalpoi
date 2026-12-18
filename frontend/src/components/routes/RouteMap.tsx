@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import type { Category, MapSettings, Poi, RouteLeg, RouteNode, RouteNodeKind } from "../../types/api";
-import { MAP_FONT, resolveMapStyle } from "../../map/style";
+import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../../map/style";
 import { routeLine } from "../../map/routeLine";
 import { toFeatureCollection } from "../../map/featureCollection";
 import { categoryColorExpression } from "../../map/colorExpression";
@@ -220,6 +220,36 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   const categoryColorFor = (poi: Poi) =>
     categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.fallbackPin;
 
+  // Our sources and layers, from the latest props. Runs on load and again after
+  // a basemap change, since setStyle drops them.
+  const addRouteContent = (map: MlMap) => {
+    map.addSource("route-pois", {
+      type: "geojson",
+      data: toFeatureCollection(poisRef.current),
+      cluster: true,
+      clusterMaxZoom: 13,
+      clusterRadius: 50,
+    });
+    addPoiLayers(map, categoryColorExpression(categoriesRef.current));
+
+    const { line, points } = routeLine(nodesRef.current, legsRef.current, passedRef.current, dayIndexByNodeRef.current);
+    map.addSource("route-line", { type: "geojson", data: line });
+    map.addSource("route-points", { type: "geojson", data: points });
+    addRouteLayers(map);
+    map.addLayer({
+      id: "route-point-highlight",
+      type: "circle",
+      source: "route-points",
+      filter: ["==", ["get", "id"], highlightRef.current ?? -1],
+      paint: {
+        "circle-radius": 17,
+        "circle-color": "rgba(0,0,0,0)",
+        "circle-stroke-color": theme.color.ink,
+        "circle-stroke-width": 3,
+      },
+    });
+  };
+
   // Init once.
   useEffect(() => {
     if (!containerRef.current) return;
@@ -240,31 +270,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     );
 
     map.on("load", () => {
-      map.addSource("route-pois", {
-        type: "geojson",
-        data: toFeatureCollection(poisRef.current),
-        cluster: true,
-        clusterMaxZoom: 13,
-        clusterRadius: 50,
-      });
-      addPoiLayers(map, categoryColorExpression(categoriesRef.current));
-
-      const { line, points } = routeLine(nodesRef.current, legsRef.current, passedRef.current, dayIndexByNodeRef.current);
-      map.addSource("route-line", { type: "geojson", data: line });
-      map.addSource("route-points", { type: "geojson", data: points });
-      addRouteLayers(map);
-      map.addLayer({
-        id: "route-point-highlight",
-        type: "circle",
-        source: "route-points",
-        filter: ["==", ["get", "id"], highlightRef.current ?? -1],
-        paint: {
-          "circle-radius": 17,
-          "circle-color": "rgba(0,0,0,0)",
-          "circle-stroke-color": theme.color.ink,
-          "circle-stroke-width": 3,
-        },
-      });
+      addRouteContent(map);
       fitToNodes(map, nodesRef.current);
       lastFitSigRef.current = routeSignature(nodesRef.current);
     });
@@ -407,6 +413,19 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
       lastFitSigRef.current = sig;
     }
   }, [nodes, legs, passedNodeIds, dayIndexByNode, focusNodes]);
+
+  // Swap the basemap when the tile URL or raster attribution changes.
+  const styleKey = mapStyleKey(settings);
+  const lastStyleKeyRef = useRef(styleKey);
+  useEffect(() => {
+    if (lastStyleKeyRef.current === styleKey) return;
+    lastStyleKeyRef.current = styleKey;
+    const map = mapRef.current;
+    if (!map) return;
+    map.setStyle(resolveMapStyle(settings), { diff: false });
+    map.once("style.load", () => addRouteContent(map));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [styleKey]);
 
   // Update the nearby-POI dots when the filtered set changes.
   useEffect(() => {

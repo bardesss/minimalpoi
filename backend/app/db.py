@@ -358,6 +358,46 @@ def _repair_dangling_refs(engine) -> None:
             ))
 
 
+# The default `map_tile_url` before OpenFreeMap. Carto's terms now make free use
+# conditional on a key per user.
+_LEGACY_BASEMAP_URL = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json"
+
+
+def migrate_legacy_basemap_row(row: dict) -> None:
+    """Row-level twin of `_migrate_legacy_basemap` for a settings row not yet in
+    the database (restore, the SQLite-to-Postgres copy). Mutates `row`."""
+    from .models import Settings
+
+    if row.get("legacy_basemap_checked") is not None:
+        return
+    if row.get("map_tile_url") == _LEGACY_BASEMAP_URL:
+        row["map_tile_url"] = Settings.model_fields["map_tile_url"].default
+    row["legacy_basemap_checked"] = True
+
+
+def _migrate_legacy_basemap(engine) -> None:
+    """Once per install: move a settings row still on the old Carto default to
+    the current one. Any other URL is left alone. The row is marked as checked
+    either way, so an admin who picks the Carto URL afterwards keeps it."""
+    from .models import Settings
+
+    # The table may not exist yet if create_all ran before the models were
+    # imported (init_db is called again once the app has loaded them).
+    if not inspect(engine).has_table(Settings.__tablename__):
+        return
+    settings = Settings.__table__
+    unchecked = settings.c.legacy_basemap_checked.is_(None)
+    with engine.begin() as conn:
+        result = conn.execute(
+            settings.update()
+            .where(unchecked, settings.c.map_tile_url == _LEGACY_BASEMAP_URL)
+            .values(map_tile_url=Settings.model_fields["map_tile_url"].default)
+        )
+        conn.execute(settings.update().where(unchecked).values(legacy_basemap_checked=True))
+    if result.rowcount:
+        logger.info("Moved the basemap from the old Carto default to the current default")
+
+
 def _drop_removed_trip_columns(engine) -> None:
     """One-time, idempotent purge of the TRIP sync schema.
 
@@ -468,6 +508,7 @@ def init_db() -> None:
     _drop_removed_trip_columns(engine)
     _lowercase_usernames(engine)
     _repair_dangling_refs(engine)
+    _migrate_legacy_basemap(engine)
     _purge_orphan_route_attachments()
 
 
