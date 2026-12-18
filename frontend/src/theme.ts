@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { StopState } from "./lib/stopState";
 
 function parseHex(hex: string): [number, number, number] {
   let h = hex.replace("#", "").toLowerCase();
@@ -24,6 +25,8 @@ const base = {
   inkRaised: "#2B343B",
   inkSoft: "#4A555C",
   inkMuted: "#616B72",
+  /** Quiet text on a band: days already behind you on the day strip. */
+  onInkMuted: "#A9B3B8",
   /** "Where you are now", and nothing else. A fill under ink text. */
   platform: "#F2B705",
   /** Done, open. A fill under ink text: white on it is only 3:1. */
@@ -74,15 +77,26 @@ export const figureStyle: CSSProperties = {
   fontVariantNumeric: "tabular-nums",
 };
 
-/** Per-day route colours, cycled by day index. Each clears 4.5:1 on white (the
- * map's 12px sequence labels are drawn in the day colour on white circles). On
- * the darker basemap, rose and amber drop to about 4.1–4.4:1 — still clear of
- * the 3:1 minimum for graphics (route lines/pins), just not the 4.5:1 text
- * threshold. These are route data, so they did not move to the station palette. */
-export const routeDayColors = ["#4f46e5", "#e11d48", "#0f766e", "#b45309", "#7c3aed", "#0369a1"] as const;
+/** Per-day route colours, cycled by day index. They colour the line, never a
+ * plate: a plate shows its state. So none of them comes near the yellow, green
+ * and red of `PLATE_LOOK`, and each clears 4.5:1 on white for the distance
+ * labels on the map. */
+export const routeDayColors = ["#1F5FA8", "#A8326E", "#00707E", "#7A3E9D", "#6B4E2E", "#4B57C2"] as const;
 export function routeDayColor(dayIndex: number): string {
   return routeDayColors[((dayIndex % routeDayColors.length) + routeDayColors.length) % routeDayColors.length];
 }
+
+/** The numbered plate per stop state, shared by the itinerary, the map and the
+ * share image. Every plate has an ink edge, so it holds on any basemap. */
+export const PLATE_LOOK: Record<StopState, { fill: string; edge: string; text: string }> = {
+  done: { fill: base.live, edge: base.ink, text: base.ink },
+  now: { fill: base.platform, edge: base.ink, text: base.ink },
+  ahead: { fill: base.surface0, edge: base.ink, text: base.ink },
+  unavailable: { fill: base.delay, edge: base.ink, text: base.surface0 },
+};
+
+/** Plate geometry in CSS pixels. A stay has a heavier bottom edge. */
+export const PLATE = { size: 26, edge: 2, stayEdge: 5 } as const;
 
 /** Muted grey for days already travelled, shared by the map and the day cards. */
 export const ROUTE_PASSED_COLOR = "#a8a39b";
