@@ -9,6 +9,7 @@ import type { VisitedFilter } from "../../types/api";
 import FilterControls from "./FilterControls";
 import { useSheetRaiseTo } from "../sheetContext";
 import Button from "../ui/Button";
+import Panel from "../ui/Panel";
 
 /** Icon-button that collapses the visited / sort / map-view controls behind a popover (mobile). */
 export default function FilterPopover({
@@ -98,10 +99,11 @@ export default function FilterPopover({
       {open && (
         <>
           <div data-testid="filter-backdrop" onClick={() => close(false)} style={{ position: "fixed", inset: 0, zIndex: 10 }} />
-          <div
+          <Panel
+            edge="ink"
             ref={panelRef}
             onKeyDown={onPanelKeyDown}
-            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, background: "#fff", border: theme.rule.edge, borderRadius: theme.radius.input, padding: 10, display: "flex", flexDirection: "column", gap: 8, minWidth: 200 }}
+            style={{ position: "absolute", right: 0, top: "calc(100% + 4px)", zIndex: 11, padding: 10, display: "flex", flexDirection: "column", gap: 8, minWidth: 200 }}
           >
             <FilterControls
               visited={visited}
@@ -114,7 +116,7 @@ export default function FilterPopover({
               onDensityChange={onDensityChange}
               mobile={mobile}
             />
-          </div>
+          </Panel>
         </>
       )}
     </div>

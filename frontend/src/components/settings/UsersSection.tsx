@@ -7,6 +7,7 @@ import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { Field } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 
 export default function UsersSection() {
@@ -73,7 +74,7 @@ export default function UsersSection() {
       {users.map((u) => {
         const locked = isOnlyAdmin(u);
         return (
-          <div key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input, flexWrap: "wrap" }}>
+          <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, minWidth: 90, fontSize: theme.text.body, fontWeight: 700 }}>{u.username}{u.id === me?.id && <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}> (you)</span>}</span>
             <Select aria-label={`Role for ${u.username}`} value={u.role} disabled={locked} onChange={(e) => patch(u, { role: e.target.value as Role })} style={{ width: "auto", padding: "6px 8px" }}>
               <option value="member">Member</option>
@@ -88,12 +89,12 @@ export default function UsersSection() {
                 <Button onClick={() => saveReset(u)} variant="primary" size="sm">Save</Button>
               </div>
             )}
-          </div>
+          </Panel>
         );
       })}
 
       {adding ? (
-        <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
           <Field id="nu-name" label="Username">
             {(control) => <Input {...control} value={newName} onChange={(e) => setNewName(e.target.value)} />}
           </Field>
@@ -112,7 +113,7 @@ export default function UsersSection() {
             <Button onClick={() => setAdding(false)}>Cancel</Button>
             <Button onClick={create} variant="primary">Create</Button>
           </div>
-        </div>
+        </Panel>
       ) : (
         <Button onClick={() => setAdding(true)} style={{ alignSelf: "flex-start" }}>+ Add user</Button>
       )}

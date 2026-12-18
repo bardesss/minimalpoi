@@ -13,6 +13,7 @@ import TagsSection from "./settings/TagsSection";
 import TeamsSection from "./settings/TeamsSection";
 import UsersSection from "./settings/UsersSection";
 import { useHorizontalWheel } from "../lib/useHorizontalWheel";
+import Panel from "./ui/Panel";
 
 interface SectionDef {
   key: string;
@@ -54,7 +55,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div onClick={onBackdropClick} style={{ position: "fixed", inset: 0, zIndex: 2000, background: "rgba(27,34,40,.5)", backdropFilter: "blur(2px)", display: "flex", alignItems: isMobile ? "stretch" : "center", justifyContent: "center", animation: "fadeIn .16s ease" }}>
-      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label="Settings" className="poi-scroll" style={{ width: isMobile ? "100%" : 720, maxWidth: "100%", height: isMobile ? "100%" : undefined, maxHeight: isMobile ? "100vh" : "90vh", overflow: "hidden", background: "#fff", border: isMobile ? "none" : theme.rule.edge, animation: isMobile ? "fadeIn .16s ease" : "popIn .2s ease", display: "flex", flexDirection: "column" }}>
+      <Panel edge={isMobile ? "none" : "ink"} ref={dialogRef} role="dialog" aria-modal="true" aria-label="Settings" className="poi-scroll" style={{ width: isMobile ? "100%" : 720, maxWidth: "100%", height: isMobile ? "100%" : undefined, maxHeight: isMobile ? "100vh" : "90vh", overflow: "hidden", animation: isMobile ? "fadeIn .16s ease" : "popIn .2s ease", display: "flex", flexDirection: "column" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: isMobile ? "calc(14px + env(safe-area-inset-top)) 18px 14px" : "22px 24px 16px", borderBottom: `1px solid ${theme.color.borderSubtle}` }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>Settings</h2>
           <button type="button" aria-label="Close" onClick={onClose} style={{ width: isMobile ? 38 : 30, height: isMobile ? 38 : 30, borderRadius: theme.radius.icon, border: "none", background: theme.color.rail, color: theme.color.textSecondary, cursor: "pointer", fontSize: isMobile ? theme.text.title : theme.text.body }}>×</button>
@@ -79,7 +80,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
             <Active />
           </div>
         </div>
-      </div>
+      </Panel>
     </div>
   );
 }

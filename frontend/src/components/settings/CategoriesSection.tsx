@@ -10,6 +10,7 @@ import { readableOn } from "../../lib/contrast";
 import Button from "../ui/Button";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
@@ -53,7 +54,7 @@ export default function CategoriesSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {categories.map((c) => (
-          <div key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+          <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
             </span>
@@ -64,12 +65,12 @@ export default function CategoriesSection() {
                 <Button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} variant="danger" size="sm">Delete</Button>
               </>
             )}
-          </div>
+          </Panel>
         ))}
       </div>
 
       {draft ? (
-        <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
           <Field id="cat-name" label="Category name">
             {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
           </Field>
@@ -91,7 +92,7 @@ export default function CategoriesSection() {
             <Button onClick={() => setDraft(null)}>Cancel</Button>
             <Button onClick={save} variant="primary">Save</Button>
           </div>
-        </div>
+        </Panel>
       ) : (
         <Button onClick={startAdd} style={{ alignSelf: "flex-start" }}>+ Add category</Button>
       )}

@@ -9,6 +9,7 @@ import ModalShell from "./ModalShell";
 import Button from "../ui/Button";
 import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 const sectionLabel = { fontSize: theme.text.small, fontWeight: 700, fontFamily: theme.font.cond, textTransform: "uppercase", letterSpacing: ".08em", color: theme.color.textPlaceholder, margin: "0 0 8px" } as const;
 
@@ -155,10 +156,10 @@ export default function RouteFormModal({
           <div>
             <p style={sectionLabel}>Start place</p>
             {startLabel ? (
-              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
+              <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
                 <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>▶ {startLabel}</span>
                 <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
-              </div>
+              </Panel>
             ) : (
               <Button size="sm" onClick={() => setPicking("start")}>+ Set start place</Button>
             )}
@@ -173,10 +174,10 @@ export default function RouteFormModal({
             <div>
               <p style={sectionLabel}>End place</p>
               {endLabel ? (
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px", borderRadius: theme.radius.input, border: `1px solid ${theme.color.borderCard}`, background: theme.color.surface0 }}>
+                <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, padding: "8px 12px" }}>
                   <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.textPrimary }}>■ {endLabel}</span>
                   <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
-                </div>
+                </Panel>
               ) : (
                 <Button size="sm" onClick={() => setPicking("end")}>+ Set end place</Button>
               )}

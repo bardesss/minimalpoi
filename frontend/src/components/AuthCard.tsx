@@ -4,6 +4,7 @@ import Wordmark from "./Wordmark";
 import Button from "./ui/Button";
 import { FieldError } from "./ui/Field";
 import { Input } from "./ui/Input";
+import Band from "./ui/Band";
 
 export interface AuthFieldProps {
   id: string;
@@ -65,9 +66,9 @@ export function AuthCard({
         aria-label={ariaLabel}
         style={{ width, background: theme.color.surface0, border: theme.rule.edge }}
       >
-        <div style={{ padding: `${theme.space.xl}px ${theme.space.xxl}px`, background: theme.color.ink }}>
+        <Band style={{ padding: `${theme.space.xl}px ${theme.space.xxl}px` }}>
           <Wordmark size="lg" />
-        </div>
+        </Band>
         <div style={{ padding: theme.space.xxl, display: "flex", flexDirection: "column", gap: 14 }}>
           <h1 style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700 }}>{heading}</h1>
           {children}

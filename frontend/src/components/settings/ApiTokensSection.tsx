@@ -7,6 +7,7 @@ import Button from "../ui/Button";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle } from "../ui/styles";
+import Panel from "../ui/Panel";
 
 
 function formatDate(iso: string | null): string {
@@ -94,13 +95,13 @@ export default function ApiTokensSection() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {tokens.map((t) => (
-            <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input, flexWrap: "wrap" }}>
+            <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
               <span style={{ flex: 1, minWidth: 100, fontSize: theme.text.body, fontWeight: 700 }}>{t.name}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.textSecondary, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder }}>Last used {formatDate(t.last_used_at)}</span>
               <Button aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} variant="danger" size="sm">Revoke</Button>
-            </div>
+            </Panel>
           ))}
         </div>
       )}

@@ -4,6 +4,7 @@ import { useToast } from "../Toast";
 import { figureStyle, theme } from "../../theme";
 import Button from "../ui/Button";
 import { Input } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 export default function TagsSection() {
   const tags = useTags().data ?? [];
@@ -38,7 +39,7 @@ export default function TagsSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       {tags.map((t) => (
-        <div key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
           {editing === t.tag ? (
             <>
               <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
@@ -53,7 +54,7 @@ export default function TagsSection() {
               <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
             </>
           )}
-        </div>
+        </Panel>
       ))}
       <p style={{ fontSize: theme.text.small, color: theme.color.textPlaceholder, margin: "4px 0 0" }}>Renaming a tag into an existing one merges them.</p>
     </div>

@@ -15,6 +15,7 @@ import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
 import Button from "./ui/Button";
 import { Field, FieldError, FieldLabel } from "./ui/Field";
 import { Input, Select, Textarea } from "./ui/Input";
+import Panel from "./ui/Panel";
 
 // Parse a single coordinate field into a finite number, or null when it isn't
 // usable. Accepts a decimal comma ("52,3676") as long as it's a lone value —
@@ -357,17 +358,18 @@ export default function PoiFormModal({
       }
       onClick={onBackdropClick}
     >
-      <div
+      <Panel
         ref={dialogRef}
         role="dialog"
         aria-modal={modal}
+        edge={isMobile ? "ink" : "none"}
         {...(picking ? { "aria-label": "Pick a location on the map" } : { "aria-labelledby": "poi-form-title" })}
         className="poi-scroll"
         style={
           isMobile
-            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", background: "#fff", paddingBottom: "env(safe-area-inset-bottom)", border: theme.rule.edge, animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
+            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", paddingBottom: "env(safe-area-inset-bottom)", animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
             // Desktop: fills the docked column and scrolls internally.
-            : { width: "100%", height: "100%", background: "#fff", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
+            : { width: "100%", height: "100%", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
         }
       >
         {picking ? (
@@ -541,7 +543,7 @@ export default function PoiFormModal({
         </form>
         </>
         )}
-      </div>
+      </Panel>
       {picking && (
         <div
           aria-hidden="true"

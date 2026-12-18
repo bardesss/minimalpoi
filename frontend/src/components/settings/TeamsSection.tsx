@@ -7,6 +7,7 @@ import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
+import Panel from "../ui/Panel";
 
 
 interface Draft { id: number | null; name: string; memberIds: number[]; }
@@ -64,16 +65,16 @@ export default function TeamsSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
         {teams.map((t) => (
-          <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.input }}>
+          <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.textPlaceholder, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
             {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
             {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => remove(t)} variant="danger" size="sm">Delete</Button>}
-          </div>
+          </Panel>
         ))}
       </div>
 
       {draft ? (
-        <div style={{ border: `1px solid ${theme.color.borderCard}`, borderRadius: theme.radius.card, padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
+        <Panel style={{ padding: 16, display: "flex", flexDirection: "column", gap: 12 }}>
           <Field id="team-name" label="Team name">
             {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
           </Field>
@@ -91,7 +92,7 @@ export default function TeamsSection() {
             <Button onClick={() => setDraft(null)}>Cancel</Button>
             <Button onClick={save} variant="primary">Save</Button>
           </div>
-        </div>
+        </Panel>
       ) : (
         <Button onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}

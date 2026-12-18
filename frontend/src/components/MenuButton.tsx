@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { theme } from "../theme";
 import Button from "./ui/Button";
 import { useIsMobile } from "../lib/useMediaQuery";
+import Panel from "./ui/Panel";
 
 export interface MenuItem {
   key: string;
@@ -125,7 +126,8 @@ export default function MenuButton({
       {open && (
         <>
           <div onClick={() => close(false)} style={{ position: "fixed", inset: 0, zIndex: 10 }} />
-          <div
+          <Panel
+            edge="ink"
             role="menu"
             className="on-paper"
             aria-label={menuLabel}
@@ -135,9 +137,6 @@ export default function MenuButton({
               ...(align === "left" ? { left: 0 } : { right: 0 }),
               ...(placement === "above" ? { bottom: "calc(100% + 4px)" } : { top: "calc(100% + 4px)" }),
               zIndex: 11,
-              background: "#fff",
-              border: theme.rule.edge,
-              borderRadius: theme.radius.input,
               display: "flex",
               flexDirection: "column",
               minWidth: 150,
@@ -161,7 +160,7 @@ export default function MenuButton({
                 {item.label}
               </button>
             ))}
-          </div>
+          </Panel>
         </>
       )}
     </div>

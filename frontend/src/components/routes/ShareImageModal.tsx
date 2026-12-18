@@ -89,7 +89,8 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
       label={heading}
       onClose={onClose}
       tint="dark"
-      cardStyle={{ background: theme.color.surface0, borderRadius: theme.radius.modal, padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
+      edge="none"
+      cardStyle={{ padding: 16, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
           <strong style={{ fontFamily: theme.font.ui }}>{heading}</strong>
