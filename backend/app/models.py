@@ -233,6 +233,10 @@ class Settings(SQLModel, table=True):
     # so the additive column backfill (db._add_missing_columns) can add it in
     # place.
     weather_enabled: bool = Field(default=False)
+    # Internal, not in the API: True once db._migrate_legacy_basemap has looked
+    # at this row. Nullable on purpose: the additive column backfill then leaves
+    # NULL on rows from before this column, while new rows start out True.
+    legacy_basemap_checked: bool | None = Field(default=True)
 
 
 DELETED_USERNAME = "__deleted_user__"
