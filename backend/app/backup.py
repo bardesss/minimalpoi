@@ -34,6 +34,7 @@ from . import attachments, config
 from .db import (
     dedupe_role_rows,
     log_username_collisions,
+    migrate_legacy_basemap_row,
     null_dangling_ref_rows,
     plan_username_lowercasing,
     reset_pg_sequences,
@@ -189,7 +190,11 @@ def restore_backup(session: Session, data: dict) -> dict[str, int]:
     }
     _normalise_rows(rows)
     built: dict[str, list] = {key: [_build_row(model, d) for d in rows[key]] for key, model in _TABLES}
-    settings_obj = _build_row(Settings, data["settings"]) if data.get("settings") else None
+    settings_obj = None
+    if data.get("settings"):
+        settings_row = dict(data["settings"])
+        migrate_legacy_basemap_row(settings_row)
+        settings_obj = _build_row(Settings, settings_row)
 
     # Now clear and insert in a single transaction (one commit); a failure here
     # rolls back the deletes too. Flush per table: the ORM doesn't order
