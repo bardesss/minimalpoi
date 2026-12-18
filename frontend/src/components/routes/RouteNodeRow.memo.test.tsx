@@ -14,7 +14,7 @@ const { sortableSpy } = vi.hoisted(() => ({
   })),
 }));
 vi.mock("@dnd-kit/sortable", () => ({ useSortable: sortableSpy }));
-vi.mock("@dnd-kit/utilities", () => ({ CSS: { Transform: { toString: () => "" } } }));
+vi.mock("@dnd-kit/utilities", () => ({ CSS: { Translate: { toString: () => "" } } }));
 vi.mock("../../queries/hooks", () => ({
   useUpdateNode: () => ({ mutate: vi.fn(), isPending: false }),
   useDeleteNode: () => ({ mutate: vi.fn(), isPending: false }),
