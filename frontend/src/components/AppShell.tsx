@@ -329,7 +329,7 @@ export default function AppShell() {
 
   const total = poisQuery.data?.length ?? 0;
   const isFiltered = searchText.trim() !== "" || activeCategoryIds.length > 0 || visitedFilter !== "any";
-  const countText = isFiltered && total > 0 ? `${filtered.length} of ${total}` : plural(total, "place");
+  const countText = !poisQuery.data ? "Places" : isFiltered && total > 0 ? `${filtered.length} of ${total}` : plural(total, "place");
 
   const sidebarContent = (
     <SidebarContent

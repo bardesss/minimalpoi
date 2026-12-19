@@ -80,7 +80,7 @@ export default function SidebarContent(props: SidebarContentProps) {
         scroll={props.mobile}
         showUncategorized={props.hasUncategorized}
       />
-      {!props.mobile && <ListToolbar {...filterProps} count={filterNames.length > 0 ? undefined : props.pois.length} />}
+      {!props.mobile && <ListToolbar {...filterProps} count={filterNames.length > 0 || props.isLoading || props.isError ? undefined : props.pois.length} />}
       <FilterStatus shown={props.pois.length} total={props.total} names={filterNames} onClear={props.onClearFilters} mobile={props.mobile} />
       <PoiList
         key={props.density}

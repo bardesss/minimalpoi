@@ -37,6 +37,17 @@ describe("AppShell", () => {
     expect(screen.getByText(/2 places/i)).toBeInTheDocument();
   });
 
+  it("does not say there are no places while they are on their way", async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    server.use(http.get("/api/pois", async () => { await held; return HttpResponse.json(samplePois); }));
+    renderWithProviders(<AppShell />);
+    expect(await screen.findByRole("status", { name: "Loading your places" })).toBeInTheDocument();
+    expect(screen.queryByText(/0 places/)).not.toBeInTheDocument();
+    release();
+    expect(await screen.findByText("2 places")).toBeInTheDocument();
+  });
+
   it("renders the category legend with live counts", async () => {
     renderWithProviders(<AppShell />);
     // Legend + sidebar filter chips both render category names; expect at least one of each

@@ -84,11 +84,13 @@ export default function PoiList({
     return (
       <div
         data-testid="poi-skeleton"
+        role="status"
+        aria-label="Loading your places"
         className="poi-scroll"
         style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? theme.space.xs : 10, gridAutoRows: "min-content", alignContent: "start" }}
       >
         {Array.from({ length: cols * 3 }).map((_, i) => (
-          <div key={i} style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
+          <div key={i} aria-hidden className="skeleton" style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
         ))}
       </div>
     );
