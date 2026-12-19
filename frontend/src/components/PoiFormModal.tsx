@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
 import { ApiError, fieldErrorsOf } from "../api/client";
 import { theme } from "../theme";
@@ -14,7 +13,7 @@ import { ImagePicker } from "./poiForm/ImagePicker";
 import { EnrichSection } from "./poiForm/EnrichSection";
 import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
 import Button from "./ui/Button";
-import ConfirmBar from "./ui/ConfirmBar";
+import { useDiscardQuestion } from "./ui/useDiscardQuestion";
 import { Field, FieldError, FieldLabel } from "./ui/Field";
 import { Input, Select, Textarea } from "./ui/Input";
 import ModalShell from "./ui/ModalShell";
@@ -208,26 +207,11 @@ export default function PoiFormModal({
   ]);
   const baselineRef = useRef(signature);
   const isDirty = signature !== baselineRef.current;
-  const [askingDiscard, setAskingDiscard] = useState(false);
-  const discardRef = useRef<HTMLDivElement>(null);
-  const requestClose = () => {
-    if (!isDirty) onClose();
-    // Asked already, and closing again from outside the question: back to it.
-    else if (askingDiscard) discardRef.current?.querySelector("button")?.focus();
-    else setAskingDiscard(true);
-  };
-  function keepEditing() {
-    flushSync(() => setAskingDiscard(false));
-    // ConfirmBar returns the focus, unless it came from a button it replaced.
-    if (document.activeElement === document.body) (picking ? useThisLocationRef : cancelRef).current?.focus();
-  }
-  // Takes the place of the buttons at the bottom, which stay in view however
-  // far the form is scrolled.
-  const discardQuestion = askingDiscard && (
-    <div ref={discardRef}>
-      <ConfirmBar question="Discard changes?" confirmLabel="Discard" onConfirm={onClose} onCancel={keepEditing} />
-    </div>
-  );
+  const { requestClose, question: discardQuestion } = useDiscardQuestion({
+    dirty: isDirty,
+    onClose,
+    returnTo: () => (picking ? useThisLocationRef : cancelRef).current,
+  });
   // On desktop the docked panel covers the map's left edge only when the
   // sidebar it replaces is collapsed (`coversMap`); otherwise it sits beside
   // the sidebar and the map needs no extra inset.

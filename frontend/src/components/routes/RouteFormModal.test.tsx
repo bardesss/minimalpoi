@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
@@ -144,5 +144,66 @@ describe("RouteFormModal", () => {
     await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent("String should have at most 200 characters");
     expect(screen.getByLabelText(/route name/i)).toBeInvalid();
+  });
+});
+
+describe("closing the route form", () => {
+  const question = () => screen.queryByRole("group", { name: "Discard changes?" });
+  const pop = () => act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  function open(route: RouteDetail | null = existing) {
+    const onClose = vi.fn();
+    wrap(<RouteFormModal teams={[]} existing={route} onClose={onClose} onSaved={vi.fn()} />);
+    return onClose;
+  }
+
+  it("goes without a question when nothing changed, also with Back", () => {
+    const onClose = open();
+    pop();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(question()).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ["Escape", () => userEvent.keyboard("{Escape}")],
+    ["Back", async () => pop()],
+    ["Cancel", () => userEvent.click(screen.getByRole("button", { name: "Cancel" }))],
+    ["the close button", () => userEvent.click(screen.getByRole("button", { name: "Close" }))],
+    ["a press outside", () => userEvent.click(screen.getByRole("dialog").parentElement!)],
+  ])("asks first with %s once something is typed", async (_way, leave) => {
+    const onClose = open(null);
+    await userEvent.type(screen.getByLabelText(/route name/i), "Alps");
+    await leave();
+    expect(question()).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await userEvent.click(within(question()!).getByRole("button", { name: "Cancel" }));
+    expect(question()).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/route name/i)).toHaveValue("Alps");
+    expect(document.body).not.toHaveFocus();
+    await leave();
+    await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it("counts a chosen place and the round trip as changes", async () => {
+    const onClose = open();
+    await userEvent.click(screen.getByRole("checkbox", { name: /round trip/i }));
+    await userEvent.keyboard("{Escape}");
+    expect(question()).toBeInTheDocument();
+    await userEvent.click(within(question()!).getByRole("button", { name: "Cancel" }));
+    await userEvent.click(screen.getByRole("checkbox", { name: /round trip/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Change" }));
+    await userEvent.click(screen.getByRole("button", { name: /saved place/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Utrecht" }));
+    await userEvent.keyboard("{Escape}");
+    expect(question()).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("closes only the place dialog with Back while that is open", async () => {
+    const onClose = open();
+    await userEvent.click(screen.getByRole("button", { name: "Change" }));
+    pop();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

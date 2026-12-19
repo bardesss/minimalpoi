@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import { useDialog, type UseDialogOptions } from "../../lib/useDialog";
+import { useDialog } from "../../lib/useDialog";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { theme } from "../../theme";
 import Panel from "./Panel";
@@ -33,7 +33,6 @@ export type ModalShellProps = Name & {
   /** Styles merged onto the card AFTER the shell's frame styles. */
   cardStyle?: CSSProperties;
   cardClassName?: string;
-  dialogOptions?: Pick<UseDialogOptions, "manageHistory">;
   /**
    * Extra backdrop attributes (e.g. data-testid). The `data-*` pattern index
    * signature is needed because TypeScript only special-cases data attributes
@@ -71,7 +70,6 @@ export default function ModalShell({
   zIndex = 2100,
   cardStyle,
   cardClassName,
-  dialogOptions,
   backdropProps,
   afterCard,
 }: ModalShellProps) {
@@ -81,7 +79,7 @@ export default function ModalShell({
   const fullscreen = isMobile && layout === "fullscreen";
   const isModal = modal && !column;
 
-  const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(onClose, { ...dialogOptions, closeOnBackdrop: isModal, trapFocus: isModal });
+  const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: isModal, trapFocus: isModal });
 
   const backdropStyle: CSSProperties = column
     ? { position: "fixed", top: 0, left: 0, bottom: 0, width: desktopWidth, zIndex: DOCKED_Z_INDEX }

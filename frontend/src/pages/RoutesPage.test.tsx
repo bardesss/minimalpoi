@@ -1,7 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, MemoryRouter, Route, Routes } from "react-router-dom";
 import RoutesPage from "./RoutesPage";
 import type { RouteDetail } from "../types/api";
 import { ApiError } from "../api/client";
@@ -351,4 +351,29 @@ describe("RoutesPage while loading and after an error", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load the route.");
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
+});
+
+it("opens a new route in the place of its form, so one Back goes to the list", async () => {
+  window.history.pushState(null, "", "/routes");
+  render(
+    <ToastProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/routes" element={<RoutesPage />} />
+          <Route path="/routes/:id" element={<RoutesPage />} />
+        </Routes>
+      </BrowserRouter>
+    </ToastProvider>,
+  );
+  const settle = () => act(() => new Promise((done) => { setTimeout(done, 50); }));
+  openModalWithStart("Alps", "2026-07-14");
+  await settle();
+  fireEvent.click(screen.getByRole("button", { name: /create route/i }));
+  await waitFor(() => expect(window.location.pathname).toBe("/routes/5"));
+  await settle();
+  expect(window.location.pathname).toBe("/routes/5");
+  act(() => window.history.back());
+  await settle();
+  expect(window.location.pathname).toBe("/routes");
+  expect(screen.getByRole("button", { name: /new route/i })).toBeInTheDocument();
 });

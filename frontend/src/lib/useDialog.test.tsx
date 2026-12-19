@@ -3,8 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDialog } from "./useDialog";
 
-function Dialog({ onClose, closeOnBackdrop, trapFocus, manageHistory }: { onClose: () => void; closeOnBackdrop?: boolean; trapFocus?: boolean; manageHistory?: boolean }) {
-  const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop, trapFocus, manageHistory });
+function Dialog({ onClose, closeOnBackdrop, trapFocus }: { onClose: () => void; closeOnBackdrop?: boolean; trapFocus?: boolean }) {
+  const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop, trapFocus });
   return (
     <div data-testid="backdrop" onClick={onBackdropClick}>
       <div ref={dialogRef} role="dialog">
@@ -132,7 +132,7 @@ describe("useDialog", () => {
     unmount();
   });
 
-  it("calls history.back() on unmount (default manageHistory)", () => {
+  it("calls history.back() on unmount", () => {
     vi.useFakeTimers();
     const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
     const { unmount } = render(<Dialog onClose={() => {}} />);
@@ -141,18 +141,23 @@ describe("useDialog", () => {
     expect(back).toHaveBeenCalled();
   });
 
-  it("does not push a history entry on open when manageHistory is false", () => {
-    const push = vi.spyOn(window.history, "pushState");
-    const { unmount } = render(<Dialog onClose={() => {}} manageHistory={false} />);
-    expect(push).not.toHaveBeenCalled();
+  it("leaves history alone once another page took the place of its entry", () => {
+    vi.useFakeTimers();
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const { unmount } = render(<Dialog onClose={() => {}} />);
+    window.history.replaceState({ usr: 1 }, "", "/routes/5");
     unmount();
+    act(() => { vi.runAllTimers(); });
+    expect(back).not.toHaveBeenCalled();
   });
 
-  it("does not call history.back() on unmount when manageHistory is false", () => {
-    const back = vi.spyOn(window.history, "back");
-    const { unmount } = render(<Dialog onClose={() => {}} manageHistory={false} />);
+  it("goes back once for each of two dialogs that close together", () => {
+    vi.useFakeTimers();
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const { unmount } = render(<><Dialog onClose={() => {}} /><Dialog onClose={() => {}} /></>);
     unmount();
-    expect(back).not.toHaveBeenCalled();
+    act(() => { vi.runAllTimers(); });
+    expect(back).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -241,12 +246,12 @@ describe("useDialog when Back does not close the dialog", () => {
   const pop = () => act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
   const flush = () => act(() => { vi.runAllTimers(); });
 
-  function setup(manageHistory?: boolean, strict = false) {
+  function setup(strict = false) {
     vi.useFakeTimers();
     const push = vi.spyOn(window.history, "pushState");
     const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
     const onClose = vi.fn();
-    const dialog = <Dialog onClose={onClose} manageHistory={manageHistory} />;
+    const dialog = <Dialog onClose={onClose} />;
     const view = render(strict ? <StrictMode>{dialog}</StrictMode> : dialog);
     flush();
     return { push, back, onClose, ...view };
@@ -312,16 +317,8 @@ describe("useDialog when Back does not close the dialog", () => {
     expect(onCloseBottom).toHaveBeenCalledOnce();
   });
 
-  it("does nothing on Back when manageHistory is false", () => {
-    const { push, onClose } = setup(false);
-    pop();
-    flush();
-    expect(onClose).not.toHaveBeenCalled();
-    expect(push).not.toHaveBeenCalled();
-  });
-
   it("restores and consumes one entry under StrictMode", () => {
-    const { push, back, onClose, unmount } = setup(undefined, true);
+    const { push, back, onClose, unmount } = setup(true);
     pop();
     flush();
     expect(onClose).toHaveBeenCalledOnce();

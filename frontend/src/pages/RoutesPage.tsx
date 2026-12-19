@@ -7,6 +7,7 @@ import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeathe
 import { useDeleteWithUndo } from "../queries/useDeletes";
 import { because, ERROR_MS } from "../lib/because";
 import { byFocusId, moveFocus } from "../lib/moveFocus";
+import { onDialogEntry } from "../lib/useDialog";
 import { useHiddenIds } from "../lib/pendingDeletes";
 import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
@@ -106,9 +107,9 @@ export default function RoutesPage() {
   // Going between the list and a route takes away the button that was pressed.
   // Not for an address or the browser's own Back, hence the mark.
   const cameFromRef = useRef<{ id: number | null } | null>(null);
-  function goTo(id: number | null) {
+  function goTo(id: number | null, options?: { replace?: boolean }) {
     cameFromRef.current = { id: selectedId };
-    navigate(id == null ? "/routes" : "/routes/" + id);
+    navigate(id == null ? "/routes" : "/routes/" + id, options);
   }
   useEffect(() => {
     const cameFrom = cameFromRef.current;
@@ -388,7 +389,7 @@ export default function RoutesPage() {
           teams={myTeams.map((t) => ({ id: t.id, name: t.name }))}
           existing={null}
           onClose={() => setNewRouteOpen(false)}
-          onSaved={(route) => { setNewRouteOpen(false); goTo(route.id); }}
+          onSaved={(route) => { setNewRouteOpen(false); goTo(route.id, { replace: onDialogEntry() }); }}
         />
       )}
       {editingRoute && detail && (

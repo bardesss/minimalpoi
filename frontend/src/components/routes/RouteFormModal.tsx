@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError, fieldErrorsOf } from "../../api/client";
 import { moveFocus } from "../../lib/moveFocus";
@@ -14,6 +14,7 @@ import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
 import CloseButton from "../ui/CloseButton";
 import SectionLabel from "../ui/SectionLabel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 
 /** Human label for a chosen start/end place — a saved place name, or the ad-hoc point's name. */
 function pointLabel(body: RouteNodeCreate, poiName: (id: number) => string | undefined): string {
@@ -76,6 +77,11 @@ export default function RouteFormModal({
       ? [...teams, { id: existing.team_id, name: existing.team_name ?? `Team ${existing.team_id}` }]
       : teams;
 
+  const signature = JSON.stringify([name, startDate, endDate, teamId, roundTrip, startBody, endBody]);
+  const baselineRef = useRef(signature);
+  const cancelRef = useRef<HTMLButtonElement>(null);
+  const { requestClose, question } = useDiscardQuestion({ dirty: signature !== baselineRef.current, onClose, returnTo: () => cancelRef.current });
+
   const { errors, show, clear } = useFieldErrors({
     name: "route-name", start_date: "route-start", end_date: "route-end", start: "route-start-place", end: "route-end-place",
   });
@@ -128,12 +134,11 @@ export default function RouteFormModal({
   return (
     <ModalShell
       label={title}
-      onClose={onClose}
+      onClose={requestClose}
       layout="sheet"
       desktopWidth={520}
       zIndex={2000}
       cardClassName="poi-scroll"
-      dialogOptions={{ manageHistory: false }}
       afterCard={picking !== null ? (
         <AddPlaceModal
           kind="stop"
@@ -150,7 +155,7 @@ export default function RouteFormModal({
     >
         <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
-          <CloseButton onClick={onClose} />
+          <CloseButton onClick={requestClose} />
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
@@ -210,10 +215,12 @@ export default function RouteFormModal({
 
         <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
           {error && <FieldError style={{ textAlign: "right" }}>{error}</FieldError>}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" pending={pending} variant="primary">{saveLabel}</Button>
-          </div>
+          {question ?? (
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <Button ref={cancelRef} onClick={requestClose}>Cancel</Button>
+              <Button type="submit" pending={pending} variant="primary">{saveLabel}</Button>
+            </div>
+          )}
         </div>
         </form>
     </ModalShell>
