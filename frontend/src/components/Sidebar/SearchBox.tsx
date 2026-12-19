@@ -31,7 +31,7 @@ export default function SearchBox({ value, onChange, trailing, compact = false }
             </button>
           ) : !compact && (
             // The shortcut that puts you in this field, see useSearchHotkey.
-            <kbd aria-hidden style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", padding: "0 6px", border: theme.rule.line, background: theme.color.surface0, fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.inkMuted, pointerEvents: "none" }}>/</kbd>
+            <kbd aria-hidden style={{ position: "absolute", right: 9, top: "50%", transform: "translateY(-50%)", padding: `0 ${theme.space.sm}px`, border: theme.rule.line, background: theme.color.surface0, fontFamily: theme.font.ui, fontSize: theme.text.small, color: theme.color.inkMuted, pointerEvents: "none" }}>/</kbd>
           )}
         </div>
         {trailing}

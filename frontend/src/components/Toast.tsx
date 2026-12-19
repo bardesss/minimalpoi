@@ -89,7 +89,7 @@ function ToastView({ toast, close }: { toast: ToastItem; close: Close }) {
           ref={actionRef}
           type="button"
           onClick={() => close(toast.id)?.action?.onAction()}
-          style={{ flex: "none", minHeight: 44, padding: "0 16px", border: "none", background: "none", color: "inherit", font: "inherit", textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer" }}
+          style={{ flex: "none", minHeight: 44, padding: `0 ${theme.space.xl}px`, border: "none", background: "none", color: "inherit", font: "inherit", textDecoration: "underline", textUnderlineOffset: 3, cursor: "pointer" }}
         >
           {action.label}
         </button>
