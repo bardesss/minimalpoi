@@ -15,7 +15,13 @@ vi.mock("../../queries/hooks", () => ({
   useUpdateNode: () => ({ mutate: update, isPending: pending.value }),
 }));
 
-beforeEach(() => { update.mockClear(); del.mockClear(); pending.value = false; });
+const drag = vi.hoisted(() => ({ active: false }));
+vi.mock("@dnd-kit/sortable", async (original) => {
+  const real = await original<typeof import("@dnd-kit/sortable")>();
+  return { ...real, useSortable: (args: Parameters<typeof real.useSortable>[0]) => ({ ...real.useSortable(args), isDragging: drag.active }) };
+});
+
+beforeEach(() => { drag.active = false; update.mockClear(); del.mockClear(); pending.value = false; });
 
 const stay: RouteNode = {
   id: 5, kind: "stay", position: 1, nights: 2, notes: null, poi_id: null,
@@ -53,6 +59,13 @@ describe("RouteNodeRow", () => {
     expect(screen.getByText("Amsterdam")).toBeInTheDocument();
     expect(screen.getByText(/Jul 14.*Jul 16, 2026|Jul 14.*16, 2026/)).toBeInTheDocument();
     expect(screen.getByText(/2 nights/)).toBeInTheDocument();
+  });
+
+  it("leaves the route line behind while it is dragged", () => {
+    const row = () => <RouteNodeRow node={stay} routeId={1} canEdit lineBefore="red" lineAfter="blue" />;
+    expect(render(row()).container.querySelectorAll("[data-line]")).toHaveLength(2);
+    drag.active = true;
+    expect(render(row()).container.querySelectorAll("[data-line]")).toHaveLength(0);
   });
 
   it("has no up/down arrows", () => {
