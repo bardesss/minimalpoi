@@ -4,10 +4,10 @@
 // extend this file and re-import `server`/`http`/`HttpResponse`/`samplePois`
 // when they add per-test `server.use(...)` overrides.)
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
-import { renderWithProviders, stubMediaQueries } from "../test/utils";
+import { renderWithProviders, stubMediaQueries, stubPhoneWidth } from "../test/utils";
 import { server, samplePois, sampleSettings } from "../test/msw";
 import AppShell from "./AppShell";
 
@@ -228,6 +228,20 @@ describe("AppShell detail placement", () => {
     await user.click(back);
     expect(screen.queryByRole("button", { name: /back to list/i })).not.toBeInTheDocument();
     expect(screen.getByLabelText(/search places/i).closest("[inert]")).toBeNull();
+  });
+
+  it("keeps the place form and its text when the phone is turned", async () => {
+    const width = stubPhoneWidth(true);
+    restore = width.restore;
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    fireEvent.click(screen.getByRole("button", { name: /add place/i }));
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Typed" } });
+    width.setPhone(false);
+    expect(document.querySelector("aside")).not.toBeNull();
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
+    width.setPhone(true);
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
   });
 
   it("mobile: shows the detail sheet and hides the list sheet", async () => {

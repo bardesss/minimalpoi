@@ -6,7 +6,7 @@ import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import AddPlaceModal from "./AddPlaceModal";
-import ModalShell from "./ModalShell";
+import ModalShell from "../ui/ModalShell";
 import Button from "../ui/Button";
 import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
@@ -125,7 +125,7 @@ export default function RouteFormModal({
     <ModalShell
       label={title}
       onClose={onClose}
-      mobileSheet
+      layout="sheet"
       desktopWidth={520}
       zIndex={2000}
       cardClassName="poi-scroll"

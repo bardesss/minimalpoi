@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
 import { theme } from "../../theme";
-import ModalShell from "./ModalShell";
+import ModalShell from "../ui/ModalShell";
 import { fieldErrorsOf } from "../../api/client";
 import { passwordError } from "../../lib/password";
 import { useFieldErrors } from "../../lib/useFieldErrors";
@@ -120,8 +120,6 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
     <ModalShell
       label="Public link"
       onClose={onClose}
-      tint="dark"
-      edge="none"
       cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>

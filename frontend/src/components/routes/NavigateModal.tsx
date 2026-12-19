@@ -3,7 +3,7 @@ import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { appleMapsUrl, coordsText, googleMapsDirUrl, toGpx, type Waypoint } from "../../lib/routeNav";
 import { triggerDownload } from "../../lib/download";
-import ModalShell from "./ModalShell";
+import ModalShell from "../ui/ModalShell";
 import CloseButton from "../ui/CloseButton";
 
 // Fallback picker when the OS share sheet is unavailable (desktop). Reuses the
@@ -58,6 +58,7 @@ export default function NavigateModal({ title, waypoints, onClose }: {
 
   return (
     <ModalShell
+      label={title}
       onClose={onClose}
       backdropProps={{ "data-testid": "navmodal-backdrop" }}
       cardStyle={{ padding: 20, width: 320, maxWidth: "92vw" }}

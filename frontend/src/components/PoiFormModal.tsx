@@ -4,7 +4,6 @@ import { ApiError, fieldErrorsOf } from "../api/client";
 import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
-import { useDialog } from "../lib/useDialog";
 import { useMapInset } from "../map/useMapInsets";
 import { coordError, parseCoord, parseCoordPair, roundCoord } from "../lib/geo";
 import { useFieldErrors } from "../lib/useFieldErrors";
@@ -16,7 +15,7 @@ import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
 import Button from "./ui/Button";
 import { Field, FieldError, FieldLabel } from "./ui/Field";
 import { Input, Select, Textarea } from "./ui/Input";
-import Panel from "./ui/Panel";
+import ModalShell from "./ui/ModalShell";
 import CloseButton from "./ui/CloseButton";
 
 export interface PoiFormInitial {
@@ -183,11 +182,6 @@ export default function PoiFormModal({
     onCoordsChangeRef.current(valid ? { lat: latNum, lng: lngNum } : null);
   }, [lat, lng]);
 
-  // Desktop: docked, non-modal — the map behind it stays interactive, so no
-  // backdrop-close and no focus trap. Mobile: add is a non-modal click-through
-  // sheet (pick-on-map); edit is a true modal sheet with a backdrop.
-  const modal = isMobile && !isAdd;
-
   // Dirty = any user-visible field differs from what the form opened with. In
   // add mode lat/lng are excluded: they are seeded/updated by map clicks and
   // aren't something the user typed.
@@ -200,7 +194,6 @@ export default function PoiFormModal({
     if (isDirty && !window.confirm("Discard changes?")) return;
     onClose();
   };
-  const { dialogRef, onBackdropClick } = useDialog<HTMLDivElement>(requestClose, { closeOnBackdrop: modal, trapFocus: modal });
   // On desktop the docked panel covers the map's left edge only when the
   // sidebar it replaces is collapsed (`coversMap`); otherwise it sits beside
   // the sidebar and the map needs no extra inset.
@@ -342,212 +335,18 @@ export default function PoiFormModal({
   }
 
   return (
-    <div
-      style={
-        isMobile
-          ? { position: "fixed", inset: 0, zIndex: 2000, background: isAdd ? "transparent" : "rgba(27,34,40,.5)", backdropFilter: isAdd ? "none" : "blur(2px)", pointerEvents: isAdd ? "none" : "auto", display: "flex", alignItems: "flex-end", justifyContent: "center", animation: "fadeIn .16s ease" }
-          // Desktop: docked to the sidebar column, not a full-screen overlay —
-          // the rest of the page (map included) stays interactive around it.
-          : { position: "fixed", top: 0, left: 0, bottom: 0, width: sidebarWidth, zIndex: 1500 }
-      }
-      onClick={onBackdropClick}
-    >
-      <Panel
-        ref={dialogRef}
-        role="dialog"
-        aria-modal={modal}
-        edge={isMobile ? "ink" : "none"}
-        {...(picking ? { "aria-label": "Pick a location on the map" } : { "aria-labelledby": "poi-form-title" })}
-        className="poi-scroll"
-        style={
-          isMobile
-            ? { width: "100%", maxWidth: "100%", maxHeight: picking ? "none" : "92vh", overflowY: picking ? "visible" : "auto", paddingBottom: "env(safe-area-inset-bottom)", animation: "sheetUp .26s cubic-bezier(.32,.72,0,1)", pointerEvents: "auto" }
-            // Desktop: fills the docked column and scrolls internally.
-            : { width: "100%", height: "100%", borderRight: theme.rule.edge, overflowY: "auto", pointerEvents: "auto" }
-        }
-      >
-        {picking ? (
-          <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
-            <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Pan the map so the crosshair marks the spot.</p>
-            <div style={{ display: "flex", gap: 10 }}>
-              <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
-              <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
-            </div>
-          </div>
-        ) : (
-        <>
-        <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
-          <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
-          <CloseButton onClick={requestClose} size={isMobile ? 44 : 30} />
-        </div>
-
-        <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
-          {isAdd && onSearchPlaces && (
-            <PlaceSearchSection onSearchPlaces={onSearchPlaces} onPickPlace={onPickPlace} onApplyDraft={applyDraft} />
-          )}
-
-          {isAdd && onEnrich && (
-            <EnrichSection onEnrich={onEnrich} onApplyDraft={applyDraft} filledCount={filledCount} enrichHost={enrichHost} />
-          )}
-
-          <ImagePicker imageUrl={imageUrl} onImageUrl={setImageUrl} onUploadingChange={setUploading} onUploadImage={onUploadImage} mobile={isMobile} />
-
-          {duplicateId != null && (
-            <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.rail, border: `1px solid ${theme.color.line}`, color: theme.color.ink, fontSize: theme.text.small }}>
-              This looks like a possible duplicate of an existing place. You can still save it.
-            </div>
-          )}
-
-          <div>
-            <Field id="poi-name" label="Name" error={errors.name}>
-              {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />}
-            </Field>
-            {caption("name")}
-          </div>
-
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: theme.space.lg }}>
-            <Field id="poi-category" label="Category" style={{ flex: 1 }}>
-              {(control) => (
-                <Select {...control} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
-                  <option value="">Uncategorized</option>
-                  {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                </Select>
-              )}
-            </Field>
-            <div style={{ flex: 1 }}>
-              <FieldLabel htmlFor="poi-tags">Tags</FieldLabel>
-              <TagInput inputId="poi-tags" value={tags} onChange={setTags} suggestions={tagSuggestions} />
-            </div>
-          </div>
-
-          <div>
-            <Field id="poi-address" label="Address" error={errors.address}>
-              {(control) => <Input {...control} value={address} onChange={(e) => { setAddress(e.target.value); clearErrors("address"); }} placeholder="Street 12, Amsterdam" />}
-            </Field>
-            {caption("address")}
-          </div>
-
-          {(() => {
-            const coordFields = (
-              <div style={{ display: "flex", gap: theme.space.lg }}>
-                <div style={{ flex: 1 }}>
-                  <Field id="poi-lat" label="Latitude" error={errors.lat}>
-                    {(control) => (
-                      <Input
-                        {...control}
-                        mono
-                        value={lat}
-                        onChange={(e) => {
-                          setSaveError(null);
-                          const pair = parseCoordPair(e.target.value);
-                          if (pair) {
-                            setLat(String(pair.lat));
-                            setLng(String(pair.lng));
-                          } else {
-                            setLat(e.target.value);
-                          }
-                        }}
-                        onBlur={() => maybeCheckDuplicate()}
-                        placeholder="52.3676"
-                      />
-                    )}
-                  </Field>
-                  {caption("lat")}
-                </div>
-                <div style={{ flex: 1 }}>
-                  <Field id="poi-lng" label="Longitude" error={errors.lng}>
-                    {(control) => <Input {...control} mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />}
-                  </Field>
-                  {caption("lng")}
-                </div>
-              </div>
-            );
-            const locateButton = isAdd && canLocate && (
-              <Button onClick={useMyLocation} pending={locating} pendingLabel="Locating…" style={{ alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
-                Use my location
-              </Button>
-            );
-            const locateStatus = locateError && (
-              <FieldError role="status">{locateError}</FieldError>
-            );
-            if (isMobile) {
-              const hasCoords = lat !== "" && lng !== "";
-              const latNum = Number(lat);
-              const lngNum = Number(lng);
-              return (
-                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-                  <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.inkMuted }}>
-                    {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
-                      ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
-                      : "No location yet"}
-                  </span>
-                  <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-                    {locateButton}
-                    {isAdd && getMapCenter && (
-                      <Button ref={pickOnMapRef} onClick={() => setPicking(true)} style={{ alignSelf: "flex-start", minHeight: 44 }}>Pick on map</Button>
-                    )}
-                  </div>
-                  {locateStatus}
-                  <details open={coordsOpen} onToggle={(e) => setCoordsOpen(e.currentTarget.open)}>
-                    <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}>Edit coordinates</summary>
-                    <div style={{ marginTop: 10 }}>{coordFields}</div>
-                  </details>
-                </div>
-              );
-            }
-            return (
-              <>
-                {coordFields}
-                {getMapCenter && (
-                  <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
-                    Click the map or drag the pin to set the location.
-                  </p>
-                )}
-                <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-                  {locateButton}
-                  {locateStatus}
-                </div>
-              </>
-            );
-          })()}
-
-          <div>
-            <FieldLabel htmlFor="poi-phone">Phone</FieldLabel>
-            <PhoneInput id="poi-phone" value={phone} onChange={setPhone} />
-            {caption("phone")}
-          </div>
-
-          <Field id="poi-email" label="Email" error={errors.email}>
-            {(control) => <Input {...control} type="email" value={email} onChange={(e) => { setEmail(e.target.value); clearErrors("email"); }} placeholder="name@example.com" />}
-          </Field>
-
-          <div>
-            <Field id="poi-website" label="Website" error={errors.website}>
-              {(control) => <Input {...control} type="url" inputMode="url" value={website} onChange={(e) => { setWebsite(e.target.value); clearErrors("website"); }} placeholder="https://…" />}
-            </Field>
-            {caption("website")}
-          </div>
-
-          <Field id="poi-notes" label="Notes" error={errors.notes}>
-            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => { setNotes(e.target.value); clearErrors("notes"); }} placeholder="Anything worth remembering…" />}
-          </Field>
-        </div>
-
-        <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
-          {saveError && (
-            <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
-          )}
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={requestClose}>Cancel</Button>
-            <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
-          </div>
-        </div>
-        </form>
-        </>
-        )}
-      </Panel>
-      {picking && (
+    <ModalShell
+      {...(picking ? { label: "Pick a location on the map" } : { labelledBy: "poi-form-title" })}
+      onClose={requestClose}
+      layout="docked"
+      // On a phone the map stays in use behind the form while adding (pick on
+      // map), and is covered while editing.
+      modal={!isAdd}
+      desktopWidth={sidebarWidth}
+      zIndex={2000}
+      cardClassName="poi-scroll"
+      cardStyle={picking ? { maxHeight: "none", overflowY: "visible" } : undefined}
+      afterCard={picking && (
         <div
           aria-hidden="true"
           style={{ position: "fixed", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, pointerEvents: "none", zIndex: 2001 }}
@@ -557,6 +356,187 @@ export default function PoiFormModal({
           <div style={{ position: "absolute", top: "50%", left: "50%", width: 12, height: 12, marginTop: -6, marginLeft: -6, background: theme.color.ink, border: `2px solid ${theme.color.surface0}` }} />
         </div>
       )}
-    </div>
+    >
+      {picking ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
+          <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Pan the map so the crosshair marks the spot.</p>
+          <div style={{ display: "flex", gap: 10 }}>
+            <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
+            <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
+          </div>
+        </div>
+      ) : (
+      <>
+      <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
+        <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
+        <CloseButton onClick={requestClose} size={isMobile ? 44 : 30} />
+      </div>
+
+      <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
+        {isAdd && onSearchPlaces && (
+          <PlaceSearchSection onSearchPlaces={onSearchPlaces} onPickPlace={onPickPlace} onApplyDraft={applyDraft} />
+        )}
+
+        {isAdd && onEnrich && (
+          <EnrichSection onEnrich={onEnrich} onApplyDraft={applyDraft} filledCount={filledCount} enrichHost={enrichHost} />
+        )}
+
+        <ImagePicker imageUrl={imageUrl} onImageUrl={setImageUrl} onUploadingChange={setUploading} onUploadImage={onUploadImage} mobile={isMobile} />
+
+        {duplicateId != null && (
+          <div role="status" style={{ padding: "10px 12px", borderRadius: theme.radius.input, background: theme.color.rail, border: `1px solid ${theme.color.line}`, color: theme.color.ink, fontSize: theme.text.small }}>
+            This looks like a possible duplicate of an existing place. You can still save it.
+          </div>
+        )}
+
+        <div>
+          <Field id="poi-name" label="Name" error={errors.name}>
+            {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />}
+          </Field>
+          {caption("name")}
+        </div>
+
+        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: theme.space.lg }}>
+          <Field id="poi-category" label="Category" style={{ flex: 1 }}>
+            {(control) => (
+              <Select {...control} value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                <option value="">Uncategorized</option>
+                {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </Select>
+            )}
+          </Field>
+          <div style={{ flex: 1 }}>
+            <FieldLabel htmlFor="poi-tags">Tags</FieldLabel>
+            <TagInput inputId="poi-tags" value={tags} onChange={setTags} suggestions={tagSuggestions} />
+          </div>
+        </div>
+
+        <div>
+          <Field id="poi-address" label="Address" error={errors.address}>
+            {(control) => <Input {...control} value={address} onChange={(e) => { setAddress(e.target.value); clearErrors("address"); }} placeholder="Street 12, Amsterdam" />}
+          </Field>
+          {caption("address")}
+        </div>
+
+        {(() => {
+          const coordFields = (
+            <div style={{ display: "flex", gap: theme.space.lg }}>
+              <div style={{ flex: 1 }}>
+                <Field id="poi-lat" label="Latitude" error={errors.lat}>
+                  {(control) => (
+                    <Input
+                      {...control}
+                      mono
+                      value={lat}
+                      onChange={(e) => {
+                        setSaveError(null);
+                        const pair = parseCoordPair(e.target.value);
+                        if (pair) {
+                          setLat(String(pair.lat));
+                          setLng(String(pair.lng));
+                        } else {
+                          setLat(e.target.value);
+                        }
+                      }}
+                      onBlur={() => maybeCheckDuplicate()}
+                      placeholder="52.3676"
+                    />
+                  )}
+                </Field>
+                {caption("lat")}
+              </div>
+              <div style={{ flex: 1 }}>
+                <Field id="poi-lng" label="Longitude" error={errors.lng}>
+                  {(control) => <Input {...control} mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />}
+                </Field>
+                {caption("lng")}
+              </div>
+            </div>
+          );
+          const locateButton = isAdd && canLocate && (
+            <Button onClick={useMyLocation} pending={locating} pendingLabel="Locating…" style={{ alignSelf: "flex-start", minHeight: isMobile ? 44 : undefined }}>
+              Use my location
+            </Button>
+          );
+          const locateStatus = locateError && (
+            <FieldError role="status">{locateError}</FieldError>
+          );
+          if (isMobile) {
+            const hasCoords = lat !== "" && lng !== "";
+            const latNum = Number(lat);
+            const lngNum = Number(lng);
+            return (
+              <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
+                <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.body, color: theme.color.inkMuted }}>
+                  {hasCoords && Number.isFinite(latNum) && Number.isFinite(lngNum)
+                    ? `${latNum.toFixed(5)}, ${lngNum.toFixed(5)}`
+                    : "No location yet"}
+                </span>
+                <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                  {locateButton}
+                  {isAdd && getMapCenter && (
+                    <Button ref={pickOnMapRef} onClick={() => setPicking(true)} style={{ alignSelf: "flex-start", minHeight: 44 }}>Pick on map</Button>
+                  )}
+                </div>
+                {locateStatus}
+                <details open={coordsOpen} onToggle={(e) => setCoordsOpen(e.currentTarget.open)}>
+                  <summary style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}>Edit coordinates</summary>
+                  <div style={{ marginTop: 10 }}>{coordFields}</div>
+                </details>
+              </div>
+            );
+          }
+          return (
+            <>
+              {coordFields}
+              {getMapCenter && (
+                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
+                  Click the map or drag the pin to set the location.
+                </p>
+              )}
+              <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
+                {locateButton}
+                {locateStatus}
+              </div>
+            </>
+          );
+        })()}
+
+        <div>
+          <FieldLabel htmlFor="poi-phone">Phone</FieldLabel>
+          <PhoneInput id="poi-phone" value={phone} onChange={setPhone} />
+          {caption("phone")}
+        </div>
+
+        <Field id="poi-email" label="Email" error={errors.email}>
+          {(control) => <Input {...control} type="email" value={email} onChange={(e) => { setEmail(e.target.value); clearErrors("email"); }} placeholder="name@example.com" />}
+        </Field>
+
+        <div>
+          <Field id="poi-website" label="Website" error={errors.website}>
+            {(control) => <Input {...control} type="url" inputMode="url" value={website} onChange={(e) => { setWebsite(e.target.value); clearErrors("website"); }} placeholder="https://…" />}
+          </Field>
+          {caption("website")}
+        </div>
+
+        <Field id="poi-notes" label="Notes" error={errors.notes}>
+          {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => { setNotes(e.target.value); clearErrors("notes"); }} placeholder="Anything worth remembering…" />}
+        </Field>
+      </div>
+
+      <div style={{ position: "sticky", bottom: 0, background: theme.color.surface0, display: "flex", flexDirection: "column", gap: theme.space.md, padding: "14px 24px 22px" }}>
+        {saveError && (
+          <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
+        )}
+        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+          <Button onClick={requestClose}>Cancel</Button>
+          <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
+        </div>
+      </div>
+      </form>
+      </>
+      )}
+    </ModalShell>
   );
 }

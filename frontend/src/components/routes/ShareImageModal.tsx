@@ -4,7 +4,7 @@ import { theme } from "../../theme";
 import { SHARE_FORMATS, shareFormat, type ShareFormat, type ShareVariant } from "../../lib/share/shareFormats";
 import { shareFilename, sharePdfFilename } from "../../lib/share/shareFilename";
 import { triggerDownload } from "../../lib/download";
-import ModalShell from "./ModalShell";
+import ModalShell from "../ui/ModalShell";
 import Button from "../ui/Button";
 import { ChoiceChip } from "../ui/Chip";
 import { FieldError } from "../ui/Field";
@@ -88,8 +88,6 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
     <ModalShell
       label={heading}
       onClose={onClose}
-      tint="dark"
-      edge="none"
       cardStyle={{ padding: theme.space.xl, width: 420, maxWidth: "92vw", maxHeight: "90vh", overflowY: "auto" }}
     >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: theme.space.lg }}>
