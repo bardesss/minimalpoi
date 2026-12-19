@@ -6,6 +6,7 @@ import { triggerDownload } from "../../lib/download";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
+import { plural } from "../../lib/plural";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { buttonStyle } from "../ui/styles";
@@ -86,7 +87,7 @@ export default function DataSection() {
     try {
       const res = await restore.mutateAsync(restoreFile);
       const total = Object.values(res.restored).reduce((a, b) => a + b, 0);
-      setRestoreSummary(`Restored ${total} records. Reload and sign in with the restored credentials.`);
+      setRestoreSummary(`Restored ${plural(total, "record")}. Reload and sign in with the restored credentials.`);
       setRestoreFile(null);
       setConfirmText("");
     } catch (err) {
@@ -109,7 +110,7 @@ export default function DataSection() {
             <div style={{ fontWeight: 700 }}>{result.created} added · {result.skipped} skipped (duplicates)</div>
             {(result.images_skipped ?? 0) > 0 && (
               <div style={{ marginTop: theme.space.xs, color: theme.color.inkSoft }}>
-                {result.images_skipped} places imported without their image (remote image limit per import reached).
+                {plural(result.images_skipped ?? 0, "place")} imported without an image (remote image limit per import reached).
               </div>
             )}
             {result.errors.length > 0 && (

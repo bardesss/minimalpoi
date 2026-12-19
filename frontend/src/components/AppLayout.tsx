@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
+import { plural } from "../lib/plural";
 import { theme } from "../theme";
 import SidebarHeader from "./Sidebar/SidebarHeader";
 import AccountMenu from "./AccountMenu";
@@ -32,7 +33,7 @@ const reopenBtn = {
 function CountBadge({ n }: { n: number }) {
   return (
     <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, whiteSpace: "nowrap" }}>
-      {n} {n === 1 ? "place" : "places"}
+      {plural(n, "place")}
     </span>
   );
 }

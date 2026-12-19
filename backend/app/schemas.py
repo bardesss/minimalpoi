@@ -397,6 +397,7 @@ class RouteSummary(SQLModel):
     round_trip: bool = False
     scheduled_end_date: date
     node_count: int
+    stop_count: int             # stops and stays, without the start and end
     created_by: int
     owner_username: str
     team_id: int | None = None

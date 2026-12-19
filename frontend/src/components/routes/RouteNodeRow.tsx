@@ -132,7 +132,7 @@ function RouteNodeRow({
     ...(node.poi_id == null && canEdit
       ? [{ key: "save", label: "Save as place", onSelect: () => onSaveAsPlace?.(node) }]
       : []),
-    { key: "remove", label: "Remove", danger: true, onSelect: () => deleteNode.mutate(node.id) },
+    { key: "remove", label: "Remove from route", danger: true, onSelect: () => deleteNode.mutate(node.id) },
   ];
 
   const dragHandleProps = draggable

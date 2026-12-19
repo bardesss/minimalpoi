@@ -33,7 +33,7 @@ describe("DataSection", () => {
     renderWithProviders(<DataSection />);
     const file = new File(["{}"], "places.geojson", { type: "application/geo+json" });
     await userEvent.upload(screen.getByLabelText(/choose file/i), file);
-    expect(await screen.findByText(/10 places imported without their image/i)).toBeInTheDocument();
+    expect(await screen.findByText(/10 places imported without an image/i)).toBeInTheDocument();
   });
 
   it("exports and triggers a download", async () => {

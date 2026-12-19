@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { PoiDraft } from "../../types/api";
+import { plural } from "../../lib/plural";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { FieldError, FieldLabel } from "../ui/Field";
@@ -65,7 +66,7 @@ export function EnrichSection({
       {enrichError && <FieldError role="status">{enrichError}</FieldError>}
       {filledCount > 0 && enrichHost && (
         <div role="status" style={{ fontSize: theme.text.small, color: theme.color.ink, background: theme.color.rail, border: `1px solid ${theme.color.line}`, borderRadius: theme.radius.input, padding: "8px 10px" }}>
-          Filled {filledCount} fields from {enrichHost} — review before saving.
+          Filled {plural(filledCount, "field")} from {enrichHost}. Review before saving.
         </div>
       )}
     </div>

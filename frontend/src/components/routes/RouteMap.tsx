@@ -126,7 +126,7 @@ function topPin(hits: MapGeoJSONFeature[] = []) {
   return [...hits].sort((a, b) => b.properties.order - a.properties.order)[0];
 }
 
-export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, states, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null, focusTick = 0 }: {
+export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, addNote, passedNodeIds, states, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null, focusTick = 0 }: {
   nodes: RouteNode[];
   legs: RouteLeg[];
   pois: Poi[];
@@ -134,6 +134,8 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   settings: MapSettings;
   canAdd: boolean;
   onAddNode: (poiId: number, kind: RouteNodeKind) => void;
+  /** Which day a place would go into, for the add buttons on its card. */
+  addNote?: (poi: Poi) => string | undefined;
   /** Stops of the days behind us: the line into them is drawn as travelled. */
   passedNodeIds: Set<number>;
   /** What each stop's plate looks like, as in the itinerary. */
@@ -166,6 +168,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   const categoriesRef = useRef(categories);
   const canAddRef = useRef(canAdd);
   const onAddNodeRef = useRef(onAddNode);
+  const addNoteRef = useRef(addNote);
   const passedRef = useRef(passedNodeIds);
   const statesRef = useRef(states);
   const highlightRef = useRef(highlightNodeId);
@@ -193,6 +196,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   categoriesRef.current = categories;
   canAddRef.current = canAdd;
   onAddNodeRef.current = onAddNode;
+  addNoteRef.current = addNote;
   passedRef.current = passedNodeIds;
   statesRef.current = states;
   highlightRef.current = highlightNodeId;
@@ -302,6 +306,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
         onOpen: () => { onOpenPoiRef.current(poi.id); popup.remove(); },
         onClose: () => popup.remove(),
         onAdd: canAddRef.current ? (kind) => { onAddNodeRef.current(poi.id, kind); popup.remove(); } : undefined,
+        addNote: addNoteRef.current?.(poi),
         bigTap: isMobileRef.current,
       });
       const popup = new maplibregl.Popup({ closeButton: false, offset: 12, maxWidth: "220px" })

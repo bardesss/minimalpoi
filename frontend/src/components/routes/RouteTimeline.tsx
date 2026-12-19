@@ -538,6 +538,7 @@ export default function RouteTimeline({
       {addTarget && (
         <AddPlaceModal
           kind={addTarget.kind}
+          dayLabel={addTarget.scope === "day" && dayGroups[addTarget.gi] ? formatDayLabel(dayGroups[addTarget.gi].dayKey) : undefined}
           onClose={() => setAddTarget(null)}
           onSubmit={(body) => {
             if (addTarget.scope === "day") submitDay(body, addTarget.gi);

@@ -24,11 +24,14 @@ const chooserBtn = { padding: "12px 14px", border: theme.rule.line, fontWeight: 
 export default function AddPlaceModal({
   kind,
   role,
+  dayLabel,
   onSubmit,
   onClose,
 }: {
   kind: RouteNodeKind;
   role?: RouteNodeRole | null;
+  /** The day it lands in, e.g. "THU 16 JUL". */
+  dayLabel?: string;
   onSubmit: (body: RouteNodeCreate) => void;
   onClose: () => void;
 }) {
@@ -38,8 +41,7 @@ export default function AddPlaceModal({
   const title =
     role === "start" ? "Set start place"
     : role === "end" ? "Set end place"
-    : kind === "stay" ? "Add stay"
-    : "Add stop";
+    : `Add ${kind}${dayLabel ? ` to ${dayLabel}` : ""}`;
 
   function pick(sel: PlaceSelection) {
     onSubmit({ kind, ...(role ? { role } : {}), ...sel, nights: kind === "stay" ? nights : null });

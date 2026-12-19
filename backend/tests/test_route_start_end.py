@@ -197,3 +197,15 @@ def test_round_trip_sync_survives_a_concurrent_end_insert(client, monkeypatch):
     ends = [n for n in r.json()["nodes"] if n["role"] == "end"]
     assert len(ends) == 1
     assert (ends[0]["name"], ends[0]["lat"]) == ("Home", 1.0)  # re-mirrored onto the existing end
+
+
+def test_list_counts_stops_without_the_start_and_end(client):
+    _setup(client)
+    rid = _route(client)["id"]
+    _add(client, rid, kind="stop", role="start", name="Home", lat=1.0, lng=1.0)
+    _add(client, rid, kind="stop", name="Middle", lat=2.0, lng=2.0)
+    detail = _add(client, rid, kind="stop", role="end", name="Finish", lat=3.0, lng=3.0)
+    assert detail["stop_count"] == 1
+    summary = client.get("/api/routes").json()[0]
+    assert summary["stop_count"] == 1
+    assert summary["node_count"] == 3

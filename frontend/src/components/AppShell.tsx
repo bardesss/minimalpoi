@@ -13,6 +13,7 @@ import { containerCenter } from "../map/mapInsets";
 import { readMapViewMode, writeMapViewMode, type MapViewMode } from "../lib/mapViewPref";
 import { readSortMode, writeSortMode, type SortMode } from "../lib/sortPref";
 import { readListDensity, writeListDensity, type ListDensity } from "../lib/listDensityPref";
+import { plural } from "../lib/plural";
 import { sortPois } from "../lib/sortPois";
 import { useIsMobile, useIsNarrowDesktop } from "../lib/useMediaQuery";
 import { useSearchHotkey } from "../lib/useSearchHotkey";
@@ -219,7 +220,7 @@ export default function AppShell() {
   function changeSort(mode: SortMode) {
     setSortMode(mode);
     writeSortMode(mode);
-    // Seed the center immediately so "Nearest" sorts on the current view without
+    // Seed the center immediately so this sorts on the current view without
     // waiting for the next pan.
     if (mode === "distance") {
       const c = mapRef.current?.getCenter();
@@ -431,7 +432,7 @@ export default function AppShell() {
       collapsed={sidebarCollapsed}
       onCollapse={() => setSidebarCollapsed(true)}
       onExpand={() => setSidebarCollapsed(false)}
-      reopenLabel={`» ${filtered.length} places`}
+      reopenLabel={`» ${plural(filtered.length, "place")}`}
       sheetCount={filtered.length}
       sidebar={sidebarContent}
       main={main}

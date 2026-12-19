@@ -4,7 +4,7 @@ import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
 import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
-import type { RouteNodeKind } from "../types/api";
+import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
 import { computeInsertPosition } from "../map/insertPosition";
 import AppLayout from "../components/AppLayout";
@@ -17,12 +17,14 @@ import ShareImageModal from "../components/routes/ShareImageModal";
 import ShareLinkModal from "../components/routes/ShareLinkModal";
 import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
+import { formatDayLabel } from "../lib/formatDayLabel";
+import { plural } from "../lib/plural";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds } from "../lib/dayState";
 import { stopStates, type StopState } from "../lib/stopState";
 import { useMissingPlaces } from "../queries/useMissingPlaces";
 import { useToday } from "../lib/useToday";
-import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame } from "../lib/routeDays";
+import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame, dayForInsert, describeAdded } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
@@ -156,14 +158,22 @@ export default function RoutesPage() {
     return detail && gi !== -1 ? nodesToFrame(detail.nodes, dayGroups, gi) : null;
   }, [chosenDay.key, dayGroups, detail]);
   const canAddFromMap = selectedId != null && canEdit;
+  const insertPosition = (poi: Poi) => computeInsertPosition(detail?.nodes ?? [], poi, passed);
+  const addNote = (poi: Poi) => (detail ? `Goes into ${formatDayLabel(dayForInsert(detail, insertPosition(poi)))}` : undefined);
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);
-    const position = poi ? computeInsertPosition(detail?.nodes ?? [], poi, passed) : null;
+    const position = poi ? insertPosition(poi) : null;
     addNodeFromMap.mutate({
       kind,
       poi_id: poiId,
       nights: kind === "stay" ? 1 : null,
       ...(position != null ? { position } : {}),
+    }, {
+      onSuccess: (after) => {
+        const message = detail && describeAdded(detail, after);
+        if (message) toast.notify(message);
+      },
+      onError: (e) => toast.notify(e instanceof ApiError ? e.message : "Couldn't add the place", "error"),
     });
   };
   const teams = teamsQuery.data ?? [];
@@ -207,7 +217,7 @@ export default function RoutesPage() {
               <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
-                  {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
+                  {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
               </Button>
             ))}
@@ -306,6 +316,7 @@ export default function RoutesPage() {
             settings={settingsQuery.data}
             canAdd={canAddFromMap}
             onAddNode={addFromMap}
+            addNote={addNote}
             passedNodeIds={passed}
             highlightNodeId={hoverNodeId}
             poiById={poiById}

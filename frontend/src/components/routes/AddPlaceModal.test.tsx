@@ -18,6 +18,12 @@ describe("AddPlaceModal", () => {
     expect(screen.getByRole("button", { name: /enter coordinates/i })).toBeInTheDocument();
   });
 
+  it("says which day the stop lands in", () => {
+    render(<AddPlaceModal kind="stop" dayLabel="THU 16 JUL" onSubmit={vi.fn()} onClose={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Add stop to THU 16 JUL" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Add stop to THU 16 JUL" })).toBeInTheDocument();
+  });
+
   it("routes a saved-place pick into a stop body", () => {
     const onSubmit = vi.fn();
     render(<AddPlaceModal kind="stop" onSubmit={onSubmit} onClose={vi.fn()} />);

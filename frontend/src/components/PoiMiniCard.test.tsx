@@ -41,6 +41,13 @@ describe("buildPoiMiniCard", () => {
     el.remove();
   });
 
+  it("says which day the place would go into", () => {
+    const el = buildPoiMiniCard({ poi: base, color: "#E1574C", pinned: true, onAdd: () => {}, addNote: "Goes into THU 16 JUL" });
+    expect(el.textContent).toContain("Goes into THU 16 JUL");
+    const bare = buildPoiMiniCard({ poi: base, color: "#E1574C", pinned: true, addNote: "Goes into THU 16 JUL" });
+    expect(bare.textContent).not.toContain("Goes into");
+  });
+
   it("hides action row and close on a transient card", () => {
     const el = buildPoiMiniCard({ poi: base, color: "#E1574C", pinned: false, onAdd: () => {}, onClose: () => {} });
     document.body.appendChild(el);

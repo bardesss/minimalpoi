@@ -173,7 +173,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                   {share.password_set ? "Change" : "Set"}
                 </Button>
                 {share.password_set && (
-                  <Button onClick={onRemovePassword} disabled={busy}>Remove</Button>
+                  <Button onClick={onRemovePassword} disabled={busy}>Remove password</Button>
                 )}
               </div>
             </div>

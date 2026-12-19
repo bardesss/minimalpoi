@@ -1,4 +1,5 @@
 import type { RouteDetail, RouteNode } from "../types/api";
+import { formatDayLabel } from "./formatDayLabel";
 
 export interface DayGroup {
   dayKey: string;               // ISO date, e.g. "2026-07-16"
@@ -158,6 +159,26 @@ function baseStayAt(route: RouteDetail, pos: number, ignoreId: number): { arrive
     }
   }
   return { arrive, span };
+}
+
+/** The day a stop or stay added at list `position` (null: at the end) lands on
+ * when it carries no `day_offset`: the day you leave the stay before it. */
+export function dayForInsert(route: RouteDetail, position: number | null): string {
+  const { arrive, span } = baseStayAt(route, position ?? Infinity, -1);
+  return addDays(arrive, span);
+}
+
+/** What adding a stop did, read from the server's answer, so the day and the
+ * number are the ones the itinerary shows. Null when nothing was added. */
+export function describeAdded(before: RouteDetail, after: RouteDetail, locale?: string): string | null {
+  const known = new Set(before.nodes.map((n) => n.id));
+  const middle = after.nodes.filter((n) => n.role == null);
+  // A teammate may have added one too; ours has the highest id.
+  const added = middle.filter((n) => !known.has(n.id)).sort((a, b) => b.id - a.id)[0];
+  if (!added) return null;
+  const day = groupNodesByDay({ ...after, nodes: middle }).find((g) => g.nodes.includes(added));
+  if (!day) return null;
+  return `Added ${added.name} to ${formatDayLabel(day.dayKey, locale)} as stop ${middle.indexOf(added) + 1}`;
 }
 
 /** Where to insert a new stop so it lands in day-group `groupIndex`: a list

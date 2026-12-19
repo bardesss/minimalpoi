@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, nodesToFrame, type DayGroup, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "./routeDays";
+import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, nodesToFrame, type DayGroup, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering, dayForInsert, describeAdded } from "./routeDays";
 import type { RouteDetail, RouteLeg, RouteNode } from "../types/api";
 
 function stay(id: number, position: number, name: string, arrive: string, depart: string, nights: number): RouteNode {
@@ -322,5 +322,31 @@ describe("dayIndexByNode", () => {
     const m = dayIndexByNode(multi);
     expect(m.get(1)).toBe(0); // arrival day, not one of the later nights
     expect(m.get(2)).toBe(3); // departure/travel day 17 -> fourth group
+  });
+});
+
+describe("dayForInsert", () => {
+  const base: RouteDetail = {
+    id: 3, name: "A", start_date: "2026-07-14", end_date: null, scheduled_end_date: "2026-07-17",
+    node_count: 0, created_by: 1, owner_username: "a", team_id: null, team_name: null, round_trip: false, can_edit: true,
+    nodes: [], legs: [], attachments: [], total_distance_m: 0, total_duration_s: 0,
+  };
+  const two = [stay(1, 1, "Hotel X", "2026-07-14", "2026-07-16", 2), stay(2, 2, "Hotel Y", "2026-07-16", "2026-07-17", 1)];
+
+  it("is the first day of an empty route", () => {
+    expect(dayForInsert(base, null)).toBe("2026-07-14");
+  });
+  it("is the departure day after a two-night stay", () => {
+    expect(dayForInsert({ ...base, nodes: two.slice(0, 1) }, null)).toBe("2026-07-16");
+  });
+  it("is the travel day between two stays", () => {
+    expect(dayForInsert({ ...base, nodes: two }, 1.5)).toBe("2026-07-16");
+    expect(dayForInsert({ ...base, nodes: two }, null)).toBe("2026-07-17");
+  });
+  it("names the stop, its day and its number from the server's answer", () => {
+    const before = { ...base, nodes: two };
+    const after = { ...base, nodes: [two[0], stop(9, 1.5, "Ortisei"), two[1]] };
+    expect(describeAdded(before, after, "en-GB")).toBe("Added Ortisei to THU 16 JUL as stop 2");
+    expect(describeAdded(after, after, "en-GB")).toBeNull();
   });
 });

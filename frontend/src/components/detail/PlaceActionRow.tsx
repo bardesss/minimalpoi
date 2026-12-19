@@ -58,7 +58,7 @@ export default function PlaceActionRow({ poi }: { poi: Poi }) {
       await navigator.clipboard.writeText(text);
       notify("Copied to clipboard");
     } catch {
-      notify("Couldn't copy the link", "error");
+      notify("Couldn't copy the place details", "error");
     }
   }
 

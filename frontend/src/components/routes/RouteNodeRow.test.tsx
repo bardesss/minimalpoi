@@ -76,7 +76,7 @@ describe("RouteNodeRow", () => {
 
   it("deletes from the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
-    await userEvent.click(await menuItem(/^remove$/i));
+    await userEvent.click(await menuItem(/^remove from route$/i));
     expect(del).toHaveBeenCalledWith(5);
   });
 });
@@ -84,7 +84,7 @@ describe("RouteNodeRow", () => {
 describe("row actions", () => {
   it("lists Remove in the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit ordered={ordered} />);
-    expect(await menuItem(/^remove$/i)).toBeInTheDocument();
+    expect(await menuItem(/^remove from route$/i)).toBeInTheDocument();
   });
 
   it("navigates from a node that has a next stop", async () => {
@@ -231,7 +231,7 @@ describe("save as place", () => {
     const onSaveAsPlace = vi.fn();
     render(<RouteNodeRow node={stay} routeId={1} canEdit onSaveAsPlace={onSaveAsPlace} />);
     const item = await menuItem(/^save as place$/i);
-    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Save as place", "Remove"]);
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Save as place", "Remove from route"]);
     await userEvent.click(item);
     expect(onSaveAsPlace).toHaveBeenCalledWith(stay);
   });
@@ -240,7 +240,7 @@ describe("save as place", () => {
     render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} onSaveAsPlace={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: /more actions for amsterdam/i }));
     expect(screen.queryByRole("menuitem", { name: /save as place/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /^remove$/i })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /^remove from route$/i })).toBeInTheDocument();
   });
 
   it("offers nothing at all on a read-only route", () => {
