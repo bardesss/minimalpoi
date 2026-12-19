@@ -39,7 +39,7 @@ export default function RouteAttachments({
       {attachments.length > 0 && (
         <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: theme.space.xs }}>
           {attachments.map((a) => (
-            <li key={a.id} style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small }}>
+            <li key={a.id} data-focus-id={`attachment:${a.id}`} style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small }}>
               <a
                 href={attachmentUrl(routeId, a.id)}
                 target="_blank"

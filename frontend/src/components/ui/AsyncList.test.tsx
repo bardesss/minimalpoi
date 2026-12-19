@@ -15,7 +15,7 @@ const show = (query: { data?: string[]; isError?: boolean }, refetch = vi.fn()) 
 describe("AsyncList", () => {
   it("shows rows while it waits, and never claims the list is empty", () => {
     show({});
-    expect(screen.getByRole("status", { name: "Loading the tags" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the tags");
     expect(screen.queryByText("No tags yet.")).not.toBeInTheDocument();
   });
 

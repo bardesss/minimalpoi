@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, useTeams, useUpdateTeam } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
 import { useFieldErrors } from "../../lib/useFieldErrors";
@@ -11,6 +11,7 @@ import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { sectionTab } from "./sectionTab";
 
 
 interface Draft { id: number | null; name: string; memberIds: number[]; }
@@ -27,6 +28,7 @@ export default function TeamsSection() {
   const { notify } = useToast();
 
   const { errors, show, clear } = useFieldErrors({ name: "team-name" });
+  const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -74,7 +76,7 @@ export default function TeamsSection() {
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
             {canManage(t) && <Button onClick={() => { clear("name"); setDraft({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
-            {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
+            {canManage(t) && <Button aria-label={`Delete ${t.name}`} data-row-action="team" onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
             {confirming === t.id && (
               <ConfirmBar
                 question={`Delete ${t.name}?`}
@@ -83,6 +85,7 @@ export default function TeamsSection() {
                 onConfirm={() => remove(t)}
                 onCancel={() => setConfirming(null)}
                 pending={deleteTeam.isPending}
+                focusAfter={() => [addRef.current, sectionTab()]}
               />
             )}
           </Panel>
@@ -111,7 +114,7 @@ export default function TeamsSection() {
           </div>
         </Panel>
       ) : (
-        <Button onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
+        <Button ref={addRef} onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}
 
       <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14 }}>

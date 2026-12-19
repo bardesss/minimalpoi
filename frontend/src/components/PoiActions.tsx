@@ -98,6 +98,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   // Which delete is awaiting inline confirmation: "me" or another user's id.
   const [confirming, setConfirming] = useState<"me" | number | null>(null);
   const { notify } = useToast();
+  const rootRef = useRef<HTMLDivElement | null>(null);
 
   // This component is reused as you click between places (only `poiId` changes),
   // so reset the draft when the place changes — otherwise the rating/comment you
@@ -170,7 +171,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   }
 
   return (
-    <div style={{ marginTop: 18 }}>
+    <div ref={rootRef} tabIndex={-1} role="group" aria-label="Reviews" style={{ marginTop: 18 }}>
       <SectionLabel>Reviews</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
         {/* Your review */}
@@ -218,6 +219,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                   question={myComment ? "Delete your rating and comment?" : "Delete your rating?"}
                   confirmLabel="Delete review"
                   onConfirm={deleteMyReview}
+                  focusAfter={() => [rootRef.current]}
                   onCancel={() => setConfirming(null)}
                   pending={busy}
                 />
@@ -236,7 +238,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
               {r.comments[0] && <span style={{ color: theme.color.inkMuted }}>· {new Date(r.comments[0].created_at).toLocaleDateString()}</span>}
               {/* A rating is its owner's to take back, so only the text goes. */}
               {isAdmin && r.comments.length > 0 && (
-                <Button aria-label={`Delete ${r.username}'s comment`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
+                <Button data-row-action="comment" aria-label={`Delete ${r.username}'s comment`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                   Delete
                 </Button>
               )}
@@ -246,6 +248,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                   detail={r.rating != null ? "Their rating stays." : undefined}
                   confirmLabel={r.comments.length === 1 ? "Delete comment" : "Delete comments"}
                   onConfirm={() => deleteOtherReview(r.comments)}
+                  focusAfter={() => [rootRef.current]}
                   onCancel={() => setConfirming(null)}
                   pending={busy}
                 />

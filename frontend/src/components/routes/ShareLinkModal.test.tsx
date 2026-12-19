@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { ApiError } from "../../api/client";
 import ShareLinkModal from "./ShareLinkModal";
 import type { RouteDetail, ShareInfo } from "../../types/api";
@@ -104,6 +105,59 @@ describe("ShareLinkModal", () => {
     expect(deleteShareSpy).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Revoke link" }));
     await waitFor(() => expect(deleteShareSpy).toHaveBeenCalledWith(1));
+  });
+
+  it("puts the focus on the button that makes a new link after revoking", async () => {
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    screen.getByRole("button", { name: "Revoke" }).focus();
+    await userEvent.keyboard("{Enter}{Tab}{Enter}");
+    expect(await screen.findByRole("button", { name: "Create public link" })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Create public link" })).toHaveFocus());
+  });
+
+  it("puts the focus on Copy once the link is made", async () => {
+    renderWithProviders(<ShareLinkModal route={routeWithShare(null)} onClose={vi.fn()} />);
+    screen.getByRole("button", { name: "Create public link" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Copy" })).toHaveFocus());
+  });
+
+  // Chrome takes the focus off a button that gets disabled while the server
+  // answers; jsdom does not, so these do it themselves.
+  const loseFocusOnAnswer = (answer: ShareInfo | Error) => putShareSpy.mockImplementation(async () => {
+    await waitFor(() => expect(document.activeElement).toBeDisabled());
+    // Nor does it blur a disabled button, so the focus leaves by way of something else.
+    const other = document.body.appendChild(document.createElement("input"));
+    other.focus();
+    other.remove();
+    if (answer instanceof Error) throw answer;
+    return answer;
+  });
+
+  it("puts the focus in the password field after setting the password", async () => {
+    loseFocusOnAnswer({ ...activeShare, password_set: true });
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText("Password"), "a-long-enough-test-value");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("button", { name: "Remove password" });
+    await waitFor(() => expect(screen.getByLabelText("Password")).toHaveFocus());
+  });
+
+  it.each([["saved", { ...activeShare, expires_at: "2099-01-01T00:00:00Z" }], ["refused", new Error("no")]])("keeps the focus on the expiry that was chosen when it is %s", async (_, answer) => {
+    loseFocusOnAnswer(answer);
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    screen.getByRole("button", { name: "7 days" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "7 days" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "7 days" })).toHaveFocus());
+  });
+
+  it("puts the focus in the password field after removing the password", async () => {
+    renderWithProviders(<ShareLinkModal route={routeWithShare({ ...activeShare, password_set: true })} onClose={vi.fn()} />);
+    screen.getByRole("button", { name: "Remove password" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByLabelText("Password")).toHaveFocus());
   });
 
   it("regenerates the link", async () => {

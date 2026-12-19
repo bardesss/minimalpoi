@@ -4,6 +4,7 @@ import type { Category, Poi } from "../../types/api";
 import type { ListDensity } from "../../lib/listDensityPref";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import VisuallyHidden from "../ui/VisuallyHidden";
 import { useMediaQuery } from "../../lib/useMediaQuery";
 import PoiCard from "./PoiCard";
 import PoiRow from "./PoiRow";
@@ -85,13 +86,13 @@ export default function PoiList({
       <div
         data-testid="poi-skeleton"
         role="status"
-        aria-label="Loading your places"
         className="poi-scroll"
         style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? theme.space.xs : 10, gridAutoRows: "min-content", alignContent: "start" }}
       >
         {Array.from({ length: cols * 3 }).map((_, i) => (
           <div key={i} aria-hidden className="skeleton" style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
         ))}
+        <VisuallyHidden>Loading your places</VisuallyHidden>
       </div>
     );
   }
@@ -122,7 +123,7 @@ export default function PoiList({
     );
   }
   return (
-    <div ref={parentRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg }}>
+    <div ref={parentRef} data-focus-id="list" tabIndex={-1} role="group" aria-label="Places" className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg }}>
       <div style={{ height: rowVirtualizer.getTotalSize(), position: "relative" }}>
         {rowVirtualizer.getVirtualItems().map((vr) => {
           const start = vr.index * cols;

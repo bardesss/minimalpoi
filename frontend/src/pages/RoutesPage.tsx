@@ -227,9 +227,9 @@ export default function RoutesPage() {
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
-          <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
+          <div data-focus-id="list" tabIndex={-1} role="group" aria-label="Your routes" style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
             <AsyncList query={routesQuery} what="your routes" rowHeight={56} empty="No routes yet. Create your first one.">{(routes) => routes.map((r) => (
-              <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
+              <Button key={r.id} data-focus-id={`route:${r.id}`} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
@@ -242,7 +242,7 @@ export default function RoutesPage() {
         </>
       ) : (
         <>
-          <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
+          <Button data-focus-id="list" size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
           {!detail && (
             !routeQuery.isError ? <RouteSkeleton />
             : routeQuery.error instanceof ApiError && routeQuery.error.status === 404

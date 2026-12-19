@@ -27,7 +27,7 @@ describe("SavedPlacePanel", () => {
   it("tells no places yet from no match, and neither while loading", () => {
     pois.query = {};
     const { rerender } = render(<SavedPlacePanel onPick={vi.fn()} />);
-    expect(screen.getByRole("status", { name: "Loading your places" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading your places");
     expect(screen.queryByText(/no places/i)).not.toBeInTheDocument();
     pois.query = { data: [] };
     rerender(<SavedPlacePanel onPick={vi.fn()} />);

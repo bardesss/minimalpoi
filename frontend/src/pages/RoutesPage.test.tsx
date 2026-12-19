@@ -325,7 +325,7 @@ describe("RoutesPage while loading and after an error", () => {
   it("shows rows for the list, and does not say there are no routes", () => {
     queryState.routes = { data: undefined, refetch: vi.fn() };
     at("/routes");
-    expect(screen.getByRole("status", { name: "Loading your routes" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading your routes");
     expect(screen.queryByText(/no routes yet/i)).not.toBeInTheDocument();
   });
 
@@ -341,7 +341,7 @@ describe("RoutesPage while loading and after an error", () => {
   it("shows a route's own shape while it loads", () => {
     queryState.route = { data: undefined, refetch: vi.fn() };
     at("/routes/5");
-    expect(screen.getByRole("status", { name: "Loading the route" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the route");
   });
 
   it("tells a route that is gone from one that could not be loaded", () => {

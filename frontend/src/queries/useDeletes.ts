@@ -5,7 +5,8 @@ import { ApiError } from "../api/client";
 import { deletePoi } from "../api/pois";
 import { addNode, deleteNode, deleteRoute, deleteRouteAttachment, updateNode } from "../api/routes";
 import { useToast } from "../components/Toast";
-import { inputMark } from "../lib/inputMark";
+import { inputMark, stillAtKeyboard } from "../lib/inputMark";
+import { byFocusId, moveFocusTo, REDRAW_MS } from "../lib/moveFocus";
 import { flushDeletes, hiddenIds, scheduleDelete } from "../lib/pendingDeletes";
 import { addedStop } from "../lib/routeDays";
 import { describeRemoval, nodeToCreate, restorePosition } from "../lib/stopUndo";
@@ -77,7 +78,13 @@ export function useDeleteWithUndo(): (target: DeleteTarget) => void {
       onClosed: () => dismiss(toast),
     });
     const toast = notify(`Deleted ${target.name}`, "success", {
-      action: { label: "Undo", onAction: scheduled.undo },
+      action: {
+        label: "Undo",
+        onAction: () => {
+          scheduled.undo();
+          if (inputMark().keyboard) moveFocusTo([`${target.kind}:${target.id}`]);
+        },
+      },
       durationMs: UNDO_MS,
       onExpire: () => void scheduled.commit(),
       focusAfter: pressed,
@@ -85,8 +92,9 @@ export function useDeleteWithUndo(): (target: DeleteTarget) => void {
   }, [qc, notify, dismiss]);
 }
 
-/** Adds a removed stop again, as close to how it was as the route now allows. */
-async function restoreStop(routeId: number, node: RouteNode, now: RouteDetail | undefined, store: (route: RouteDetail) => void, onNotRenamed: (name: string, e: unknown) => void) {
+/** Adds a removed stop again, as close to how it was as the route now allows.
+ * Returns the id it has now. */
+async function restoreStop(routeId: number, node: RouteNode, now: RouteDetail | undefined, store: (route: RouteDetail) => void, onNotRenamed: (name: string, e: unknown) => void): Promise<number | undefined> {
   const body = { ...nodeToCreate(node), position: restorePosition(now?.nodes ?? [], node) };
   let route: RouteDetail;
   try {
@@ -99,12 +107,13 @@ async function restoreStop(routeId: number, node: RouteNode, now: RouteDetail | 
   store(route);
   // Adding a place takes the place's name, not the one this stop had.
   const added = addedStop(now, route);
-  if (!added || added.name === node.name) return;
+  if (!added || added.name === node.name) return added?.id;
   try {
     store(await updateNode(routeId, added.id, { name: node.name }));
   } catch (e) {
     onNotRenamed(added.name, e);
   }
+  return added.id;
 }
 
 // Rows being removed, so a second press does not ask again.
@@ -135,17 +144,26 @@ export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<voi
       if (before?.attachments.some((a) => own.has(a.id))) return;
       const after = await deleteNode(routeId, node.id);
       store(after);
+      // Without an Undo to go to, the focus would go with the row.
+      const stops = before?.nodes.filter((n) => n.role == null) ?? [];
+      const index = stops.findIndex((n) => n.id === node.id);
+      const others = [...stops.slice(index + 1), ...stops.slice(0, Math.max(index, 0)).reverse()];
+      const focusOthers = () => moveFocusTo(others.map((n) => `stop:${n.id}`), { leaving: byFocusId(`stop:${node.id}`)[0] });
       // Its files are gone from disk, so a stop that had any cannot come back whole.
       const hadFiles = before?.attachments.some((a) => a.node_id === node.id) ?? false;
       const undo = async () => {
+        const undone = inputMark();
+        let id: number | undefined;
         try {
-          await restoreStop(routeId, node, qc.getQueryData<RouteDetail>(key), store, (name, e) => {
+          id = await restoreStop(routeId, node, qc.getQueryData<RouteDetail>(key), store, (name, e) => {
             notify(`${name} is back, but couldn't be named ${node.name} again${because(e)}`, "error", { durationMs: UNDO_MS });
           });
         } catch (e) {
           notify(`Couldn't restore ${node.name}${because(e)}`, "error", { durationMs: UNDO_MS });
         }
+        if (stillAtKeyboard(undone)) moveFocusTo(id == null ? [] : [`stop:${id}`], { waitMs: id == null ? 0 : REDRAW_MS });
       };
+      if (hadFiles && stillAtKeyboard(pressed)) focusOthers();
       notify(describeRemoval(before, after, node), "success", {
         ...(hadFiles ? {} : { action: { label: "Undo", onAction: () => void undo() }, focusAfter: pressed }),
         durationMs: UNDO_MS,

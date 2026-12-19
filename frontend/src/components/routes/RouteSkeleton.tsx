@@ -1,12 +1,14 @@
 import { DAY_STRIP_HEIGHT } from "../../lib/dayScrollspy";
 import { PLATE, theme } from "../../theme";
 import { SkeletonBar } from "../ui/Skeleton";
+import VisuallyHidden from "../ui/VisuallyHidden";
 
 /** A route on its way: title, day strip, then a day with three stops. The strip
  * is grey and not an ink band, as it carries no information yet. */
 export default function RouteSkeleton({ strip = true }: { strip?: boolean }) {
   return (
-    <div role="status" aria-label="Loading the route">
+    <div role="status">
+      <VisuallyHidden>Loading the route</VisuallyHidden>
       {strip && (
         <>
           <SkeletonBar height={20} width="60%" />

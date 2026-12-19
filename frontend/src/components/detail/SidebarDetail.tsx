@@ -19,7 +19,7 @@ export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete
   return (
     <div ref={dialogRef} role="region" aria-label={poi.name} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: theme.color.surface0 }}>
       <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, borderBottom: `1px solid ${theme.color.line}`, flex: "none" }}>
-        <Button onClick={onClose} size="sm">← Back to list</Button>
+        <Button data-focus-id="list" onClick={onClose} size="sm">← Back to list</Button>
       </div>
       <div ref={scrollRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         <DetailHero poi={poi} category={category} />

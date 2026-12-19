@@ -63,6 +63,17 @@ describe("ConfirmBar", () => {
     expect(outer).not.toHaveBeenCalled();
   });
 
+  it("takes the focus back when the action fails", async () => {
+    // Chrome takes the focus off a button that gets disabled; jsdom does not.
+    const { rerender } = render(<Host />);
+    await open();
+    await userEvent.click(screen.getByRole("button", { name: "Delete team" }));
+    rerender(<Host pending />);
+    (document.activeElement as HTMLElement).blur();
+    rerender(<Host />);
+    expect(screen.getByRole("button", { name: "Delete team" })).toHaveFocus();
+  });
+
   it("cannot be confirmed twice while it runs", async () => {
     render(<Host pending />);
     await open();

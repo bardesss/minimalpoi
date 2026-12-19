@@ -84,10 +84,12 @@ button, input, select, textarea { font-family: inherit; }
 
 /* One keyboard focus ring for every control. The offset leaves a gap, so it
    also shows around ink-filled buttons. */
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex="0"]:focus-visible {
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid #1B2228;
   outline-offset: 2px;
 }
+/* The list of places fills a parent that clips it. */
+.poi-scroll[tabindex]:focus-visible { outline-offset: -2px; }
 /* Composite fields (TagInput) put the ring on the box, not the bare input. */
 .focus-box:focus-within { outline: 2px solid #1B2228; outline-offset: 2px; }
 .focus-box input:focus-visible { outline: none; }

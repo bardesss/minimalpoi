@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
 import { fieldErrorsOf } from "../../api/client";
@@ -13,6 +13,7 @@ import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { sectionTab } from "./sectionTab";
 
 
 export default function UsersSection() {
@@ -29,6 +30,7 @@ export default function UsersSection() {
 
   const { errors, show, clear } = useFieldErrors({ username: "nu-name", password: "nu-pass" });
   const { errors: resetErrors, show: showReset, clear: clearReset } = useFieldErrors({ password: "reset-pass" });
+  const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
@@ -95,7 +97,7 @@ export default function UsersSection() {
             </Select>
             <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
             <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); clearReset("password"); }} size="sm">Reset password</Button>
-            <Button aria-label={`Delete ${u.username}`} onClick={() => setConfirming(u.id)} disabled={locked} variant="danger" size="sm">Delete</Button>
+            <Button aria-label={`Delete ${u.username}`} data-row-action="user" onClick={() => setConfirming(u.id)} disabled={locked} variant="danger" size="sm">Delete</Button>
             {confirming === u.id && (
               <ConfirmBar
                 question={`Delete ${u.username}?`}
@@ -104,6 +106,7 @@ export default function UsersSection() {
                 onConfirm={() => remove(u)}
                 onCancel={() => setConfirming(null)}
                 pending={deleteUser.isPending}
+                focusAfter={() => [addRef.current, sectionTab()]}
               />
             )}
             {resetFor === u.id && (
@@ -139,7 +142,7 @@ export default function UsersSection() {
           </div>
         </Panel>
       ) : (
-        <Button onClick={() => setAdding(true)} style={{ alignSelf: "flex-start" }}>+ Add user</Button>
+        <Button ref={addRef} onClick={() => setAdding(true)} style={{ alignSelf: "flex-start" }}>+ Add user</Button>
       )}
     </div>
   );

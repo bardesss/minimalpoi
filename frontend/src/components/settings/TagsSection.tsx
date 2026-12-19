@@ -10,6 +10,7 @@ import ConfirmBar from "../ui/ConfirmBar";
 import { FieldError } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { sectionTab } from "./sectionTab";
 
 export default function TagsSection() {
   const tagsQuery = useTags();
@@ -57,7 +58,7 @@ export default function TagsSection() {
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
               <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
-              <Button aria-label={`Delete ${t.tag}`} onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
+              <Button aria-label={`Delete ${t.tag}`} data-row-action="tag" onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
               {confirming === t.tag && (
                 <ConfirmBar
                   question={`Remove “${t.tag}” from ${plural(t.count, "place")}?`}
@@ -66,6 +67,7 @@ export default function TagsSection() {
                   onConfirm={() => remove(t.tag)}
                   onCancel={() => setConfirming(null)}
                   pending={deleteTag.isPending}
+                  focusAfter={() => [sectionTab()]}
                 />
               )}
             </>

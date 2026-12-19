@@ -10,6 +10,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle } from "../ui/styles";
 import Panel from "../ui/Panel";
+import { sectionTab } from "./sectionTab";
 
 
 function formatDate(iso: string | null): string {
@@ -100,7 +101,7 @@ export default function ApiTokensSection() {
               <span style={{ fontSize: theme.text.small, color: theme.color.inkSoft, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Last used {formatDate(t.last_used_at)}</span>
-              <Button aria-label={`Revoke ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Revoke</Button>
+              <Button aria-label={`Revoke ${t.name}`} data-row-action="token" onClick={() => setConfirming(t.id)} variant="danger" size="sm">Revoke</Button>
               {confirming === t.id && (
                 <ConfirmBar
                   question={`Revoke ${t.name}?`}
@@ -109,6 +110,7 @@ export default function ApiTokensSection() {
                   onConfirm={() => remove(t.id)}
                   onCancel={() => setConfirming(null)}
                   pending={revokeToken.isPending}
+                  focusAfter={() => [sectionTab()]}
                 />
               )}
             </Panel>

@@ -138,10 +138,10 @@ describe("PublicRoutePage", () => {
     let answer: (r: PublicRouteResponse) => void = () => {};
     getPublicRoute.mockReturnValue(new Promise<PublicRouteResponse>((resolve) => { answer = resolve; }));
     renderPage();
-    expect(screen.getByRole("status", { name: "Loading the route" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the route");
     answer(openRoute);
     expect(await screen.findByText("Chamonix")).toBeInTheDocument();
-    expect(screen.queryByRole("status", { name: "Loading the route" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading the route")).not.toBeInTheDocument();
   });
 
   it("offers to try again when the server fails", async () => {

@@ -147,6 +147,26 @@ describe("PoiActions — after a review exists", () => {
     await waitFor(() => expect(commentDeleted).toBe(true));
   });
 
+  it.each([
+    ["your review", { user_id: 1 }, "Delete review", "Delete review"],
+    ["someone's comment", { user_id: 2, username: "bob" }, "Delete bob's comment", "Delete comment"],
+  ])("leaves the focus at the reviews after deleting %s", async (_what, by, trigger, confirm) => {
+    let there = true;
+    server.use(
+      http.get("/api/pois/1/visits", () => HttpResponse.json(there ? [visit(by)] : [])),
+      http.get("/api/pois/1/comments", () => HttpResponse.json(there ? [comment({ id: 9, ...by })] : [])),
+      http.delete("/api/pois/1/visit", () => { there = false; return new HttpResponse(null, { status: 204 }); }),
+      http.delete("/api/pois/1/comments/9", () => { there = false; return new HttpResponse(null, { status: 204 }); }),
+    );
+    renderWithProviders(<PoiActions poiId={1} />);
+    (await screen.findByRole("button", { name: trigger })).focus();
+    await userEvent.keyboard("{Enter}");
+    within(screen.getByRole("group", { name: /^Delete / })).getByRole("button", { name: confirm }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.queryByRole("button", { name: trigger })).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("group", { name: "Reviews" })).toHaveFocus());
+  });
+
   it("names only what there is, and Cancel keeps it", async () => {
     const asked = vi.fn();
     server.use(

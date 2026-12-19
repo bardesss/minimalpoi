@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCategories, useCreateCategory, useDeleteCategory, usePois, useUpdateCategory } from "../../queries/hooks";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
@@ -15,6 +15,7 @@ import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { sectionTab } from "./sectionTab";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
@@ -30,6 +31,7 @@ export default function CategoriesSection() {
   const { user } = useAuth();
   const pois = usePois().data ?? [];
   const { errors, show, clear } = useFieldErrors({ name: "cat-name" });
+  const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -74,7 +76,7 @@ export default function CategoriesSection() {
             {canModify(user, c.created_by) && (
               <>
                 <Button onClick={() => startEdit(c)} size="sm">Edit</Button>
-                <Button aria-label={`Delete ${c.name}`} onClick={() => setConfirming(c.id)} variant="danger" size="sm">Delete</Button>
+                <Button aria-label={`Delete ${c.name}`} data-row-action="category" onClick={() => setConfirming(c.id)} variant="danger" size="sm">Delete</Button>
               </>
             )}
             {confirming === c.id && (
@@ -85,6 +87,7 @@ export default function CategoriesSection() {
                 onConfirm={() => remove(c)}
                 onCancel={() => setConfirming(null)}
                 pending={deleteCat.isPending}
+                focusAfter={() => [addRef.current, sectionTab()]}
               />
             )}
           </Panel>
@@ -117,7 +120,7 @@ export default function CategoriesSection() {
           </div>
         </Panel>
       ) : (
-        <Button onClick={startAdd} style={{ alignSelf: "flex-start" }}>+ Add category</Button>
+        <Button ref={addRef} onClick={startAdd} style={{ alignSelf: "flex-start" }}>+ Add category</Button>
       )}
     </div>
   );

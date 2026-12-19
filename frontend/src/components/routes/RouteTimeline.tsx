@@ -390,7 +390,7 @@ export default function RouteTimeline({
   const directLine = endLeg ? (isDayPassed(route.start_date, today) ? theme.color.live : routeDayColor(0)) : null;
 
   return (
-    <div>
+    <div data-focus-id="itinerary" tabIndex={-1} role="group" aria-label="Itinerary">
       <SectionLabel>Itinerary</SectionLabel>
       <DndContext sensors={sensors} collisionDetection={sortableCollision} onDragEnd={onDragEnd}>
         <SortableContext items={middle.map((n) => n.id)} strategy={verticalListSortingStrategy}>
