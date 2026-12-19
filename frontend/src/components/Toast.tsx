@@ -65,7 +65,7 @@ function ToastView({ toast, close }: { toast: ToastItem; close: Close }) {
   return (
     <div
       data-toast
-      className="on-ink"
+      className="on-inverse"
       onPointerEnter={() => setHovered(true)}
       onPointerLeave={() => setHovered(false)}
       onFocus={() => setFocused(true)}

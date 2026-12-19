@@ -1,22 +1,6 @@
 import type { CSSProperties } from "react";
 import type { StopState } from "./lib/stopState";
 
-function parseHex(hex: string): [number, number, number] {
-  let h = hex.replace("#", "").toLowerCase();
-  if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-}
-
-function toHex(n: number): string {
-  return Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
-}
-
-/** Mix `hex` toward white by `t` (0..1). Default 0.85 matches the reference tints. */
-export function tintFromColor(hex: string, t = 0.85): string {
-  const [r, g, b] = parseHex(hex);
-  return `#${toHex(r + (255 - r) * t)}${toHex(g + (255 - g) * t)}${toHex(b + (255 - b) * t)}`;
-}
-
 /** The Departure palette: one job per colour. Contrast is checked in
  * theme.contrast.test.ts, which also fails on a colour it does not know. */
 const light = {
@@ -74,7 +58,18 @@ const dark: Record<ThemeColor, string> = {
  * has to hold on any basemap, and a shared file says nothing about its viewer. */
 export const palette: { light: Record<ThemeColor, string>; dark: Record<ThemeColor, string> } = { light, dark };
 
-const base = palette.light;
+export const scrim = { light: "rgba(27,34,40,.5)", dark: "rgba(0,0,0,.6)" } as const;
+
+/** `inkRaised` is `--c-ink-raised`. index.css defines them for both schemes, and
+ * index.css.test.ts keeps the two files equal. */
+export const cssName = (key: ThemeColor) => `--c-${key.replace(/[A-Z]/g, (ch) => `-${ch.toLowerCase()}`)}`;
+
+const base = Object.fromEntries(Object.keys(light).map((key) => [key, `var(${cssName(key as ThemeColor)})`])) as Record<ThemeColor, string>;
+
+/** 15% of a colour on the panel: the tile behind a category's icon. */
+export function tintFromColor(color: string): string {
+  return `color-mix(in srgb, ${color} 15%, ${base.surface0})`;
+}
 
 export const theme = {
   color: base,
@@ -94,7 +89,7 @@ export const theme = {
     line: `1px solid ${base.line}`,
   },
   /** What a dialog lays over the page, see ui/ModalShell. */
-  scrim: "rgba(27,34,40,.5)",
+  scrim: "var(--c-scrim)",
   gradient: {
     /** Not decoration: keeps the controls readable over a photo. */
     detailHero: "linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,.02) 100%)",
@@ -126,7 +121,7 @@ const cycle = (dayIndex: number) => {
   return ((dayIndex % n) + n) % n;
 };
 /** The day's colour in the itinerary. */
-export const routeDayColor = (dayIndex: number): string => routeDayPalette.light[cycle(dayIndex)];
+export const routeDayColor = (dayIndex: number): string => `var(--c-day-${cycle(dayIndex)})`;
 /** The day's colour on the map and in the share image. */
 export const routeDayPaint = (dayIndex: number): string => routeDayPalette.light[cycle(dayIndex)];
 

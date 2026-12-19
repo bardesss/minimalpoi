@@ -2,22 +2,22 @@ import { render, screen } from "@testing-library/react";
 import CategoryChips from "./CategoryChips";
 import PoiCard from "./PoiCard";
 import { CategoryPill } from "../detail/DetailParts";
-import { theme } from "../../theme";
+import { palette } from "../../theme";
+import { rgb } from "../../test/utils";
 import type { Category, Poi } from "../../types/api";
 
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 const pale: Category = { id: 1, name: "Pale", color: "#FFE9A8", icon: null, created_by: 1 };
 const dark: Category = { id: 2, name: "Dark", color: "#1E3A5F", icon: null, created_by: 1 };
 
 describe("text on a category colour", () => {
-  it.each([[pale, theme.color.ink], [dark, theme.color.surface0]])("picks a readable colour for $name", (cat, expected) => {
+  it.each([[pale, palette.light.ink], [dark, palette.light.surface0]])("picks a readable colour for $name", (cat, expected) => {
     render(<CategoryChips categories={[cat]} activeIds={[cat.id]} onToggle={() => {}} onClear={() => {}} />);
     expect(screen.getByRole("button", { name: cat.name }).style.color).toBe(rgb(expected));
   });
 
   it("does the same on the detail badge", () => {
     render(<CategoryPill category={pale} />);
-    expect(screen.getByText("Pale").style.color).toBe(rgb(theme.color.ink));
+    expect(screen.getByText("Pale").style.color).toBe(rgb(palette.light.ink));
   });
 });
 

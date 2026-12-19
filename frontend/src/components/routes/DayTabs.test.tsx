@@ -6,8 +6,6 @@ import { groupNodesByDay } from "../../lib/routeDays";
 import { theme } from "../../theme";
 import type { RouteDetail, RouteNode } from "../../types/api";
 
-// jsdom normalises inline colours to rgb(); compare in that form.
-const hexToRgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 
 function stay(id: number, position: number, name: string, arrive: string, depart: string, nights: number): RouteNode {
   return { id, kind: "stay", position, nights, notes: null, poi_id: null, name, lat: 0, lng: 0, arrive_date: arrive, depart_date: depart, inbound_distance_m: null, inbound_duration_s: null, day_offset: null, role: null };
@@ -34,7 +32,7 @@ function renderTabs(over: Partial<React.ComponentProps<typeof DayTabs>> = {}) {
   );
 }
 
-const yellow = () => screen.getAllByRole("button").filter((c) => c.style.background === hexToRgb(theme.color.platform)).map((c) => c.getAttribute("aria-label"));
+const yellow = () => screen.getAllByRole("button").filter((c) => c.style.background === theme.color.platform).map((c) => c.getAttribute("aria-label"));
 
 // jsdom has no layout, so a strip is never wider than its box on its own.
 // Fake the overflow the real strip has on a narrow panel.
@@ -73,7 +71,7 @@ describe("DayTabs", () => {
   it("marks today, and only today, in platform yellow", () => {
     renderTabs({ activeKey: "2026-07-14" });
     expect(yellow()).toEqual(["Today, THU 16 JUL, day 3, Ojai"]);
-    expect(screen.getAllByTestId("day-tab")[2].style.color).toBe(hexToRgb(theme.color.ink));
+    expect(screen.getAllByTestId("day-tab")[2].style.color).toBe(theme.color.onFill);
   });
 
   it.each(["2026-07-01", "2026-08-01"])("marks no day when today (%s) is outside the route", (today) => {
@@ -128,8 +126,8 @@ describe("DayTabs", () => {
   it("mutes the days behind you", () => {
     renderTabs();
     const color = screen.getAllByTestId("day-tab").map((c) => c.style.color);
-    expect(color[0]).toBe(hexToRgb(theme.color.onBandMuted));
-    expect(color[3]).toBe(hexToRgb(theme.color.page));
+    expect(color[0]).toBe(theme.color.onBandMuted);
+    expect(color[3]).toBe(theme.color.onBand);
   });
 
   it("uses plain buttons, not tab semantics", () => {
@@ -214,9 +212,9 @@ describe("DayTabs", () => {
   it("puts the bar under the selected cell only, readable on today's yellow too", () => {
     const bar = () => screen.getAllByTestId("day-selected").map((b) => [b.parentElement!.getAttribute("aria-label") ?? b.parentElement!.textContent, b.style.background]);
     const { unmount } = renderTabs();
-    expect(bar()).toEqual([["Overview", hexToRgb(theme.color.page)]]);
+    expect(bar()).toEqual([["Overview", theme.color.onBand]]);
     unmount();
     renderTabs({ activeKey: TODAY });
-    expect(bar()).toEqual([["Today, THU 16 JUL, day 3, Ojai", hexToRgb(theme.color.ink)]]);
+    expect(bar()).toEqual([["Today, THU 16 JUL, day 3, Ojai", theme.color.onFill]]);
   });
 });

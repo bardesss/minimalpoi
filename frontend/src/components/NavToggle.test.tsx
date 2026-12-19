@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import NavToggle from "./NavToggle";
+import { theme } from "../theme";
 
 const loadRoutesPage = vi.hoisted(() => vi.fn(() => Promise.resolve({})));
 vi.mock("../pages/loadRoutesPage", () => ({ loadRoutesPage }));
@@ -20,13 +21,13 @@ describe("NavToggle", () => {
     render(<MemoryRouter initialEntries={["/routes"]}><NavToggle /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Routes" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Map" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByRole("link", { name: "Routes" })).toHaveStyle({ color: "rgb(255, 255, 255)" });
+    expect(screen.getByRole("link", { name: "Routes" })).toHaveStyle({ color: theme.color.surface0 });
   });
 
   it("highlights Map on the map route", () => {
     render(<MemoryRouter initialEntries={["/"]}><NavToggle /></MemoryRouter>);
     expect(screen.getByRole("link", { name: "Map" })).toHaveAttribute("aria-current", "page");
-    expect(screen.getByRole("link", { name: "Map" })).toHaveStyle({ color: "rgb(255, 255, 255)" });
+    expect(screen.getByRole("link", { name: "Map" })).toHaveStyle({ color: theme.color.surface0 });
     expect(screen.getByRole("link", { name: "Routes" })).not.toHaveAttribute("aria-current");
   });
 

@@ -2,13 +2,8 @@ import { describe, expect, it } from "vitest";
 import { palette, tintFromColor, routeDayPalette, routeDayPaint } from "./theme";
 
 describe("theme", () => {
-  it("derives a light tint mixed 85% toward white", () => {
-    // (225,87,76) -> (251,230,228)
-    expect(tintFromColor("#E1574C")).toBe("#fbe6e4");
-  });
-
-  it("normalizes shorthand and casing", () => {
-    expect(tintFromColor("#fff")).toBe("#ffffff");
+  it("mixes a tint into the panel, so it follows the scheme", () => {
+    expect(tintFromColor("#E1574C")).toBe("color-mix(in srgb, #E1574C 15%, var(--c-surface0))");
   });
 });
 

@@ -7,8 +7,6 @@ import { groupNodesByDay, dayOffsetForDrop } from "../../lib/routeDays";
 import type { Category, Poi, RouteDetail, RouteNode } from "../../types/api";
 import { routeDayColor, theme } from "../../theme";
 
-// jsdom normalises inline colours to rgb(); compare in that form.
-const hexToRgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 
 const add = vi.fn();
 const update = vi.fn();
@@ -185,7 +183,7 @@ describe("RouteTimeline collapse", () => {
   it("marks a passed day green, like its line on the map", () => {
     render(<RouteTimeline route={pastFuture} canEdit={false} />);
     const dots = screen.getAllByTestId("day-color").map((d) => d.style.background);
-    const green = hexToRgb(theme.color.live);
+    const green = theme.color.live;
     expect(dots[0]).toBe(green);                        // 2026-06-20: passed
     expect(dots[dots.length - 1]).not.toBe(green);      // 2026-07-15: upcoming
   });
@@ -594,9 +592,9 @@ describe("the route line", () => {
   it("draws the line in the day's colour, and in green once travelled", async () => {
     wrap(<RouteTimeline route={{ ...trip, start_date: "2026-06-20", nodes: [{ ...node(1, "stop", 1) }, { ...node(2, "stop", 2) }, { ...hut, id: 5, arrive_date: "2026-07-02" }, { ...node(6, "stop", 6), day_offset: 0 }], legs: [] }} canEdit={false} />);
     await userEvent.click(screen.getAllByRole("button", { name: /2 stops/ })[0]);
-    expect(new Set(lines(0))).toEqual(new Set([hexToRgb(theme.color.live)]));
+    expect(new Set(lines(0))).toEqual(new Set([theme.color.live]));
     expect(plates(0)).toEqual([["1", "done"], ["2", "done"]]);
-    expect(new Set(lines(1))).toEqual(new Set([hexToRgb(routeDayColor(1))]));
+    expect(new Set(lines(1))).toEqual(new Set([routeDayColor(1)]));
   });
 
   it("lets long and accented names wrap instead of cutting them off", () => {
