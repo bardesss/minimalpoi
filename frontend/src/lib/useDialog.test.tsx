@@ -1,5 +1,5 @@
 import { StrictMode } from "react";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { useDialog } from "./useDialog";
 
@@ -330,4 +330,15 @@ describe("useDialog when Back does not close the dialog", () => {
     flush();
     expect(back).toHaveBeenCalledTimes(1);
   });
+});
+
+it("keeps Tab among what can be reached, past a part of the dialog that is put away", async () => {
+  function WithHiddenPart() {
+    const { dialogRef } = useDialog<HTMLDivElement>(() => {}, {});
+    return <div ref={dialogRef}><button>First</button><button>Last</button><div inert style={{ display: "none" }}><button>Away</button></div></div>;
+  }
+  render(<WithHiddenPart />);
+  screen.getByText("Last").focus();
+  fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+  expect(screen.getByText("First")).toHaveFocus();
 });

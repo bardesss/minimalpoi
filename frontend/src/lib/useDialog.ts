@@ -84,7 +84,7 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
         return;
       }
       if (e.key === "Tab" && trapFocus && node) {
-        const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE));
+        const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest("[inert]"));
         if (items.length === 0) {
           e.preventDefault();
           return;
