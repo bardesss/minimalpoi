@@ -1,10 +1,11 @@
 from datetime import date, datetime
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, StringConstraints, field_validator
+from pydantic import AfterValidator, BeforeValidator, StringConstraints, field_validator
 from pydantic import Field as PField
 from sqlmodel import Field, SQLModel
 
+from .colors import DEFAULT_CATEGORY_COLOR, color_or_default, normalize_color
 from .models import LegSource, NodeRole, Role, RouteNodeKind, as_utc
 
 
@@ -50,6 +51,7 @@ Address = Annotated[str, StringConstraints(max_length=ADDRESS_MAX)]
 CountryCode = Annotated[str, StringConstraints(max_length=COUNTRY_CODE_MAX)]
 Phone = Annotated[str, StringConstraints(max_length=PHONE_MAX)]
 Email = Annotated[str, StringConstraints(max_length=EMAIL_MAX)]
+Color = Annotated[str, AfterValidator(normalize_color)]
 
 
 # Username is trimmed and must be non-blank. Password has a floor (basic
@@ -155,20 +157,21 @@ class TeamRead(SQLModel):
 
 class CategoryCreate(SQLModel):
     name: Name
-    color: str = "#4f46e5"
+    color: Color = DEFAULT_CATEGORY_COLOR
     icon: str | None = None
 
 
 class CategoryUpdate(SQLModel):
     name: Name | None = None
-    color: str | None = None
+    color: Color | None = None
     icon: str | None = None
 
 
 class CategoryRead(SQLModel):
     id: int
     name: str
-    color: str
+    # A row from before the check may hold any text; show it as the default colour.
+    color: Annotated[str, BeforeValidator(color_or_default)]
     icon: str | None
     created_by: int
 
