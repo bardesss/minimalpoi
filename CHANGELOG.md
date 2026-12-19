@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.14.0](https://github.com/bardesss/minimalpoi/compare/v4.13.0...v4.14.0) (2026-12-19)
+
+
+### Features
+
+* **settings:** ask before a new API token is hidden for good ([fa2035b](https://github.com/bardesss/minimalpoi/commit/fa2035b1b636e2a0c1b4903f8e811252691f4238)), closes [#430](https://github.com/bardesss/minimalpoi/issues/430)
+* **settings:** ask before another row drops unsaved text ([d278057](https://github.com/bardesss/minimalpoi/commit/d27805719f080752811d0272f552a29dd63c8a07)), closes [#429](https://github.com/bardesss/minimalpoi/issues/429)
+* **settings:** ask before closing drops unsaved text ([bd21910](https://github.com/bardesss/minimalpoi/commit/bd2191013d93ca607a2545d1b37f9c26e9647c1b)), closes [#424](https://github.com/bardesss/minimalpoi/issues/424)
+* **settings:** ask before unsaved input or a new token is dropped ([5590c5f](https://github.com/bardesss/minimalpoi/commit/5590c5fdb59aa0b04f1a2cb927c30c40103276d5))
+
+
+### Bug Fixes
+
+* **api:** accept only hex category colours ([f1e6da0](https://github.com/bardesss/minimalpoi/commit/f1e6da02e9734743c09682fc2bcaf0e2a8c47fa9))
+* **api:** accept only hex category colours ([aa685e8](https://github.com/bardesss/minimalpoi/commit/aa685e859f8db7eb8a59c7150fb1b70e49b6dacf)), closes [#423](https://github.com/bardesss/minimalpoi/issues/423)
+* **api:** limit the length of a category icon name ([1da68dc](https://github.com/bardesss/minimalpoi/commit/1da68dcd64d6224234ac4e7cd4e5925e4181bf12))
+
 ## [4.13.0](https://github.com/bardesss/minimalpoi/compare/v4.12.1...v4.13.0) (2026-12-19)
 
 
