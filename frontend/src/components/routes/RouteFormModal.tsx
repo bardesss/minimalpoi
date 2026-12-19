@@ -165,10 +165,10 @@ export default function RouteFormModal({
           </Field>
 
           <div style={{ display: "flex", gap: theme.space.lg }}>
-            <Field id="route-start" label="Start date" error={errors.start_date} style={{ flex: 1 }}>
+            <Field id="route-start" label="Start date" error={errors.start_date} style={{ flex: 1, minWidth: 0 }}>
               {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); clear("start_date", "end_date"); }} />}
             </Field>
-            <Field id="route-end" label="End date (optional)" error={errors.end_date} style={{ flex: 1 }}>
+            <Field id="route-end" label="End date (optional)" error={errors.end_date} style={{ flex: 1, minWidth: 0 }}>
               {(control) => <Input {...control} aria-label="End date (optional)" type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); clear("end_date"); }} />}
             </Field>
           </div>

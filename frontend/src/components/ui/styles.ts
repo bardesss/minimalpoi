@@ -26,7 +26,7 @@ const LOOK: Record<ButtonVariant, CSSProperties> = {
   ghost: { background: theme.color.surface0, color: theme.color.ink, border: `1px solid ${theme.color.edge}` },
   danger: { background: theme.color.surface0, color: theme.color.delay, border: `1px solid ${theme.color.delay}` },
   /** A full-width pick in a list: left-aligned, regular weight. */
-  row: { background: theme.color.surface0, color: theme.color.ink, border: `1px solid ${theme.color.edge}`, textAlign: "left" },
+  row: { background: theme.color.surface0, color: theme.color.ink, border: `1px solid ${theme.color.edge}`, textAlign: "left", overflowWrap: "anywhere" },
 };
 
 export function buttonStyle(variant: ButtonVariant = "ghost", size: ButtonSize = "md"): CSSProperties {

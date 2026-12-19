@@ -134,7 +134,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
               enterKeyHint="search"
             />
-            <Button ref={searchRef} style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
+            <Button ref={searchRef} style={{ flex: "none", whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
           </div>
           {results.length > 0 && (
             <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>

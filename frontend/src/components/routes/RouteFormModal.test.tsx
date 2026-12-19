@@ -108,6 +108,14 @@ describe("RouteFormModal", () => {
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith({ id: 1 }));
   });
 
+  it("lets the two dates share a phone's width", () => {
+    wrap(<RouteFormModal teams={[]} onSaved={vi.fn()} onClose={vi.fn()} />);
+    for (const label of ["Start date", "End date (optional)"]) {
+      // A date field is as wide as its text asks, and would push past the form.
+      expect(screen.getByLabelText(label, { selector: "input" }).parentElement).toHaveStyle({ minWidth: "0" });
+    }
+  });
+
   it("says what is missing instead of a button that does nothing", async () => {
     createPlan.mockClear();
     wrap(<RouteFormModal teams={[]} existing={null} onClose={vi.fn()} onSaved={vi.fn()} />);

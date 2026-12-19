@@ -68,6 +68,13 @@ describe("AddPlaceModal", () => {
     expect(chip).toHaveFocus();
   });
 
+  it("wraps a long place name inside the list", () => {
+    render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
+    const row = screen.getByRole("button", { name: "Utrecht" });
+    expect(row).toHaveStyle({ overflowWrap: "anywhere" });
+    expect(row.parentElement).toHaveStyle({ gridTemplateColumns: "minmax(0, 1fr)" });
+  });
+
   it("starts in the search field", async () => {
     render(<AddPlaceModal kind="stay" onSubmit={vi.fn()} onClose={vi.fn()} />);
     await waitFor(() => expect(screen.getByLabelText("Search places")).toHaveFocus());
