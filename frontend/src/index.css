@@ -115,7 +115,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .hover-tint { transition: background .14s ease; }
 .hover-fab { transition: background .14s ease; }
 .hover-row { transition: background .12s ease; }
-.filter-chip { transition: all .12s; }
+/* Not `all`: a chip in a sheet that is put away would stay in view longer. */
+.filter-chip { transition: background .12s, border-color .12s, color .12s; }
 
 /* Only where a pointer can hover: a touch screen keeps :hover after a tap. */
 @media (hover: hover) {

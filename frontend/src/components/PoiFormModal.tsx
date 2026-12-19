@@ -59,6 +59,7 @@ export default function PoiFormModal({
   onPickPlace,
   onUploadImage,
   getMapCenter,
+  onPickingChange,
   tagSuggestions = [],
   onLocated,
   onCoordsChange,
@@ -79,6 +80,9 @@ export default function PoiFormModal({
   onUploadImage?: (file: File) => Promise<{ url: string }>;
   /** Centre of the map behind the form. Without it the form offers no picking on the map. */
   getMapCenter?: () => { lng: number; lat: number } | null;
+  /** Picking on the map started or ended, for whatever covers the map to make
+   * room. Closing the form ends it too, without a call. */
+  onPickingChange?: (picking: boolean) => void;
   onLocated?: (c: { lat: number; lng: number }) => void;
   /** Valid parsed coordinates, or null, every time the lat/lng fields change. */
   onCoordsChange?: (c: { lat: number; lng: number } | null) => void;
@@ -131,9 +135,17 @@ export default function PoiFormModal({
 
   // Mobile "pick on map" (add mode only): collapses the sheet to a peek so
   // the already-pannable map behind it is visible, under a fixed crosshair.
-  const [picking, setPicking] = useState(false);
+  const [pickStarted, setPickStarted] = useState(false);
+  const isMobile = useIsMobile();
+  // Turned to desktop width, where a click on the map does it, the form is back.
+  const picking = pickStarted && isMobile;
+  function setPicking(next: boolean) {
+    setPickStarted(next);
+    onPickingChange?.(next);
+  }
   const useThisLocationRef = useRef<HTMLButtonElement>(null);
   const pickOnMapRef = useRef<HTMLButtonElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   // Tracks the previous `picking` value so the focus effect below can tell an
   // actual true→false transition apart from the initial mount (where picking
   // starts false and there's no "Pick on map" button to steal focus from yet).
@@ -145,20 +157,24 @@ export default function PoiFormModal({
     if (picking) {
       useThisLocationRef.current?.focus();
     } else if (wasPickingRef.current) {
-      pickOnMapRef.current?.focus();
+      // No such button at desktop width.
+      (pickOnMapRef.current ?? cancelRef.current)?.focus();
     }
     wasPickingRef.current = picking;
   }, [picking]);
 
   const isAdd = mode === "add";
-  const isMobile = useIsMobile();
   const sidebarWidth = useSidebarWidth();
 
   // Click-to-place / map-center updates flow in via `coords`: always in add
   // mode, and on desktop (where the docked form sits over the interactive
   // map) in edit mode too. Mobile edit stays a modal sheet with no map
-  // interaction behind it, so it doesn't pick up `coords`.
+  // interaction behind it, so it doesn't pick up `coords`. Each one counts
+  // once: turning a phone must not undo what was typed or picked since.
+  const seenCoordsRef = useRef<typeof coords>(null);
   useEffect(() => {
+    if (coords === seenCoordsRef.current) return;
+    seenCoordsRef.current = coords;
     if (coords && (mode === "add" || !isMobile)) {
       setLat(String(roundCoord(coords.lat)));
       setLng(String(roundCoord(coords.lng)));
@@ -194,7 +210,6 @@ export default function PoiFormModal({
   const isDirty = signature !== baselineRef.current;
   const [askingDiscard, setAskingDiscard] = useState(false);
   const discardRef = useRef<HTMLDivElement>(null);
-  const cancelRef = useRef<HTMLButtonElement>(null);
   const requestClose = () => {
     if (!isDirty) onClose();
     // Asked already, and closing again from outside the question: back to it.

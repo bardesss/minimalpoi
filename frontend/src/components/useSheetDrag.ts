@@ -79,16 +79,18 @@ export function useSheetDrag(initial: Snap): SheetDrag {
     (e: React.PointerEvent) => {
       if ((e.target as Element | null)?.closest?.('button, a, [role="menu"]')) return;
       (e.target as Element).setPointerCapture?.(e.pointerId);
+      const rest = vh(DEFAULT_HIDE[snap]);
+      setTranslate(rest);
       drag.current = {
         startY: e.clientY,
-        startT: translate,
+        startT: rest,
         moved: 0,
         startSnap: snap,
         samples: [{ y: e.clientY, t: performance.now() }],
       };
       setDragging(true);
     },
-    [translate, snap],
+    [snap],
   );
 
   const onPointerMove = useCallback(
@@ -151,13 +153,16 @@ export function useSheetDrag(initial: Snap): SheetDrag {
     setSnap((s) => ORDER[Math.min(Math.max(ORDER.indexOf(s) + dir, 0), ORDER.length - 1)]);
   }, []);
 
+  const restTranslate = vh(DEFAULT_HIDE[snap]);
   return {
-    translate,
+    // At rest from the height as it is now: turning a phone can end without a
+    // resize event for the final height.
+    translate: dragging ? translate : restTranslate,
     snap,
     raiseTo,
     cycle,
     step,
-    restTranslate: vh(DEFAULT_HIDE[snap]),
+    restTranslate,
     dragging,
     handlers: { onPointerDown, onPointerMove, onPointerUp, onPointerCancel: onPointerUp },
   };

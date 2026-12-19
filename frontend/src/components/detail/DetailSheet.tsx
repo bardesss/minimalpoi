@@ -11,12 +11,12 @@ import { useResetScrollOn } from "./useResetScrollOn";
  * that replaces the list sheet while a place is selected. Peek shows the name
  * and the action row; the map stays interactive above it.
  */
-export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean }) {
+export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, canModify = true, hidden }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean; /** Makes room for the map, and comes back as it was. */ hidden?: boolean }) {
   const { dialogRef } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: false, trapFocus: false });
   // The dialog element is also the sheet's scroller.
   useResetScrollOn(dialogRef, poi.id);
   return (
-    <BottomSheet label={poi.name} initial="peek" insetKey="detail-sheet" handleLabel="Drag to resize details">
+    <BottomSheet label={poi.name} initial="peek" insetKey="detail-sheet" hidden={hidden} handleLabel="Drag to resize details">
       <div ref={dialogRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `0 ${theme.space.xl}px` }}>
           <CategoryPill category={category} />

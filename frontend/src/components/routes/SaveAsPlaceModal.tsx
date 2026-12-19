@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import type { Category, RouteNode } from "../../types/api";
 import { useCheckDuplicate, useCreatePoi } from "../../queries/hooks";
+import { roundCoord } from "../../lib/geo";
 import PoiFormModal from "../PoiFormModal";
 
 // Turns an ad-hoc route point into a saved place. It goes through the normal
@@ -43,8 +44,8 @@ export default function SaveAsPlaceModal({
         address: null,
         city: null,
         country_code: null,
-        lat: node.lat,
-        lng: node.lng,
+        lat: roundCoord(node.lat),
+        lng: roundCoord(node.lng),
         category_id: null,
         tags: [],
         notes: null,
@@ -54,7 +55,7 @@ export default function SaveAsPlaceModal({
         image_url: null,
       }}
       categories={categories}
-      coords={{ lat: node.lat, lng: node.lng }}
+      coords={null}
       onSubmit={async (payload) => {
         const created = await createPoi.mutateAsync(payload);
         onSaved(created.id);

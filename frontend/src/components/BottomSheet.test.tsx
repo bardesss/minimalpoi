@@ -89,6 +89,19 @@ describe("BottomSheet", () => {
     expect(section).toHaveAttribute("inert");
   });
 
+  it("rests at the height the screen has now, also without a resize event", () => {
+    const height = window.innerHeight;
+    const column = { width: 480, collapsed: false, header: null };
+    try {
+      const { rerender } = render(<BottomSheet label="Places" column={column}><div /></BottomSheet>);
+      window.innerHeight = 1000;
+      rerender(<BottomSheet label="Places"><div /></BottomSheet>);
+      expect(screen.getByRole("region", { name: "Places" }).style.transform).toBe("translateY(480px)");
+    } finally {
+      window.innerHeight = height;
+    }
+  });
+
   it("uses a custom handle label", () => {
     render(<BottomSheet label="Details" handleLabel="Drag to resize details"><div /></BottomSheet>);
     expect(screen.getByRole("separator", { name: "Drag to resize details" })).toBeInTheDocument();
