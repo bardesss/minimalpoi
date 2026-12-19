@@ -12,5 +12,8 @@ export interface InputMark { keyboard: boolean; count: number }
 /** Take one when something is pressed. */
 export const inputMark = (): InputMark => ({ keyboard, count });
 
+/** Nothing was pressed since. */
+export const nothingSince = (mark: InputMark): boolean => mark.count === count;
+
 /** It was pressed on the keyboard, and nothing was pressed since. */
-export const stillAtKeyboard = (mark: InputMark): boolean => mark.keyboard && mark.count === count;
+export const stillAtKeyboard = (mark: InputMark): boolean => mark.keyboard && nothingSince(mark);

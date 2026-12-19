@@ -14,6 +14,8 @@ import { containerCenter } from "../map/mapInsets";
 import { readMapViewMode, writeMapViewMode, type MapViewMode } from "../lib/mapViewPref";
 import { readSortMode, writeSortMode, type SortMode } from "../lib/sortPref";
 import { readListDensity, writeListDensity, type ListDensity } from "../lib/listDensityPref";
+import { inputMark } from "../lib/inputMark";
+import { byFocusId, moveFocus, moveFocusTo } from "../lib/moveFocus";
 import { plural } from "../lib/plural";
 import { sortPois } from "../lib/sortPois";
 import { useIsMobile, useIsNarrowDesktop } from "../lib/useMediaQuery";
@@ -188,9 +190,8 @@ export default function AppShell() {
     setSearchText("");
     setActiveCategoryIds([]);
     setVisitedFilter("any");
-    // The button that was pressed goes away. Not on a phone, where focus in the
-    // field opens the keyboard over the list.
-    if (!isMobile) document.getElementById("poi-search")?.focus();
+    // The button that was pressed goes away.
+    moveFocus(() => [document.getElementById("poi-search"), ...byFocusId("list")]);
   }
 
   function toggleCategory(id: number) {
@@ -376,7 +377,11 @@ export default function AppShell() {
     ? {
         poi: selectedPoi,
         category: selectedPoi.category_id != null ? categoriesById[selectedPoi.category_id] : undefined,
-        onClose: () => setSelectedId(null),
+        onClose: () => {
+          setSelectedId(null);
+          // What opened it can be gone (the form, for a new place).
+          if (inputMark().keyboard) moveFocusTo([`poi:${selectedPoi.id}`]);
+        },
         onEdit: () => openEdit(selectedPoi),
         onDelete: deleteSelected,
         canModify: canModify(user, selectedPoi.created_by),

@@ -1,6 +1,7 @@
 import { theme } from "../theme";
 import Wordmark from "./Wordmark";
 import Band from "./ui/Band";
+import VisuallyHidden from "./ui/VisuallyHidden";
 
 // Full-screen branded splash shown while the first-run/setup check and the
 // auth check are in flight, replacing the bare "Loading…" text that used to
@@ -10,7 +11,6 @@ export default function AppLoading() {
   return (
     <div
       role="status"
-      aria-label="Loading"
       style={{
         position: "fixed",
         inset: 0,
@@ -26,6 +26,7 @@ export default function AppLoading() {
         <Wordmark size="lg" />
       </Band>
       <div className="app-spinner" aria-hidden />
+      <VisuallyHidden>Loading</VisuallyHidden>
     </div>
   );
 }

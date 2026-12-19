@@ -52,6 +52,20 @@ describe("Toast with an action", () => {
     expect(screen.queryByText("Deleted")).not.toBeInTheDocument();
   });
 
+  it("leaves the focus on the page when it expires while holding it", () => {
+    const { undo } = show();
+    const list = document.createElement("div");
+    list.tabIndex = -1;
+    list.dataset.focusId = "list";
+    document.body.append(list);
+    act(() => undo().focus());
+    wait(31000);
+    expect(screen.queryByText("Deleted")).not.toBeInTheDocument();
+    wait(10);
+    expect(list).toHaveFocus();
+    list.remove();
+  });
+
   it("expires once after its duration", () => {
     const { onAction, onExpire } = show();
     wait(7900);

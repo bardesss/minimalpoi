@@ -30,6 +30,7 @@ function PoiRow({
   return (
     <button
       type="button"
+      data-focus-id={`poi:${poi.id}`}
       onClick={() => onSelect(poi.id)}
       className="hover-row"
       aria-current={selected ? "true" : undefined}

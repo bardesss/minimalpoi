@@ -93,6 +93,11 @@ describe("PoiList", () => {
       expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(2, 1fr)");
     });
 
+    it("has its message as text, which every screen reader reads", () => {
+      renderLoading();
+      expect(screen.getByRole("status")).toHaveTextContent("Loading your places");
+    });
+
     it("uses a single column at list density", () => {
       renderLoading("list");
       expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(1, 1fr)");

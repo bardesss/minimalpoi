@@ -21,7 +21,7 @@ export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, 
         <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `0 ${theme.space.xl}px` }}>
           <CategoryPill category={category} />
           <span style={{ flex: 1 }} />
-          <DetailControls key={poi.id} poi={poi} layout="header" onEdit={onEdit} onDelete={onDelete} canModify={canModify} trailing={<DetailCloseButton onClick={onClose} style={{ border: "none", background: theme.color.rail }} />} />
+          <DetailControls key={poi.id} poi={poi} layout="header" onEdit={onEdit} onDelete={onDelete} canModify={canModify} trailing={<span data-focus-id="list" style={{ display: "contents" }}><DetailCloseButton onClick={onClose} style={{ border: "none", background: theme.color.rail }} /></span>} />
         </div>
         <DetailSummary poi={poi} compact />
         <DetailHero poi={poi} category={category} compact />

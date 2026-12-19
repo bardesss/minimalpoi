@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { stillAtKeyboard, type InputMark } from "../lib/inputMark";
+import { moveFocusTo } from "../lib/moveFocus";
 import { onSessionEnd } from "../lib/sessionEnd";
 import { theme } from "../theme";
 
@@ -35,13 +36,17 @@ type Close = (id: number) => ToastItem | undefined;
 
 function ToastView({ toast, close }: { toast: ToastItem; close: Close }) {
   const { message, kind, action, durationMs = DISMISS_MS, focusAfter } = toast;
-  const onExpire = useCallback(() => close(toast.id)?.onExpire?.(), [close, toast.id]);
+  const actionRef = useRef<HTMLButtonElement | null>(null);
+  const onExpire = useCallback(() => {
+    const button = actionRef.current;
+    if (button && document.activeElement === button) moveFocusTo([], { leaving: button });
+    close(toast.id)?.onExpire?.();
+  }, [close, toast.id]);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const held = hovered || focused;
   const bornRef = useRef(Date.now());
   const leftRef = useRef(durationMs);
-  const actionRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const started = Date.now();

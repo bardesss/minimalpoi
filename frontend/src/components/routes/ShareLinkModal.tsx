@@ -5,6 +5,7 @@ import { theme } from "../../theme";
 import ModalShell from "../ui/ModalShell";
 import { fieldErrorsOf } from "../../api/client";
 import { passwordError } from "../../lib/password";
+import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
 import Button from "../ui/Button";
@@ -41,32 +42,39 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
 
   const url = share ? `${window.location.origin}/s/${share.token}` : null;
 
+  const createRef = useRef<HTMLButtonElement | null>(null);
+  const copyRef = useRef<HTMLButtonElement | null>(null);
+
   const copiedTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => {
     if (copiedTimeoutRef.current) clearTimeout(copiedTimeoutRef.current);
   }, []);
 
-  /** Runs a share mutation; returns whether it succeeded, so callers can chain success-only side effects (e.g. clearing a form field) without also doing so on error. */
-  async function run(action: () => Promise<ShareInfo | null>): Promise<boolean> {
+  /** Runs a share mutation; returns whether it succeeded, so callers can chain success-only side effects (e.g. clearing a form field) without also doing so on error.
+   * Every button is disabled meanwhile, which takes the focus off the one that was pressed. It gets it back, unless `focusAfter` names something better for a success. */
+  async function run(action: () => Promise<ShareInfo | null>, focusAfter?: () => (Element | null)[]): Promise<boolean> {
+    const pressed = document.activeElement;
+    let ok = false;
     setBusy(true);
     setError(null);
     try {
       const result = await action();
       setShare(result);
       qc.invalidateQueries({ queryKey: ["routes", route.id] });
-      return true;
+      ok = true;
     } catch (err) {
       const atFields = fieldErrorsOf(err, ["password"]);
       if (atFields) show(atFields);
       else setError("Something went wrong. Try again.");
-      return false;
-    } finally {
-      setBusy(false);
     }
+    setBusy(false);
+    moveFocus(() => [...(ok && focusAfter ? focusAfter() : []), pressed], { waitMs: REDRAW_MS });
+    return ok;
   }
+  const passwordField = () => [document.getElementById("share-link-password"), copyRef.current];
 
   function onCreate() {
-    void run(() => putShare(route.id, {}));
+    void run(() => putShare(route.id, {}), () => [copyRef.current]);
   }
 
   function onRegenerate() {
@@ -95,13 +103,13 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
 
   function onSetPassword() {
     if (show({ password: passwordError(password) })) return;
-    void run(() => putShare(route.id, { password })).then((ok) => {
+    void run(() => putShare(route.id, { password }), passwordField).then((ok) => {
       if (ok) setPassword("");
     });
   }
 
   function onRemovePassword() {
-    void run(() => putShare(route.id, { remove_password: true }));
+    void run(() => putShare(route.id, { remove_password: true }), passwordField);
   }
 
   async function onCopy() {
@@ -134,13 +142,13 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
             <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft, marginTop: 0 }}>
               Anyone with this link can view a read-only copy of this route.
             </p>
-            <Button variant="primary" onClick={onCreate} disabled={busy}>Create public link</Button>
+            <Button ref={createRef} variant="primary" onClick={onCreate} disabled={busy}>Create public link</Button>
           </>
         ) : (
           <>
             <div style={{ display: "flex", gap: theme.space.md, marginBottom: 14 }}>
               <Input readOnly aria-label="Public link URL" value={url ?? ""} style={{ flex: 1 }} onFocus={(e) => e.currentTarget.select()} />
-              <Button onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
+              <Button ref={copyRef} onClick={onCopy}>{copied ? "Copied" : "Copy"}</Button>
             </div>
 
             <div style={{ marginBottom: 14 }}>
@@ -209,6 +217,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                   detail="Everyone who has it loses access at once."
                   confirmLabel="Revoke link"
                   onConfirm={onRevoke}
+                  focusAfter={() => [createRef.current]}
                   onCancel={() => setConfirming(null)}
                   pending={busy}
                 />

@@ -4,7 +4,6 @@ import AppLoading from "./AppLoading";
 
 test("exposes an accessible loading status with the brand wordmark", () => {
   render(<AppLoading />);
-  const status = screen.getByRole("status", { name: "Loading" });
-  expect(status).toBeInTheDocument();
+  expect(screen.getByRole("status")).toHaveTextContent("Loading");
   expect(screen.getByText("MinimalPOI")).toBeInTheDocument();
 });

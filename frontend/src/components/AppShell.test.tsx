@@ -42,7 +42,7 @@ describe("AppShell", () => {
     const held = new Promise<void>((resolve) => { release = resolve; });
     server.use(http.get("/api/pois", async () => { await held; return HttpResponse.json(samplePois); }));
     renderWithProviders(<AppShell />);
-    expect(await screen.findByRole("status", { name: "Loading your places" })).toBeInTheDocument();
+    expect(await screen.findByText("Loading your places")).toBeInTheDocument();
     expect(screen.queryByText(/0 places/)).not.toBeInTheDocument();
     release();
     expect(await screen.findByText("2 places")).toBeInTheDocument();
@@ -120,6 +120,70 @@ describe("AppShell", () => {
     expect(screen.getByLabelText(/search places/i)).toHaveValue("");
   });
 
+  /** Adds a place the search hides, with the form opened by `openForm`. */
+  async function addHidden(user: ReturnType<typeof userEvent.setup>, search = "vondel") {
+    const pois = [...samplePois];
+    server.use(
+      http.get("/api/pois", () => HttpResponse.json(pois)),
+      http.post("/api/pois", () => { const x = { ...samplePois[0], id: 99, name: "Café X" }; pois.push(x); return HttpResponse.json(x, { status: 201 }); }),
+    );
+    await screen.findByText("Café Modern");
+    await user.type(screen.getByLabelText(/search places/i), search);
+    await user.click(screen.getByRole("button", { name: /add place/i }));
+    await user.type(screen.getByLabelText(/^name$/i), "Café X");
+    await user.type(screen.getByLabelText(/latitude/i), "52.37");
+    await user.type(screen.getByLabelText(/longitude/i), "4.9");
+    await user.click(screen.getByRole("button", { name: /^add place$/i }));
+    return await screen.findByText("Added Café X. Your filters hide it.");
+  }
+  async function pressClear(user: ReturnType<typeof userEvent.setup>, message: HTMLElement) {
+    within(message.parentElement!).getByRole("button", { name: "Clear filters" }).focus();
+    await user.keyboard("{Enter}");
+  }
+
+  it("puts the focus in the search box after Clear filters in the toast", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    await pressClear(user, await addHidden(user));
+    await waitFor(() => expect(screen.getByLabelText(/search places/i)).toHaveFocus());
+  });
+
+  it("puts the focus on the button that opens the sidebar when that is collapsed", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    const message = await addHidden(user);
+    await user.click(screen.getByRole("button", { name: /collapse panel/i }));
+    await pressClear(user, message);
+    await waitFor(() => expect(screen.getByRole("button", { name: /^» /i })).toHaveFocus());
+  });
+
+  it("puts the focus on Back to list when the new place covers the list", async () => {
+    const restore = stubMediaQueries((q) => q === "(min-width: 769px) and (max-width: 1279px)");
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<AppShell />);
+      const message = await addHidden(user);
+      await screen.findByRole("button", { name: /back to list/i });
+      await pressClear(user, message);
+      await waitFor(() => expect(screen.getByRole("button", { name: /back to list/i })).toHaveFocus());
+      // The form that opened this detail is gone, so closing it goes to the place itself.
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(document.activeElement).toHaveAttribute("data-focus-id", "poi:99"));
+    } finally { restore(); }
+  });
+
+  it("mobile: never puts the focus in the search box, which would open the keyboard", async () => {
+    const restore = stubMediaQueries((q) => q === "(max-width: 768px)");
+    try {
+      const user = userEvent.setup();
+      renderWithProviders(<AppShell />);
+      await screen.findByText("Café Modern");
+      await user.type(screen.getByLabelText(/search places/i), "vondel");
+      await user.click(screen.getByRole("button", { name: "Clear filters" }));
+      await waitFor(() => expect(screen.getByRole("group", { name: "Places" })).toHaveFocus());
+    } finally { restore(); }
+  });
+
   it("creates a place and selects it", async () => {
     const user = userEvent.setup();
     server.use(
@@ -187,6 +251,42 @@ describe("AppShell", () => {
     await user.click(screen.getByRole("button", { name: "Undo" }));
     expect(screen.getByRole("button", { name: /café modern/i })).toBeInTheDocument();
     expect(asked).not.toHaveBeenCalled();
+  });
+
+  describe("the focus after deleting a place with the keyboard", () => {
+    async function removePlace(user: ReturnType<typeof userEvent.setup>) {
+      (await screen.findByRole("button", { name: /more actions/i })).focus();
+      await user.keyboard("{Enter}{Enter}");
+      screen.getByRole("button", { name: "Delete place" }).focus();
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus());
+    }
+
+    it("goes to the place that came back with Undo", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<AppShell />, { route: "/?place=1" });
+      await removePlace(user);
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", { name: /café modern/i })).toHaveFocus());
+    });
+
+    it("goes to the list when a filter hides the place that came back", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<AppShell />, { route: "/?place=1" });
+      await user.type(await screen.findByLabelText(/search places/i), "vondel");
+      await removePlace(user);
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("group", { name: "Places" })).toHaveFocus());
+    });
+
+    it("goes to the button that opens the sidebar when that is collapsed", async () => {
+      const user = userEvent.setup();
+      renderWithProviders(<AppShell />, { route: "/?place=1" });
+      await user.click(await screen.findByRole("button", { name: /collapse panel/i }));
+      await removePlace(user);
+      await user.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", { name: /^» /i })).toHaveFocus());
+    });
   });
 
   it("member sees no Edit/Delete on others' POI", async () => {

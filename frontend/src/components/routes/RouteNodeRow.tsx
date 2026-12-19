@@ -163,6 +163,7 @@ function RouteNodeRow({
   return (
     <div
       ref={setNodeRef}
+      data-focus-id={`stop:${node.id}`}
       onMouseEnter={() => onHover?.(node.id)}
       onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(node.id)}

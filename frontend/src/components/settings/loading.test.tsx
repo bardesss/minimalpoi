@@ -29,11 +29,11 @@ describe.each(cases)("loading $what", ({ what, Section, url, answer, after }) =>
     const held = new Promise<void>((resolve) => { release = resolve; });
     server.use(http.get(url, async () => { await held; return HttpResponse.json(answer as object); }));
     renderWithProviders(<Section />);
-    expect(await screen.findByRole("status", { name: `Loading ${what}` })).toBeInTheDocument();
+    expect(await screen.findByRole("status")).toHaveTextContent(`Loading ${what}`);
     expect(screen.queryByText(after)).not.toBeInTheDocument();
     release();
     expect(await screen.findByText(after)).toBeInTheDocument();
-    expect(screen.queryByRole("status", { name: `Loading ${what}` })).not.toBeInTheDocument();
+    expect(screen.queryByText(`Loading ${what}`)).not.toBeInTheDocument();
   });
 
   it("says when it fails, and Retry works", async () => {

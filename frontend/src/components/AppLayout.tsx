@@ -103,7 +103,7 @@ export default function AppLayout(props: AppLayoutProps) {
       <main style={{ flex: 1, position: "relative", background: theme.color.rail }}>
         {props.main}
         {props.collapsed && (
-          <button type="button" onClick={props.onExpand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>
+          <button type="button" data-focus-id="list" onClick={props.onExpand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>
         )}
       </main>
     </div>
