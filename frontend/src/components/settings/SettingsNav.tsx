@@ -1,12 +1,14 @@
-import { useId } from "react";
+import { useId, type Ref } from "react";
 import { ChevronRight } from "lucide-react";
 import { theme } from "../../theme";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
+import { TOUCH } from "../ui/styles";
 import SectionLabel from "../ui/SectionLabel";
 import type { SectionDef, SectionGroup, SectionKey } from "./sections";
 
 /** The sections by group: a column beside the open one, or with `list` the
  * whole screen of a phone. */
-export default function SettingsNav({ groups, current, onSelect, list, away }: {
+export default function SettingsNav({ groups, current, onSelect, list, away, navRef }: {
   groups: SectionGroup[];
   /** Null while no section is open. */
   current: SectionKey | null;
@@ -14,8 +16,10 @@ export default function SettingsNav({ groups, current, onSelect, list, away }: {
   list: boolean;
   /** Kept in the page, but out of sight and out of reach. */
   away: boolean;
+  navRef?: Ref<HTMLElement>;
 }) {
   const id = useId();
+  const touch = useNeedsTouchTargets();
   const entry = (s: SectionDef) => (
     <button
       key={s.key}
@@ -31,7 +35,7 @@ export default function SettingsNav({ groups, current, onSelect, list, away }: {
         gap: theme.space.md,
         width: "100%",
         flex: "none",
-        minHeight: list ? 48 : undefined,
+        minHeight: list ? 48 : touch ? TOUCH : undefined,
         padding: list ? `${theme.space.md}px 18px` : `7px ${theme.space.lg}px`,
         border: "none",
         borderBottom: list ? theme.rule.line : "none",
@@ -51,6 +55,7 @@ export default function SettingsNav({ groups, current, onSelect, list, away }: {
 
   return (
     <nav
+      ref={navRef}
       aria-label="Settings sections"
       inert={away || undefined}
       className="poi-scroll ring-inside"

@@ -101,7 +101,7 @@ export default function ApiTokensSection() {
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <Button ref={copyRef} aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
-          <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", minHeight: touch ? TOUCH : undefined, background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
+          <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", ...(touch && { minHeight: TOUCH, minWidth: TOUCH }), background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
             Done
           </button>
         </div>

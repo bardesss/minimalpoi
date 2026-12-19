@@ -158,6 +158,41 @@ describe("settings on a phone", () => {
   });
 });
 
+describe("settings on a phone that starts sideways", () => {
+  let width: ReturnType<typeof stubPhoneWidth>;
+  beforeEach(() => { width = stubPhoneWidth(false); });
+  afterEach(() => width.restore());
+
+  it("keeps what is typed in the section it opened with", async () => {
+    localStorage.setItem("minimalpoi.settingsSection", "categories");
+    renderWithProviders(<SettingsModal onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "+ Add category" }));
+    const name = screen.getByLabelText("Category name");
+    await userEvent.type(name, "Bergh");
+    width.setPhone(true);
+    expect(name).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: "Back to settings" }));
+    await userEvent.click(screen.getByRole("button", { name: "Categories" }));
+    expect(screen.getByLabelText("Category name")).toBe(name);
+    expect(name).toHaveValue("Bergh");
+  });
+
+  it("passes the focus between the open name and Back when it is turned", async () => {
+    renderWithProviders(<SettingsModal onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Teams" }));
+    width.setPhone(true);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Back to settings" })).toHaveFocus());
+    width.setPhone(false);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Teams" })).toHaveFocus());
+  });
+
+  it("asks for no more height than a phone on its side has", async () => {
+    renderWithProviders(<SettingsModal onClose={() => {}} />);
+    const body = (await screen.findByRole("button", { name: "Teams" })).closest("nav")!.parentElement!;
+    expect(body.style.minHeight).toBe("min(380px, 60vh)");
+  });
+});
+
 describe("SettingsModal in the shared shell", () => {
   async function open() {
     const onClose = vi.fn();

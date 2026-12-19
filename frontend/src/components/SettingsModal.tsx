@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { theme } from "../theme";
 import { byFocusId, moveFocus } from "../lib/moveFocus";
@@ -32,8 +32,12 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   const showing = opened || !isMobile;
   const [visited, setVisited] = useState<SectionKey[]>([]);
 
+  const activeKey = active.key;
+  useEffect(() => {
+    if (showing) setVisited((now) => (now.includes(activeKey) ? now : [...now, activeKey]));
+  }, [showing, activeKey]);
+
   function open(key: SectionKey) {
-    setVisited((now) => [...now, key, ...(showing ? [active.key] : [])]);
     setChosen(key);
     setOpened(true);
     writeSettingsSection(key);
@@ -46,6 +50,17 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
   }
 
   const inSection = isMobile && opened;
+
+  // Turning a phone takes Back away, or the names. What had the focus there
+  // gives it to the other.
+  const navRef = useRef<HTMLElement | null>(null);
+  const wasMobile = useRef(isMobile);
+  useEffect(() => {
+    if (wasMobile.current === isMobile) return;
+    wasMobile.current = isMobile;
+    moveFocus(() => byFocusId(inSection ? "settings-back" : `settings:${activeKey}`), { leaving: inSection ? navRef.current : null });
+  }, [isMobile, inSection, activeKey]);
+
   const title = inSection ? active.label : "Settings";
 
   return (
@@ -63,8 +78,8 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
         <h2 style={{ margin: 0, flex: 1, minWidth: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
         <CloseButton onClick={onClose} />
       </div>
-      <div style={{ display: "flex", flex: isMobile ? 1 : undefined, minHeight: isMobile ? 0 : 380, maxHeight: isMobile ? undefined : "76vh" }}>
-        <SettingsNav groups={groups} current={showing ? active.key : null} onSelect={open} list={isMobile} away={inSection} />
+      <div style={{ display: "flex", flex: isMobile ? 1 : undefined, minHeight: isMobile ? 0 : "min(380px, 60vh)", maxHeight: isMobile ? undefined : "76vh" }}>
+        <SettingsNav navRef={navRef} groups={groups} current={showing ? active.key : null} onSelect={open} list={isMobile} away={inSection} />
         {sections.filter((s) => (showing && s.key === active.key) || visited.includes(s.key)).map(({ key, Component }) => {
           const away = !showing || key !== active.key;
           return (

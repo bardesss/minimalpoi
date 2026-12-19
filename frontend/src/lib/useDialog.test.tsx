@@ -151,6 +151,18 @@ describe("useDialog", () => {
     expect(back).not.toHaveBeenCalled();
   });
 
+  it("leaves nothing behind when one dialog takes the place of another", () => {
+    vi.useFakeTimers();
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const { rerender, unmount } = render(<Dialog key="place" onClose={() => {}} />);
+    rerender(<Dialog key="form" onClose={() => {}} />);
+    act(() => { vi.runAllTimers(); });
+    expect(back).toHaveBeenCalledTimes(1);
+    unmount();
+    act(() => { vi.runAllTimers(); });
+    expect(back).toHaveBeenCalledTimes(2);
+  });
+
   it("goes back once for each of two dialogs that close together", () => {
     vi.useFakeTimers();
     const back = vi.spyOn(window.history, "back").mockImplementation(() => {});

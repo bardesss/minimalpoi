@@ -11,9 +11,12 @@ import RouteAttachments from "./components/routes/RouteAttachments";
 import RouteNodeRow from "./components/routes/RouteNodeRow";
 import DayHeader from "./components/routes/DayHeader";
 import CategoriesSection from "./components/settings/CategoriesSection";
+import ApiTokensSection from "./components/settings/ApiTokensSection";
 import ImportExportSection from "./components/settings/ImportExportSection";
 import FilterControls from "./components/Sidebar/FilterControls";
 import SearchBox from "./components/Sidebar/SearchBox";
+import SidebarHeader from "./components/Sidebar/SidebarHeader";
+import SettingsModal from "./components/SettingsModal";
 import TagInput from "./components/TagInput";
 import Button from "./components/ui/Button";
 import Checkbox from "./components/ui/Checkbox";
@@ -125,4 +128,25 @@ it("stays compact for a mouse", () => {
   expect(screen.getByRole("button", { name: "Small" }).style.minHeight).toBe("");
   expect(screen.getByRole("button", { name: "Close" }).style.height).toBe("28px");
   expect(screen.getByRole("link", { name: "Map" }).style.height).toBe("30px");
+});
+
+describe("a tablet with the desktop layout", () => {
+  it("has finger-sized names in the settings and a way to hide the sidebar", async () => {
+    onTablet();
+    renderWithProviders(<><SidebarHeader onCollapse={noop} /><SettingsModal onClose={noop} /></>);
+    isTarget(document.querySelector<HTMLElement>('[data-focus-id="collapse"]')!);
+    expect(tall(await screen.findByRole("button", { name: "Teams" }))).toBeGreaterThanOrEqual(44);
+  });
+
+  it("has a finger-sized Done under a new token", async () => {
+    onTablet();
+    server.use(
+      http.get("/api/tokens", () => HttpResponse.json([])),
+      http.post("/api/tokens", () => HttpResponse.json({ id: 1, name: "x", prefix: "ab", created_at: "2026-07-26T00:00:00Z", last_used_at: null, token: "t" }, { status: 201 })),
+    );
+    renderWithProviders(<ApiTokensSection />);
+    await userEvent.type(await screen.findByLabelText("Token name"), "x");
+    await userEvent.click(screen.getByRole("button", { name: "Create token" }));
+    isTarget(await screen.findByRole("button", { name: "Done" }));
+  });
 });

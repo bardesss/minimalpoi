@@ -25,10 +25,6 @@ let suppressPop = false;
  * opens can then take its place (`replace`), so Back does not stop there. */
 export const onDialogEntry = () => window.history.state?.__dialog != null;
 
-/** Whether it was made by a dialog that is gone. Not so once a page took its
- * place: going back would leave that page again. */
-const onStaleEntry = () => onDialogEntry() && !dialogStack.includes(window.history.state.__dialog);
-
 export interface UseDialogOptions {
   closeOnBackdrop?: boolean;
   trapFocus?: boolean;
@@ -154,7 +150,10 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
       if (!closedByPop) {
         pendingBackRef.current = setTimeout(() => {
           pendingBackRef.current = null;
-          if (!onStaleEntry()) return;
+          // A page took the place of our entry: going back would leave it again.
+          // The entry of a dialog that opened as this one closed does count. It
+          // is one step for each dialog that closes, whichever entry is on top.
+          if (!onDialogEntry()) return;
           suppressPop = true;
           window.history.back();
         }, 0);
