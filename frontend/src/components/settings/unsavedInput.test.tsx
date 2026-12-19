@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { http, HttpResponse } from "msw";
-import { act, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithProviders, stubMediaQueries, stubPhoneWidth } from "../../test/utils";
 import { sampleSettings, server } from "../../test/msw";
@@ -372,5 +372,122 @@ describe("opening another row while a form holds unsaved input", () => {
     expect(within(question()!).getByRole("button", { name: "Cancel" })).toHaveFocus();
     await press("Discard");
     expect(screen.getByLabelText("New name for view")).toBeInTheDocument();
+  });
+});
+
+describe("closing the settings with a new token in view", () => {
+  const realClipboard = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  let tokens: { id: number; name: string }[];
+  beforeEach(() => {
+    tokens = [];
+    const read = (t: { id: number; name: string }) => ({ ...t, prefix: "ab", created_at: "2026-07-26T00:00:00Z", last_used_at: null });
+    server.use(
+      http.get("/api/tokens", () => HttpResponse.json(tokens.map(read))),
+      http.post("/api/tokens", async ({ request }) => {
+        const t = { id: tokens.length + 1, name: ((await request.json()) as { name: string }).name };
+        tokens = [...tokens, t];
+        return HttpResponse.json({ ...read(t), token: `secret-${t.id}` }, { status: 201 });
+      }),
+      http.delete("/api/tokens/:id", ({ params }) => {
+        tokens = tokens.filter((t) => t.id !== Number(params.id));
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+  });
+  afterEach(() => {
+    if (realClipboard) Object.defineProperty(navigator, "clipboard", realClipboard);
+    else Reflect.deleteProperty(navigator, "clipboard");
+  });
+
+  const hides = () => screen.queryByRole("group", { name: "Close and hide the new token?" });
+  async function createToken() {
+    const opened = await open();
+    await section("API access");
+    await retype("Token name", "Desktop");
+    await press("Create token");
+    await screen.findByText("secret-1");
+    return opened;
+  }
+
+  it("asks in its own words, and closes after Close anyway", async () => {
+    const { onClose } = await createToken();
+    await press("Close");
+    expect(hides()).toHaveAccessibleDescription("The token was saved, but it can't be shown again. Make sure you have copied it.");
+    expect(question()).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+    await press("Close anyway");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("also says so when there is unsaved input, and only asks about that once the token is done", async () => {
+    await createToken();
+    await changeMap();
+    await press("Close");
+    expect(hides()).toHaveAccessibleDescription(/have copied it\. Changes you did not save are dropped too\.$/);
+    await userEvent.click(within(hides()!).getByRole("button", { name: "Cancel" }));
+    await section("API access");
+    await press("Done");
+    await press("Close");
+    expect(hides()).not.toBeInTheDocument();
+    expect(question()).toBeInTheDocument();
+  });
+
+  it("does not ask once the token was copied, also when the URL was copied after it", async () => {
+    const { onClose } = await createToken();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: async () => {} } });
+    await press("Copy token");
+    await press("Copy MCP server URL");
+    await press("Close");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not ask once the whole token was selected and copied by hand", async () => {
+    const { onClose } = await createToken();
+    const code = screen.getByText("secret-1");
+    const selected = vi.spyOn(window, "getSelection");
+    selected.mockReturnValue({ toString: () => "secr" } as Selection);
+    fireEvent.copy(code);
+    await press("Close");
+    expect(hides()).toBeInTheDocument();
+    selected.mockReturnValue({ toString: () => "secret-1" } as Selection);
+    fireEvent.copy(code);
+    selected.mockRestore();
+    expect(hides()).not.toBeInTheDocument();
+    await press("Close");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("still asks when copying failed", async () => {
+    await createToken();
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: undefined });
+    await press("Copy token");
+    await press("Close");
+    expect(hides()).toBeInTheDocument();
+  });
+
+  it("takes the token away when it is revoked", async () => {
+    const { onClose } = await createToken();
+    await press("Revoke Desktop");
+    await press("Revoke token");
+    await waitFor(() => expect(screen.queryByText("secret-1")).not.toBeInTheDocument());
+    await press("Close");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks before another new token takes its place", async () => {
+    await createToken();
+    await retype("Token name", "Laptop");
+    await press("Create token");
+    const asks = screen.getByRole("group", { name: "Create another and hide this token?" });
+    expect(tokens).toHaveLength(1);
+    await userEvent.click(within(asks).getByRole("button", { name: "Cancel" }));
+    expect(screen.getByText("secret-1")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Create token" })).toHaveFocus();
+    await press("Create token");
+    await press("Create anyway");
+    expect(await screen.findByText("secret-2")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByRole("button", { name: "Copy token" })).toHaveFocus());
+    await press("Close");
+    expect(hides()).toBeInTheDocument();
   });
 });

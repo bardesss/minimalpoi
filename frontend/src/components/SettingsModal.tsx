@@ -53,9 +53,10 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
 
   const inSection = isMobile && opened;
 
-  const { unsaved, report } = useUnsavedForms();
+  const { unsaved, about, report } = useUnsavedForms();
   const { requestClose, question } = useDiscardQuestion({
     dirty: unsaved,
+    about,
     onClose,
     // A click outside leaves the focus nowhere to go back to.
     returnTo: () => document.querySelector<HTMLElement>(`[data-focus-id="${inSection ? "settings-back" : `settings:${activeKey}`}"]`),

@@ -1,13 +1,18 @@
 import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import type { DropQuestion } from "../../lib/unsavedInput";
 import ConfirmBar from "./ConfirmBar";
+
+const CHANGES: DropQuestion = { question: "Discard changes?", confirmLabel: "Discard" };
 
 /** Asks before a form drops what was typed in it. Use `requestClose` for every
  * way out, `discardFirst` for anything else that takes the form's place, and
  * show `question` in place of the form's buttons, which stay in view however
  * far the form is scrolled. */
-export function useDiscardQuestion({ dirty, onClose, returnTo }: {
+export function useDiscardQuestion({ dirty, about = CHANGES, onClose, returnTo }: {
   dirty: boolean;
+  /** When it is about something other than changes. */
+  about?: DropQuestion;
   onClose?: () => void;
   /** Gets the focus after "Cancel" when the button that had it was replaced. */
   returnTo: () => HTMLElement | null;
@@ -48,7 +53,7 @@ export function useDiscardQuestion({ dirty, onClose, returnTo }: {
 
   const question = asking ? (
     <div ref={ref}>
-      <ConfirmBar question="Discard changes?" confirmLabel="Discard" onConfirm={discard} onCancel={keepEditing} />
+      <ConfirmBar {...about} onConfirm={discard} onCancel={keepEditing} />
     </div>
   ) : null;
   return { requestClose, discardFirst, question };

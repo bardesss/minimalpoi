@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
-import { useUnsavedInput } from "../../lib/unsavedInput";
+import { useUnsavedInput, type DropQuestion } from "../../lib/unsavedInput";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
@@ -13,6 +13,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle, TOUCH } from "../ui/styles";
 import Panel from "../ui/Panel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
@@ -26,6 +27,11 @@ function formatDate(iso: string | null): string {
 // the SPA, including behind a reverse proxy - the app only ever calls /api/*.
 const mcpUrl = `${window.location.origin}/api/mcp`;
 
+// The token is saved, so this is not about changes: only the server's hash stays.
+const detail = "The token was saved, but it can't be shown again. Make sure you have copied it.";
+const ON_CLOSE: DropQuestion = { question: "Close and hide the new token?", detail, confirmLabel: "Close anyway" };
+const ON_CREATE: DropQuestion = { question: "Create another and hide this token?", detail, confirmLabel: "Create anyway" };
+
 export default function ApiTokensSection() {
   const touch = useNeedsTouchTargets();
   const tokensQuery = useTokens();
@@ -38,7 +44,14 @@ export default function ApiTokensSection() {
   const [revealed, setRevealed] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState<"token" | "url" | null>(null);
 
+  // Apart from `copied`, which only says which button was pressed last.
+  const [tokenCopied, setTokenCopied] = useState(false);
+  const uncopied = revealed != null && !tokenCopied;
+  useUnsavedInput(uncopied, ON_CLOSE);
+
   const copyRef = useRef<HTMLButtonElement | null>(null);
+  const createRef = useRef<HTMLButtonElement | null>(null);
+  const { discardFirst, question } = useDiscardQuestion({ dirty: uncopied, about: ON_CREATE, returnTo: () => createRef.current });
 
   async function create() {
     if (name.trim() === "") return;
@@ -48,6 +61,7 @@ export default function ApiTokensSection() {
       setName("");
       setRevealed(created);
       setCopied(null);
+      setTokenCopied(false);
       // The name is empty again, which disables the button that was pressed.
       moveFocus(() => [copyRef.current], { leaving: pressed, waitMs: REDRAW_MS });
       notify("Token created");
@@ -63,7 +77,7 @@ export default function ApiTokensSection() {
 
   function remove(id: number) {
     revokeToken.mutate(id, {
-      onSuccess: () => { setConfirming(null); notify("Token revoked"); },
+      onSuccess: () => { setConfirming(null); setRevealed((now) => (now?.id === id ? null : now)); notify("Token revoked"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Revoke failed", "error"),
     });
   }
@@ -72,6 +86,7 @@ export default function ApiTokensSection() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
+      if (what === "token") setTokenCopied(true);
     } catch {
       // clipboard unavailable (permissions/browser support) — value is still shown for manual copy
     }
@@ -100,7 +115,8 @@ export default function ApiTokensSection() {
             Copy this token now. It won&apos;t be shown again.
           </p>
           <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
-            <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
+            {/* Without HTTPS the browser has no clipboard for the button, so it is copied by hand. */}
+            <code onCopy={() => { if (window.getSelection()?.toString().trim() === revealed.token) setTokenCopied(true); }} style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <Button ref={copyRef} aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
           <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", ...(touch && { minHeight: TOUCH, minWidth: TOUCH }), background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
@@ -138,9 +154,10 @@ export default function ApiTokensSection() {
         <Field id="new-token-name" label="Token name" style={{ flex: 1, minWidth: 160 }}>
           {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Claude Desktop" />}
         </Field>
-        <Button onClick={create} disabled={name.trim() === ""} pending={createToken.isPending} variant="primary">
+        <Button ref={createRef} onClick={() => discardFirst(create)} disabled={name.trim() === ""} pending={createToken.isPending} variant="primary">
           Create token
         </Button>
+        {question && <div style={{ flex: "1 1 100%" }}>{question}</div>}
       </div>
     </div>
   );
