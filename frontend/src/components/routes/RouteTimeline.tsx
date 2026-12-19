@@ -8,7 +8,7 @@ import RouteAttachments from "./RouteAttachments";
 import AddPlaceModal from "./AddPlaceModal";
 import { DndContext, MouseSensor, TouchSensor, KeyboardSensor, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { dayAnchorName, groupNodesByDay, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "../../lib/routeDays";
+import { dayAnchorName, inboundLegs, itineraryDays, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering } from "../../lib/routeDays";
 import { sortableCollision } from "../../lib/routeCollision";
 import { formatDayLabel } from "../../lib/formatDayLabel";
 import DayHeader from "./DayHeader";
@@ -130,16 +130,12 @@ export default function RouteTimeline({
   // The width of the rows' grip, kept free in every row of an editable route.
   const gutter = canEdit ? (isMobile || isCoarse ? 40 : 26) : 0;
   const nodes = route.nodes;
-  const legByPair = useMemo(() => {
-    const m = new Map<string, RouteDetail["legs"][number]>();
-    for (const l of route.legs) m.set(`${l.from_node_id}:${l.to_node_id}`, l);
-    return m;
-  }, [route.legs]);
+  const inboundLegByNode = useMemo(() => inboundLegs(route), [route]);
   const startNode = nodes.find((n) => n.role === "start") ?? null;
   const endNode = nodes.find((n) => n.role === "end") ?? null;
   const middle = useMemo(() => nodes.filter((n) => n.role == null), [nodes]);
   const indexById = useMemo(() => new Map(middle.map((n, i) => [n.id, i])), [middle]);
-  const dayGroups = useMemo(() => groupNodesByDay({ ...route, nodes: middle }), [route, middle]);
+  const dayGroups = useMemo(() => itineraryDays(route), [route]);
   const categoryById = useMemo(() => new Map(categories.map((c) => [c.id, c])), [categories]);
 
   const today = useToday();
@@ -258,17 +254,17 @@ export default function RouteTimeline({
     if (nav.kind === "day") {
       const group = dayGroups[nav.gi];
       if (!group) return null;
-      return { title: formatDayLabel(group.dayKey), waypoints: dayWaypoints(dayGroups, nav.gi) };
+      return { title: formatDayLabel(group.dayKey), waypoints: dayWaypoints(dayGroups, nav.gi, { start: startNode, end: endNode }) };
     }
     const pts = hopWaypoints(middle, nav.nodeId);
     if (pts.length === 0) return null;
     return { title: `${pts[0].name} → ${pts[1].name}`, waypoints: pts };
-  }, [nav, dayGroups, middle]);
+  }, [nav, dayGroups, middle, startNode, endNode]);
 
   function navigateDay(gi: number) {
     // Always open the per-day picker; the native OS share sheet is offered as a
     // row inside the modal (so mobile keeps the full Maps/GPX/copy options).
-    if (dayWaypoints(dayGroups, gi).length === 0) return;
+    if (dayWaypoints(dayGroups, gi, { start: startNode, end: endNode }).length === 0) return;
     setNav({ kind: "day", gi });
   }
 
@@ -386,6 +382,11 @@ export default function RouteTimeline({
   ) : route.round_trip ? lineRow(<><RowCaption>Ending point</RowCaption><p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>{endName}</p></>)
     : canEdit ? hint("Ending point", "No end set — use Edit.") : null;
 
+  // The drive to the end, on the last day. A route without stops has no days,
+  // and then this is the one drive from its start to its end.
+  const endLeg = endNode ? inboundLegByNode.get(endNode.id) : undefined;
+  const directLine = endLeg ? (isDayPassed(route.start_date, today) ? theme.color.live : routeDayColor(0)) : null;
+
   return (
     <div>
       <SectionLabel>Itinerary</SectionLabel>
@@ -439,9 +440,7 @@ export default function RouteTimeline({
                   </EmptyDayDropZone>,
                 )}
                 {expanded && group.nodes.map((n, k) => {
-                  const i = indexById.get(n.id)!;
-                  const prev = i > 0 ? middle[i - 1] : undefined;
-                  const inbound = prev ? legByPair.get(`${prev.id}:${n.id}`) : undefined;
+                  const inbound = inboundLegByNode.get(n.id);
                   // Straight out of the stable map, so the memo-wrapped row
                   // sees the same object identity across parent renders.
                   const poi = n.poi_id != null ? poiById[n.poi_id] : undefined;
@@ -498,13 +497,14 @@ export default function RouteTimeline({
                     </div>,
                     { line: isLast && endNode && hasStops ? line : null },
                 )}
-                {expanded && isLast && endSlot(hasStops ? line : null)}
+                {expanded && isLast && endLeg && <LegRow leg={endLeg} color={line} gutter={gutter} />}
+                {expanded && isLast && endSlot(hasStops || endLeg ? line : null)}
               </div>
             );
           })}
           {dayGroups.length === 0 && (
             <div data-testid="day-card" style={dayCardStyle}>
-              {startSlot(null)}
+              {startSlot(directLine)}
               {lineRow(canEdit ? (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
                   <Button onClick={() => setAddTarget({ scope: "empty", kind: "stay" })}>+ Add stay</Button>
@@ -512,8 +512,9 @@ export default function RouteTimeline({
                 </div>
               ) : (
                 <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No stops yet.</p>
-              ))}
-              {endSlot(null)}
+              ), { line: directLine })}
+              {endLeg && directLine && <LegRow leg={endLeg} color={directLine} gutter={gutter} />}
+              {endSlot(directLine)}
             </div>
           )}
         </SortableContext>

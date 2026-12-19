@@ -18,6 +18,17 @@ describe("dayWaypoints", () => {
   it("later days start from the previous day's last node (where you slept)", () => {
     expect(dayWaypoints(groups, 1).map((w) => w.name)).toEqual(["Home", "Mid", "Bed"]);
   });
+  it("runs from the starting point on the first day and to the ending point on the last", () => {
+    const ends = { start: node(10, "Start", 51, 3), end: node(20, "End", 55, 7) };
+    expect(dayWaypoints(groups, 0, ends).map((w) => w.name)).toEqual(["Start", "Home"]);
+    expect(dayWaypoints(groups, 1, ends).map((w) => w.name)).toEqual(["Home", "Mid", "Bed", "End"]);
+    expect(dayWaypoints([groups[0]], 0, ends).map((w) => w.name)).toEqual(["Start", "Home", "End"]);
+  });
+  it("starts from the last stop before it when the days in between have none", () => {
+    const quiet = (dayKey: string): DayGroup => ({ dayKey, driving_distance_m: 0, driving_duration_s: 0, nodes: [] });
+    const days = [...groups, quiet("2026-07-16"), quiet("2026-07-17")];
+    expect(dayWaypoints(days, 3, { end: node(20, "End", 55, 7) }).map((w) => w.name)).toEqual(["Bed", "End"]);
+  });
 });
 
 describe("hopWaypoints", () => {
