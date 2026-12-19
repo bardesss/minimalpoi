@@ -157,6 +157,10 @@ describe("RoutesPage day chips and the map camera", () => {
     fireEvent.click(chips()[1]);
     const framed = mapProps.current.focusNodes as RouteNode[];
     expect(framed.map((n) => n.name)).toContain("Ojai");
+    // Clicked again, the map is told again: the user may have panned away.
+    const tick = mapProps.current.focusTick as number;
+    fireEvent.click(chips()[1]);
+    expect(mapProps.current.focusTick).toBe(tick + 1);
   });
 
   it("scrolls back to a clicked day even when the scrollspy moved the highlight off it", () => {
@@ -178,6 +182,19 @@ describe("RoutesPage day chips and the map camera", () => {
       expect(chips()[2]).toHaveAttribute("aria-current", "true");
     } finally {
       Element.prototype.scrollIntoView = original;
+    }
+  });
+
+  it("gives the map and the itinerary the same stop states", () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 6, 15, 12) });
+    detail.nodes[2].poi_id = 99; // not in the list of places
+    try {
+      renderPage();
+      expect([...(mapProps.current.states as Map<number, string>)]).toEqual([[1, "done"], [2, "now"], [3, "unavailable"]]);
+      expect(screen.getByText("Place deleted")).toBeInTheDocument();
+    } finally {
+      detail.nodes[2].poi_id = null;
+      vi.useRealTimers();
     }
   });
 

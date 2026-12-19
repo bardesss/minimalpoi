@@ -46,10 +46,13 @@ describe("routeLine", () => {
   });
 
   it("marks a segment passed when its destination node is passed", () => {
-    const { line, points } = routeLine(nodes, [], new Set([2]));
-    expect(line.features[0].properties!.passed).toBe(true);   // dest node 2 passed
-    expect(points.features[0].properties!.passed).toBe(false); // node 1 not passed
-    expect(points.features[1].properties!.passed).toBe(true);  // node 2 passed
+    expect(routeLine(nodes, [], new Set([2])).line.features[0].properties!.passed).toBe(true);
+    expect(routeLine(nodes, [], new Set([1])).line.features[0].properties!.passed).toBe(false);
+  });
+
+  it("carries each stop's state, ahead when there is none", () => {
+    const { points } = routeLine(nodes, [], new Set(), new Map(), new Map([[2, "now"]]));
+    expect(points.features.slice(0, 2).map((f) => f.properties!.state)).toEqual(["ahead", "now"]);
   });
 
   it("numbers middle nodes 1..N by seq and skips role nodes", () => {

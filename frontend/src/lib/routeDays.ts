@@ -41,6 +41,16 @@ export function stayCovering(nodes: RouteNode[], dayKey: string): StayCover | nu
   return null;
 }
 
+/** The stops to show on the map for day `index`: its own, with the last stop
+ * before it, where its drive starts. A day without stops shows where you sleep,
+ * or else that earlier stop, so choosing a day always has something to frame. */
+export function nodesToFrame(nodes: RouteNode[], groups: DayGroup[], index: number): RouteNode[] {
+  const own = groups[index].nodes;
+  const cover = own.length === 0 ? stayCovering(nodes, groups[index].dayKey) : null;
+  const before = cover?.node ?? groups.slice(0, index).flatMap((g) => g.nodes).slice(-1)[0];
+  return before ? [before, ...own] : own;
+}
+
 /** The place a day is "about": the stay you arrive at, else the stay you're
  * already based in, else the day's last stop. Null when the day has none.
  * Naming a day after its place is what turns a list of stops into an

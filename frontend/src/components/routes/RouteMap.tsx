@@ -8,14 +8,14 @@ import { routeLine } from "../../map/routeLine";
 import { toFeatureCollection } from "../../map/featureCollection";
 import { categoryColorExpression } from "../../map/colorExpression";
 import { DAY_COLOR_EXPRESSION } from "../../map/dayColor";
-import { ROUTE_PIN_LAYER, withPinImages } from "../../map/routePins";
+import { ROUTE_PIN_LAYER, addHighlightImage, highlightLayer, redrawPinImages, whenPlateFontLoads, withPinImages } from "../../map/routePins";
 import { routeSignature } from "../../lib/routeSignature";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { buildPoiMiniCard } from "../PoiMiniCard";
-import { ROUTE_PASSED_COLOR, theme } from "../../theme";
+import { theme } from "../../theme";
+import type { StopState } from "../../lib/stopState";
 import { useApplyMapInsets } from "../../map/useMapInsets";
 
-const PASSED_COLOR = ROUTE_PASSED_COLOR; // de-emphasises days already travelled
 // Stable default so the redraw effect's deps don't churn when the caller omits
 // the prop (a fresh `new Map()` literal would be a new identity every render).
 const EMPTY_DAY_INDEX = new Map<number, number>();
@@ -69,15 +69,22 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
 }
 
 function addRouteLayers(map: MlMap) {
+  // Light on both sides of the line, so its colour holds on a dark basemap.
+  map.addLayer({
+    id: "route-line-casing",
+    type: "line",
+    source: "route-line",
+    layout: { "line-cap": "round", "line-join": "round" },
+    paint: { "line-color": theme.color.surface0, "line-width": 7 },
+  });
   map.addLayer({
     id: "route-line",
     type: "line",
     source: "route-line",
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": ["case", ["get", "passed"], PASSED_COLOR, DAY_COLOR_EXPRESSION as never],
-      "line-width": 3,
-      "line-opacity": ["case", ["get", "passed"], 0.35, 0.85],
+      "line-color": ["case", ["get", "passed"], theme.color.live, DAY_COLOR_EXPRESSION as never],
+      "line-width": 4,
     },
   });
   // Each hop's distance/time, drawn along the segment it belongs to — the same
@@ -103,10 +110,11 @@ function addRouteLayers(map: MlMap) {
       "text-allow-overlap": false,
     },
     paint: {
-      "text-color": ["case", ["get", "passed"], PASSED_COLOR, DAY_COLOR_EXPRESSION as never],
+      // Not the green of the travelled line: that is too light for text.
+      "text-color": ["case", ["get", "passed"], theme.color.inkSoft, DAY_COLOR_EXPRESSION as never],
       "text-halo-color": theme.color.surface0,
-      "text-halo-width": 1.5,
-      "text-opacity": ["case", ["get", "passed"], 0.5, 1],
+      // Wide enough to lift the figures off the line they sit on.
+      "text-halo-width": 2.5,
     },
   });
   map.addLayer(ROUTE_PIN_LAYER);
@@ -118,7 +126,7 @@ function topPin(hits: MapGeoJSONFeature[] = []) {
   return [...hits].sort((a, b) => b.properties.order - a.properties.order)[0];
 }
 
-export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null }: {
+export default function RouteMap({ nodes, legs, pois, categories, settings, canAdd, onAddNode, passedNodeIds, states, highlightNodeId, poiById, onOpenPoi, dayIndexByNode = EMPTY_DAY_INDEX, focusNodes = null, focusTick = 0 }: {
   nodes: RouteNode[];
   legs: RouteLeg[];
   pois: Poi[];
@@ -126,7 +134,10 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   settings: MapSettings;
   canAdd: boolean;
   onAddNode: (poiId: number, kind: RouteNodeKind) => void;
+  /** Stops of the days behind us: the line into them is drawn as travelled. */
   passedNodeIds: Set<number>;
+  /** What each stop's plate looks like, as in the itinerary. */
+  states: Map<number, StopState>;
   highlightNodeId: number | null;
   poiById: Record<number, Poi>;
   onOpenPoi: (poiId: number) => void;
@@ -136,6 +147,9 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
    * it is in frame. `null` (the default, and what the public share view passes)
    * means the whole route, exactly as before. */
   focusNodes?: RouteNode[] | null;
+  /** Rises on every click in the day strip. A click frames the day even when it
+   * is already the chosen one, since the user may have moved the map since. */
+  focusTick?: number;
 }) {
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -153,11 +167,15 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   const canAddRef = useRef(canAdd);
   const onAddNodeRef = useRef(onAddNode);
   const passedRef = useRef(passedNodeIds);
+  const statesRef = useRef(states);
   const highlightRef = useRef(highlightNodeId);
   const isMobileRef = useRef(isMobile);
   const poiByIdRef = useRef(poiById);
   const onOpenPoiRef = useRef(onOpenPoi);
   const dayIndexByNodeRef = useRef(dayIndexByNode);
+  const focusNodesRef = useRef(focusNodes);
+  const focusTickRef = useRef(focusTick);
+  const lastFitTickRef = useRef(focusTick);
   // The itinerary-hover mini card (Task 4): a single reused popup instance,
   // shown/hidden as highlightNodeId changes.
   const hoverCardRef = useRef<maplibregl.Popup | null>(null);
@@ -176,15 +194,20 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   canAddRef.current = canAdd;
   onAddNodeRef.current = onAddNode;
   passedRef.current = passedNodeIds;
+  statesRef.current = states;
   highlightRef.current = highlightNodeId;
   isMobileRef.current = isMobile;
   poiByIdRef.current = poiById;
   onOpenPoiRef.current = onOpenPoi;
   dayIndexByNodeRef.current = dayIndexByNode;
+  focusNodesRef.current = focusNodes;
+  focusTickRef.current = focusTick;
 
   // Plain category color for a POI (the mini card applies its own tint).
   const categoryColorFor = (poi: Poi) =>
     categoriesRef.current.find((c) => c.id === poi.category_id)?.color ?? theme.color.inkMuted;
+
+  const drawnRoute = () => routeLine(nodesRef.current, legsRef.current, passedRef.current, dayIndexByNodeRef.current, statesRef.current);
 
   // Our sources and layers, from the latest props. Runs on load and again after
   // a basemap change, since setStyle drops them. Both can run on one style when
@@ -200,22 +223,24 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     });
     addPoiLayers(map, categoryColorExpression(categoriesRef.current));
 
-    const { line, points } = routeLine(nodesRef.current, legsRef.current, passedRef.current, dayIndexByNodeRef.current);
+    const { line, points } = drawnRoute();
     map.addSource("route-line", { type: "geojson", data: line });
     map.addSource("route-points", { type: "geojson", data: withPinImages(map, points) });
     addRouteLayers(map);
-    map.addLayer({
-      id: "route-point-highlight",
-      type: "circle",
-      source: "route-points",
-      filter: ["==", ["get", "id"], highlightRef.current ?? -1],
-      paint: {
-        "circle-radius": 17,
-        "circle-color": "rgba(0,0,0,0)",
-        "circle-stroke-color": theme.color.ink,
-        "circle-stroke-width": 3,
-      },
-    });
+    addHighlightImage(map);
+    map.addLayer(highlightLayer(highlightRef.current ?? -1));
+  };
+
+  // Frames the chosen day, or the whole route, when its stops moved or the day
+  // was clicked. A tick that drops to 0 is the page switching routes, not a click.
+  const frameRoute = (map: MlMap) => {
+    const target = focusNodesRef.current ?? nodesRef.current;
+    const sig = routeSignature(target);
+    const clicked = focusTickRef.current > lastFitTickRef.current;
+    lastFitTickRef.current = focusTickRef.current;
+    if (!clicked && sig === lastFitSigRef.current) return;
+    fitToNodes(map, target);
+    lastFitSigRef.current = sig;
   };
 
   // Init once.
@@ -239,8 +264,10 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
 
     map.on("load", () => {
       addRouteContent(map);
-      fitToNodes(map, nodesRef.current);
-      lastFitSigRef.current = routeSignature(nodesRef.current);
+      frameRoute(map);
+      whenPlateFontLoads(() => {
+        if (mapRef.current === map) redrawPinImages(map, drawnRoute().points);
+      });
     });
 
     map.on("click", "route-poi-clusters", (e) => {
@@ -371,16 +398,11 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const lineSrc = map.getSource("route-line") as GeoJSONSource | undefined;
     const pointSrc = map.getSource("route-points") as GeoJSONSource | undefined;
     if (!lineSrc || !pointSrc) return;
-    const { line, points } = routeLine(nodes, legs, passedNodeIds, dayIndexByNode);
+    const { line, points } = routeLine(nodes, legs, passedNodeIds, dayIndexByNode, states);
     lineSrc.setData(line);
     pointSrc.setData(withPinImages(map, points));
-    const target = focusNodes ?? nodes;
-    const sig = routeSignature(target);
-    if (sig !== lastFitSigRef.current) {
-      fitToNodes(map, target);
-      lastFitSigRef.current = sig;
-    }
-  }, [nodes, legs, passedNodeIds, dayIndexByNode, focusNodes]);
+    frameRoute(map);
+  }, [nodes, legs, passedNodeIds, dayIndexByNode, states, focusNodes, focusTick]);
 
   // Swap the basemap when the tile URL or raster attribution changes.
   const styleKey = mapStyleKey(settings);
@@ -391,7 +413,10 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     const map = mapRef.current;
     if (!map) return;
     map.setStyle(resolveMapStyle(settings), { diff: false });
-    map.once("style.load", () => addRouteContent(map));
+    map.once("style.load", () => {
+      addRouteContent(map);
+      frameRoute(map); // for a day clicked in the meantime
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [styleKey]);
 

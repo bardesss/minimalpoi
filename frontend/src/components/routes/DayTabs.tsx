@@ -1,34 +1,39 @@
 import { useEffect, useRef } from "react";
 import type { RouteNode } from "../../types/api";
-import { ROUTE_PASSED_COLOR, routeDayColor, theme } from "../../theme";
+import { theme } from "../../theme";
+import { formatDayLabel, formatDayParts } from "../../lib/formatDayLabel";
+import { DAY_STRIP_HEIGHT } from "../../lib/dayScrollspy";
 import { dayAnchorName, type DayGroup } from "../../lib/routeDays";
 import { isDayPassed } from "../../lib/dayState";
 import { useHorizontalWheel } from "../../lib/useHorizontalWheel";
 
-// Longest anchor name a chip shows before it gets an ellipsis. Long enough for
-// most place names, short enough that one chip can't eat the whole strip.
-const NAME_MAX = 18;
-
-const truncate = (s: string) => (s.length > NAME_MAX ? `${s.slice(0, NAME_MAX - 1)}…` : s);
-
-const chipBase = {
-  display: "flex",
-  alignItems: "center",
-  gap: theme.space.sm,
-  flex: "none",
-  padding: "5px 11px",
-  borderRadius: theme.radius.pill,
-  fontFamily: theme.font.ui,
-  fontSize: theme.text.small,
+const cell = {
+  position: "relative",
+  flex: "1 0 48px",
+  height: DAY_STRIP_HEIGHT,
+  padding: `0 ${theme.space.md}px`,
+  border: "none",
+  background: "none",
+  fontFamily: theme.font.cond,
   fontWeight: 700,
-  cursor: "pointer",
+  fontVariantNumeric: "tabular-nums",
+  lineHeight: 1.2,
+  textAlign: "center",
   whiteSpace: "nowrap",
+  cursor: "pointer",
 } as const;
 
+/** The bar under the selected cell: light on the band, ink on today's yellow.
+ * Inset, as an ink bar along the edge of the yellow would merge with the band. */
+function SelectedBar({ color }: { color: string }) {
+  return <span aria-hidden data-testid="day-selected" style={{ position: "absolute", left: 10, right: 10, bottom: 3, height: 3, background: color }} />;
+}
+
 /**
- * The day selector above the itinerary: an `Overview` chip plus one chip per
- * day, each naming the place the day is about ("Day 2 · Malibu") rather than
- * its number alone.
+ * The day strip above the itinerary: an `Overview` cell plus one cell per day
+ * with its weekday and date. Today's cell is platform yellow, whether or not it
+ * is selected; outside the route's dates no cell is. The place a day is about is
+ * in the cell's tooltip and accessible name, and in the day's own header.
  *
  * Deliberately NOT `role="tablist"`. These chips scroll the itinerary and
  * refocus the map; they don't swap panels, so tab semantics would overpromise
@@ -50,6 +55,17 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
   const chipRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const stripRef = useHorizontalWheel<HTMLDivElement>();
 
+  // Open the strip on today, which on a long route can be far to the right. Only
+  // the strip moves: scrollIntoView could also scroll the itinerary around it.
+  const todayOnRoute = groups.some((g) => g.dayKey === today) ? `${groups[0].dayKey} ${today}` : null;
+  useEffect(() => {
+    const strip = stripRef.current;
+    const el = chipRefs.current[today];
+    if (!todayOnRoute || !strip || !el) return;
+    strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [todayOnRoute]);
+
   // The strip scrolls horizontally with its scrollbar hidden, so a chip the
   // caller made active — a keyboard jump, or the scrollspy as the reader moves
   // down the itinerary — can sit off-screen; pull it back into view.
@@ -63,41 +79,35 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
       ref={stripRef}
       data-testid="day-tabs"
       // `.no-scrollbar` hides the scrollbar (scrollbar-width: none plus the
-      // webkit pseudo-element); the strip still scrolls.
-      className="no-scrollbar"
+      // webkit pseudo-element); the strip still scrolls. The cells fill it, so
+      // `.ring-inside` keeps their focus ring from being clipped.
+      className="no-scrollbar on-ink ring-inside"
       style={{
         position: "sticky",
-        top: 0,
+        // Sticky counts from inside the panel's padding, so this cancels it.
+        top: -theme.space.xl,
         zIndex: 2,
         display: "flex",
-        gap: theme.space.sm,
         overflowX: "auto",
-        // Bleeds over the panel's 16px padding so chips scrolling out of the
-        // strip aren't visible beside it, and sits on the panel's own white so
-        // the day cards pass behind it rather than through it.
-        margin: "0 -16px 10px",
-        padding: `${theme.space.sm}px ${theme.space.xl}px ${theme.space.md}px`,
-        background: theme.color.surface0,
-        borderBottom: `1px solid ${theme.color.line}`,
+        // Bleeds over the panel's 16px padding: a band runs edge to edge.
+        margin: `0 -${theme.space.xl}px ${theme.space.lg}px`,
+        background: theme.color.ink,
       }}
     >
       <button
         type="button"
         onClick={() => onSelect(null)}
         aria-current={activeKey == null ? "true" : undefined}
-        style={{
-          ...chipBase,
-          color: activeKey == null ? theme.color.ink : theme.color.inkSoft,
-          background: activeKey == null ? theme.color.rail : theme.color.surface0,
-          border: `1px solid ${activeKey == null ? theme.color.ink : theme.color.edge}`,
-        }}
+        style={{ ...cell, color: theme.color.page, fontSize: theme.text.small, padding: `0 ${theme.space.lg}px` }}
       >
         Overview
+        {activeKey == null && <SelectedBar color={theme.color.page} />}
       </button>
       {groups.map((group, gi) => {
         const active = group.dayKey === activeKey;
-        const isPast = isDayPassed(group.dayKey, today);
+        const isToday = group.dayKey === today;
         const name = dayAnchorName(nodes, group);
+        const { weekday, day } = formatDayParts(group.dayKey);
         return (
           <button
             key={group.dayKey}
@@ -105,21 +115,19 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
             type="button"
             onClick={() => onSelect(group.dayKey)}
             aria-current={active ? "true" : undefined}
+            aria-label={[isToday && "Today", formatDayLabel(group.dayKey), `day ${gi + 1}`, name].filter(Boolean).join(", ")}
+            title={name ?? undefined}
             data-testid="day-tab"
+            className={isToday ? "on-platform" : undefined}
             style={{
-              ...chipBase,
-              color: isPast ? theme.color.inkMuted : theme.color.ink,
-              background: active ? theme.color.rail : theme.color.surface0,
-              border: `1px solid ${active ? theme.color.ink : theme.color.edge}`,
+              ...cell,
+              color: isToday ? theme.color.ink : isDayPassed(group.dayKey, today) ? theme.color.onInkMuted : theme.color.page,
+              background: isToday ? theme.color.platform : "none",
             }}
           >
-            <span
-              aria-hidden
-              data-testid="day-tab-dot"
-              style={{ width: 8, height: 8, background: isPast ? ROUTE_PASSED_COLOR : routeDayColor(gi), flex: "none" }}
-            />
-            Day {gi + 1}
-            {name && <span style={{ fontWeight: 600, color: isPast ? theme.color.inkMuted : theme.color.inkSoft }}>{truncate(name)}</span>}
+            <span style={{ display: "block", fontSize: theme.text.micro, letterSpacing: ".06em" }}>{weekday}</span>
+            <span style={{ display: "block", fontSize: theme.text.lead }}>{day}</span>
+            {active && <SelectedBar color={isToday ? theme.color.ink : theme.color.page} />}
           </button>
         );
       })}

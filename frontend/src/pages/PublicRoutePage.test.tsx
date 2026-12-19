@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from "vitest";
+import { afterEach, describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
@@ -137,5 +137,29 @@ describe("PublicRoutePage", () => {
     await screen.findByText("Chamonix");
     expect(screen.getByTestId("public-route-body").style.flexDirection).toBe("");
     expect(screen.getByTestId("public-route-itinerary").style.width).toBe("380px");
+  });
+});
+
+describe("PublicRoutePage stop states", () => {
+  const twoDays: PublicRouteResponse = {
+    locked: false,
+    route: {
+      ...openRoute.route!,
+      nodes: [
+        { ...openRoute.route!.nodes[0], id: 1, role: null, kind: "stay", nights: 1, arrive_date: "2026-08-01", depart_date: "2026-08-02" },
+        { ...openRoute.route!.nodes[0], id: 2, role: null, position: 2, name: "Annecy" },
+      ],
+    },
+  };
+  beforeEach(() => vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 7, 2, 12) }));
+  afterEach(() => vi.useRealTimers());
+
+  it("shows the same states on the map as in the itinerary", async () => {
+    getPublicRoute.mockResolvedValue(twoDays);
+    renderPage();
+    expect((await screen.findAllByTestId("stop-plate")).map((p) => p.dataset.state)).toEqual(["now"]);
+    const props = (globalThis as Record<string, unknown>).__publicRouteMapProps as { states: Map<number, string>; passedNodeIds: Set<number> };
+    expect([...props.states]).toEqual([[1, "done"], [2, "now"]]);
+    expect([...props.passedNodeIds]).toEqual([1]);
   });
 });

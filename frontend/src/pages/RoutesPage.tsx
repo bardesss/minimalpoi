@@ -19,8 +19,10 @@ import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds } from "../lib/dayState";
+import { stopStates, type StopState } from "../lib/stopState";
+import { useMissingPlaces } from "../queries/useMissingPlaces";
 import { useToday } from "../lib/useToday";
-import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay } from "../lib/routeDays";
+import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
@@ -71,8 +73,8 @@ export default function RoutesPage() {
   // there even when it is already the chosen day.
   const [chosenDay, setChosenDay] = useState<{ key: string | null; tick: number }>({ key: null, tick: 0 });
   const [visibleDayKey, setVisibleDayKey] = useState<string | null>(null);
-  // Shared by the day strip below and the map's passed-stop dimming, and the
-  // same hook the itinerary uses, so the three cannot disagree about the date.
+  // Shared by the day strip and the map below, and the same hook the itinerary
+  // uses, so the three cannot disagree about the date.
   const today = useToday();
   const toast = useToast();
 
@@ -119,6 +121,11 @@ export default function RoutesPage() {
     () => (detail ? passedNodeIds(detail, today) : new Set<number>()),
     [detail, today],
   );
+  const missingPoiIds = useMissingPlaces(routeQuery, poisQuery);
+  const states = useMemo(
+    () => (detail ? stopStates(detail, today, missingPoiIds) : new Map<number, StopState>()),
+    [detail, today, missingPoiIds],
+  );
   // Per-day forecast, keyed by the day cards' ISO dayKey. Nothing is requested
   // while the admin toggle is off, and an empty map leaves every header as it
   // was — so a failed or disabled lookup costs the itinerary nothing.
@@ -145,13 +152,9 @@ export default function RoutesPage() {
   // Derived from `chosenDay` and never from `visibleDayKey`: scrolling the
   // itinerary must not touch the camera.
   const focusNodes = useMemo(() => {
-    if (chosenDay.key == null) return null;
     const gi = dayGroups.findIndex((g) => g.dayKey === chosenDay.key);
-    if (gi === -1) return null;
-    const prev = gi > 0 ? dayGroups[gi - 1].nodes : [];
-    const inbound = prev[prev.length - 1];
-    return [...(inbound ? [inbound] : []), ...dayGroups[gi].nodes];
-  }, [chosenDay.key, dayGroups]);
+    return detail && gi !== -1 ? nodesToFrame(detail.nodes, dayGroups, gi) : null;
+  }, [chosenDay.key, dayGroups, detail]);
   const canAddFromMap = selectedId != null && canEdit;
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);
@@ -262,6 +265,7 @@ export default function RoutesPage() {
                 focusDayKey={chosenDay.key}
                 focusTick={chosenDay.tick}
                 onVisibleDayChange={setVisibleDayKey}
+                missingPoiIds={missingPoiIds}
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
@@ -307,6 +311,8 @@ export default function RoutesPage() {
             poiById={poiById}
             onOpenPoi={openPoi}
             focusNodes={focusNodes}
+            focusTick={chosenDay.tick}
+            states={states}
           />
         ) : null}
         account={{

@@ -16,8 +16,8 @@ export function isDayPassed(dayKey: string, today: string): boolean {
   return dayKey < today;
 }
 
-/** Ids of every node whose day group is passed — used to de-emphasise them on
- * the map. */
+/** Ids of every node whose day group is passed — the map draws the line into
+ * them as travelled, and a new stop is not inserted before them. */
 export function passedNodeIds(route: RouteDetail, today: string): Set<number> {
   const ids = new Set<number>();
   for (const group of groupNodesByDay(route)) {

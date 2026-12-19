@@ -5,7 +5,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import RouteTimeline, { computeDropPosition } from "./RouteTimeline";
 import { groupNodesByDay, dayOffsetForDrop } from "../../lib/routeDays";
 import type { Category, Poi, RouteDetail, RouteNode } from "../../types/api";
-import { ROUTE_PASSED_COLOR } from "../../theme";
+import { PLATE_LOOK, routeDayColors } from "../../theme";
 
 // jsdom normalises inline colours to rgb(); compare in that form.
 const hexToRgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
@@ -32,6 +32,11 @@ vi.mock("./SaveAsPlaceModal", () => ({
     <button type="button" onClick={() => onSaved(99)}>save {node.name} as place</button>
   ),
 }));
+
+// A day's header names a place too, so look for a stop by its own row.
+const ROW = { selector: '[data-testid="stop-name"]' };
+const getStop = (name: string) => screen.getByText(name, ROW);
+const queryStop = (name: string) => screen.queryByText(name, ROW);
 
 function wrap(ui: React.ReactNode) {
   const qc = new QueryClient();
@@ -85,11 +90,10 @@ describe("computeDropPosition", () => {
 describe("RouteTimeline", () => {
   it("renders nodes and the leg between them", () => {
     render(<RouteTimeline route={route} canEdit />);
-    expect(screen.getByText("N1")).toBeInTheDocument();
-    expect(screen.getByText("N2")).toBeInTheDocument();
-    // The single-day fixture has just one leg, so the day header's driving
-    // total and the leg row's own text are identical strings — both appear.
-    expect(screen.getAllByText("28 km · 35 min")).toHaveLength(2);
+    expect(getStop("N1")).toBeInTheDocument();
+    expect(getStop("N2")).toBeInTheDocument();
+    expect(screen.getByText("28 km")).toBeInTheDocument();
+    expect(screen.getByText("35 min")).toBeInTheDocument();
   });
 
   it("add-stop picks a place and calls the add mutation with the day", () => {
@@ -143,9 +147,7 @@ describe("RouteTimeline day grouping", () => {
 
   it("shows the day's driving total on days that involve travel", () => {
     render(<RouteTimeline route={twoDay} canEdit />);
-    // Day 2 has exactly one inbound leg, so the day header's total and the leg
-    // row above Skottevik render the same text — assert it appears at all.
-    expect(screen.getAllByText("232 km · 4 h 28 min")).toHaveLength(2);
+    expect(screen.getByText("232 km · 4 h 28 min")).toBeInTheDocument();
   });
 
   it("renders one card per day with a Day N marker", () => {
@@ -174,23 +176,22 @@ describe("RouteTimeline collapse", () => {
 
   it("collapses past days and expands future days by default", () => {
     render(<RouteTimeline route={pastFuture} canEdit={false} />);
-    expect(screen.queryByText("PastTown")).not.toBeInTheDocument(); // 2026-06-20 < today → collapsed
-    expect(screen.getByText("FutureTown")).toBeInTheDocument();     // 2026-07-14 ≥ today → expanded
+    expect(queryStop("PastTown")).not.toBeInTheDocument(); // 2026-06-20 < today → collapsed
+    expect(getStop("FutureTown")).toBeInTheDocument();     // 2026-07-14 ≥ today → expanded
   });
 
-  it("greys a passed day's colour dot to match the map", () => {
+  it("marks a passed day green, like its line on the map", () => {
     render(<RouteTimeline route={pastFuture} canEdit={false} />);
-    const dots = screen.getAllByTestId("day-color");
-    const grey = hexToRgb(ROUTE_PASSED_COLOR);
-    expect(dots[0].style.background).toBe(grey);                    // 2026-06-20: passed
-    expect(dots[dots.length - 1].style.background).not.toBe(grey);  // 2026-07-15: upcoming
+    const dots = screen.getAllByTestId("day-color").map((d) => d.style.background);
+    const green = hexToRgb(PLATE_LOOK.done.fill);
+    expect(dots[0]).toBe(green);                        // 2026-06-20: passed
+    expect(dots[dots.length - 1]).not.toBe(green);      // 2026-07-15: upcoming
   });
 
   it("expands a collapsed past day when its header is clicked", async () => {
     render(<RouteTimeline route={pastFuture} canEdit={false} />);
-    // Only a collapsed day shows the "· N stops" suffix, so this name is unique.
-    await userEvent.click(screen.getByRole("button", { name: /1 stops/ }));
-    expect(screen.getByText("PastTown")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /1 stop$/ }));
+    expect(getStop("PastTown")).toBeInTheDocument();
   });
 });
 
@@ -408,15 +409,15 @@ describe("RouteTimeline start/end rows", () => {
     // The whole day body folds: the stay, the add controls, AND the bookends —
     // no phantom "start over an empty day".
     expect(screen.queryByText("Home")).not.toBeInTheDocument();
-    expect(screen.queryByText("PastStay")).not.toBeInTheDocument();
+    expect(queryStop("PastStay")).not.toBeInTheDocument();
     expect(screen.queryByText("Finish")).not.toBeInTheDocument();
   });
 
   it("reveals the start, the stay, and the add controls when the collapsed day is expanded", async () => {
     wrap(<RouteTimeline route={pastTrip} canEdit />);
-    await userEvent.click(screen.getByRole("button", { name: /1 stops/ })); // expand day 20 Jun
+    await userEvent.click(screen.getByRole("button", { name: /1 stop$/ })); // expand day 20 Jun
     expect(screen.getByText("Home")).toBeInTheDocument();
-    expect(screen.getByText("PastStay")).toBeInTheDocument();
+    expect(getStop("PastStay")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /add stop to sat 20 jun/i })).toBeInTheDocument();
   });
 
@@ -513,14 +514,14 @@ describe("focusDayKey", () => {
       </QueryClientProvider>,
     );
     // Past day: collapsed, so its rows aren't rendered.
-    expect(screen.queryByText("N1")).not.toBeInTheDocument();
+    expect(queryStop("N1")).not.toBeInTheDocument();
 
     rerender(
       <QueryClientProvider client={qc}>
         <RouteTimeline route={pastRoute} canEdit={false} focusDayKey="2026-06-20" />
       </QueryClientProvider>,
     );
-    expect(screen.getByText("N1")).toBeInTheDocument();
+    expect(getStop("N1")).toBeInTheDocument();
   });
 
   it("scrolls the focused day's card into view", () => {
@@ -537,6 +538,72 @@ describe("focusDayKey", () => {
 
   it("leaves the itinerary alone when no day is focused (the public view)", () => {
     wrap(<RouteTimeline route={pastRoute} canEdit={false} />);
-    expect(screen.queryByText("N1")).not.toBeInTheDocument();
+    expect(queryStop("N1")).not.toBeInTheDocument();
+  });
+});
+
+describe("the route line", () => {
+  // Today is mocked as 2026-07-01: night 2 of 3 at the hut.
+  const hut = { ...node(1, "stay", 1), name: "Ütia de Börz", arrive_date: "2026-06-30", depart_date: "2026-07-03", nights: 3 };
+  const LONG = "Rifugio Alpino Scoiattoli alle Cinque Torri sopra Cortina d’Ampezzo";
+  const trip: RouteDetail = {
+    ...route,
+    start_date: "2026-06-30",
+    nodes: [
+      hut,
+      { ...node(2, "stop", 2), name: "Lago di Braies", day_offset: 1 },
+      { ...node(3, "stop", 3), name: LONG, day_offset: 1 },
+      { ...node(4, "stop", 4), name: "Seceda", day_offset: 3, poi_id: 9 },
+    ],
+    legs: [{ from_node_id: 2, to_node_id: 3, distance_m: 5000, duration_s: 720, source: "google", geometry: null }],
+  };
+  const card = (i: number) => within(screen.getAllByTestId("day-card")[i]);
+  const plates = (i: number) => card(i).queryAllByTestId("stop-plate").map((p) => [p.firstChild!.textContent, p.dataset.state]);
+  const lines = (i: number) => [...screen.getAllByTestId("day-card")[i].querySelectorAll<HTMLElement>("[data-line]")].map((l) => l.style.background);
+
+  it("gives every stop a plate in its state, the stay of tonight included", () => {
+    wrap(<RouteTimeline route={trip} canEdit />);
+    expect(plates(1)).toEqual([["1", "now"], ["2", "now"], ["3", "now"]]);
+    expect(card(1).getByTestId("stay-cover")).toHaveTextContent("Staying at Ütia de Börz (night 2 of 3)");
+    expect(plates(3)).toEqual([["4", "ahead"]]);
+  });
+
+  it("marks a stop whose place was deleted", () => {
+    wrap(<RouteTimeline route={trip} canEdit missingPoiIds={new Set([9])} />);
+    expect(plates(3)).toEqual([["4", "unavailable"]]);
+    expect(card(3).getByText("Place deleted")).toBeInTheDocument();
+    expect(card(3).queryByLabelText("Saved place")).not.toBeInTheDocument();
+  });
+
+  it("draws no line on a day with one stop or with none", () => {
+    wrap(<RouteTimeline route={trip} canEdit />);
+    expect(lines(3)).toEqual([]);
+    expect(plates(2)).toEqual([["1", "now"]]); // the stay, with nothing after it
+    expect(lines(2)).toEqual([]);
+  });
+
+  it("shows an empty day without plate or line", () => {
+    wrap(<RouteTimeline route={{ ...route, nodes: [{ ...hut, arrive_date: "2026-07-02", depart_date: "2026-07-03", nights: 1 }], start_date: "2026-07-02", legs: [] }} canEdit={false} />);
+    expect(card(1).getByText("No stops yet.")).toBeInTheDocument();
+    expect(plates(1)).toEqual([]);
+    expect(lines(1)).toEqual([]);
+  });
+
+  it("draws the line in the day's colour, and in green once travelled", async () => {
+    wrap(<RouteTimeline route={{ ...trip, start_date: "2026-06-20", nodes: [{ ...node(1, "stop", 1) }, { ...node(2, "stop", 2) }, { ...hut, id: 5, arrive_date: "2026-07-02" }, { ...node(6, "stop", 6), day_offset: 0 }], legs: [] }} canEdit={false} />);
+    await userEvent.click(screen.getAllByRole("button", { name: /2 stops/ })[0]);
+    expect(new Set(lines(0))).toEqual(new Set([hexToRgb(PLATE_LOOK.done.fill)]));
+    expect(plates(0)).toEqual([["1", "done"], ["2", "done"]]);
+    expect(new Set(lines(1))).toEqual(new Set([hexToRgb(routeDayColors[1])]));
+  });
+
+  it("lets long and accented names wrap instead of cutting them off", () => {
+    wrap(<RouteTimeline route={trip} canEdit />);
+    for (const name of screen.getAllByTestId("stop-name")) {
+      expect(name.style.whiteSpace).toBe("");
+      expect(name.style.textOverflow).toBe("");
+      expect(name.style.overflowWrap).toBe("anywhere");
+    }
+    expect(screen.getAllByTestId("stop-name").map((n) => n.textContent)).toContain(LONG);
   });
 });

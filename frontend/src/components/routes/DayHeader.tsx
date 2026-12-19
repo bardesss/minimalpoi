@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { Navigation } from "lucide-react";
 import { figureStyle, theme } from "../../theme";
 import { formatTravel } from "../../lib/formatTravel";
@@ -5,13 +6,15 @@ import { formatTemps, weatherLook } from "../../lib/weatherCode";
 import type { DayForecast } from "../../types/api";
 import { useIsMobile } from "../../lib/useMediaQuery";
 
-// Day-card header: a click-to-fold bar (the whole bar is the toggle, for a big
-// hit area). Left: chevron + a prominent day label with a quiet "Day N" marker;
-// the stop count shows only when collapsed. Right: the day's forecast, the
-// day's driving total, then a Navigate button. The label and the forecast both
-// mute for past days.
-export default function DayHeader({ label, dayNumber, distance_m, duration_s, collapsed, muted, stopCount, onToggle, onNavigate, color, forecast }: {
+// A day's header, on white: the place the day is about, with the date, "Day N",
+// the stop count and the day's driving under it. The whole left side is the fold
+// toggle, for a big hit area. Right: the day's forecast, then a Navigate button.
+// Past days are muted.
+export default function DayHeader({ label, place, dayNumber, distance_m, duration_s, collapsed, muted, stopCount, onToggle, onNavigate, color, forecast }: {
+  /** The date, e.g. "THU 16 JUL". The title of a day without a place. */
   label: string;
+  /** The place the day is about. */
+  place?: string | null;
   dayNumber: number;
   distance_m: number;
   duration_s: number;
@@ -30,34 +33,39 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
   const look = forecast ? weatherLook(forecast.code) : null;
   const temps = forecast ? formatTemps(forecast.temp_max_c, forecast.temp_min_c) : "";
   const WeatherIcon = look?.icon;
+  const facts = [
+    ...(place ? [label] : []),
+    `Day ${dayNumber}`,
+    `${stopCount} ${stopCount === 1 ? "stop" : "stops"}`,
+    ...(distance_m > 0 ? [formatTravel(distance_m, duration_s)] : []),
+  ];
   return (
-    // The row wraps rather than squeezes. The date, the driving total and the
-    // forecast each arrived separately and together they outgrow a phone-width
-    // sheet; with a non-shrinking right cluster all of that pressure used to
-    // land on the date, which broke at its spaces into "MA / 7 / DEC". The
-    // button now keeps its content width (no `minWidth: 0`) and the label never
-    // breaks, so when there is no room the cluster drops to a second line
-    // instead and the date stays whole.
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, flexWrap: "wrap" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px 0`, marginBottom: theme.space.sm, background: theme.color.surface0, borderBottom: theme.rule.edge }}>
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
+        style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
-        <span aria-hidden style={{ fontSize: theme.text.micro, color: theme.color.inkMuted }}>{collapsed ? "▸" : "▾"}</span>
+        <span aria-hidden style={{ flex: "none", fontSize: theme.text.micro, color: theme.color.inkMuted }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
           <span
             data-testid="day-color"
             aria-hidden
-            style={{ width: 10, height: 10, background: color, flex: "none", alignSelf: "center" }}
+            style={{ width: 10, height: 10, background: color, flex: "none" }}
           />
         )}
-        <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, letterSpacing: ".02em", whiteSpace: "nowrap", color: muted ? theme.color.inkMuted : theme.color.ink }}>{label}</span>
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.inkMuted }}>Day {dayNumber}</span>
-        {collapsed && <span style={{ fontSize: theme.text.small, fontWeight: 700, whiteSpace: "nowrap", color: theme.color.inkMuted }}>· {stopCount} stops</span>}
+        <span style={{ minWidth: 0 }}>
+          <span data-testid="day-title" style={{ display: "block", fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, lineHeight: 1.25, overflowWrap: "anywhere", color: muted ? theme.color.inkMuted : theme.color.ink }}>{place ?? label}</span>{" "}
+          {/* Each figure stays whole; the line breaks between them. */}
+          <span style={{ ...figureStyle, display: "block", fontSize: theme.text.small, color: theme.color.inkMuted }}>
+            {facts.map((fact, i) => (
+              <Fragment key={fact}>{i > 0 && " · "}<span style={{ whiteSpace: "nowrap" }}>{fact}</span></Fragment>
+            ))}
+          </span>
+        </span>
       </button>
-      <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, flex: "none", marginLeft: "auto" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: theme.space.lg, flex: "none" }}>
         {look && WeatherIcon && (
           <span
             data-testid="day-weather"
@@ -69,11 +77,6 @@ export default function DayHeader({ label, dayNumber, distance_m, duration_s, co
             {temps && (
               <span style={{ ...figureStyle, fontSize: theme.text.small }}>{temps}</span>
             )}
-          </span>
-        )}
-        {distance_m > 0 && (
-          <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkMuted }}>
-            {formatTravel(distance_m, duration_s)}
           </span>
         )}
         <button

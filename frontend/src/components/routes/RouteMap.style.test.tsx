@@ -11,6 +11,8 @@ const { handlers, map } = vi.hoisted(() => {
     once: vi.fn((evt: string, fn: () => void) => { handlers[evt] = fn; }),
     addSource: vi.fn(),
     addLayer: vi.fn(),
+    addImage: vi.fn(),
+    hasImage: vi.fn(() => false),
     getSource: vi.fn(),
     getLayer: vi.fn(),
     setStyle: vi.fn(),
@@ -38,12 +40,15 @@ const settings: MapSettings = {
 };
 
 describe("RouteMap basemap changes", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue({ scale() {}, fillRect() {}, clearRect() {}, getImageData() {} } as never);
+  });
 
   it("swaps the style and restores the route layers without refitting the map", () => {
     const props = {
       nodes: [], legs: [], pois: [], categories: [], poiById: {}, passedNodeIds: new Set<number>(),
-      dayIndexByNode: new Map<number, number>(), highlightNodeId: null, canAdd: false, isMobile: false,
+      dayIndexByNode: new Map<number, number>(), states: new Map(), highlightNodeId: null, canAdd: false, isMobile: false,
       onAddNode: () => {}, onOpenPoi: () => {},
     } as unknown as Omit<React.ComponentProps<typeof RouteMap>, "settings">;
     const { rerender } = render(<RouteMap settings={settings} {...props} />);

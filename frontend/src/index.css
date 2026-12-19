@@ -89,6 +89,8 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 .focus-box input:focus-visible { outline: none; }
 /* An ink ring disappears on an ink band. */
 .on-ink :focus-visible { outline-color: #F2F4F5; }
+/* Today's yellow cell on that band. */
+.on-ink .on-platform:focus-visible { outline-color: #1B2228; }
 /* White controls and menus sitting in that band go back to ink. */
 .on-ink .on-paper :focus-visible { outline-color: #1B2228; }
 /* These fill a parent that clips its content, so their ring goes inside. */

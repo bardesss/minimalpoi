@@ -1,4 +1,4 @@
-import { theme, type ThemeColor } from "./theme";
+import { PLATE_LOOK, routeDayColors, theme, type ThemeColor } from "./theme";
 import { buttonStyle, controlStyle } from "./components/ui/styles";
 import { contrastRatio, readableOn } from "./lib/contrast";
 
@@ -14,6 +14,8 @@ const SURFACE: ThemeColor[] = ["surface0", "page", "rail"];
 const DIVIDER: ThemeColor[] = ["line"];
 /** Fills that carry ink text. */
 const FILL: ThemeColor[] = ["platform", "live"];
+/** Quiet text on the ink band. */
+const ON_INK: ThemeColor[] = ["onInkMuted"];
 
 const onLight = (keys: ThemeColor[]) => keys.flatMap((fg) => LIGHT.map((bg) => [fg, bg] as const));
 
@@ -27,7 +29,7 @@ describe("contrastRatio", () => {
 
 describe("token contrast", () => {
   it("classifies every colour token", () => {
-    const known = new Set<string>([...TEXT, ...CONTROL_BORDER, ...SURFACE, ...DIVIDER, ...FILL]);
+    const known = new Set<string>([...TEXT, ...CONTROL_BORDER, ...SURFACE, ...DIVIDER, ...FILL, ...ON_INK]);
     expect(Object.keys(c).filter((k) => !known.has(k))).toEqual([]);
   });
 
@@ -45,6 +47,20 @@ describe("token contrast", () => {
 
   it.each(FILL)("ink text on %s reaches 4.5:1", (bg) => {
     expect(contrastRatio(c.ink, c[bg])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(ON_INK)("%s text on the ink band reaches 4.5:1", (fg) => {
+    expect(contrastRatio(c[fg], c.ink)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(Object.entries(PLATE_LOOK))("the number on a %s plate reaches 4.5:1 and its edge 3:1", (_state, look) => {
+    expect(contrastRatio(look.text, look.fill)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(look.edge, c.surface0)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("keeps the day colours apart from the plate states", () => {
+    const fills = Object.values(PLATE_LOOK).map((look) => look.fill.toLowerCase());
+    for (const day of routeDayColors) expect(fills).not.toContain(day.toLowerCase());
   });
 
   it("white text on danger and live graphics on white hold", () => {

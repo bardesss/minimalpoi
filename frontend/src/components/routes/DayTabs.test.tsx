@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DayTabs from "./DayTabs";
 import { groupNodesByDay } from "../../lib/routeDays";
-import { ROUTE_PASSED_COLOR, theme } from "../../theme";
+import { theme } from "../../theme";
 import type { RouteDetail, RouteNode } from "../../types/api";
 
 // jsdom normalises inline colours to rgb(); compare in that form.
@@ -34,6 +34,8 @@ function renderTabs(over: Partial<React.ComponentProps<typeof DayTabs>> = {}) {
   );
 }
 
+const yellow = () => screen.getAllByRole("button").filter((c) => c.style.background === hexToRgb(theme.color.platform)).map((c) => c.getAttribute("aria-label"));
+
 // jsdom has no layout, so a strip is never wider than its box on its own.
 // Fake the overflow the real strip has on a narrow panel.
 function makeOverflowing(el: HTMLElement, scrollWidth = 900, clientWidth = 300) {
@@ -54,24 +56,46 @@ describe("DayTabs", () => {
     expect(screen.getAllByTestId("day-tab")).toHaveLength(groups.length);
   });
 
-  it("names a day after its stay", () => {
+  it("shows the weekday over the date", () => {
     renderTabs();
-    const chips = screen.getAllByTestId("day-tab");
-    expect(chips[0]).toHaveTextContent("Day 1");
-    expect(chips[0]).toHaveTextContent("Malibu");
-    // The quiet middle day is still about where you're sleeping.
-    expect(chips[1]).toHaveTextContent("Malibu");
-    expect(chips[2]).toHaveTextContent("Ojai");
+    expect(screen.getAllByTestId("day-tab").map((c) => [...c.children].slice(0, 2).map((x) => x.textContent))).toEqual([
+      ["TUE", "14"], ["WED", "15"], ["THU", "16"], ["FRI", "17"],
+    ]);
   });
 
-  it("truncates a long name", () => {
-    const long = "Hotel With An Extremely Long Name";
-    const longRoute = { ...route, nodes: [stay(1, 1, long, "2026-07-14", "2026-07-15", 1)] };
-    render(
-      <DayTabs groups={groupNodesByDay(longRoute)} nodes={longRoute.nodes} activeKey={null} onSelect={() => {}} today={TODAY} />,
-    );
-    expect(screen.queryByText(long)).not.toBeInTheDocument();
-    expect(screen.getByText("Hotel With An Ext…")).toBeInTheDocument();
+  it("names the date, the day number and the place to a screen reader", () => {
+    renderTabs();
+    const names = screen.getAllByTestId("day-tab").map((c) => c.getAttribute("aria-label"));
+    // The quiet middle day is still about where you're sleeping.
+    expect(names.slice(0, 3)).toEqual(["TUE 14 JUL, day 1, Malibu", "WED 15 JUL, day 2, Malibu", "Today, THU 16 JUL, day 3, Ojai"]);
+  });
+
+  it("marks today, and only today, in platform yellow", () => {
+    renderTabs({ activeKey: "2026-07-14" });
+    expect(yellow()).toEqual(["Today, THU 16 JUL, day 3, Ojai"]);
+    expect(screen.getAllByTestId("day-tab")[2].style.color).toBe(hexToRgb(theme.color.ink));
+  });
+
+  it.each(["2026-07-01", "2026-08-01"])("marks no day when today (%s) is outside the route", (today) => {
+    renderTabs({ today });
+    expect(yellow()).toEqual([]);
+    expect(screen.queryByRole("button", { name: /today/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-current", "true");
+  });
+
+  it("opens the strip on today without moving the itinerary", () => {
+    const into = vi.spyOn(Element.prototype, "scrollIntoView");
+    const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (this: HTMLElement) {
+      return this.getAttribute("aria-label")?.startsWith("Today") ? 700 : 0;
+    });
+    const { unmount } = renderTabs();
+    expect(screen.getByTestId("day-tabs").scrollLeft).toBe(700);
+    unmount();
+    renderTabs({ today: "2026-08-01" });
+    expect(screen.getByTestId("day-tabs").scrollLeft).toBe(0);
+    expect(into).not.toHaveBeenCalled();
+    into.mockRestore();
+    left.mockRestore();
   });
 
   it("calls onSelect with the dayKey when a day chip is clicked", async () => {
@@ -101,15 +125,11 @@ describe("DayTabs", () => {
     expect(screen.getByRole("button", { name: "Overview" })).toHaveAttribute("aria-current", "true");
   });
 
-  it("renders a past day's chip muted, with the passed colour dot", () => {
+  it("mutes the days behind you", () => {
     renderTabs();
-    const chips = screen.getAllByTestId("day-tab");
-    const dots = screen.getAllByTestId("day-tab-dot");
-    // 07-14 is before TODAY; 07-16 is not.
-    expect(chips[0].style.color).toBe(hexToRgb(theme.color.inkMuted));
-    expect(dots[0].style.background).toBe(hexToRgb(ROUTE_PASSED_COLOR));
-    expect(chips[2].style.color).toBe(hexToRgb(theme.color.ink));
-    expect(dots[2].style.background).not.toBe(hexToRgb(ROUTE_PASSED_COLOR));
+    const color = screen.getAllByTestId("day-tab").map((c) => c.style.color);
+    expect(color[0]).toBe(hexToRgb(theme.color.onInkMuted));
+    expect(color[3]).toBe(hexToRgb(theme.color.page));
   });
 
   it("uses plain buttons, not tab semantics", () => {
@@ -191,15 +211,12 @@ describe("DayTabs", () => {
     });
   });
 
-  it("outlines the selected chip in ink and the others in the control edge", () => {
-    const edge = `1px solid ${hexToRgb(theme.color.edge)}`;
-    const ink = `1px solid ${hexToRgb(theme.color.ink)}`;
+  it("puts the bar under the selected cell only, readable on today's yellow too", () => {
+    const bar = () => screen.getAllByTestId("day-selected").map((b) => [b.parentElement!.getAttribute("aria-label") ?? b.parentElement!.textContent, b.style.background]);
     const { unmount } = renderTabs();
-    expect(screen.getByRole("button", { name: "Overview" }).style.border).toBe(ink);
-    expect(screen.getAllByTestId("day-tab").map((t) => t.style.border)).toEqual(groups.map(() => edge));
+    expect(bar()).toEqual([["Overview", hexToRgb(theme.color.page)]]);
     unmount();
     renderTabs({ activeKey: TODAY });
-    expect(screen.getByRole("button", { name: "Overview" }).style.border).toBe(edge);
-    expect(screen.getAllByTestId("day-tab").map((t) => t.style.border)).toEqual(groups.map((g) => (g.dayKey === TODAY ? ink : edge)));
+    expect(bar()).toEqual([["Today, THU 16 JUL, day 3, Ojai", hexToRgb(theme.color.ink)]]);
   });
 });
