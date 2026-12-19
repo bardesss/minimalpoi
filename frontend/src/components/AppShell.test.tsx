@@ -229,6 +229,21 @@ describe("AppShell", () => {
       } finally { restore(); }
     });
 
+    it("is there beside an open place on a phone, and goes back to that place", async () => {
+      const restore = stubMediaQueries(phone);
+      try {
+        renderWithProviders(<AppShell />);
+        await userEvent.click(await screen.findByRole("button", { name: /café modern/i }));
+        const open = () => screen.getByRole("heading", { name: "Café Modern" });
+        expect(open()).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Add place" }));
+        expect(screen.getByRole("dialog", { name: "Add a new place" })).toBeInTheDocument();
+        await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+        expect(open()).toBeInTheDocument();
+        await waitFor(() => expect(screen.getByRole("button", { name: "Add place" })).toHaveFocus());
+      } finally { restore(); }
+    });
+
     it("goes to Add place after Escape", async () => {
       renderWithProviders(<AppShell />);
       await screen.findByText("Café Modern");

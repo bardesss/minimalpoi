@@ -437,9 +437,10 @@ export default function AppShell() {
           onDraftPinMove={(c) => setAddCoords(c)}
         />
       )}
+      {/* No legend on a phone: the category chips in the sheet name the same colours. */}
       {!isMobile && sidebarCollapsed && <Legend categories={categories} counts={counts} uncategorizedCount={hasUncategorized ? counts[UNCATEGORIZED_ID] ?? 0 : 0} />}
       {detailProps && detailMode === "panel" && <DetailPanel {...detailProps} />}
-      {!formState && !(detailMode === "sheet" || detailMode === "panel") && <AddFab onClick={openAdd} mobile={isMobile} />}
+      {!formState && detailMode !== "panel" && <AddFab onClick={openAdd} mobile={isMobile} />}
     </>
   );
 
