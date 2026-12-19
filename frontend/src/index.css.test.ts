@@ -56,7 +56,7 @@ describe("index.css identity", () => {
 
   it("gives tinted buttons a hover fill that differs from their resting fill", () => {
     expect(ruleFor(".hover-tint:hover")).toContain(theme.color.line);
-    expect(theme.color.line).not.toBe(theme.color.rail);
+    for (const c of [palette.light, palette.dark]) expect(c.line).not.toBe(c.rail);
   });
 
   it("does not make a hovered card look selected", () => {
@@ -96,14 +96,21 @@ describe("colour schemes", () => {
   it("turns MapLibre's own controls, credits and cards along", () => {
     for (const sel of [".maplibregl-ctrl-group", ".maplibregl-popup-content"]) expect(ruleFor(sel)).toContain(`background: ${theme.color.surface0}`);
     for (const side of ["top", "bottom", "left", "right"]) expect(ruleFor(`.maplibregl-popup-anchor-${side} .maplibregl-popup-tip`)).toContain(theme.color.surface0);
+    // MapLibre colours these two with two classes, which one class does not beat.
+    expect(ruleFor(".maplibregl-ctrl.maplibregl-ctrl-attrib")).toContain("background-color: var(--c-credit)");
+    expect(ruleFor(".maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact")).toContain(`background-color: ${theme.color.surface0}`);
+    expect(ruleFor(".maplibregl-ctrl button:not(:disabled):hover")).toContain("var(--c-map-hover)");
     // The icons are black images: inverted in both ways the page can be dark.
     const icon = ".maplibregl-ctrl-icon";
     for (const sel of [`:root:not([data-scheme="light"]) ${icon}`, `:root[data-scheme="dark"] ${icon}`]) expect(ruleFor(sel)).toContain("filter: invert(1)");
+    // That filter also turns the ring on the credits button, so it starts from the opposite colour.
+    const credits = ".maplibregl-ctrl-attrib-button:focus-visible";
+    for (const sel of [`:root:not([data-scheme="light"]) ${credits}`, `:root[data-scheme="dark"] ${credits}`]) expect(ruleFor(sel)).toContain(`outline-color: ${theme.color.page}`);
   });
 
   it("follows the system unless a scheme was chosen", () => {
     expect(ruleFor(":root")).toContain("color-scheme: light dark");
-    expect(ruleFor(':root[data-scheme="light"]')).toContain("color-scheme: light");
+    expect(ruleFor(':root[data-scheme="light"]')).toContain("color-scheme: light;");
     expect(ruleFor(':root[data-scheme="dark"]')).toContain("color-scheme: dark");
   });
 });

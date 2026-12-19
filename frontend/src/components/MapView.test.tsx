@@ -308,6 +308,30 @@ describe("MapView", () => {
     act(() => writeSchemePref("system"));
   });
 
+  it("draws the hover ring and the draft pin light on the dark basemap only", () => {
+    const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
+    const props = { pois, categories, selectedId: null, onSelect: () => {}, onMapClick: () => {}, addMode: false, visitedPoiIds: new Set<number>(), mapRef, draftPin: { lng: 4.9, lat: 52.37 } };
+    const ring = () => {
+      const layers = mapInstance.addLayer.mock.calls.map((c) => c[0] as { id: string; paint: Record<string, unknown> });
+      return layers.filter((l) => l.id === "poi-hover").slice(-1)[0].paint["circle-stroke-color"];
+    };
+    const pin = () => (MarkerMock.mock.lastCall as unknown as [{ color: string }])[0].color;
+    const swapped = () => { state.sourceAdded = false; (mapInstance.once.mock.lastCall![1] as () => void)(); };
+    const { unmount } = render(<MapView settings={{ ...settings, map_tile_url: "https://tiles.openfreemap.org/styles/positron" }} {...props} />);
+    handlers.load();
+    expect([ring(), pin()]).toEqual([palette.light.ink, palette.light.ink]);
+    act(() => writeSchemePref("dark"));
+    swapped();
+    expect([ring(), pin()]).toEqual([palette.dark.ink, palette.dark.inkMuted]);
+    expect((markerInstances[0] as { remove: unknown }).remove).toHaveBeenCalled();
+    unmount();
+    state.sourceAdded = false;
+    render(<MapView settings={{ ...settings, map_tile_url: "https://tiles.example/style.json" }} {...props} />);
+    handlers.load();
+    expect([ring(), pin()]).toEqual([palette.light.ink, palette.light.ink]);
+    act(() => writeSchemePref("system"));
+  });
+
   it("swaps the style when only the raster attribution changes", () => {
     const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
     const raster = { ...settings, map_tile_url: "https://tiles.example/{z}/{x}/{y}.png" };

@@ -22,17 +22,26 @@ export function readSchemePref(): SchemePref {
 let current = readSchemePref();
 const listeners = new Set<() => void>();
 
-export function writeSchemePref(pref: SchemePref): void {
+function apply(pref: SchemePref): void {
   current = pref;
+  if (pref === "system") delete document.documentElement.dataset.scheme;
+  else document.documentElement.dataset.scheme = pref;
+  listeners.forEach((fn) => fn());
+}
+
+// A choice made in another tab. The key is null when all storage was cleared.
+window.addEventListener("storage", (e) => {
+  if (e.key === SCHEME_KEY || e.key === null) apply(readSchemePref());
+});
+
+export function writeSchemePref(pref: SchemePref): void {
   try {
     if (pref === "system") localStorage.removeItem(SCHEME_KEY);
     else localStorage.setItem(SCHEME_KEY, pref);
   } catch {
     /* private mode / storage disabled — preference just won't persist */
   }
-  if (pref === "system") delete document.documentElement.dataset.scheme;
-  else document.documentElement.dataset.scheme = pref;
-  listeners.forEach((fn) => fn());
+  apply(pref);
 }
 
 function subscribe(onChange: () => void): () => void {

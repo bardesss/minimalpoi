@@ -33,9 +33,14 @@ function escapeHtml(text: string): string {
 const POSITRON = "https://tiles.openfreemap.org/styles/positron";
 const POSITRON_DARK = "https://tiles.openfreemap.org/styles/dark";
 
+/** Whether the map itself is dark, which is not so for a basemap of the admin's. */
+export function isDarkMap(settings: MapSettings, dark: boolean): boolean {
+  return dark && settings.map_tile_url === POSITRON;
+}
+
 /** `dark` only changes the default basemap: one that an admin chose stays. */
 export function resolveMapStyle(settings: MapSettings, dark = false): string | StyleSpecification {
-  const url = dark && settings.map_tile_url === POSITRON ? POSITRON_DARK : settings.map_tile_url;
+  const url = isDarkMap(settings, dark) ? POSITRON_DARK : settings.map_tile_url;
   // Style URLs need not end in .json: OpenFreeMap's do not.
   if (/\.json($|\?)/i.test(url) || !TILE_TEMPLATE.test(url)) {
     return url;

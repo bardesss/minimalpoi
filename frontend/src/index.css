@@ -47,6 +47,7 @@
   --c-credit: light-dark(#ffffff80, #181E23CC);
   --c-credit-text: light-dark(#000, #EDF1F3);
   --c-credit-link: light-dark(#000000bf, #BAC4C9);
+  --c-map-hover: light-dark(#0000000d, #ffffff1a);
   --c-map-rule: light-dark(#ddd, #343E45);
   --c-scrim: light-dark(rgba(27,34,40,.5), rgba(0,0,0,.6));
 }
@@ -107,16 +108,19 @@ button, input, select, textarea { font-family: inherit; }
 .maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--c-surface0); }
 .maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--c-surface0); }
 .maplibregl-ctrl-group button { width: 30px; height: 30px; }
-.maplibregl-ctrl-attrib { font-size: 10px; background-color: var(--c-credit); }
-.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--c-surface0); color: var(--c-credit-text); }
+.maplibregl-ctrl button:not(:disabled):hover { background-color: var(--c-map-hover); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 10px; background-color: var(--c-credit); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--c-surface0); color: var(--c-credit-text); }
 .maplibregl-ctrl-attrib a { color: var(--c-credit-link); }
 /* The icons are black images. The hue turn keeps the blue of "following you".
    Forced colors bring their own icons. */
 @media (prefers-color-scheme: dark) and (forced-colors: none) {
   :root:not([data-scheme="light"]) .maplibregl-ctrl-icon, :root:not([data-scheme="light"]) .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+  :root:not([data-scheme="light"]) .maplibregl-ctrl-attrib-button:focus-visible { outline-color: var(--c-page); }
 }
 @media (forced-colors: none) {
   :root[data-scheme="dark"] .maplibregl-ctrl-icon, :root[data-scheme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+  :root[data-scheme="dark"] .maplibregl-ctrl-attrib-button:focus-visible { outline-color: var(--c-page); }
 }
 .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-button { border-radius: 0 !important; }
 

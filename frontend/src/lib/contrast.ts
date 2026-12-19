@@ -20,6 +20,6 @@ export function contrastRatio(a: string, b: string): number {
  * white nor ink 4.5:1, and black always clears it there. Where a place has no
  * category the fill is one of our own inks, and those carry `surface0`. */
 export function readableOn(background: string): string {
-  if (!background.startsWith("#")) return theme.color.surface0;
+  if (background.startsWith("var(")) return theme.color.surface0;
   return [palette.light.surface0, palette.light.ink].find((c) => contrastRatio(c, background) >= 4.5) ?? "#000000";
 }

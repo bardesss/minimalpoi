@@ -34,6 +34,16 @@ describe("the scheme preference", () => {
     expect(root.dataset.scheme).toBeUndefined();
   });
 
+  it("follows a choice made in another tab", () => {
+    const { result } = renderHook(() => useSchemePref());
+    localStorage.setItem(SCHEME_KEY, "dark");
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: SCHEME_KEY })); });
+    expect([result.current, root.dataset.scheme]).toEqual(["dark", "dark"]);
+    localStorage.clear();
+    act(() => { window.dispatchEvent(new StorageEvent("storage", { key: null })); });
+    expect([result.current, root.dataset.scheme]).toEqual(["system", undefined]);
+  });
+
   it("still applies a choice that cannot be stored", () => {
     vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new Error("blocked"); });
     const { result } = renderHook(() => useSchemePref());

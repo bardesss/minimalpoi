@@ -6,7 +6,7 @@ import type { Category, MapSettings, Poi } from "../types/api";
 import { categoryColorExpression } from "../map/colorExpression";
 import { toFeatureCollection } from "../map/featureCollection";
 import { useIsDark } from "../lib/schemePref";
-import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../map/style";
+import { MAP_FONT, isDarkMap, mapStyleKey, resolveMapStyle } from "../map/style";
 import { buildPoiMiniCard } from "./PoiMiniCard";
 import { palette, theme } from "../theme";
 import { useApplyMapInsets } from "../map/useMapInsets";
@@ -37,7 +37,7 @@ const DRAFT_PIN_LABEL = "Place location (drag to move)";
 
 const VISITED_RING_COLOR = palette.light.ink;
 
-function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpression>, selectedId: number | null, highlightId: number | null) {
+function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpression>, selectedId: number | null, highlightId: number | null, ringColor: string) {
   map.addLayer({
     id: "clusters",
     type: "circle",
@@ -79,7 +79,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], highlightId ?? -1],
-    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": palette.light.ink, "circle-stroke-width": 3 },
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": ringColor, "circle-stroke-width": 3 },
   });
   map.addLayer({
     id: "poi-selected",
@@ -92,7 +92,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
 
 /** Adds the clustered POI source and its layers. Safe to call again after a
  * style swap (which drops every custom source/layer); a no-op if already there. */
-function addPoiSourceAndLayers(map: MlMap, pois: Poi[], visited: Set<number>, categories: Category[], selectedId: number | null, highlightId: number | null) {
+function addPoiSourceAndLayers(map: MlMap, pois: Poi[], visited: Set<number>, categories: Category[], selectedId: number | null, highlightId: number | null, ringColor: string) {
   if (map.getSource("pois")) return;
   map.addSource("pois", {
     type: "geojson",
@@ -101,11 +101,17 @@ function addPoiSourceAndLayers(map: MlMap, pois: Poi[], visited: Set<number>, ca
     clusterMaxZoom: 13,
     clusterRadius: 50,
   });
-  addPoiLayers(map, categoryColorExpression(categories), selectedId, highlightId);
+  addPoiLayers(map, categoryColorExpression(categories), selectedId, highlightId, ringColor);
 }
 
 export default function MapView({ pois, categories, settings, selectedId, onSelect, onMapClick, addMode, visitedPoiIds, mapRef, onMoveEnd, onUserLocate, highlightId = null, draftPin = null, onDraftPinMove }: Props) {
   const dark = useIsDark();
+  // What has no light edge of its own needs another colour on the dark basemap.
+  const darkMap = isDarkMap(settings, dark);
+  const ringColorRef = useRef("");
+  ringColorRef.current = darkMap ? palette.dark.ink : palette.light.ink;
+  const pinColor = darkMap ? palette.dark.inkMuted : palette.light.ink;
+  const pinColorRef = useRef(pinColor);
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Keep latest callbacks/flags in refs so the load handler closure stays current.
   const onSelectRef = useRef(onSelect);
@@ -161,7 +167,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     });
 
     map.on("load", () => {
-      addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current);
+      addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current, ringColorRef.current);
     });
 
     // Which marker's hover mini-card is currently shown, so we rebuild the DOM
@@ -243,8 +249,14 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
       draftMarkerRef.current = null;
       return;
     }
+    if (pinColorRef.current !== pinColor) {
+      // A marker keeps the colour it was made with.
+      pinColorRef.current = pinColor;
+      draftMarkerRef.current?.remove();
+      draftMarkerRef.current = null;
+    }
     if (!draftMarkerRef.current) {
-      const marker = new maplibregl.Marker({ draggable: true, color: palette.light.ink });
+      const marker = new maplibregl.Marker({ draggable: true, color: pinColor });
       marker.setLngLat([draftPin.lng, draftPin.lat]).addTo(map);
       marker.getElement().setAttribute("aria-label", DRAFT_PIN_LABEL);
       marker.on("dragend", () => {
@@ -258,7 +270,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     // Keyed on the coordinates (not the `draftPin` object) so a new object
     // with the same lng/lat doesn't move the marker unnecessarily.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draftPin?.lng, draftPin?.lat, mapRef]);
+  }, [draftPin?.lng, draftPin?.lat, pinColor, mapRef]);
 
   // Remove the draft marker on unmount.
   useEffect(() => {
@@ -305,7 +317,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     if (!map) return;
     map.setStyle(resolveMapStyle(settings, dark), { diff: false });
     map.once("style.load", () => {
-      addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current);
+      addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current, ringColorRef.current);
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [styleKey, mapRef]);
