@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
 import { coordError, parseCoord } from "../../lib/geo";
 import { useFieldErrors } from "../../lib/useFieldErrors";
@@ -7,6 +8,7 @@ import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { ListError, SkeletonRows } from "../ui/Skeleton";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
@@ -24,6 +26,8 @@ export default function MapSection() {
   const [lng, setLng] = useState("");
   const [zoom, setZoom] = useState("");
   const [cookieSecure, setCookieSecure] = useState(false);
+  const [askingCookie, setAskingCookie] = useState(false);
+  const saveRef = useRef<HTMLButtonElement>(null);
   const [routesEnabled, setRoutesEnabled] = useState(false);
   const [weatherEnabled, setWeatherEnabled] = useState(false);
 
@@ -45,7 +49,14 @@ export default function MapSection() {
       : <SkeletonRows count={5} height={60} gap={theme.space.xl} label="Loading the map settings" />;
   }
 
-  async function submit() {
+  function closeQuestion() {
+    flushSync(() => setAskingCookie(false));
+    // The question took the place of the save button, so the focus has nowhere
+    // to go back to by itself.
+    if (document.activeElement === document.body) saveRef.current?.focus();
+  }
+
+  async function submit(cookieAccepted = false) {
     const latN = parseCoord(lat);
     const lngN = parseCoord(lng);
     const zoomN = parseCoord(zoom);
@@ -54,18 +65,16 @@ export default function MapSection() {
       default_map_center_lng: coordError(lng, "lng"),
       default_map_zoom: zoomN === null || zoomN < 0 || zoomN > 22 ? "Zoom runs from 0 to 22" : null,
     };
-    if (show(wrong) || latN === null || lngN === null || zoomN === null) return;
+    if (show(wrong) || latN === null || lngN === null || zoomN === null) {
+      setAskingCookie(false);
+      return;
+    }
     // Turning this on from a page that isn't HTTPS sets a cookie the browser
     // will discard, signing the admin out on the next request — and the toggle
     // that undoes it lives behind that login. Warn before it happens.
-    if (cookieSecure && !settings.data?.cookie_secure && window.location.protocol !== "https:") {
-      const proceed = confirm(
-        "Enable secure cookies? You are not on an https:// page, so the login cookie " +
-        "will be rejected and you will be signed out, and this setting can only be " +
-        "turned off again from inside the app. Only continue if you normally reach " +
-        "MinimalPOI over HTTPS.",
-      );
-      if (!proceed) return;
+    if (!cookieAccepted && cookieSecure && !settings.data?.cookie_secure && window.location.protocol !== "https:") {
+      setAskingCookie(true);
+      return;
     }
     const patch: SettingsUpdate = {
       map_tile_url: tileUrl.trim(),
@@ -83,6 +92,7 @@ export default function MapSection() {
     } catch (e) {
       notify(e instanceof Error ? e.message : "Save failed", "error");
     }
+    if (cookieAccepted) closeQuestion();
   }
 
   return (
@@ -110,7 +120,7 @@ export default function MapSection() {
         </Field>
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
-        <input type="checkbox" checked={cookieSecure} onChange={(e) => setCookieSecure(e.target.checked)} /> Secure cookie (enable behind HTTPS)
+        <input type="checkbox" checked={cookieSecure} onChange={(e) => { setCookieSecure(e.target.checked); setAskingCookie(false); }} /> Secure cookie (enable behind HTTPS)
       </label>
       <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>
         <input type="checkbox" checked={routesEnabled} onChange={(e) => setRoutesEnabled(e.target.checked)} /> Enable Route planner (adds the Routes view)
@@ -129,9 +139,20 @@ export default function MapSection() {
           and forecasts are cached for an hour.
         </p>
       </div>
-      <div style={{ display: "flex", justifyContent: "flex-end" }}>
-        <Button onClick={submit} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save map settings</Button>
-      </div>
+      {askingCookie ? (
+        <ConfirmBar
+          question="Turn on secure cookies?"
+          detail="This page is not on https://, so your browser will reject the login cookie and you will be signed out. You can only turn this off again from inside the app. Continue only if you normally reach MinimalPOI over HTTPS."
+          confirmLabel="Turn on and save"
+          pending={update.isPending}
+          onConfirm={() => submit(true)}
+          onCancel={closeQuestion}
+        />
+      ) : (
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button ref={saveRef} onClick={() => submit()} pending={update.isPending} pendingLabel="Saving…" variant="primary">Save map settings</Button>
+        </div>
+      )}
     </div>
   );
 }

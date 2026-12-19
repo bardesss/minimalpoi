@@ -504,7 +504,6 @@ describe("AppShell duplicate check (Task 20)", () => {
 
   it("a check from a closed form does not show on the next form", async () => {
     const user = userEvent.setup();
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     const resolvers = deferredDuplicateHandler();
     renderWithProviders(<AppShell />);
     await screen.findByText("Café Modern");
@@ -515,11 +514,11 @@ describe("AppShell duplicate check (Task 20)", () => {
     await user.tab();
     await waitFor(() => expect(resolvers.length).toBe(1));
     await user.click(screen.getByRole("button", { name: /^close$/i }));
+    await user.click(screen.getByRole("button", { name: "Discard" }));
     await user.click(screen.getByRole("button", { name: /add place/i }));
     await screen.findByLabelText(/^name$/i);
     await act(async () => { resolvers[0](5); });
     await settle();
     expect(screen.queryByText(/possible duplicate/i)).not.toBeInTheDocument();
-    vi.restoreAllMocks();
   });
 });

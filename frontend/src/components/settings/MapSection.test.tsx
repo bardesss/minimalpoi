@@ -136,38 +136,80 @@ describe("MapSection", () => {
       return () => patched;
     }
 
+    const question = () => screen.queryByRole("group", { name: "Turn on secure cookies?" });
+    const save = () => screen.getByRole("button", { name: /save map settings/i });
+    async function tickAndSave() {
+      await userEvent.click(await screen.findByRole("checkbox", { name: /secure cookie/i }));
+      await userEvent.click(save());
+    }
+
     // jsdom serves the page over http://localhost, which is exactly the origin
     // where a Secure cookie would be discarded and lock the admin out.
-    it("asks for confirmation before turning it on over plain HTTP", async () => {
+    it("asks before turning it on over plain HTTP, and saves nothing until then", async () => {
       const patched = stubSettings();
-      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+      const browserConfirm = vi.spyOn(window, "confirm").mockReturnValue(true);
       renderWithProviders(<MapSection />);
-      const toggle = await screen.findByRole("checkbox", { name: /secure cookie/i });
-      await userEvent.click(toggle);
-      await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
-      await waitFor(() => expect(confirmSpy).toHaveBeenCalledTimes(1));
-      expect(confirmSpy.mock.calls[0][0]).toMatch(/https/i);
+      await tickAndSave();
+      expect(question()).toHaveAccessibleDescription(/https/i);
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+      expect(browserConfirm).not.toHaveBeenCalled();
+      expect(patched()).toBeNull();
+    });
+
+    it.each([
+      ["Cancel", () => userEvent.click(screen.getByRole("button", { name: "Cancel" }))],
+      ["Escape", () => userEvent.keyboard("{Escape}")],
+    ])("saves nothing on %s, and keeps what was filled in", async (_way, callOff) => {
+      const patched = stubSettings();
+      renderWithProviders(<MapSection />);
+      await tickAndSave();
+      await callOff();
+      expect(question()).not.toBeInTheDocument();
+      expect(save()).toHaveFocus();
+      expect(screen.getByRole("checkbox", { name: /secure cookie/i })).toBeChecked();
       expect(patched()).toBeNull();
     });
 
     it("saves once the warning is accepted", async () => {
       const patched = stubSettings();
-      vi.spyOn(window, "confirm").mockReturnValue(true);
       renderWithProviders(<MapSection />);
-      await userEvent.click(await screen.findByRole("checkbox", { name: /secure cookie/i }));
-      await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+      await tickAndSave();
+      await userEvent.click(screen.getByRole("button", { name: "Turn on and save" }));
       await waitFor(() => expect(patched()).not.toBeNull());
       expect(patched()).toHaveProperty("cookie_secure", true);
+      await waitFor(() => expect(question()).not.toBeInTheDocument());
+      expect(save()).toHaveFocus();
+    });
+
+    it("still checks the numbers after the warning is accepted", async () => {
+      const patched = stubSettings();
+      renderWithProviders(<MapSection />);
+      await tickAndSave();
+      const zoom = screen.getByLabelText(/default zoom/i);
+      await userEvent.clear(zoom);
+      await userEvent.click(screen.getByRole("button", { name: "Turn on and save" }));
+      expect(question()).not.toBeInTheDocument();
+      expect(zoom).toHaveFocus();
+      expect(patched()).toBeNull();
+    });
+
+    it("drops the question when the box is unticked again", async () => {
+      const patched = stubSettings();
+      renderWithProviders(<MapSection />);
+      await tickAndSave();
+      await userEvent.click(screen.getByRole("checkbox", { name: /secure cookie/i }));
+      expect(question()).not.toBeInTheDocument();
+      await userEvent.click(save());
+      await waitFor(() => expect(patched()).toHaveProperty("cookie_secure", false));
     });
 
     it("stays out of the way when the setting is not being turned on", async () => {
       const patched = stubSettings();
-      const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
       renderWithProviders(<MapSection />);
       await userEvent.click(await screen.findByRole("checkbox", { name: /route planner/i }));
-      await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+      await userEvent.click(save());
       await waitFor(() => expect(patched()).not.toBeNull());
-      expect(confirmSpy).not.toHaveBeenCalled();
+      expect(question()).not.toBeInTheDocument();
     });
   });
 });
