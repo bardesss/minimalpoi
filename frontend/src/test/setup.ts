@@ -65,3 +65,10 @@ afterEach(() => server.resetHandlers());
 // Deletes that wait for their undo outlive a component, and so a test.
 afterEach(() => act(() => dropDeletes()));
 afterAll(() => server.close());
+
+// jsdom has no layout, so nothing ever resizes.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};

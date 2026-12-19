@@ -1,7 +1,7 @@
 import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "react";
 import { theme } from "../theme";
 import { useSheetDrag } from "./useSheetDrag";
-import type { Snap } from "./useSheetDrag";
+import type { HeldSnap, Snap } from "./useSheetDrag";
 import { useMapInset } from "../map/useMapInsets";
 import { SheetRaiseContext } from "./sheetContext";
 
@@ -40,6 +40,7 @@ const stopDrag = (e: PointerEvent) => e.stopPropagation();
 export default function BottomSheet({
   children,
   initial = "half",
+  heldSnap,
   label,
   headerLeft,
   headerRight,
@@ -50,6 +51,8 @@ export default function BottomSheet({
 }: {
   children: ReactNode;
   initial?: Snap;
+  /** The height and its setter, for a sheet that has to come back as it was. */
+  heldSnap?: HeldSnap;
   label?: string;
   headerLeft?: ReactNode;
   headerRight?: ReactNode;
@@ -60,7 +63,7 @@ export default function BottomSheet({
   handleLabel?: string;
   column?: SheetColumn;
 }) {
-  const { translate, restTranslate, dragging, handlers, snap, raiseTo, cycle, step } = useSheetDrag(initial);
+  const { translate, restTranslate, dragging, handlers, snap, raiseTo, cycle, step } = useSheetDrag(initial, heldSnap);
 
   function onGripKeyDown(e: KeyboardEvent) {
     if (e.key === "Enter") cycle();

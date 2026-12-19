@@ -5,7 +5,7 @@ import { useDialog } from "../lib/useDialog";
 import { useMapInset } from "../map/useMapInsets";
 import { DetailCloseButton, DetailBody, DetailHero, DetailSummary } from "./detail/DetailParts";
 import DetailControls from "./detail/DetailControls";
-import { useResetScrollOn } from "./detail/useResetScrollOn";
+import { useDetailPosition } from "./detail/useDetailPosition";
 
 export const DETAIL_PANEL_WIDTH = 368;
 
@@ -30,7 +30,7 @@ export default function DetailPanel({
   // The panel sits over the map's left edge.
   useMapInset("detail-panel", { left: DETAIL_PANEL_WIDTH });
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  useResetScrollOn(scrollRef, poi.id);
+  useDetailPosition(dialogRef, scrollRef, poi.id);
 
   const close = <DetailCloseButton onClick={onClose} style={{ position: "absolute", top: 14, right: 14 }} />;
   const footer = !canModify ? null : (
