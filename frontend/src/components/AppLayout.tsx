@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
-import { plural } from "../lib/plural";
 import { theme } from "../theme";
 import SidebarHeader from "./Sidebar/SidebarHeader";
 import AccountMenu from "./AccountMenu";
@@ -18,7 +17,8 @@ export interface AppLayoutProps {
   sidebar: ReactNode;
   main: ReactNode;
   account: { username: string; role: string; onLogout: () => void; onOpenSettings: () => void; updateAvailable: boolean };
-  sheetCount?: number;
+  /** How much the list shows, for the sheet header: "47 places", "12 of 47". */
+  sheetCount?: string;
   /** A selected place's detail view. Mobile: replaces the list sheet (which
    * stays mounted, hidden). Desktop: replaces the list inside the sidebar. */
   detail?: ReactNode;
@@ -30,10 +30,10 @@ const reopenBtn = {
   fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer",
 } as const;
 
-function CountBadge({ n }: { n: number }) {
+function CountBadge({ text }: { text: string }) {
   return (
-    <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, whiteSpace: "nowrap" }}>
-      {plural(n, "place")}
+    <span style={{ fontVariantNumeric: "tabular-nums", fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, whiteSpace: "nowrap" }}>
+      {text}
     </span>
   );
 }
@@ -55,7 +55,7 @@ export default function AppLayout(props: AppLayoutProps) {
           headerLeft={nav ?? undefined}
           headerRight={
             <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-              {props.sheetCount != null && <CountBadge n={props.sheetCount} />}
+              {props.sheetCount != null && <CountBadge text={props.sheetCount} />}
               {account}
             </span>
           }

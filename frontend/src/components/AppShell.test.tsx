@@ -4,7 +4,7 @@
 // extend this file and re-import `server`/`http`/`HttpResponse`/`samplePois`
 // when they add per-test `server.use(...)` overrides.)
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderWithProviders, stubMediaQueries } from "../test/utils";
@@ -51,7 +51,7 @@ describe("AppShell", () => {
     await user.type(screen.getByLabelText(/search places/i), "vondel");
     expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
     expect(screen.getByText("Vondelpark")).toBeInTheDocument();
-    expect(screen.getByText(/1 place\b/i)).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 places")).toBeInTheDocument();
     const calls = mapPropsSpy.mock.calls;
     const lastPois = calls[calls.length - 1][0] as { id: number }[];
     expect(lastPois.map((p) => p.id)).toEqual([2]);
@@ -65,6 +65,48 @@ describe("AppShell", () => {
     await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
     expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
     expect(screen.getByText("Vondelpark")).toBeInTheDocument();
+  });
+
+  it("clears the search, the categories and the visited filter in one go", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
+    await user.selectOptions(screen.getByLabelText(/filter by visited/i), "visited");
+    await user.type(screen.getByLabelText(/search places/i), "zzz");
+    expect(await screen.findByText("No places match “zzz”, Nature, Visited")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByText("Café Modern")).toBeInTheDocument();
+    expect(screen.getByText("2 places")).toBeInTheDocument();
+    expect(screen.getByLabelText(/search places/i)).toHaveValue("");
+    expect(screen.getByLabelText(/filter by visited/i)).toHaveValue("any");
+    expect(screen.getByRole("button", { name: /nature/i, pressed: false })).toBeInTheDocument();
+  });
+
+  it("stops filtering on a category that was deleted", async () => {
+    const user = userEvent.setup();
+    const { client } = renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
+    expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
+    act(() => client.setQueryData(["categories"], [{ id: 1, name: "Restaurants", color: "#E1574C", icon: "utensils", created_by: 1 }]));
+    expect(await screen.findByText("Café Modern")).toBeInTheDocument();
+  });
+
+  it("says so when the filters hide the place just added", async () => {
+    const user = userEvent.setup();
+    server.use(http.post("/api/pois", () => HttpResponse.json({ ...samplePois[0], id: 99, name: "Café X" }, { status: 201 })));
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.type(screen.getByLabelText(/search places/i), "vondel");
+    await user.click(screen.getByRole("button", { name: /add place/i }));
+    await user.type(screen.getByLabelText(/^name$/i), "Café X");
+    await user.type(screen.getByLabelText(/latitude/i), "52.37");
+    await user.type(screen.getByLabelText(/longitude/i), "4.9");
+    await user.click(screen.getByRole("button", { name: /^add place$/i }));
+    const message = await screen.findByText("Added Café X. Your filters hide it.");
+    await user.click(within(message.parentElement!).getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByLabelText(/search places/i)).toHaveValue("");
   });
 
   it("creates a place and selects it", async () => {

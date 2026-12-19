@@ -25,7 +25,10 @@ export default function PoiList({
   myVisitedPoiIds,
   onHover,
   density = "cards",
-  filtersActive = false,
+  total = pois.length,
+  filterNames = [],
+  onClearFilters,
+  onAddPlace,
 }: {
   pois: Poi[];
   categoriesById: Record<number, Category>;
@@ -37,11 +40,13 @@ export default function PoiList({
   myVisitedPoiIds: Set<number>;
   onHover?: (id: number | null) => void;
   density?: ListDensity;
-  /** Whether a search term or filter is narrowing `pois`. The list is handed
-   * places that are already filtered, so without this it cannot tell "you have
-   * no places" from "your filters hid them all" and ends up asserting the
-   * first when the second is true. */
-  filtersActive?: boolean;
+  /** All places and the filters that narrow them to `pois`. An empty list is
+   * either "you have none" or "your filters hide them", and `pois` alone
+   * cannot tell which. */
+  total?: number;
+  filterNames?: string[];
+  onClearFilters?: () => void;
+  onAddPlace?: () => void;
 }) {
   const parentRef = useRef<HTMLDivElement | null>(null);
   // 3 columns only on very wide screens; 2 otherwise. The "List" density is
@@ -97,16 +102,20 @@ export default function PoiList({
     );
   }
   if (pois.length === 0) {
+    const hidden = total > 0;
     return (
       <div style={{ flex: 1, padding: theme.space.xxl, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.md, textAlign: "center" }}>
-        <p style={{ fontWeight: 700, color: theme.color.ink, margin: 0 }}>
-          {filtersActive ? "Nothing matches these filters" : "No places yet"}
+        <p style={{ fontWeight: 700, color: theme.color.ink, margin: 0, maxWidth: "100%", overflowWrap: "anywhere" }}>
+          {hidden ? `No places match ${filterNames.join(", ")}` : "No places yet"}
         </p>
         <p style={{ color: theme.color.inkMuted, margin: 0, fontSize: theme.text.body }}>
-          {filtersActive
-            ? "Your places are still there. Change the filters or clear the search to see them."
-            : 'Add your first place with the "+ Add place" button on the map.'}
+          {hidden
+            ? total === 1 ? "Your place is still there." : `Your ${total} places are still there.`
+            : "Save a place and it shows up here and on the map."}
         </p>
+        {hidden
+          ? <Button onClick={onClearFilters} style={{ marginTop: theme.space.sm }}>Clear filters</Button>
+          : <Button variant="primary" onClick={onAddPlace} style={{ marginTop: theme.space.sm }}>Add place</Button>}
       </div>
     );
   }

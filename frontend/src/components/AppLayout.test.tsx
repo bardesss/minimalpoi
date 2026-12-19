@@ -97,6 +97,12 @@ describe("AppLayout", () => {
     expect(screen.queryByText("SIDEBAR")).not.toBeInTheDocument();
   });
 
+  it("mobile: shows the count it is given in the sheet header", () => {
+    restore = stubMediaQueries((q) => q === "(max-width: 768px)");
+    renderLayout({ sheetCount: "12 of 47" });
+    expect(within(screen.getByTestId("sheet-handle")).getByText("12 of 47")).toBeInTheDocument();
+  });
+
   it("widens the sidebar on very wide viewports", () => {
     const restore = mockWideMatchMedia();
     try {
