@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import DayHeader from "./DayHeader";
+import { theme } from "../../theme";
 
 const base = { label: "THU 16 JUL", dayNumber: 3, distance_m: 232000, duration_s: 16080, muted: false, stopCount: 3 };
 
@@ -26,11 +27,11 @@ describe("DayHeader", () => {
     expect(screen.getByTestId("day-title").nextElementSibling).toHaveTextContent(/^Day 3 · 1 stop$/);
   });
 
-  it("sits on white with an ink rule under it", () => {
+  it("sits on the panel with a frame rule under it", () => {
     const { container } = render(<DayHeader {...base} collapsed={false} onToggle={() => {}} onNavigate={() => {}} />);
     const header = container.firstChild as HTMLElement;
-    expect(header.style.background).toBe("rgb(255, 255, 255)");
-    expect(header.style.borderBottom).toBe("2px solid rgb(27, 34, 40)");
+    expect(header.style.background).toBe(theme.color.surface0);
+    expect(header.style.borderBottom).toBe(theme.rule.edge);
   });
 
   it("keeps each figure whole on a narrow screen", () => {

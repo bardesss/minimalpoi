@@ -39,6 +39,7 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 - **Duplicate detection** — warns you before you save the same spot twice.
 - **Customizable basemap** — admins set the map tile source, the attribution for raster tiles, and the default center & zoom. New installs use [OpenFreeMap](https://openfreemap.org/), which needs no API key.
 - **Mobile-first** — on phones the list, filters, and detail open as draggable bottom sheets over a full-screen map.
+- **Dark mode** — follows your device, or pick light or dark in the account menu. The default basemap switches with it; a basemap you set yourself stays as it is.
 
 ### 🔗 Enrichment & quick entry
 - **Enrich from a link** — paste a Google Maps or website URL and MinimalPOI auto-fills the name, coordinates, address, phone, image, and description (from OpenGraph, JSON-LD, and Twitter Card metadata), with an optional Google Places key and a Nominatim geocoding fallback; every auto-filled field shows where it came from.

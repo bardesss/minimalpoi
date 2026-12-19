@@ -4,7 +4,6 @@ import { AuthCard } from "./AuthCard";
 import SidebarHeader from "./Sidebar/SidebarHeader";
 import { theme } from "../theme";
 
-const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
 
 describe("Wordmark", () => {
   it("reads as the product name, with the capitals left to CSS", () => {
@@ -15,7 +14,7 @@ describe("Wordmark", () => {
   it("marks it with a plain platform-yellow square that screen readers skip", () => {
     const { container } = render(<Wordmark />);
     const square = container.querySelector<HTMLElement>("[aria-hidden]")!;
-    expect(square.style.background).toBe(rgb(theme.color.platform));
+    expect(square.style.background).toBe(theme.color.platform);
     expect(container.querySelector("svg")).toBeNull();
   });
 });

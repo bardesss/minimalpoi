@@ -29,8 +29,18 @@ function escapeHtml(text: string): string {
   return text.replace(/[&<>"']/g, (c) => HTML_ENTITIES[c]);
 }
 
-export function resolveMapStyle(settings: MapSettings): string | StyleSpecification {
-  const url = settings.map_tile_url;
+/** The default basemap and its dark version. Both come from the same host. */
+const POSITRON = "https://tiles.openfreemap.org/styles/positron";
+const POSITRON_DARK = "https://tiles.openfreemap.org/styles/dark";
+
+/** Whether the map itself is dark, which is not so for a basemap of the admin's. */
+export function isDarkMap(settings: MapSettings, dark: boolean): boolean {
+  return dark && settings.map_tile_url === POSITRON;
+}
+
+/** `dark` only changes the default basemap: one that an admin chose stays. */
+export function resolveMapStyle(settings: MapSettings, dark = false): string | StyleSpecification {
+  const url = isDarkMap(settings, dark) ? POSITRON_DARK : settings.map_tile_url;
   // Style URLs need not end in .json: OpenFreeMap's do not.
   if (/\.json($|\?)/i.test(url) || !TILE_TEMPLATE.test(url)) {
     return url;
@@ -51,6 +61,6 @@ export function resolveMapStyle(settings: MapSettings): string | StyleSpecificat
 }
 
 /** Changes exactly when `resolveMapStyle` would return a different style. */
-export function mapStyleKey(settings: MapSettings): string {
-  return JSON.stringify(resolveMapStyle(settings));
+export function mapStyleKey(settings: MapSettings, dark = false): string {
+  return JSON.stringify(resolveMapStyle(settings, dark));
 }

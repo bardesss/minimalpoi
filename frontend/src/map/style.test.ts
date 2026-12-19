@@ -50,6 +50,22 @@ function renderedAttribution(attribution: string | null): HTMLElement {
 
 const RASTER = "https://tiles.example/{z}/{x}/{y}.png";
 
+describe("the basemap in the dark scheme", () => {
+  const style = (url: string, dark?: boolean) => resolveMapStyle({ ...base, map_tile_url: url }, dark);
+  const positron = "https://tiles.openfreemap.org/styles/positron";
+
+  it("swaps the default for its dark version", () => {
+    expect(style(positron, true)).toBe("https://tiles.openfreemap.org/styles/dark");
+    expect(style(positron)).toBe(positron);
+    const settings = { ...base, map_tile_url: positron };
+    expect(mapStyleKey(settings, true)).not.toBe(mapStyleKey(settings));
+  });
+
+  it.each(["https://tiles.openfreemap.org/styles/liberty", "https://tiles.example/style.json", RASTER])("leaves %s as the admin set it", (url) => {
+    expect(style(url, true)).toEqual(style(url));
+  });
+});
+
 describe("raster attribution", () => {
   it.each([null, "", "   "])("credits OpenStreetMap when the setting is %j", (value) => {
     expect(renderedAttribution(value).textContent).toBe("© OpenStreetMap contributors");

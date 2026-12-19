@@ -1,14 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { theme, tintFromColor, routeDayColors, routeDayColor } from "./theme";
+import { palette, theme, tintFromColor, routeDayPalette, routeDayPaint } from "./theme";
 
 describe("theme", () => {
-  it("derives a light tint mixed 85% toward white", () => {
-    // (225,87,76) -> (251,230,228)
-    expect(tintFromColor("#E1574C")).toBe("#fbe6e4");
+  it("mixes a tint into the panel, so it follows the scheme", () => {
+    expect(tintFromColor("#E1574C")).toBe("color-mix(in srgb, #E1574C 15%, var(--c-surface0))");
+    expect(tintFromColor(theme.color.inkMuted)).toBe("color-mix(in srgb, var(--c-ink-muted) 15%, var(--c-surface0))");
   });
 
-  it("normalizes shorthand and casing", () => {
-    expect(tintFromColor("#fff")).toBe("#ffffff");
+  it.each(["red;position:fixed", "#fff, url(https://evil.example)", "url(https://evil.example)", "var(--c-ink);x", ""])("lets no CSS in through a category colour: %j", (color) => {
+    // The API takes any text as a colour, and the card on the map builds its CSS as a string.
+    expect(tintFromColor(color)).toBe(theme.color.rail);
   });
 });
 
@@ -21,21 +22,21 @@ function contrastOnWhite(hex: string): number {
 
 describe("routeDayColor", () => {
   it("cycles through the 6 route day colours", () => {
-    expect(routeDayColor(0)).toBe(routeDayColors[0]);
-    expect(routeDayColor(7)).toBe(routeDayColors[1]);
+    expect(routeDayPaint(0)).toBe(routeDayPalette.light[0]);
+    expect(routeDayPaint(7)).toBe(routeDayPalette.light[1]);
   });
 
   it("has six distinct colours", () => {
-    expect(new Set(routeDayColors).size).toBe(6);
+    expect(new Set(routeDayPalette.light).size).toBe(6);
   });
 });
 
 describe("contrast", () => {
   it("every route day colour meets WCAG AA on white (12px seq labels)", () => {
-    for (const c of routeDayColors) expect(contrastOnWhite(c), c).toBeGreaterThanOrEqual(4.5);
+    for (const c of routeDayPalette.light) expect(contrastOnWhite(c), c).toBeGreaterThanOrEqual(4.5);
   });
 
   it("hint/coordinate text meets WCAG AA on white", () => {
-    expect(contrastOnWhite(theme.color.inkMuted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastOnWhite(palette.light.inkMuted)).toBeGreaterThanOrEqual(4.5);
   });
 });

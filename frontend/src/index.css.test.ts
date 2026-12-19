@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 // (jsdom does not apply @media CSS to computed styles, so a content assertion
 // is the practical regression guard for these CSS-only fixes).
 import css from "./index.css?raw";
-import { theme } from "./theme";
+import { cssName, palette, routeDayPalette, scrim, theme, type ThemeColor } from "./theme";
 
 describe("index.css mobile ergonomics", () => {
   it("bumps inputs to 16px under the mobile media query (iOS zoom fix)", () => {
@@ -34,11 +34,16 @@ describe("index.css identity", () => {
   });
 
   it("turns the ring light inside an ink band", () => {
-    expect(ruleFor(".on-ink :focus-visible")).toContain(`outline-color: ${theme.color.page}`);
+    expect(ruleFor(".on-ink :focus-visible")).toContain(`outline-color: ${theme.color.onBand}`);
+    expect(ruleFor(".on-ink .on-platform:focus-visible")).toContain(`outline-color: ${theme.color.onFill}`);
+  });
+
+  it("keeps the ring visible on a toast, which is filled with ink", () => {
+    expect(ruleFor(".on-inverse :focus-visible")).toContain(`outline-color: ${theme.color.page}`);
   });
 
   it("draws the ring inside controls that a clipping parent would cut off", () => {
-    for (const sel of [".ring-inside :focus-visible", ".maplibregl-ctrl-group button:focus-visible", '[role="menuitem"]:focus-visible']) {
+    for (const sel of [".ring-inside :focus-visible", ".maplibregl-ctrl-group button:focus-visible", '[role^="menuitem"]:focus-visible']) {
       expect(ruleFor(sel)).toContain("outline-offset: -2px");
     }
   });
@@ -51,7 +56,7 @@ describe("index.css identity", () => {
 
   it("gives tinted buttons a hover fill that differs from their resting fill", () => {
     expect(ruleFor(".hover-tint:hover")).toContain(theme.color.line);
-    expect(theme.color.line).not.toBe(theme.color.rail);
+    for (const c of [palette.light, palette.dark]) expect(c.line).not.toBe(c.rail);
   });
 
   it("does not make a hovered card look selected", () => {
@@ -62,14 +67,54 @@ describe("index.css identity", () => {
     expect(ruleFor(".maplibregl-ctrl-attrib.maplibregl-compact")).toContain("border-radius: 0");
   });
 
-  it("uses only token colours", () => {
-    const tokens = new Set(Object.values(theme.color).map((v) => v.toLowerCase()));
-    const used = [...css.matchAll(/#[0-9a-f]{3,8}\b/gi)].map(([h]) => h.toLowerCase());
-    expect(used.filter((h) => !tokens.has(h))).toEqual([]);
+  it("takes every colour outside the definitions from a token", () => {
+    const plain = css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/--c-[^;]+;/g, "");
+    expect(plain.match(/#[0-9a-f]{3,8}\b|rgba?\(/gi)).toBeNull();
+    const defined = new Set([...css.matchAll(/(--c-[\w-]+):/g)].map(([, name]) => name));
+    expect([...plain.matchAll(/var\((--c-[\w-]+)\)/g)].map(([, name]) => name).filter((name) => !defined.has(name))).toEqual([]);
   });
 
   it("casts no shadows and rounds nothing but the spinner", () => {
     expect([...css.matchAll(/box-shadow:\s*([^;]+);/g)].map(([, v]) => v).filter((v) => !v.startsWith("none"))).toEqual([]);
     expect(rules.filter((r) => /border-radius:\s*[1-9]/.test(r.body)).map((r) => r.sel)).toEqual([".app-spinner"]);
+  });
+});
+
+describe("colour schemes", () => {
+  const value = (name: string) => new RegExp(`${name}:\\s*([^;]+);`).exec(ruleFor(":root"))?.[1];
+
+  it.each(Object.keys(palette.light) as ThemeColor[])("defines %s for both schemes", (key) => {
+    expect(theme.color[key]).toBe(`var(${cssName(key)})`);
+    expect(value(cssName(key))).toBe(`light-dark(${palette.light[key]}, ${palette.dark[key]})`);
+  });
+
+  it("defines the day colours and the scrim for both schemes", () => {
+    routeDayPalette.light.forEach((light, i) => expect(value(`--c-day-${i}`)).toBe(`light-dark(${light}, ${routeDayPalette.dark[i]})`));
+    expect(value("--c-scrim")).toBe(`light-dark(${scrim.light}, ${scrim.dark})`);
+  });
+
+  it("turns MapLibre's own controls, credits and cards along", () => {
+    for (const sel of [".maplibregl-ctrl-group", ".maplibregl-popup-content"]) expect(ruleFor(sel)).toContain(`background: ${theme.color.surface0}`);
+    for (const side of ["top", "bottom", "left", "right"]) expect(ruleFor(`.maplibregl-popup-anchor-${side} .maplibregl-popup-tip`)).toContain(theme.color.surface0);
+    // MapLibre colours these two with two classes, which one class does not beat.
+    expect(ruleFor(".maplibregl-ctrl.maplibregl-ctrl-attrib")).toContain("background-color: var(--c-credit)");
+    expect(ruleFor(".maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact")).toContain(`background-color: ${theme.color.surface0}`);
+    expect(ruleFor(".maplibregl-ctrl button:not(:disabled):hover")).toContain("var(--c-map-hover)");
+    // The icons are black images: inverted in both ways the page can be dark.
+    const icon = ".maplibregl-ctrl-icon";
+    for (const sel of [`:root:not([data-scheme="light"]) ${icon}`, `:root[data-scheme="dark"] ${icon}`]) expect(ruleFor(sel)).toContain("filter: invert(1)");
+    // That filter also turns the ring on the credits button, so it starts from the opposite colour.
+    const credits = ".maplibregl-ctrl-attrib-button:focus-visible";
+    for (const sel of [`:root:not([data-scheme="light"]) ${credits}`, `:root[data-scheme="dark"] ${credits}`]) expect(ruleFor(sel)).toContain(`outline-color: ${theme.color.page}`);
+  });
+
+  it("lightens placeholders in dark, where the browser keeps its own grey", () => {
+    for (const root of [':root:not([data-scheme="light"])', ':root[data-scheme="dark"]']) expect(ruleFor(`${root} ::placeholder`)).toContain(`color: ${theme.color.inkMuted}`);
+  });
+
+  it("follows the system unless a scheme was chosen", () => {
+    expect(ruleFor(":root")).toContain("color-scheme: light dark");
+    expect(ruleFor(':root[data-scheme="light"]')).toContain("color-scheme: light;");
+    expect(ruleFor(':root[data-scheme="dark"]')).toContain("color-scheme: dark");
   });
 });

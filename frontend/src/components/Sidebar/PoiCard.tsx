@@ -1,6 +1,6 @@
 import { memo } from "react";
 import type { Category, Poi } from "../../types/api";
-import { theme, tintFromColor } from "../../theme";
+import { palette, theme, tintFromColor } from "../../theme";
 import { safeImageCss } from "../../lib/safeUrl";
 import { cityFromAddress, countryCodeFromAddress } from "../../lib/country";
 import { CategoryIcon } from "../../lib/categoryIcon";
@@ -78,7 +78,7 @@ function PoiCard({
         {poi.avg_rating != null && (
           <span
             aria-label={`Average rating ${poi.avg_rating.toFixed(1)} from ${poi.rating_count} ${poi.rating_count === 1 ? "rating" : "ratings"}`}
-            style={{ position: "absolute", right: visited && !thumb ? 34 : 8, top: thumb ? 8 : 11, display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", background: "rgba(0,0,0,.6)", color: theme.color.surface0, fontSize: theme.text.small, fontWeight: 700, lineHeight: 1.4 }}
+            style={{ position: "absolute", right: visited && !thumb ? 34 : 8, top: thumb ? 8 : 11, display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 7px", background: "rgba(0,0,0,.6)", color: palette.light.surface0, fontSize: theme.text.small, fontWeight: 700, lineHeight: 1.4 }}
           >
             {/* Inherits the badge's white: ink would vanish here. */}
             <span aria-hidden>★</span>

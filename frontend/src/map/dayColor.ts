@@ -1,4 +1,4 @@
-import { routeDayColors } from "../theme";
+import { routeDayPalette } from "../theme";
 
 /**
  * Cycled-by-day colour expression, shared by RouteMap's line and label paint
@@ -8,5 +8,5 @@ import { routeDayColors } from "../theme";
  */
 export const DAY_COLOR_EXPRESSION = [
   "to-color",
-  ["at", ["%", ["get", "day"], routeDayColors.length], ["literal", [...routeDayColors]]],
+  ["at", ["%", ["get", "day"], routeDayPalette.light.length], ["literal", [...routeDayPalette.light]]],
 ] as const;

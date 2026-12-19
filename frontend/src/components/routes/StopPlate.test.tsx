@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { PLATE_LOOK } from "../../theme";
+import { PLATE_LOOK, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
-import { rgb } from "../../test/utils";
 import StopPlate from "./StopPlate";
 
 describe("StopPlate", () => {
@@ -15,8 +14,8 @@ describe("StopPlate", () => {
     render(<StopPlate label="2" state={state} stay={false} />);
     const plate = screen.getByTestId("stop-plate");
     expect(plate).toHaveAttribute("data-state", state);
-    expect(plate.style.background).toBe(rgb(PLATE_LOOK[state].fill));
-    expect(plate.style.color).toBe(rgb(PLATE_LOOK[state].text));
+    expect(plate.style.background).toBe(theme.color[PLATE_LOOK[state].fill]);
+    expect(plate.style.color).toBe(theme.color[PLATE_LOOK[state].text]);
     expect(plate).toHaveTextContent("2");
     expect(screen.getByText(name)).toBeInTheDocument();
   });

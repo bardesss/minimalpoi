@@ -9,7 +9,7 @@ import { shareStats } from "./shareStats";
 import { shareLayout } from "./shareLayout";
 import type { ShareFormatSpec, ShareVariant } from "./shareFormats";
 import { drawPlate, plateLabel } from "../../map/routePins";
-import { routeDayColor, theme } from "../../theme";
+import { palette, routeDayPaint } from "../../theme";
 
 /** A route-line segment's day index (from `routeLine`'s
  * `day` property), defaulting to 0 — matching `routeLine`'s own default so an
@@ -84,11 +84,11 @@ function drawWordmark(ctx: CanvasRenderingContext2D, x: number, y: number, heigh
   ctx.textAlign = "left";
   ctx.textBaseline = "middle";
   const name = "MINIMALPOI";
-  ctx.fillStyle = theme.color.ink;
+  ctx.fillStyle = palette.light.ink;
   ctx.fillRect(x, y, pad * 2.6 + square + ctx.measureText(name).width, height);
-  ctx.fillStyle = theme.color.platform;
+  ctx.fillStyle = palette.light.platform;
   ctx.fillRect(x + pad, y + (height - square) / 2, square, square);
-  ctx.fillStyle = theme.color.page;
+  ctx.fillStyle = palette.light.page;
   ctx.fillText(name, x + pad * 1.6 + square, y + height / 2);
 }
 
@@ -132,8 +132,8 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
       }
     };
     // The light casing first, as on the live map.
-    strokeRoute(lineWidth * 1.75, () => theme.color.surface0);
-    strokeRoute(lineWidth, (seg) => routeDayColor(segmentDay(seg.properties)));
+    strokeRoute(lineWidth * 1.75, () => palette.light.surface0);
+    strokeRoute(lineWidth, (seg) => routeDayPaint(segmentDay(seg.properties)));
 
     // 3. The numbered plates of the live map. All of them "ahead": the image is
     // kept and shared, so it says nothing about what day it is.
@@ -161,8 +161,8 @@ export async function renderShareImage(opts: ShareRenderOptions): Promise<Blob> 
     }
 
     const onDark = variant === "map";
-    const ink = onDark ? theme.color.surface0 : theme.color.ink;
-    const sub = onDark ? "rgba(255,255,255,0.85)" : theme.color.inkSoft;
+    const ink = onDark ? palette.light.surface0 : palette.light.ink;
+    const sub = onDark ? "rgba(255,255,255,0.85)" : palette.light.inkSoft;
 
     // 5. Title + dates (top-left).
     ctx.textAlign = "left";

@@ -1,5 +1,7 @@
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { Map as MlMap } from "maplibre-gl";
+import { writeSchemePref } from "../../lib/schemePref";
 import type { MapSettings } from "../../types/api";
 import RouteMap from "./RouteMap";
 
@@ -39,6 +41,12 @@ const settings: MapSettings = {
   routes_enabled: true, weather_enabled: false,
 };
 
+const props = {
+  nodes: [], legs: [], pois: [], categories: [], poiById: {}, passedNodeIds: new Set<number>(),
+  dayIndexByNode: new Map<number, number>(), states: new Map(), highlightNodeId: null, canAdd: false, isMobile: false,
+  onAddNode: () => {}, onOpenPoi: () => {},
+} as unknown as Omit<React.ComponentProps<typeof RouteMap>, "settings">;
+
 describe("RouteMap basemap changes", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -46,11 +54,6 @@ describe("RouteMap basemap changes", () => {
   });
 
   it("swaps the style and restores the route layers without refitting the map", () => {
-    const props = {
-      nodes: [], legs: [], pois: [], categories: [], poiById: {}, passedNodeIds: new Set<number>(),
-      dayIndexByNode: new Map<number, number>(), states: new Map(), highlightNodeId: null, canAdd: false, isMobile: false,
-      onAddNode: () => {}, onOpenPoi: () => {},
-    } as unknown as Omit<React.ComponentProps<typeof RouteMap>, "settings">;
     const { rerender } = render(<RouteMap settings={settings} {...props} />);
     handlers.load();
     const layers = map.addLayer.mock.calls.map((c) => c[0].id);
@@ -66,5 +69,18 @@ describe("RouteMap basemap changes", () => {
     expect(map.addSource.mock.calls.map((c) => c[0])).toEqual(sources);
     expect(map.fitBounds).not.toHaveBeenCalled();
     expect(map.easeTo).not.toHaveBeenCalled();
+  });
+
+  it("starts on the dark basemap in the dark scheme, and follows a switch", () => {
+    act(() => writeSchemePref("dark"));
+    const positron = { ...settings, map_tile_url: "https://tiles.openfreemap.org/styles/positron" };
+    render(<RouteMap settings={positron} {...props} />);
+    expect(vi.mocked(MlMap).mock.lastCall![0]).toMatchObject({ style: "https://tiles.openfreemap.org/styles/dark" });
+    act(() => handlers.load());
+    vi.clearAllMocks();
+    act(() => writeSchemePref("system"));
+    expect(map.setStyle.mock.calls).toEqual([["https://tiles.openfreemap.org/styles/positron", { diff: false }]]);
+    handlers["style.load"]();
+    expect(map.addSource.mock.calls.map((c) => c[0])).toContain("route-line");
   });
 });

@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MlMap, MapGeoJSONFeature } from "maplibre-gl";
 import type { Category, MapSettings, Poi, RouteLeg, RouteNode, RouteNodeKind } from "../../types/api";
+import { useIsDark } from "../../lib/schemePref";
 import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../../map/style";
 import { routeLine } from "../../map/routeLine";
 import { toFeatureCollection } from "../../map/featureCollection";
@@ -12,7 +13,7 @@ import { ROUTE_PIN_LAYER, addHighlightImage, highlightLayer, redrawPinImages, wh
 import { routeSignature } from "../../lib/routeSignature";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { buildPoiMiniCard } from "../PoiMiniCard";
-import { theme } from "../../theme";
+import { palette, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
 import { useApplyMapInsets } from "../../map/useMapInsets";
 
@@ -45,8 +46,8 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "route-pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": theme.color.surface0,
-      "circle-stroke-color": theme.color.ink,
+      "circle-color": palette.light.surface0,
+      "circle-stroke-color": palette.light.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 14, 10, 18, 50, 24],
     },
@@ -57,14 +58,14 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "route-pois",
     filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": MAP_FONT, "text-size": 12 },
-    paint: { "text-color": theme.color.ink },
+    paint: { "text-color": palette.light.ink },
   });
   map.addLayer({
     id: "route-poi-unclustered",
     type: "circle",
     source: "route-pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
+    paint: { "circle-color": color as never, "circle-radius": 6, "circle-stroke-color": palette.light.surface0, "circle-stroke-width": 1.5 },
   });
 }
 
@@ -75,7 +76,7 @@ function addRouteLayers(map: MlMap) {
     type: "line",
     source: "route-line",
     layout: { "line-cap": "round", "line-join": "round" },
-    paint: { "line-color": theme.color.surface0, "line-width": 7 },
+    paint: { "line-color": palette.light.surface0, "line-width": 7 },
   });
   map.addLayer({
     id: "route-line",
@@ -83,7 +84,7 @@ function addRouteLayers(map: MlMap) {
     source: "route-line",
     layout: { "line-cap": "round", "line-join": "round" },
     paint: {
-      "line-color": ["case", ["get", "passed"], theme.color.live, DAY_COLOR_EXPRESSION as never],
+      "line-color": ["case", ["get", "passed"], palette.light.live, DAY_COLOR_EXPRESSION as never],
       "line-width": 4,
     },
   });
@@ -111,8 +112,8 @@ function addRouteLayers(map: MlMap) {
     },
     paint: {
       // Not the green of the travelled line: that is too light for text.
-      "text-color": ["case", ["get", "passed"], theme.color.inkSoft, DAY_COLOR_EXPRESSION as never],
-      "text-halo-color": theme.color.surface0,
+      "text-color": ["case", ["get", "passed"], palette.light.inkSoft, DAY_COLOR_EXPRESSION as never],
+      "text-halo-color": palette.light.surface0,
       // Wide enough to lift the figures off the line they sit on.
       "text-halo-width": 2.5,
     },
@@ -154,6 +155,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   focusTick?: number;
 }) {
   const isMobile = useIsMobile();
+  const dark = useIsDark();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   // Only re-fit the camera when the pins actually move — not on every refetch or
@@ -252,7 +254,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: resolveMapStyle(settings),
+      style: resolveMapStyle(settings, dark),
       center: [settings.default_map_center_lng, settings.default_map_center_lat],
       zoom: settings.default_map_zoom,
     });
@@ -409,15 +411,15 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     frameRoute(map);
   }, [nodes, legs, passedNodeIds, dayIndexByNode, states, focusNodes, focusTick]);
 
-  // Swap the basemap when the tile URL or raster attribution changes.
-  const styleKey = mapStyleKey(settings);
+  // Swap the basemap when the tile URL, the raster attribution or the scheme changes.
+  const styleKey = mapStyleKey(settings, dark);
   const lastStyleKeyRef = useRef(styleKey);
   useEffect(() => {
     if (lastStyleKeyRef.current === styleKey) return;
     lastStyleKeyRef.current = styleKey;
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(resolveMapStyle(settings), { diff: false });
+    map.setStyle(resolveMapStyle(settings, dark), { diff: false });
     map.once("style.load", () => {
       addRouteContent(map);
       frameRoute(map); // for a day clicked in the meantime

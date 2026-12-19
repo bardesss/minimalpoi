@@ -7,7 +7,8 @@ import MapView from "./MapView";
 import { buildPoiMiniCard } from "./PoiMiniCard";
 import type { Category, MapSettings, Poi } from "../types/api";
 import { MapInsetsProvider, useMapInset } from "../map/useMapInsets";
-import { theme } from "../theme";
+import { palette } from "../theme";
+import { writeSchemePref } from "../lib/schemePref";
 
 // Mock the mini-card builder so we can count how often the (expensive) DOM
 // build runs. Returns a real element so setDOMContent still receives a node,
@@ -286,6 +287,51 @@ describe("MapView", () => {
     expect(mapInstance.addLayer.mock.calls.map((c) => (c[0] as { id: string }).id)).toContain("unclustered");
   });
 
+  it("swaps the default basemap with the scheme, and no other basemap", () => {
+    const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
+    const props = { pois, categories, selectedId: null, onSelect: () => {}, onMapClick: () => {}, addMode: false, visitedPoiIds: new Set<number>(), mapRef };
+    const light = { ...settings, map_tile_url: "https://tiles.openfreemap.org/styles/positron" };
+    const { rerender } = render(<MapView settings={light} {...props} />);
+    handlers.load();
+    mapInstance.setStyle.mockClear();
+    mapInstance.once.mockClear();
+    act(() => writeSchemePref("dark"));
+    expect(mapInstance.setStyle.mock.calls).toEqual([["https://tiles.openfreemap.org/styles/dark", { diff: false }]]);
+    state.sourceAdded = false; // setStyle drops our source
+    mapInstance.addSource.mockClear();
+    (mapInstance.once.mock.calls[0][1] as () => void)();
+    expect(mapInstance.addSource).toHaveBeenCalledWith("pois", expect.anything());
+    rerender(<MapView settings={{ ...settings, map_tile_url: "https://tiles.example/style.json" }} {...props} />);
+    mapInstance.setStyle.mockClear();
+    act(() => writeSchemePref("light"));
+    expect(mapInstance.setStyle).not.toHaveBeenCalled();
+    act(() => writeSchemePref("system"));
+  });
+
+  it("draws the hover ring and the draft pin light on the dark basemap only", () => {
+    const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
+    const props = { pois, categories, selectedId: null, onSelect: () => {}, onMapClick: () => {}, addMode: false, visitedPoiIds: new Set<number>(), mapRef, draftPin: { lng: 4.9, lat: 52.37 } };
+    const ring = () => {
+      const layers = mapInstance.addLayer.mock.calls.map((c) => c[0] as { id: string; paint: Record<string, unknown> });
+      return layers.filter((l) => l.id === "poi-hover").slice(-1)[0].paint["circle-stroke-color"];
+    };
+    const pin = () => (MarkerMock.mock.lastCall as unknown as [{ color: string }])[0].color;
+    const swapped = () => { state.sourceAdded = false; (mapInstance.once.mock.lastCall![1] as () => void)(); };
+    const { unmount } = render(<MapView settings={{ ...settings, map_tile_url: "https://tiles.openfreemap.org/styles/positron" }} {...props} />);
+    handlers.load();
+    expect([ring(), pin()]).toEqual([palette.light.ink, palette.light.ink]);
+    act(() => writeSchemePref("dark"));
+    swapped();
+    expect([ring(), pin()]).toEqual([palette.dark.ink, palette.dark.inkMuted]);
+    expect((markerInstances[0] as { remove: unknown }).remove).toHaveBeenCalled();
+    unmount();
+    state.sourceAdded = false;
+    render(<MapView settings={{ ...settings, map_tile_url: "https://tiles.example/style.json" }} {...props} />);
+    handlers.load();
+    expect([ring(), pin()]).toEqual([palette.light.ink, palette.light.ink]);
+    act(() => writeSchemePref("system"));
+  });
+
   it("swaps the style when only the raster attribution changes", () => {
     const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
     const raster = { ...settings, map_tile_url: "https://tiles.example/{z}/{x}/{y}.png" };
@@ -316,7 +362,7 @@ describe("MapView", () => {
       const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
       render(<MapView {...baseProps(mapRef)} draftPin={{ lng: 4.9, lat: 52.37 }} />);
       expect(MarkerMock).toHaveBeenCalledTimes(1);
-      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: theme.color.ink }));
+      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: palette.light.ink }));
       const marker = markerInstances[0] as { setLngLat: ReturnType<typeof vi.fn>; addTo: ReturnType<typeof vi.fn>; getElement: () => HTMLElement };
       expect(marker.setLngLat).toHaveBeenCalledWith([4.9, 52.37]);
       expect(marker.addTo).toHaveBeenCalledWith(mapInstance);

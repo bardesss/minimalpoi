@@ -1,4 +1,5 @@
 import { theme } from "../theme";
+import { useSchemePref, writeSchemePref } from "../lib/schemePref";
 import MenuButton from "./MenuButton";
 
 const roleBadge: Record<string, { bg: string; fg: string }> = {
@@ -6,9 +7,12 @@ const roleBadge: Record<string, { bg: string; fg: string }> = {
   member: { bg: theme.color.rail, fg: theme.color.inkSoft },
 };
 
-/** Avatar button opening the account menu: who you are, Settings, Log out.
+const SCHEMES = ["system", "light", "dark"] as const;
+
+/** Avatar button opening the account menu: who you are, Settings, theme, Log out.
  * Replaces the always-visible account footer so the list gets that space. */
 export default function AccountMenu({ username, role, onLogout, onOpenSettings, updateAvailable }: { username: string; role: string; onLogout: () => void; onOpenSettings: () => void; updateAvailable: boolean }) {
+  const scheme = useSchemePref();
   const badge = roleBadge[role] ?? roleBadge.member;
   const roleLabel = role.charAt(0).toUpperCase() + role.slice(1);
   return (
@@ -32,6 +36,7 @@ export default function AccountMenu({ username, role, onLogout, onOpenSettings, 
       }
       items={[
         { key: "settings", label: updateAvailable ? "Settings · update available" : "Settings", onSelect: onOpenSettings },
+        ...SCHEMES.map((s) => ({ key: s, label: `Theme: ${s}`, checked: s === scheme, onSelect: () => writeSchemePref(s) })),
         { key: "logout", label: "Log out", onSelect: onLogout },
       ]}
     />

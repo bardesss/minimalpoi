@@ -15,14 +15,54 @@
 @font-face { font-family: 'JetBrains Mono'; font-weight: 400; font-display: swap; src: url('./assets/fonts/jetbrains-mono-400.woff2') format('woff2'); }
 @font-face { font-family: 'JetBrains Mono'; font-weight: 500; font-display: swap; src: url('./assets/fonts/jetbrains-mono-500.woff2') format('woff2'); }
 
+/* The colour tokens, light and dark. The values come from theme.ts, and
+   index.css.test.ts fails when the two differ. The build compiles light-dark()
+   for browsers that do not have it. */
+:root {
+  color-scheme: light dark;
+  --c-ink: light-dark(#1B2228, #EDF1F3);
+  --c-ink-raised: light-dark(#2B343B, #D3DADE);
+  --c-ink-soft: light-dark(#4A555C, #BAC4C9);
+  --c-ink-muted: light-dark(#616B72, #9BA7AD);
+  --c-band: light-dark(#1B2228, #2B343B);
+  --c-on-band: light-dark(#F2F4F5, #F2F4F5);
+  --c-on-band-muted: light-dark(#A9B3B8, #A9B3B8);
+  --c-platform: light-dark(#F2B705, #F2B705);
+  --c-live: light-dark(#3FA66B, #3FA66B);
+  --c-on-fill: light-dark(#1B2228, #1B2228);
+  --c-delay: light-dark(#B9422B, #EE8069);
+  --c-rail: light-dark(#E7EBED, #242C32);
+  --c-line: light-dark(#D5DBDE, #343E45);
+  --c-edge: light-dark(#7E888D, #7E8A91);
+  --c-frame: light-dark(#1B2228, #7E8A91);
+  --c-page: light-dark(#F2F4F5, #101418);
+  --c-surface0: light-dark(#FFFFFF, #181E23);
+  --c-day-0: light-dark(#1F5FA8, #5B9BE3);
+  --c-day-1: light-dark(#A8326E, #E0699F);
+  --c-day-2: light-dark(#00707E, #2FA9B8);
+  --c-day-3: light-dark(#7A3E9D, #B57FD6);
+  --c-day-4: light-dark(#6B4E2E, #B58D63);
+  --c-day-5: light-dark(#4B57C2, #8A94EE);
+  /* MapLibre's credits: its own values in light. */
+  --c-credit: light-dark(#ffffff80, #181E23CC);
+  --c-credit-text: light-dark(#000, #EDF1F3);
+  --c-credit-link: light-dark(#000000bf, #BAC4C9);
+  --c-map-hover: light-dark(#0000000d, #ffffff1a);
+  --c-map-rule: light-dark(#ddd, #343E45);
+  --c-scrim: light-dark(rgba(27,34,40,.5), rgba(0,0,0,.6));
+}
+/* Set from the account menu, and by the script in index.html on load. */
+:root[data-scheme="light"] { color-scheme: light; }
+:root[data-scheme="dark"] { color-scheme: dark; }
+
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; }
 body {
   margin: 0;
   overflow: hidden;
   font-family: 'Barlow', system-ui, sans-serif;
-  color: #1B2228;
-  background: #F2F4F5;
+  color: var(--c-ink);
+  background: var(--c-page);
   -webkit-font-smoothing: antialiased;
   /* Stop Chrome-Android pull-to-refresh / scroll-chaining from the sheet's
      inner lists reloading the app. */
@@ -34,7 +74,7 @@ button, input, select, textarea { font-family: inherit; }
 
 .poi-scroll { overscroll-behavior: contain; }
 .poi-scroll::-webkit-scrollbar { width: 8px; }
-.poi-scroll::-webkit-scrollbar-thumb { background: #7E888D; }
+.poi-scroll::-webkit-scrollbar-thumb { background: var(--c-edge); }
 .poi-scroll::-webkit-scrollbar-track { background: transparent; }
 
 @keyframes slideIn { from { transform: translateX(-16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
@@ -54,16 +94,37 @@ button, input, select, textarea { font-family: inherit; }
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  border: 2.5px solid #D5DBDE;
-  border-top-color: #1B2228;
+  border: 2.5px solid var(--c-line);
+  border-top-color: var(--c-ink);
   animation: spin .7s linear infinite;
 }
 
-.maplibregl-map { background: #E7EBED; font-family: 'Barlow', system-ui, sans-serif; }
-.maplibregl-ctrl-group { border-radius: 0 !important; border: 2px solid #1B2228; overflow: hidden; box-shadow: none !important; }
-.maplibregl-popup-content { border-radius: 0; border: 2px solid #1B2228; box-shadow: none; }
+.maplibregl-map { background: var(--c-rail); font-family: 'Barlow', system-ui, sans-serif; }
+.maplibregl-ctrl-group { border-radius: 0 !important; border: 2px solid var(--c-frame); background: var(--c-surface0); overflow: hidden; box-shadow: none !important; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--c-map-rule); }
+.maplibregl-popup-content { border-radius: 0; border: 2px solid var(--c-frame); background: var(--c-surface0); box-shadow: none; }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--c-surface0); }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--c-surface0); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--c-surface0); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--c-surface0); }
 .maplibregl-ctrl-group button { width: 30px; height: 30px; }
-.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl button:not(:disabled):hover { background-color: var(--c-map-hover); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib { font-size: 10px; background-color: var(--c-credit); }
+.maplibregl-ctrl.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--c-surface0); color: var(--c-credit-text); }
+.maplibregl-ctrl-attrib a { color: var(--c-credit-link); }
+/* What does not follow the scheme by itself. The browser's placeholder grey is
+   the same in both. The icons are black images. The hue turn keeps the blue of "following you".
+   Forced colors bring their own icons. */
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+  :root:not([data-scheme="light"]) ::placeholder { color: var(--c-ink-muted); opacity: 1; }
+  :root:not([data-scheme="light"]) .maplibregl-ctrl-icon, :root:not([data-scheme="light"]) .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+  :root:not([data-scheme="light"]) .maplibregl-ctrl-attrib-button:focus-visible { outline-color: var(--c-page); }
+}
+@media (forced-colors: none) {
+  :root[data-scheme="dark"] ::placeholder { color: var(--c-ink-muted); opacity: 1; }
+  :root[data-scheme="dark"] .maplibregl-ctrl-icon, :root[data-scheme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+  :root[data-scheme="dark"] .maplibregl-ctrl-attrib-button:focus-visible { outline-color: var(--c-page); }
+}
 .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-button { border-radius: 0 !important; }
 
 /* Horizontal scroll strips (category chips on mobile): hide the scrollbar. */
@@ -85,24 +146,26 @@ button, input, select, textarea { font-family: inherit; }
 /* One keyboard focus ring for every control. The offset leaves a gap, so it
    also shows around ink-filled buttons. */
 a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible {
-  outline: 2px solid #1B2228;
+  outline: 2px solid var(--c-ink);
   outline-offset: 2px;
 }
 /* The list of places fills a parent that clips it. */
 .poi-scroll[tabindex]:focus-visible { outline-offset: -2px; }
 /* Composite fields (TagInput) put the ring on the box, not the bare input. */
-.focus-box:focus-within { outline: 2px solid #1B2228; outline-offset: 2px; }
+.focus-box:focus-within { outline: 2px solid var(--c-ink); outline-offset: 2px; }
 .focus-box input:focus-visible { outline: none; }
-/* An ink ring disappears on an ink band. */
-.on-ink :focus-visible { outline-color: #F2F4F5; }
+/* An ink ring disappears on a band. */
+.on-ink :focus-visible { outline-color: var(--c-on-band); }
+/* A toast is filled with ink, which is light in the dark scheme. */
+.on-inverse :focus-visible { outline-color: var(--c-page); }
 /* Today's yellow cell on that band. */
-.on-ink .on-platform:focus-visible { outline-color: #1B2228; }
+.on-ink .on-platform:focus-visible { outline-color: var(--c-on-fill); }
 /* White controls and menus sitting in that band go back to ink. */
-.on-ink .on-paper :focus-visible { outline-color: #1B2228; }
+.on-ink .on-paper :focus-visible { outline-color: var(--c-ink); }
 /* These fill a parent that clips its content, so their ring goes inside. */
-.ring-inside :focus-visible, .maplibregl-ctrl-group button:focus-visible, [role="menuitem"]:focus-visible { outline-offset: -2px; }
+.ring-inside :focus-visible, .maplibregl-ctrl-group button:focus-visible, [role^="menuitem"]:focus-visible { outline-offset: -2px; }
 /* The selected segment is filled with ink: a light ring, inset so ink shows around it. */
-.ring-inside [aria-pressed="true"]:focus-visible, .ring-inside [aria-current="page"]:focus-visible { outline-color: #F2F4F5; outline-offset: -4px; }
+.ring-inside [aria-pressed="true"]:focus-visible, .ring-inside [aria-current="page"]:focus-visible { outline-color: var(--c-page); outline-offset: -4px; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
@@ -123,15 +186,15 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   /* !important: these elements set the same properties inline, and inline styles
      otherwise beat external-stylesheet :hover rules. */
   /* Not ink: an ink border marks the selected card. */
-  .hover-card:hover { border-color: #7E888D !important; }
-  .hover-btn:not(:disabled, [aria-disabled="true"]):hover { background: #E7EBED !important; }
+  .hover-card:hover { border-color: var(--c-edge) !important; }
+  .hover-btn:not(:disabled, [aria-disabled="true"]):hover { background: var(--c-rail) !important; }
   /* For buttons that already rest on the rail tint. */
-  .hover-tint:hover { background: #D5DBDE !important; }
-  .hover-btn-primary:not(:disabled, [aria-disabled="true"]):hover { background: #2B343B !important; }
-  .hover-fab:hover { background: #2B343B !important; }
-  .hover-row:hover { background: #E7EBED !important; }
+  .hover-tint:hover { background: var(--c-line) !important; }
+  .hover-btn-primary:not(:disabled, [aria-disabled="true"]):hover { background: var(--c-ink-raised) !important; }
+  .hover-fab:hover { background: var(--c-ink-raised) !important; }
+  .hover-row:hover { background: var(--c-rail) !important; }
 }
 
 /* Visually-hidden file inputs (ImagePicker) still take keyboard focus; show
    the ring on the styled <label> button that follows each one in the DOM. */
-.photo-file-input:focus-visible + label { outline: 2px solid #1B2228; outline-offset: 2px; }
+.photo-file-input:focus-visible + label { outline: 2px solid var(--c-ink); outline-offset: 2px; }
