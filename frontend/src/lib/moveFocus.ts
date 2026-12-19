@@ -42,20 +42,34 @@ function isFree(leaving: Candidate): boolean {
 /** For `waitMs`: an answer from the server still has to be drawn. */
 export const REDRAW_MS = 1000;
 
+/** The next attempt of every move that has not finished. */
+const waiting = new Set<ReturnType<typeof setTimeout>>();
+
 /** Gives the focus to the first candidate that takes it, after the page has been
  * updated. Does nothing when the user has put it somewhere else, or pressed
  * anything since. `waitMs` is how long the first candidate may take to be there. */
 export function moveFocus(candidates: () => Candidate[], { leaving, waitMs = 0 }: { leaving?: Candidate; waitMs?: number } = {}): void {
   const mark = inputMark();
   const until = Date.now() + waitMs;
+  const tryIn = (ms: number) => {
+    const timer = setTimeout(() => { waiting.delete(timer); attempt(); }, ms);
+    waiting.add(timer);
+  };
   const attempt = () => {
     if (!nothingSince(mark) || !isFree(leaving)) return;
     const [best, ...rest] = candidates();
     if (take(best)) return;
-    if (Date.now() < until) setTimeout(attempt, 30);
+    if (Date.now() < until) tryIn(30);
     else rest.some(take);
   };
-  setTimeout(attempt, 0);
+  tryIn(0);
+}
+
+/** Forgets every move that has not finished. For the tests: an attempt after the
+ * last test of a file would find no `document`. */
+export function dropMoves(): void {
+  waiting.forEach(clearTimeout);
+  waiting.clear();
 }
 
 /** Gives the focus to the first of these items that is on screen, or else to the

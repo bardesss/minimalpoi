@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { stubMediaQueries } from "../test/utils";
-import { byFocusId, moveFocus, moveFocusTo } from "./moveFocus";
+import { byFocusId, dropMoves, moveFocus, moveFocusTo } from "./moveFocus";
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -83,4 +83,15 @@ it("may give a file input the focus on a phone, as it opens no keyboard", () => 
   settle();
   restore();
   expect(file).toHaveFocus();
+});
+
+it("stops trying once its moves are dropped", () => {
+  let late: Element | null = null;
+  moveFocus(() => [late], { waitMs: 1000 });
+  settle(100);
+  dropMoves();
+  late = el("a");
+  settle(1000);
+  expect(document.body).toHaveFocus();
+  expect(vi.getTimerCount()).toBe(0);
 });

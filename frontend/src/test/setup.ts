@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { act, configure } from "@testing-library/react";
+import { act, cleanup, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { dropMoves } from "../lib/moveFocus";
 import { dropDeletes } from "../lib/pendingDeletes";
 import { server } from "./msw";
 
@@ -61,6 +62,9 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "undefined") {
 }
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
+// Hooks run last to first. This one comes after the others, and unmounts first,
+// because closing a toast or a form can start a move as well.
+afterEach(() => { cleanup(); dropMoves(); });
 afterEach(() => server.resetHandlers());
 // Deletes that wait for their undo outlive a component, and so a test.
 afterEach(() => act(() => dropDeletes()));
