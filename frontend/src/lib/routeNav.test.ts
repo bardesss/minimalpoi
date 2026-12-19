@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appleMapsUrl, coordsText, dayWaypoints, googleMapsDirUrl, hopWaypoints, toGpx, type Waypoint } from "./routeNav";
+import { appleMapsUrl, coordsText, dayWaypoints, googleMapsDirUrl, hasDrive, hopWaypoints, toGpx, type Waypoint } from "./routeNav";
 import type { DayGroup } from "./routeDays";
 import type { RouteNode } from "../types/api";
 
@@ -28,6 +28,19 @@ describe("dayWaypoints", () => {
     const quiet = (dayKey: string): DayGroup => ({ dayKey, driving_distance_m: 0, driving_duration_s: 0, nodes: [] });
     const days = [...groups, quiet("2026-07-16"), quiet("2026-07-17")];
     expect(dayWaypoints(days, 3, { end: node(20, "End", 55, 7) }).map((w) => w.name)).toEqual(["Bed", "End"]);
+  });
+});
+
+describe("hasDrive", () => {
+  const at = (lat: number, lng: number): Waypoint => ({ name: "x", lat, lng });
+  it("needs two different places", () => {
+    expect(hasDrive([])).toBe(false);
+    expect(hasDrive([at(1, 2)])).toBe(false);
+    expect(hasDrive([at(1, 2), at(1, 2)])).toBe(false);
+    expect(hasDrive([at(1, 2), at(1, 3)])).toBe(true);
+  });
+  it("counts a round trip of one day", () => {
+    expect(hasDrive([at(1, 2), at(3, 4), at(1, 2)])).toBe(true);
   });
 });
 

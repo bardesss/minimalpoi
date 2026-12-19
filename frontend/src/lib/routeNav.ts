@@ -17,6 +17,11 @@ export function dayWaypoints(groups: DayGroup[], index: number, ends: { start?: 
   return [before, ...groups[index].nodes, after].flatMap((n) => (n ? [{ name: n.name, lat: n.lat, lng: n.lng }] : []));
 }
 
+/** Whether there is anything to navigate: a drive needs two different places. */
+export function hasDrive(pts: Waypoint[]): boolean {
+  return new Set(pts.map(ll)).size > 1;
+}
+
 /** The two-point hop from `nodeId` to whatever follows it in route order.
  * Empty when it is the last node. Works off the flat ordered list, not day
  * groups, so the last stop of a day correctly navigates into the next day. */

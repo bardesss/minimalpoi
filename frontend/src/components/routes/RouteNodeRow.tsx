@@ -117,7 +117,9 @@ function RouteNodeRow({
 
   // Navigating a stop means driving to whatever comes next in route order, so
   // the last node has nowhere to go and shows no navigate button.
-  const hasNext = ordered != null && hopWaypoints(ordered, node.id).length > 0;
+  // The start is not editable here, but it can be navigated from.
+  const hasNext = (canEdit || pinned) && ordered != null && hopWaypoints(ordered, node.id).length > 0;
+  const nextName = hasNext && ordered[ordered.findIndex((n) => n.id === node.id) + 1].role === "end" ? "the ending point" : "the next stop";
 
   // Place details for a linked stop. The public share view passes no POIs, so
   // all of this collapses to nothing there.
@@ -216,27 +218,27 @@ function RouteNodeRow({
               <Bookmark size={13} />
             </span>
           )}
-          {canEdit && (
+          {(canEdit || hasNext) && (
             <span style={{ marginLeft: "auto", display: "flex", gap: theme.space.xs, alignItems: "center" }}>
               {hasNext && (
                 <button
                   type="button"
-                  aria-label={`Navigate from ${node.name} to the next stop`}
-                  title="Navigate to the next stop"
+                  aria-label={`Navigate from ${node.name} to ${nextName}`}
+                  title={`Navigate to ${nextName}`}
                   style={{ ...iconBtn, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                   onClick={() => onNavigate?.(node.id)}
                 >
                   <Navigation size={bigGrip ? 17 : 13} aria-hidden />
                 </button>
               )}
-              <MenuButton
+              {canEdit && <MenuButton
                 label="⋯"
                 ariaLabel={`More actions for ${node.name}`}
                 menuLabel={`Actions for ${node.name}`}
                 align="right"
                 triggerStyle={iconBtn}
                 items={menuItems}
-              />
+              />}
             </span>
           )}
         </div>
