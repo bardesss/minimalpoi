@@ -109,7 +109,9 @@ describe("a review that is not saved yet, when a phone is turned", () => {
     await draft(user);
     await user.click(screen.getByRole("button", { name: "Save review" }));
     view.setPhone(false);
-    expect(screen.getByRole("button", { name: "Save review" })).toBeDisabled();
+    const save = screen.getByRole("button", { name: "Save review" });
+    expect(save).toHaveAttribute("aria-busy", "true");
+    await user.click(save);
     answer();
     await screen.findByRole("button", { name: "Edit review" });
     expect(await screen.findByText("Good soup", { selector: "div" })).toBeInTheDocument();
