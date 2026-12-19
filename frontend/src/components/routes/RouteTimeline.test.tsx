@@ -136,7 +136,7 @@ describe("RouteTimeline day grouping", () => {
     start_date: "2026-07-14",
     nodes: [
       { ...node(1, "stay", 1), name: "Aalborg", arrive_date: "2026-07-14", depart_date: "2026-07-15", nights: 1 },
-      { ...node(2, "stay", 2), name: "Skottevik", arrive_date: "2026-07-15", depart_date: "2026-07-16", nights: 1 },
+      { ...node(2, "stay", 2), name: "Skottevik", lat: 58, lng: 8, arrive_date: "2026-07-15", depart_date: "2026-07-16", nights: 1 },
     ],
     legs: [{ from_node_id: 1, to_node_id: 2, distance_m: 232000, duration_s: 16080, source: "estimate", geometry: null }],
   };
@@ -267,7 +267,7 @@ describe("RouteTimeline navigate", () => {
     ...route,
     nodes: [
       { ...node(1, "stay", 1), name: "Aalborg", arrive_date: "2026-07-14", depart_date: "2026-07-15", nights: 1 },
-      { ...node(2, "stay", 2), name: "Skottevik", arrive_date: "2026-07-15", depart_date: "2026-07-16", nights: 1 },
+      { ...node(2, "stay", 2), name: "Skottevik", lat: 58, lng: 8, arrive_date: "2026-07-15", depart_date: "2026-07-16", nights: 1 },
     ],
     legs: [{ from_node_id: 1, to_node_id: 2, distance_m: 232000, duration_s: 16080, source: "estimate", geometry: null }],
   };
@@ -304,7 +304,7 @@ describe("RouteTimeline navigate modal vs live updates", () => {
   const mk = (n: number): RouteDetail => ({
     ...route,
     nodes: Array.from({ length: n }, (_, i) => ({
-      ...node(i + 1, "stay", i + 1), name: `Stay${i + 1}`,
+      ...node(i + 1, "stay", i + 1), name: `Stay${i + 1}`, lat: i,
       arrive_date: `2026-07-${14 + i}`, depart_date: `2026-07-${15 + i}`, nights: 1,
     })),
     legs: [],
@@ -672,5 +672,65 @@ describe("the drives from the start and to the end", () => {
     const url = new URL(String(open.mock.calls[0][0]));
     expect([url.searchParams.get("origin"), url.searchParams.get("destination")]).toEqual(["47,11", "46,11"]);
     open.mockRestore();
+  });
+});
+
+describe("navigate with a start and an end", () => {
+  const start: RouteNode = { ...node(10, "stop", 0), name: "Innsbruck", role: "start", lat: 47, lng: 11 };
+  const stay: RouteNode = { ...node(1, "stay", 1), name: "Cortina", lat: 46, lng: 12, nights: 2, arrive_date: "2026-07-14", depart_date: "2026-07-16" };
+  const end: RouteNode = { ...node(20, "stop", 0), name: "Venice", role: "end", lat: 45, lng: 12 };
+  const ui = (nodes: RouteNode[], canEdit = true, over: Partial<RouteDetail> = {}) =>
+    <RouteTimeline route={{ ...route, nodes, legs: [], ...over }} canEdit={canEdit} />;
+  const hop = (from: string) => screen.queryByRole("button", { name: new RegExp(`navigate from ${from}`, "i") });
+  const day = (label: string) => screen.queryByRole("button", { name: `Navigate ${label}` });
+
+  it("goes from the start to the first stop", async () => {
+    render(ui([start, stay, end]));
+    await userEvent.click(screen.getByRole("button", { name: "Navigate from Innsbruck to the next stop" }));
+    expect(screen.getByText("Innsbruck → Cortina")).toBeInTheDocument();
+  });
+
+  it("goes from the last stop to the end, and nowhere from the end", async () => {
+    render(ui([start, stay, end]));
+    expect(hop("Venice")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Navigate from Cortina to the ending point" }));
+    expect(screen.getByText("Cortina → Venice")).toBeInTheDocument();
+  });
+
+  it("goes back to the start on a round trip", async () => {
+    render(ui([start, stay, { ...end, name: "Innsbruck", lat: 47, lng: 11 }], true, { round_trip: true }));
+    await userEvent.click(screen.getByRole("button", { name: "Navigate from Cortina to the ending point" }));
+    expect(screen.getByText("Cortina → Innsbruck")).toBeInTheDocument();
+  });
+
+  it("offers no hop from the start without a stop, and none on a read-only route", () => {
+    const { unmount } = render(ui([start, end]));
+    expect(hop("Innsbruck")).toBeNull();
+    unmount();
+    render(ui([start, stay, end], false));
+    expect(hop("Innsbruck")).toBeNull();
+    expect(hop("Cortina")).toBeNull();
+  });
+
+  it("gives the start no menu: it is edited in the route form", () => {
+    render(ui([start, stay, end]));
+    expect(screen.queryByRole("button", { name: "More actions for Innsbruck" })).toBeNull();
+  });
+
+  it("hides a day's button when that day has no drive", () => {
+    render(ui([start, stay, end]));
+    expect(day("TUE 14 JUL")).toBeInTheDocument();
+    expect(day("WED 15 JUL")).toBeNull();
+    expect(day("THU 16 JUL")).toBeInTheDocument();
+  });
+
+  it("hides every day's button for one stay without a start and an end", () => {
+    render(ui([stay]));
+    expect(screen.queryByRole("button", { name: /^navigate/i })).toBeNull();
+  });
+
+  it("navigates the one day of a route without stays", () => {
+    render(ui([start, { ...stay, kind: "stop", nights: null, arrive_date: null, depart_date: null }, end]));
+    expect(day("TUE 14 JUL")).toBeInTheDocument();
   });
 });

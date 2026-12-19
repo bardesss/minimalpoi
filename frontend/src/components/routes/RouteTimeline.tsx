@@ -14,7 +14,7 @@ import { formatDayLabel } from "../../lib/formatDayLabel";
 import DayHeader from "./DayHeader";
 import { isDayPassed } from "../../lib/dayState";
 import { useToday } from "../../lib/useToday";
-import { dayWaypoints, hopWaypoints } from "../../lib/routeNav";
+import { dayWaypoints, hasDrive, hopWaypoints } from "../../lib/routeNav";
 import NavigateModal from "./NavigateModal";
 import SaveAsPlaceModal from "./SaveAsPlaceModal";
 import { useIsCoarsePointer, useIsMobile } from "../../lib/useMediaQuery";
@@ -247,26 +247,28 @@ export default function RouteTimeline({
     };
   }, [dayKeySig, onVisibleDayChange]);
 
+  // What each day's Navigate button opens; null for a day without a drive.
+  const dayDrives = useMemo(
+    () => dayGroups.map((_, gi) => {
+      const pts = dayWaypoints(dayGroups, gi, { start: startNode, end: endNode });
+      return hasDrive(pts) ? pts : null;
+    }),
+    [dayGroups, startNode, endNode],
+  );
+
   // Resolved against the current nodes on every render, so a live update that
   // removes the day or the next stop collapses the target to null.
   const navView = useMemo(() => {
     if (!nav) return null;
     if (nav.kind === "day") {
       const group = dayGroups[nav.gi];
-      if (!group) return null;
-      return { title: formatDayLabel(group.dayKey), waypoints: dayWaypoints(dayGroups, nav.gi, { start: startNode, end: endNode }) };
+      const waypoints = dayDrives[nav.gi];
+      return group && waypoints ? { title: formatDayLabel(group.dayKey), waypoints } : null;
     }
-    const pts = hopWaypoints(middle, nav.nodeId);
+    const pts = hopWaypoints(nodes, nav.nodeId);
     if (pts.length === 0) return null;
     return { title: `${pts[0].name} → ${pts[1].name}`, waypoints: pts };
-  }, [nav, dayGroups, middle, startNode, endNode]);
-
-  function navigateDay(gi: number) {
-    // Always open the per-day picker; the native OS share sheet is offered as a
-    // row inside the modal (so mobile keeps the full Maps/GPX/copy options).
-    if (dayWaypoints(dayGroups, gi, { start: startNode, end: endNode }).length === 0) return;
-    setNav({ kind: "day", gi });
-  }
+  }, [nav, dayGroups, dayDrives, nodes]);
 
   // Stable identity, so the memo-wrapped rows don't re-render on every parent
   // render (hovering one row re-renders the whole timeline).
@@ -369,7 +371,7 @@ export default function RouteTimeline({
   const hint = (caption: string, text: string) => lineRow(<><RowCaption>{caption}</RowCaption><p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>{text}</p></>);
 
   const startSlot = (line: string | null) => startNode ? (
-    <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Starting point" state={states.get(startNode.id)} lineAfter={line} gutter={gutter} />
+    <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Starting point" state={states.get(startNode.id)} lineAfter={line} gutter={gutter} ordered={canEdit && middle.length > 0 ? nodes : undefined} onNavigate={navigateHop} />
   ) : canEdit ? hint("Starting point", "No start set. Use Edit.") : null;
 
   // Round trip: the return to the start IS the last stop, so show it as a proper
@@ -419,7 +421,8 @@ export default function RouteTimeline({
                   muted={isPast}
                   stopCount={group.nodes.length}
                   onToggle={() => toggleDay(group.dayKey)}
-                  onNavigate={() => navigateDay(gi)}
+                  // Always the per-day picker; the OS share sheet is a row inside it.
+                  onNavigate={dayDrives[gi] ? () => setNav({ kind: "day", gi }) : undefined}
                   color={line}
                   forecast={forecastByDay[group.dayKey]}
                 />
@@ -461,7 +464,7 @@ export default function RouteTimeline({
                         lineAfter={joinedBelow ? line : null}
                         gutter={gutter}
                         onHover={onHoverNode}
-                        ordered={middle}
+                        ordered={nodes}
                         onNavigate={navigateHop}
                         poi={poi}
                         category={category}

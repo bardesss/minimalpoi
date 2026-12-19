@@ -196,6 +196,26 @@ describe("nodesToFrame", () => {
   it("falls back to the last stop before a day without stops or stay", () => expect(frame(3)).toEqual(["Lake"]));
   it("looks past empty days for where a day drives from", () => expect(frame(4)).toEqual(["Lake", "Town"]));
   it("has nothing before the first day", () => expect(frame(0)).toEqual(["Hut"]));
+
+  describe("with a start and an end", () => {
+    const start = { name: "Start", kind: "stop", role: "start" } as RouteNode;
+    const end = { name: "End", kind: "stop", role: "end" } as RouteNode;
+    const names = (nodes: RouteNode[], days: DayGroup[], i: number) => nodesToFrame(nodes, days, i).map((n) => n.name);
+
+    it("adds the start to the first day and the end to the last", () => {
+      expect(names([start, hut, end], groups, 0)).toEqual(["Start", "Hut"]);
+      expect(names([start, hut, end], groups, 1)).toEqual(["Hut", "Lake"]);
+      expect(names([start, hut, end], groups, 4)).toEqual(["Lake", "Town", "End"]);
+    });
+    it("adds only the one that is set", () => {
+      expect(names([start, hut], groups, 4)).toEqual(["Lake", "Town"]);
+      expect(names([hut, end], groups, 0)).toEqual(["Hut"]);
+    });
+    it("frames the drive to the end on a last day without stops", () =>
+      expect(names([start, hut, end], groups.slice(0, 4), 3)).toEqual(["Lake", "End"]));
+    it("adds both to the one day of a route without stays", () =>
+      expect(names([start, end], [at("2026-10-09", "Lake")], 0)).toEqual(["Start", "Lake", "End"]));
+  });
 });
 
 describe("stayCovering", () => {

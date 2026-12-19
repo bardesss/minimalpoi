@@ -236,3 +236,98 @@ describe("useDialog under StrictMode", () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("useDialog when Back does not close the dialog", () => {
+  const pop = () => act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+  const flush = () => act(() => { vi.runAllTimers(); });
+
+  function setup(manageHistory?: boolean, strict = false) {
+    vi.useFakeTimers();
+    const push = vi.spyOn(window.history, "pushState");
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const onClose = vi.fn();
+    const dialog = <Dialog onClose={onClose} manageHistory={manageHistory} />;
+    const view = render(strict ? <StrictMode>{dialog}</StrictMode> : dialog);
+    flush();
+    return { push, back, onClose, ...view };
+  }
+
+  it("puts the history entry back, so the next Back asks again", () => {
+    const { push, back, onClose } = setup();
+    for (let i = 1; i <= 3; i++) {
+      pop();
+      flush();
+      expect(onClose).toHaveBeenCalledTimes(i);
+      expect(push).toHaveBeenCalledTimes(i + 1);
+    }
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it("consumes the restored entry once when the dialog closes later", () => {
+    const { back, unmount } = setup();
+    pop();
+    flush();
+    pop();
+    flush();
+    unmount();
+    flush();
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds and consumes nothing when Back does close the dialog", () => {
+    const { push, back, unmount } = setup();
+    pop();
+    unmount();
+    flush();
+    expect(push).toHaveBeenCalledTimes(1);
+    expect(back).not.toHaveBeenCalled();
+  });
+
+  it("restores only the top entry of two stacked dialogs", () => {
+    vi.useFakeTimers();
+    const push = vi.spyOn(window.history, "pushState");
+    const back = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    const onCloseBottom = vi.fn();
+    const onCloseTop = vi.fn();
+    const stack = (top: boolean) => (
+      <>
+        <Dialog onClose={onCloseBottom} />
+        {top && <Dialog onClose={onCloseTop} />}
+      </>
+    );
+    const { rerender } = render(stack(true));
+    pop();
+    flush();
+    expect(push).toHaveBeenCalledTimes(3);
+    expect(onCloseBottom).not.toHaveBeenCalled();
+
+    // Closing the top consumes its restored entry; the echo leaves the bottom
+    // open, and the Back after that reaches it.
+    rerender(stack(false));
+    flush();
+    expect(back).toHaveBeenCalledTimes(1);
+    pop();
+    expect(onCloseBottom).not.toHaveBeenCalled();
+    pop();
+    expect(onCloseBottom).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing on Back when manageHistory is false", () => {
+    const { push, onClose } = setup(false);
+    pop();
+    flush();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("restores and consumes one entry under StrictMode", () => {
+    const { push, back, onClose, unmount } = setup(undefined, true);
+    pop();
+    flush();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledTimes(2);
+    unmount();
+    flush();
+    expect(back).toHaveBeenCalledTimes(1);
+  });
+});

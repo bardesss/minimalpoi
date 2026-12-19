@@ -76,6 +76,7 @@ export default function PoiFormModal({
   onSearchPlaces?: (query: string) => Promise<PlaceSearchResult[]>;
   onPickPlace?: (placeId: string) => Promise<PoiDraft>;
   onUploadImage?: (file: File) => Promise<{ url: string }>;
+  /** Centre of the map behind the form. Without it the form offers no picking on the map. */
   getMapCenter?: () => { lng: number; lat: number } | null;
   onLocated?: (c: { lat: number; lng: number }) => void;
   /** Valid parsed coordinates, or null, every time the lat/lng fields change. */
@@ -483,7 +484,7 @@ export default function PoiFormModal({
                   </span>
                   <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                     {locateButton}
-                    {isAdd && (
+                    {isAdd && getMapCenter && (
                       <Button ref={pickOnMapRef} onClick={() => setPicking(true)} style={{ alignSelf: "flex-start", minHeight: 44 }}>Pick on map</Button>
                     )}
                   </div>
@@ -498,9 +499,11 @@ export default function PoiFormModal({
             return (
               <>
                 {coordFields}
-                <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
-                  Click the map or drag the pin to set the location.
-                </p>
+                {getMapCenter && (
+                  <p style={{ margin: "-6px 0 0", fontSize: theme.text.small, color: theme.color.inkMuted }}>
+                    Click the map or drag the pin to set the location.
+                  </p>
+                )}
                 <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
                   {locateButton}
                   {locateStatus}

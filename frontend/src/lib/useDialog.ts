@@ -114,6 +114,7 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
   useEffect(() => {
     if (!manageHistory) return;
     let closedByPop = false;
+    let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     if (pendingBackRef.current !== null) {
       // StrictMode re-ran this effect straight after its simulated cleanup:
       // our history entry was never consumed, so keep it rather than
@@ -137,10 +138,19 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
       if (!isTop()) return;
       closedByPop = true;
       onCloseRef.current();
+      // The caller may keep the dialog open ("Discard changes?" → Cancel). Back
+      // has used up our entry, so put it back for the next one. Deferred one
+      // task: a dialog that does close has unmounted by then.
+      clearTimeout(restoreTimer);
+      restoreTimer = setTimeout(() => {
+        closedByPop = false;
+        window.history.pushState({ __dialog: true }, "");
+      }, 0);
     }
     window.addEventListener("popstate", onPop);
     return () => {
       window.removeEventListener("popstate", onPop);
+      clearTimeout(restoreTimer);
       // Programmatic close: consume our own entry, deferred one task so a
       // StrictMode re-run can cancel it (above). Flag the resulting popstate
       // so the now-top lower dialog ignores it instead of closing too.
