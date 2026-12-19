@@ -42,13 +42,17 @@ export function stayCovering(nodes: RouteNode[], dayKey: string): StayCover | nu
 }
 
 /** The stops to show on the map for day `index`: its own, with the last stop
- * before it, where its drive starts. A day without stops shows where you sleep,
+ * before it, where its drive starts. The first day starts at the route's start
+ * and the last day runs to its end, when `nodes` has them. A day without stops shows where you sleep,
  * or else that earlier stop, so choosing a day always has something to frame. */
 export function nodesToFrame(nodes: RouteNode[], groups: DayGroup[], index: number): RouteNode[] {
   const own = groups[index].nodes;
   const cover = own.length === 0 ? stayCovering(nodes, groups[index].dayKey) : null;
-  const before = cover?.node ?? groups.slice(0, index).flatMap((g) => g.nodes).slice(-1)[0];
-  return before ? [before, ...own] : own;
+  const before = index === 0
+    ? nodes.find((n) => n.role === "start")
+    : cover?.node ?? groups.slice(0, index).flatMap((g) => g.nodes).slice(-1)[0];
+  const after = index === groups.length - 1 ? nodes.find((n) => n.role === "end") : undefined;
+  return [...(before ? [before] : []), ...own, ...(after ? [after] : [])];
 }
 
 /** The place a day is "about": the stay you arrive at, else the stay you're

@@ -22,7 +22,8 @@ export default function DayHeader({ label, place, dayNumber, distance_m, duratio
   muted: boolean;
   stopCount: number;
   onToggle: () => void;
-  onNavigate: () => void;
+  /** Omitted on a day without a drive, which then has no Navigate button. */
+  onNavigate?: () => void;
   color?: string;
   /** This day's forecast, when weather is enabled and the day has one. Absent
    * renders nothing at all, which is what keeps the public share view and the
@@ -79,15 +80,17 @@ export default function DayHeader({ label, place, dayNumber, distance_m, duratio
             )}
           </span>
         )}
-        <button
-          type="button"
-          onClick={onNavigate}
-          aria-label={`Navigate ${label}`}
-          title="Navigate"
-          style={{ color: theme.color.ink, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: isMobile ? 44 : undefined, minHeight: isMobile ? 44 : undefined }}
-        >
-          <Navigation size={16} aria-hidden />
-        </button>
+        {onNavigate && (
+          <button
+            type="button"
+            onClick={onNavigate}
+            aria-label={`Navigate ${label}`}
+            title="Navigate"
+            style={{ color: theme.color.ink, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: isMobile ? 44 : undefined, minHeight: isMobile ? 44 : undefined }}
+          >
+            <Navigation size={16} aria-hidden />
+          </button>
+        )}
       </div>
     </div>
   );
