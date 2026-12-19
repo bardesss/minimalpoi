@@ -13,6 +13,8 @@ export function useDiscardQuestion({ dirty, onClose, returnTo }: {
 }): { requestClose: () => void; question: ReactNode | null } {
   const [asking, setAsking] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  // Saved or undone while it was asked: nothing left to ask about.
+  if (asking && !dirty) setAsking(false);
 
   function requestClose() {
     if (!dirty) onClose();

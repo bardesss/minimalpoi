@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
+import { useUnsavedInput } from "../../lib/unsavedInput";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
@@ -32,6 +33,7 @@ export default function ApiTokensSection() {
   const revokeToken = useRevokeToken();
   const { notify } = useToast();
   const [name, setName] = useState("");
+  useUnsavedInput(name !== "");
   const [confirming, setConfirming] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState<"token" | "url" | null>(null);

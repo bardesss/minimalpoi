@@ -41,11 +41,12 @@ export default function UsersSection() {
   const [resetFor, setResetFor] = useState<number | null>(null);
   const [resetPass, setResetPass] = useState("");
 
+  function closeNew() { setAdding(false); setNewName(""); setNewPass(""); setNewRole("member"); }
   async function create() {
     if (show({ username: newName.trim() === "" ? "Enter a username" : null, password: passwordError(newPass) })) return;
     try {
       await createUser.mutateAsync({ username: newName.trim(), password: newPass, role: newRole });
-      setAdding(false); setNewName(""); setNewPass(""); setNewRole("member");
+      closeNew();
       notify("User created");
     } catch (e) {
       const atFields = fieldErrorsOf(e, ["username", "password"]);
@@ -112,7 +113,7 @@ export default function UsersSection() {
               />
             )}
             {resetFor === u.id && (
-              <InlineForm label={`Reset the password of ${u.username}`} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
+              <InlineForm label={`Reset the password of ${u.username}`} unsaved={resetPass !== ""} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
                 <Input id="reset-pass" aria-label={`New password for ${u.username}`} type="password" autoComplete="new-password" invalid={resetErrors.password != null} aria-describedby={resetErrors.password ? "reset-pass-error" : undefined} style={{ flex: 1 }} value={resetPass} onChange={(e) => { setResetPass(e.target.value); clearReset("password"); }} placeholder="New password" />
                 <Button onClick={() => saveReset(u)} pending={updateUser.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
                 {resetErrors.password && <FieldError id="reset-pass-error" style={{ flex: "1 1 100%" }}>{resetErrors.password}</FieldError>}
@@ -123,7 +124,7 @@ export default function UsersSection() {
       })}</AsyncList>
 
       {adding ? (
-        <InlineForm label="New user" returnTo={() => [addRef.current]}>
+        <InlineForm label="New user" returnTo={() => [addRef.current]} unsaved={newName !== "" || newPass !== "" || newRole !== "member"}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="nu-name" label="Username" error={errors.username}>
             {(control) => <Input {...control} autoComplete="off" value={newName} onChange={(e) => { setNewName(e.target.value); clear("username"); }} />}
@@ -140,7 +141,7 @@ export default function UsersSection() {
             )}
           </Field>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => { setAdding(false); clear("username", "password"); }}>Cancel</Button>
+            <Button onClick={() => { closeNew(); clear("username", "password"); }}>Cancel</Button>
             <Button onClick={create} pending={createUser.isPending} pendingLabel="Creating…" variant="primary">Create</Button>
           </div>
         </Panel>

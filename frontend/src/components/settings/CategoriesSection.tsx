@@ -39,9 +39,13 @@ export default function CategoriesSection() {
   const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // The draft as it was when the form opened.
+  const [opened, setOpened] = useState<Draft>(EMPTY);
+  const unsaved = draft != null && (draft.name !== opened.name || draft.color !== opened.color || draft.icon !== opened.icon);
 
-  function startAdd() { setDraft({ ...EMPTY }); }
-  function startEdit(c: Category) { clear("name"); setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
+  function start(from: Draft) { setOpened(from); setDraft(from); }
+  function startAdd() { start(EMPTY); }
+  function startEdit(c: Category) { clear("name"); start({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
 
   async function save() {
     if (!draft || show({ name: draft.name.trim() === "" ? "Give the category a name" : null })) return;
@@ -101,7 +105,7 @@ export default function CategoriesSection() {
       )}</AsyncList>
 
       {draft ? (
-        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New category" : "Edit category"} returnTo={() => [addRef.current]}>
+        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New category" : "Edit category"} returnTo={() => [addRef.current]} unsaved={unsaved}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="cat-name" label="Category name" error={errors.name}>
             {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}

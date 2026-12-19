@@ -19,6 +19,9 @@ import { sectionTab } from "./sectionTab";
 
 interface Draft { id: number | null; name: string; memberIds: number[]; }
 
+/** The order in which members were ticked does not matter. */
+const sameMembers = (a: number[], b: number[]) => a.length === b.length && a.every((id) => b.includes(id));
+
 export default function TeamsSection() {
   const teamsQuery = useTeams();
   const candidates = useTeamCandidates().data ?? [];
@@ -32,6 +35,11 @@ export default function TeamsSection() {
   const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // The draft as it was when the form opened.
+  const [opened, setOpened] = useState<Draft | null>(null);
+  const unsaved = draft != null && opened != null && (draft.name !== opened.name || !sameMembers(draft.memberIds, opened.memberIds));
+
+  function start(from: Draft) { setOpened(from); setDraft(from); }
 
   const canManage = (t: Team) => me?.role === "admin" || t.created_by === me?.id;
 
@@ -67,7 +75,7 @@ export default function TeamsSection() {
         {items.map((t) => (
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={rowName}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
-            {canManage(t) && <Button onClick={() => { clear("name"); setDraft({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
+            {canManage(t) && <Button onClick={() => { clear("name"); start({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
             {canManage(t) && <Button aria-label={`Delete ${t.name}`} data-row-action="team" onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
             {confirming === t.id && (
               <ConfirmBar
@@ -86,7 +94,7 @@ export default function TeamsSection() {
       )}</AsyncList>
 
       {draft ? (
-        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New team" : "Edit team"} returnTo={() => [addRef.current]}>
+        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New team" : "Edit team"} returnTo={() => [addRef.current]} unsaved={unsaved}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="team-name" label="Team name" error={errors.name}>
             {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
@@ -106,7 +114,7 @@ export default function TeamsSection() {
         </Panel>
         </InlineForm>
       ) : (
-        <Button ref={addRef} onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
+        <Button ref={addRef} onClick={() => start({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}
     </div>
   );

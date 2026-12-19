@@ -55,7 +55,7 @@ export default function TagsSection() {
       {tags.map((t) => (
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
-            <InlineForm label={`Rename ${t.tag}`} returnTo={() => [renameButton(), sectionTab()]} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <InlineForm label={`Rename ${t.tag}`} returnTo={() => [renameButton(), sectionTab()]} unsaved={value !== t.tag} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <Input id="tag-name" aria-label={`New name for ${t.tag}`} invalid={errors.name != null} aria-describedby={errors.name ? "tag-name-error" : undefined} style={{ flex: 1 }} value={value} onChange={(e) => { setValue(e.target.value); clear("name"); }} />
               <Button onClick={save} pending={renameTag.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
               <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
