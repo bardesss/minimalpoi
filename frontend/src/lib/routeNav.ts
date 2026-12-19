@@ -8,17 +8,13 @@ export interface Waypoint {
 }
 
 /** The ordered stops to navigate for the day at `index`. A day starts from the
- * previous day's last node (where you slept), so the exported route matches the
- * day's displayed driving total. The first day starts at its own first stop. */
-export function dayWaypoints(groups: DayGroup[], index: number): Waypoint[] {
-  const pts: Waypoint[] = [];
-  if (index > 0) {
-    const prev = groups[index - 1].nodes;
-    const last = prev[prev.length - 1];
-    if (last) pts.push({ name: last.name, lat: last.lat, lng: last.lng });
-  }
-  for (const n of groups[index].nodes) pts.push({ name: n.name, lat: n.lat, lng: n.lng });
-  return pts;
+ * last stop before it (where you slept), so the exported route matches the
+ * day's displayed driving total. The first day starts at the route's start and
+ * the last day runs to its end, when the route has them. */
+export function dayWaypoints(groups: DayGroup[], index: number, ends: { start?: RouteNode | null; end?: RouteNode | null } = {}): Waypoint[] {
+  const before = index === 0 ? ends.start : groups.slice(0, index).flatMap((g) => g.nodes).slice(-1)[0];
+  const after = index === groups.length - 1 ? ends.end : null;
+  return [before, ...groups[index].nodes, after].flatMap((n) => (n ? [{ name: n.name, lat: n.lat, lng: n.lng }] : []));
 }
 
 /** The two-point hop from `nodeId` to whatever follows it in route order.
