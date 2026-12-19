@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, nodesToFrame, type DayGroup, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering, dayForInsert, describeAdded } from "./routeDays";
+import { addDays, dayAnchorName, dayIndexByNode, daysBetween, groupNodesByDay, inboundLegs, itineraryDays, nodesToFrame, type DayGroup, placeInDay, dayOffsetForDrop, dropIntoDay, stayCovering, dayForInsert, describeAdded } from "./routeDays";
 import type { RouteDetail, RouteLeg, RouteNode } from "../types/api";
 
 function stay(id: number, position: number, name: string, arrive: string, depart: string, nights: number): RouteNode {
@@ -348,5 +348,100 @@ describe("dayForInsert", () => {
     const after = { ...base, nodes: [two[0], stop(9, 1.5, "Ortisei"), two[1]] };
     expect(describeAdded(before, after, "en-GB")).toBe("Added Ortisei to THU 16 JUL as stop 2");
     expect(describeAdded(after, after, "en-GB")).toBeNull();
+  });
+});
+
+// Innsbruck (start) · Bolzano(14→15) · Cortina(15→17, so 16 and 17 have no stops) · Venice (end)
+describe("drives from the start and to the end", () => {
+  const start: RouteNode = { ...stop(10, 1, "Innsbruck"), role: "start" };
+  const end: RouteNode = { ...stop(20, 1, "Venice"), role: "end" };
+  const bolzano = stay(1, 1, "Bolzano", "2026-07-14", "2026-07-15", 1);
+  const cortina = stay(2, 2, "Cortina", "2026-07-15", "2026-07-17", 2);
+  const build = (nodes: RouteNode[], legs: RouteLeg[], over: Partial<RouteDetail> = {}): RouteDetail => ({
+    ...route, nodes, legs,
+    total_distance_m: legs.reduce((sum, l) => sum + l.distance_m, 0),
+    total_duration_s: legs.reduce((sum, l) => sum + l.duration_s, 0),
+    ...over,
+  });
+  const km = (r: RouteDetail) => itineraryDays(r).map((g) => g.driving_distance_m / 1000);
+  const expectDaysToAddUp = (r: RouteDetail) => {
+    const days = itineraryDays(r);
+    expect(days.reduce((sum, g) => sum + g.driving_distance_m, 0)).toBe(r.total_distance_m);
+    expect(days.reduce((sum, g) => sum + g.driving_duration_s, 0)).toBe(r.total_duration_s);
+  };
+
+  it("counts the first drive on the first day and the last drive on the last day", () => {
+    const r = build([start, stay(1, 1, "Bolzano", "2026-07-14", "2026-07-15", 1), stop(3, 2, "Cortina"), end],
+      [leg(10, 1, 86000, 4800), leg(1, 3, 110000, 7200), leg(3, 20, 123000, 6600)]);
+    expect(km(r)).toEqual([86, 233]);
+    expectDaysToAddUp(r);
+  });
+
+  it("counts the drive to the end on a last day without stops", () => {
+    const r = build([start, bolzano, cortina, end],
+      [leg(10, 1, 86000, 4800), leg(1, 2, 110000, 7200), leg(2, 20, 123000, 6600)]);
+    expect(itineraryDays(r).map((g) => g.nodes.length)).toEqual([1, 1, 0, 0]);
+    expect(km(r)).toEqual([86, 110, 0, 123]);
+    expectDaysToAddUp(r);
+  });
+
+  it("counts the drive back on the last day of a round trip", () => {
+    const r = build([start, bolzano, { ...end, name: "Innsbruck" }],
+      [leg(10, 1, 86000, 4800), leg(1, 20, 86000, 4900)], { round_trip: true });
+    expect(km(r)).toEqual([86, 86]);
+    expectDaysToAddUp(r);
+  });
+
+  it("counts both drives on the one day of a route without stays", () => {
+    const r = build([start, stop(3, 1, "Brixen"), end], [leg(10, 3, 80000, 4000), leg(3, 20, 200000, 9000)]);
+    expect(km(r)).toEqual([280]);
+    expectDaysToAddUp(r);
+  });
+
+  it("changes nothing for a route without a start and an end", () => {
+    expect(itineraryDays(route)).toEqual(groupNodesByDay(route));
+    expectDaysToAddUp(route);
+  });
+
+  it("works with only a start or only an end", () => {
+    const onlyStart = build([start, bolzano], [leg(10, 1, 86000, 4800)]);
+    const onlyEnd = build([bolzano, end], [leg(1, 20, 123000, 6600)]);
+    expect(km(onlyStart)).toEqual([86, 0]);
+    expect(km(onlyEnd)).toEqual([0, 123]);
+    expectDaysToAddUp(onlyStart);
+    expectDaysToAddUp(onlyEnd);
+  });
+
+  it("adds nothing for a drive without a leg", () => {
+    const r = build([start, bolzano, end], [leg(1, 20, 123000, 6600)]);
+    expect(km(r)).toEqual([0, 123]);
+    expectDaysToAddUp(r);
+  });
+
+  it("has no days for a route with only a start and an end, and keeps the start and end out of the days", () => {
+    expect(itineraryDays(build([start, end], [leg(10, 20, 209000, 11000)]))).toEqual([]);
+    const names = itineraryDays(build([start, bolzano, end], [])).flatMap((g) => g.nodes.map((n) => n.name));
+    expect(names).toEqual(["Bolzano"]);
+  });
+
+  describe("inboundLegs", () => {
+    it("finds the leg into each node, the first stop and the end included", () => {
+      const legs = [leg(10, 1, 86000, 4800), leg(1, 20, 123000, 6600)];
+      const inbound = inboundLegs(build([start, bolzano, end], legs));
+      expect([...inbound]).toEqual([[1, legs[0]], [20, legs[1]]]);
+    });
+
+    it("finds the direct drive of a route with only a start and an end", () => {
+      const direct = leg(10, 20, 209000, 11000);
+      expect(inboundLegs(build([start, end], [direct])).get(20)).toBe(direct);
+    });
+
+    it("leaves out the zero-length leg of a round trip without stops", () => {
+      expect(inboundLegs(build([start, end], [leg(10, 20, 0, 0)], { round_trip: true })).size).toBe(0);
+    });
+
+    it("ignores legs between nodes that do not follow each other", () => {
+      expect(inboundLegs(build([start, bolzano, end], [leg(10, 20, 209000, 11000)])).size).toBe(0);
+    });
   });
 });

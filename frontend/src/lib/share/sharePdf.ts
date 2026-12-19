@@ -2,7 +2,7 @@ import { jsPDF } from "jspdf";
 import type { MapSettings, RouteDetail } from "../../types/api";
 import { renderShareImage } from "./shareRender";
 import { shareFormat, type ShareVariant } from "./shareFormats";
-import { sharePdfModel, type SharePdfModel } from "./sharePdfModel";
+import { sharePdfModel, type SharePdfLeg, type SharePdfModel } from "./sharePdfModel";
 import { theme } from "../../theme";
 
 const MARGIN = 40;          // pt
@@ -67,8 +67,13 @@ export async function renderSharePdf(opts: { route: RouteDetail; settings: MapSe
   doc.addImage(dataUrl, "PNG", MARGIN, y, contentW, imgH);
   y += imgH + 16;
 
+  const legLine = (leg: SharePdfLeg | null | undefined) => {
+    if (leg) text(`↓  ${leg.text}${leg.estimate ? "  (est.)" : ""}`, MARGIN + 14, 9, SUB);
+  };
+
   const bookend = (b: SharePdfModel["startBookend"]) => {
     if (!b) return;
+    legLine(b.inboundLeg);
     text(b.label.toUpperCase(), MARGIN, 8, ACCENT, "bold");
     text(b.name, MARGIN, 12, INK);
     y += 4;
@@ -81,7 +86,7 @@ export async function renderSharePdf(opts: { route: RouteDetail; settings: MapSe
     y += 4;
     text(day.drivingTotal ? `${day.label}    —    ${day.drivingTotal}` : day.label, MARGIN, 13, ACCENT, "bold");
     for (const row of day.rows) {
-      if (row.inboundLeg) text(`↓  ${row.inboundLeg.text}${row.inboundLeg.estimate ? "  (est.)" : ""}`, MARGIN + 14, 9, SUB);
+      legLine(row.inboundLeg);
       text(`${row.seq}.  ${row.name}`, MARGIN + 14, 12, INK);
       if (row.note) text(row.note, MARGIN + 28, 10, SUB);
     }

@@ -1,4 +1,4 @@
-import type { RouteDetail, RouteNode } from "../types/api";
+import type { RouteDetail, RouteLeg, RouteNode } from "../types/api";
 import { formatDayLabel } from "./formatDayLabel";
 
 export interface DayGroup {
@@ -132,6 +132,45 @@ export function groupNodesByDay(route: RouteDetail): DayGroup[] {
   }
 
   return order;
+}
+
+/** The leg that drives into each node, by node id, in route order. This covers
+ * the drive from the start to the first stop and the drive to the end. A node
+ * nothing drives into, or whose leg is missing, has no entry. Neither has the
+ * end of a round trip without stops: that "drive" goes nowhere. */
+export function inboundLegs(route: RouteDetail): Map<number, RouteLeg> {
+  const legByPair = new Map(route.legs.map((l) => [`${l.from_node_id}:${l.to_node_id}`, l]));
+  const inbound = new Map<number, RouteLeg>();
+  route.nodes.forEach((node, i) => {
+    const prev = route.nodes[i - 1];
+    const leg = prev && legByPair.get(`${prev.id}:${node.id}`);
+    if (!leg) return;
+    if (prev.role === "start" && node.role === "end" && leg.distance_m === 0) return;
+    inbound.set(node.id, leg);
+  });
+  return inbound;
+}
+
+/** The itinerary's day cards: the route's own stops by day, without the pinned
+ * start and end. The drive from the start counts on the first day and the drive
+ * to the end on the last, so the days add up to the route total. A route
+ * without stops has no days, also when it has a start and an end. */
+export function itineraryDays(route: RouteDetail): DayGroup[] {
+  const stops = route.nodes.filter((n) => n.role == null);
+  const days = groupNodesByDay({ ...route, nodes: stops });
+  if (days.length === 0) return days;
+
+  const inbound = inboundLegs(route);
+  const end = route.nodes.find((n) => n.role === "end");
+  const count = (day: DayGroup, leg: RouteLeg | undefined) => {
+    if (!leg) return;
+    day.driving_distance_m += leg.distance_m;
+    day.driving_duration_s += leg.duration_s;
+  };
+  // `groupNodesByDay` saw nothing before the first stop, so its leg is new here.
+  count(days[0], inbound.get(stops[0].id));
+  if (end) count(days[days.length - 1], inbound.get(end.id));
+  return days;
 }
 
 /** Each node's day-group index, so the map can colour points/segments the same

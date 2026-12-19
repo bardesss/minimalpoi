@@ -609,3 +609,68 @@ describe("the route line", () => {
     expect(screen.getAllByTestId("stop-name").map((n) => n.textContent)).toContain(LONG);
   });
 });
+
+describe("the drives from the start and to the end", () => {
+  const start: RouteNode = { ...node(10, "stop", 0), name: "Innsbruck", role: "start" };
+  const end: RouteNode = { ...node(20, "stop", 0), name: "Venice", role: "end" };
+  const stay: RouteNode = { ...node(1, "stay", 1), name: "Bolzano", arrive_date: "2026-07-14", depart_date: "2026-07-15" };
+  const leg = (from_node_id: number, to_node_id: number, distance_m: number, source: "google" | "estimate" = "google") =>
+    ({ from_node_id, to_node_id, distance_m, duration_s: 3600, source, geometry: null });
+  const legs = [leg(10, 1, 86000), leg(1, 20, 123000, "estimate")];
+  const trip: RouteDetail = { ...route, nodes: [start, stay, end], legs };
+  const follows = (a: Element, b: Element) => expect(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+  it.each([true, false])("shows each drive once, between its two points (canEdit %s)", (canEdit) => {
+    render(<RouteTimeline route={trip} canEdit={canEdit} />);
+    const [first, last] = screen.getAllByTestId("day-card");
+    follows(within(first).getByText("Innsbruck", ROW), within(first).getByText("86 km"));
+    follows(within(first).getByText("86 km"), within(first).getByText("Bolzano", ROW));
+    follows(within(last).getByText("123 km"), within(last).getByText("Venice", ROW));
+    expect(within(last).getByText("est.")).toBeInTheDocument();
+    expect(screen.getAllByText("86 km")).toHaveLength(1);
+    expect(screen.getAllByText("123 km")).toHaveLength(1);
+  });
+
+  it("counts them in the day headers", () => {
+    render(<RouteTimeline route={trip} canEdit={false} />);
+    const [first, last] = screen.getAllByTestId("day-card");
+    expect(within(first).getByText("86 km · 1 h 0 min")).toBeInTheDocument();
+    expect(within(last).getByText("123 km · 1 h 0 min")).toBeInTheDocument();
+  });
+
+  it("joins the end to its drive on a last day without stops", () => {
+    render(<RouteTimeline route={trip} canEdit={false} />);
+    const last = screen.getAllByTestId("day-card")[1];
+    const lines = within(last).getAllByTestId("route-line");
+    expect(lines[lines.length - 1].querySelector('[data-line="before"]')).not.toBeNull();
+  });
+
+  it("shows the drive back of a round trip", () => {
+    render(<RouteTimeline route={{ ...trip, round_trip: true, nodes: [start, stay, { ...end, name: "Innsbruck" }] }} canEdit={false} />);
+    const last = screen.getAllByTestId("day-card")[1];
+    follows(within(last).getByText("123 km"), within(last).getByText("Return to Innsbruck"));
+  });
+
+  it("shows the one drive of a route with only a start and an end", () => {
+    render(<RouteTimeline route={{ ...trip, nodes: [start, end], legs: [leg(10, 20, 209000)] }} canEdit />);
+    expect(screen.getAllByText("209 km")).toHaveLength(1);
+    follows(getStop("Innsbruck"), screen.getByText("209 km"));
+    follows(screen.getByText("209 km"), getStop("Venice"));
+  });
+
+  it("shows no distance for a drive without a leg", () => {
+    render(<RouteTimeline route={{ ...trip, legs: [] }} canEdit={false} />);
+    expect(screen.queryByText(/ km/)).toBeNull();
+    expect(getStop("Venice")).toBeInTheDocument();
+  });
+
+  it("navigates the first day from the start", async () => {
+    const open = vi.spyOn(window, "open").mockReturnValue(null);
+    render(<RouteTimeline route={{ ...trip, nodes: [{ ...start, lat: 47, lng: 11 }, { ...stay, lat: 46, lng: 11 }, end] }} canEdit={false} />);
+    await userEvent.click(screen.getByRole("button", { name: "Navigate TUE 14 JUL" }));
+    await userEvent.click(screen.getByRole("button", { name: /open in google maps/i }));
+    const url = new URL(String(open.mock.calls[0][0]));
+    expect([url.searchParams.get("origin"), url.searchParams.get("destination")]).toEqual(["47,11", "46,11"]);
+    open.mockRestore();
+  });
+});
