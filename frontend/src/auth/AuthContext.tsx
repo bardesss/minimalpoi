@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, setUnauthorizedHandler } from "../api/client";
 import { dropDeletes, flushDeletes } from "../lib/pendingDeletes";
+import { sessionEnded } from "../lib/sessionEnd";
 import { SessionNotPersistedError } from "./errors";
 import { getMe, login as loginRequest, logout as logoutRequest } from "../api/auth";
 import type { UserRead } from "../types/api";
@@ -48,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setUnauthorizedHandler(() => {
       dropDeletes();
+      sessionEnded();
       // Drop cached data too, so the next identity never sees this one's.
       qc.clear();
       setUser(null);
@@ -76,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // While there is still a session to send them with.
     await flushDeletes();
     await logoutRequest();
+    sessionEnded();
     qc.clear();
     setUser(null);
   };

@@ -34,7 +34,7 @@ export default function CategoriesSection() {
   const [draft, setDraft] = useState<Draft | null>(null);
 
   function startAdd() { setDraft({ ...EMPTY }); }
-  function startEdit(c: Category) { setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
+  function startEdit(c: Category) { clear("name"); setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
 
   async function save() {
     if (!draft || show({ name: draft.name.trim() === "" ? "Give the category a name" : null })) return;

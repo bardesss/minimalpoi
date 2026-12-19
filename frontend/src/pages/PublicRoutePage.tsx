@@ -68,7 +68,6 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route
   const [error, setError] = useState<string | null>(null);
   const { errors, show, clear } = useFieldErrors({ password: "public-route-password" });
   const [busy, setBusy] = useState(false);
-  const [rateLimited, setRateLimited] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -82,7 +81,6 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route
       if (err instanceof ApiError && err.status === 401) {
         show({ password: "Incorrect password" });
       } else if (err instanceof ApiError && err.status === 429) {
-        setRateLimited(true);
         setError("Too many attempts. Wait a while and try again.");
       } else {
         setError("Something went wrong. Try again.");
@@ -99,12 +97,11 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route
       onSubmit={onSubmit}
       submitLabel="Unlock"
       error={error}
-      submitDisabled={rateLimited}
       pending={busy}
       pendingLabel="Unlocking…"
       width={320}
     >
-      <AuthField id="public-route-password" label="Password" type="password" value={password} onChange={(v) => { setPassword(v); clear("password"); }} disabled={rateLimited} autoFocus autoComplete="off" error={errors.password} />
+      <AuthField id="public-route-password" label="Password" type="password" value={password} onChange={(v) => { setPassword(v); clear("password"); }} autoFocus autoComplete="off" error={errors.password} />
     </AuthCard>
   );
 }

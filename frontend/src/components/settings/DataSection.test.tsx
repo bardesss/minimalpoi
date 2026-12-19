@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/msw";
 import { renderWithProviders } from "../../test/utils";
+import { scheduleDelete } from "../../lib/pendingDeletes";
 import DataSection from "./DataSection";
 
 afterEach(() => vi.restoreAllMocks());
@@ -22,6 +23,16 @@ describe("DataSection", () => {
     expect(screen.getByText(/1 skipped/i)).toBeInTheDocument();
     expect(screen.getByText(/row 2: missing name/i)).toBeInTheDocument();
     expect(screen.queryByText(/without their image/i)).not.toBeInTheDocument();
+  });
+
+  it("finishes pending deletes before an import, which skips places that are still there", async () => {
+    const asked: string[] = [];
+    server.use(http.post("/api/pois/import", () => { asked.push("import"); return HttpResponse.json({ created: 1, skipped: 0, errors: [], created_ids: [1] }); }));
+    scheduleDelete({ kind: "poi", id: 1, send: async () => { asked.push("delete"); }, onClosed: () => {} });
+    renderWithProviders(<DataSection />);
+    await userEvent.upload(screen.getByLabelText(/choose file/i), new File(["{}"], "places.geojson"));
+    await screen.findByText(/1 added/i);
+    expect(asked).toEqual(["delete", "import"]);
   });
 
   it("says how many places were imported without their image", async () => {

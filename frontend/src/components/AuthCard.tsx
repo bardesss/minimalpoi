@@ -53,7 +53,6 @@ export interface AuthCardProps {
   children: ReactNode;
   /** Rendered as a standardised role="alert" line below the fields. */
   error?: string | null;
-  submitDisabled?: boolean;
   /** The request is running: the button says so and nothing is sent twice. */
   pending?: boolean;
   pendingLabel?: string;
@@ -71,7 +70,6 @@ export function AuthCard({
   submitLabel,
   children,
   error,
-  submitDisabled,
   pending = false,
   pendingLabel,
   width = 360,
@@ -90,7 +88,7 @@ export function AuthCard({
           <h1 style={{ margin: 0, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700 }}>{heading}</h1>
           {children}
           {error && <FieldError style={{ fontSize: theme.text.body }}>{error}</FieldError>}
-          <Button type="submit" variant="primary" style={{ marginTop: theme.space.xs }} disabled={submitDisabled} pending={pending} pendingLabel={pendingLabel}>{submitLabel}</Button>
+          <Button type="submit" variant="primary" style={{ marginTop: theme.space.xs }} pending={pending} pendingLabel={pendingLabel}>{submitLabel}</Button>
         </div>
       </form>
     </div>

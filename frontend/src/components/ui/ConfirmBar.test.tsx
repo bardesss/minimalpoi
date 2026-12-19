@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ConfirmBar from "./ConfirmBar";
 
@@ -67,5 +67,13 @@ describe("ConfirmBar", () => {
     render(<Host pending />);
     await open();
     expect(screen.getByRole("button", { name: "Delete team" })).toBeDisabled();
+  });
+
+  it("cannot be cancelled any more while it runs", async () => {
+    render(<Host pending />);
+    await open();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    fireEvent.keyDown(screen.getByRole("group"), { key: "Escape" });
+    expect(screen.getByRole("group")).toBeInTheDocument();
   });
 });

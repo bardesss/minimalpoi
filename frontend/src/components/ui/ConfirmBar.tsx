@@ -11,7 +11,7 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
   confirmLabel: string;
   onConfirm: () => void;
   onCancel: () => void;
-  /** The action is running. */
+  /** The action is running, and can no longer be called off. */
   pending?: boolean;
 }) {
   const id = useId();
@@ -35,7 +35,7 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
     // Backs out of this question only; the dialog around it skips this group
     // (data-dialog-escape="ignore").
     e.stopPropagation();
-    onCancel();
+    if (!pending) onCancel();
   }
 
   return (
@@ -51,7 +51,7 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
       <span id={`${id}-question`} style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink, overflowWrap: "anywhere" }}>{question}</span>
       {detail && <span id={`${id}-detail`} style={{ fontSize: theme.text.small, color: theme.color.inkSoft, overflowWrap: "anywhere" }}>{detail}</span>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, marginTop: theme.space.xs }}>
-        <Button ref={cancelRef} onClick={onCancel} size="sm" style={{ minHeight: 44 }}>Cancel</Button>
+        <Button ref={cancelRef} onClick={onCancel} disabled={pending} size="sm" style={{ minHeight: 44 }}>Cancel</Button>
         <Button onClick={onConfirm} pending={pending} variant="danger" size="sm" style={{ minHeight: 44 }}>{confirmLabel}</Button>
       </div>
     </div>

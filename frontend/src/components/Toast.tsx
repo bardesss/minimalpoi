@@ -1,4 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { stillAtKeyboard, type InputMark } from "../lib/inputMark";
+import { onSessionEnd } from "../lib/sessionEnd";
 import { theme } from "../theme";
 
 type ToastKind = "success" | "error";
@@ -8,9 +10,10 @@ export interface ToastOptions {
   durationMs?: number;
   /** Runs when the toast goes away by itself, so never after the action or `dismiss`. */
   onExpire?: () => void;
-  /** Move focus to the action when the last input came from the keyboard: the
-   * control that was pressed has gone, and Tab would start at the top again. */
-  focusAfterKeyboard?: boolean;
+  /** Move focus to the action when this was pressed on the keyboard: the control
+   * has gone, and Tab would start at the top again. Not when something else was
+   * pressed since, or a person who is typing would press Undo. */
+  focusAfter?: InputMark;
 }
 interface ToastItem extends ToastOptions {
   id: number;
@@ -28,16 +31,10 @@ const DISMISS_MS = 2800;
 /** Pointer or focus on a toast holds it, but not past this. */
 const MAX_MS = 30_000;
 
-let lastInputWasKeyboard = false;
-if (typeof document !== "undefined") {
-  document.addEventListener("keydown", () => { lastInputWasKeyboard = true; }, true);
-  document.addEventListener("pointerdown", () => { lastInputWasKeyboard = false; }, true);
-}
-
 type Close = (id: number) => ToastItem | undefined;
 
 function ToastView({ toast, close }: { toast: ToastItem; close: Close }) {
-  const { message, kind, action, durationMs = DISMISS_MS, focusAfterKeyboard } = toast;
+  const { message, kind, action, durationMs = DISMISS_MS, focusAfter } = toast;
   const onExpire = useCallback(() => close(toast.id)?.onExpire?.(), [close, toast.id]);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -57,8 +54,8 @@ function ToastView({ toast, close }: { toast: ToastItem; close: Close }) {
   }, [held, onExpire]);
 
   useEffect(() => {
-    if (focusAfterKeyboard && lastInputWasKeyboard) actionRef.current?.focus();
-  }, [focusAfterKeyboard]);
+    if (focusAfter && stillAtKeyboard(focusAfter)) actionRef.current?.focus();
+  }, [focusAfter]);
 
   return (
     <div
@@ -111,6 +108,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     if (toast) setToasts((cur) => cur.filter((t) => t.id !== id));
     return toast;
   }, []);
+
+  useEffect(() => onSessionEnd(() => {
+    for (const toast of [...openRef.current.values()]) if (toast.action) close(toast.id);
+  }), [close]);
 
   const api = useMemo<ToastApi>(() => ({
     notify: (message, kind = "success", options = {}) => {

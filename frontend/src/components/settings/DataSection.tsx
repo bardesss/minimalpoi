@@ -7,6 +7,7 @@ import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
 import { plural } from "../../lib/plural";
+import { flushDeletes } from "../../lib/pendingDeletes";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { buttonStyle } from "../ui/styles";
@@ -44,6 +45,8 @@ export default function DataSection() {
     setImportError(null);
     setResult(null);
     try {
+      // These read the places on the server, where a pending delete still counts.
+      await flushDeletes();
       setResult(await importPois.mutateAsync(file));
     } catch (err) {
       setImportError(err instanceof ApiError ? err.message : "Couldn't read this file. Use a .csv, .json, or .geojson export.");
@@ -54,6 +57,7 @@ export default function DataSection() {
     setExporting(true);
     setExportError(null);
     try {
+      await flushDeletes();
       triggerDownload(await exportPois(), "minimalpoi-places.geojson");
     } catch (err) {
       setExportError(err instanceof ApiError ? err.message : "Export failed. Try again.");
@@ -66,6 +70,7 @@ export default function DataSection() {
     setBackingUp(true);
     setBackupError(null);
     try {
+      await flushDeletes();
       triggerDownload(await downloadBackup(), "minimalpoi-backup.zip");
     } catch (err) {
       setBackupError(err instanceof ApiError ? err.message : "Backup failed. Try again.");
@@ -85,13 +90,14 @@ export default function DataSection() {
     setRestoreSummary(null);
     setRestoreError(null);
     try {
+      await flushDeletes();
       const res = await restore.mutateAsync(restoreFile);
       const total = Object.values(res.restored).reduce((a, b) => a + b, 0);
       setRestoreSummary(`Restored ${plural(total, "record")}. Reload and sign in with the restored credentials.`);
       setRestoreFile(null);
       setConfirmText("");
     } catch (err) {
-      setRestoreError(err instanceof ApiError ? err.message : "Restore failed — check the file is a MinimalPOI backup.");
+      setRestoreError(err instanceof ApiError ? err.message : "Restore failed. Check that the file is a MinimalPOI backup.");
     }
   }
 
@@ -135,7 +141,7 @@ export default function DataSection() {
           <div>
             <div style={rowLabel}>Full backup</div>
             <p style={rowHint}>
-              Download a complete archive of <em>all</em> data — places, photos, users, teams, comments, ratings and settings.
+              Download a complete archive of <em>all</em> data: places, photos, users, teams, comments, ratings and settings.
               The file contains secrets (password hashes, saved API keys); keep it private.
             </p>
             <Button onClick={onDownloadBackup} pending={backingUp} pendingLabel="Preparing…" variant="primary" style={{ marginTop: 10 }}>

@@ -123,6 +123,17 @@ describe("PublicRoutePage", () => {
     expect(unlockPublicRoute).not.toHaveBeenCalled();
   });
 
+  it("lets you try again after too many attempts", async () => {
+    getPublicRoute.mockResolvedValue({ locked: true, route: null });
+    unlockPublicRoute.mockRejectedValueOnce(new ApiError(429, "slow down")).mockResolvedValue(openRoute);
+    renderPage();
+    fireEvent.change(await screen.findByLabelText(/password/i), { target: { value: "secret" } });
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts. Wait a while and try again.");
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
+  });
+
   it("has the page's own shape while it loads", async () => {
     let answer: (r: PublicRouteResponse) => void = () => {};
     getPublicRoute.mockReturnValue(new Promise<PublicRouteResponse>((resolve) => { answer = resolve; }));

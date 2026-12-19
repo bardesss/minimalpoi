@@ -50,9 +50,10 @@ export function scheduleDelete(entry: Omit<PendingDelete, "sending">): { undo: (
   };
 }
 
-/** Sends every pending delete now, and waits for the ones already on their way. */
-export async function flushDeletes(): Promise<void> {
-  await Promise.all([...pending].map((entry) => {
+/** Sends every pending delete now (or only those that match), and waits for the
+ * ones already on their way. */
+export async function flushDeletes(match: (entry: { kind: DeleteKind; id: number }) => boolean = () => true): Promise<void> {
+  await Promise.all([...pending].filter(match).map((entry) => {
     entry.onClosed();
     return commit(entry);
   }));
@@ -73,9 +74,12 @@ function subscribe(listener: () => void) {
   return () => { listeners.delete(listener); };
 }
 
+/** The same as `useHiddenIds`, outside a component. */
+export const hiddenIds = (kind: DeleteKind): ReadonlySet<number> => hidden[kind] ?? NONE;
+
 /** The items of this kind that are waiting to be deleted. Stable between changes. */
 export function useHiddenIds(kind: DeleteKind): ReadonlySet<number> {
-  return useSyncExternalStore(subscribe, () => hidden[kind] ?? NONE);
+  return useSyncExternalStore(subscribe, () => hiddenIds(kind));
 }
 
 if (typeof window !== "undefined") {

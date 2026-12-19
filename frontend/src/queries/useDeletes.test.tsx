@@ -5,6 +5,7 @@ import { http, HttpResponse } from "msw";
 import { server, samplePois } from "../test/msw";
 import { renderWithProviders } from "../test/utils";
 import type { RouteDetail, RouteNode } from "../types/api";
+import { itineraryDays } from "../lib/routeDays";
 import { dropDeletes, flushDeletes } from "../lib/pendingDeletes";
 import { useAuth } from "../auth/AuthContext";
 import { usePois, useRoute, useRoutes } from "./hooks";
@@ -121,6 +122,14 @@ describe.each([
     await start();
     await pass(8500);
     expect(await screen.findByText(`Couldn't delete ${name}: Not allowed`)).toBeInTheDocument();
+    expect(screen.getByText(name)).toBeInTheDocument();
+  });
+
+  it("comes back with an error when the connection is gone", async () => {
+    deleteAnswer = () => HttpResponse.error();
+    await start();
+    await pass(8500);
+    expect(await screen.findByText(`Couldn't delete ${name}. Check your connection and try again.`)).toBeInTheDocument();
     expect(screen.getByText(name)).toBeInTheDocument();
   });
 
@@ -255,6 +264,109 @@ describe("removing a stop", () => {
     await waitFor(() => expect(names()).toEqual(["Theirs", "Stop 2"]));
     await press("Undo");
     await waitFor(() => expect(names()).toEqual(["Theirs", "Stop 1", "Stop 2"]));
+  });
+
+  it.each([["first", 1], ["last", 2]])("has the drives from the start and to the end in the day totals again after Undo of the %s stop", async (_, id) => {
+    // Like the backend, the fake works out the legs again for every answer.
+    let now = [node(10, { role: "start", position: 1 }), node(1, { lat: 12 }), node(2, { lat: 3 }), node(20, { role: "end", position: 1, lat: 9 })];
+    const answer = () => {
+      const legs = now.slice(1).map((to, i) => ({
+        id: i, from_node_id: now[i].id, to_node_id: to.id, distance_m: Math.abs(to.lat - now[i].lat) * 1000, duration_s: 60, geometry: null, source: "estimate",
+      }));
+      return HttpResponse.json({ ...route(now), attachments: [], legs });
+    };
+    server.use(
+      http.get("/api/routes/5", answer),
+      http.delete("/api/routes/5/nodes/:id", ({ params }) => { now = now.filter((n) => n.id !== Number(params.id)); return answer(); }),
+      http.post("/api/routes/5/nodes", async ({ request }) => {
+        const added = node(id * 100, (await request.json()) as Partial<RouteNode>);
+        const middle = [...now.slice(1, -1), added].sort((a, b) => a.position - b.position);
+        now = [now[0], ...middle, now[now.length - 1]];
+        return answer();
+      }),
+    );
+    function Days() {
+      const detail = useRoute(5).data;
+      const removeStop = useRemoveStop(5);
+      if (!detail) return null;
+      return (
+        <>
+          <p data-testid="km">{itineraryDays(detail).map((d) => d.driving_distance_m / 1000).join(" + ")}</p>
+          <button onClick={() => void removeStop(detail.nodes.find((n) => n.id === id)!)}>remove it</button>
+        </>
+      );
+    }
+    renderWithProviders(<Days />);
+    const before = (await screen.findByTestId("km")).textContent;
+    expect(before).toBe("17"); // 10 to 12, 12 to 3, 3 to 9
+    await press("remove it");
+    await waitFor(() => expect(screen.getByTestId("km")).not.toHaveTextContent(/^17$/));
+    await press("Undo");
+    await waitFor(() => expect(screen.getByTestId("km")).toHaveTextContent(/^17$/));
+  });
+
+  it("leaves the focus with someone who is typing by the time the server answers", async () => {
+    serveRoute([node(1), node(2)]);
+    let answer = () => {};
+    const held = new Promise<void>((resolve) => { answer = resolve; });
+    server.use(http.delete("/api/routes/5/nodes/1", async () => { await held; return HttpResponse.json(route([node(2)])); }));
+    renderWithProviders(<><Page /><input aria-label="Search" /></>);
+    await waitFor(() => expect(screen.queryAllByRole("listitem")).toHaveLength(2));
+    await press("remove first stop");
+    await userEvent.type(screen.getByLabelText("Search"), "hotel");
+    answer();
+    await screen.findByText(/^Removed stop 1/);
+    expect(screen.getByLabelText("Search")).toHaveFocus();
+  });
+
+  it("finishes the pending delete of its file first, and can itself be undone", async () => {
+    const { bodies } = serveRoute([node(1), node(2)]);
+    let files = [file];
+    server.use(
+      http.get("/api/routes/5", () => HttpResponse.json({ ...route(), attachments: files })),
+      http.delete("/api/routes/5/attachments/3", () => { files = []; log.push("DELETE file"); return new HttpResponse(null, { status: 204 }); }),
+      http.delete("/api/routes/5/nodes/1", () => { log.push("DELETE stop"); return HttpResponse.json({ ...route([node(2)]), attachments: [] }); }),
+    );
+    renderWithProviders(<Page />);
+    await screen.findByText("hotel.pdf");
+    await press("delete file");
+    await press("remove first stop");
+    await screen.findByText(/^Removed stop 1/);
+    expect(log.filter(isDelete)).toEqual(["DELETE file", "DELETE stop"]);
+    expect(screen.queryByText("Deleted hotel.pdf")).not.toBeInTheDocument();
+    await press("Undo");
+    await waitFor(() => expect(bodies).toHaveLength(1));
+  });
+
+  it("stays when the pending delete of its file is refused", async () => {
+    serveRoute([node(1), node(2)]);
+    server.use(
+      http.get("/api/routes/5", () => HttpResponse.json(route())),
+      http.delete("/api/routes/5/attachments/3", () => HttpResponse.json({ detail: "Not allowed" }, { status: 403 })),
+    );
+    renderWithProviders(<Page />);
+    await screen.findByText("hotel.pdf");
+    await press("delete file");
+    await press("remove first stop");
+    expect(await screen.findByText("Couldn't delete hotel.pdf: Not allowed")).toBeInTheDocument();
+    expect(await screen.findByText("hotel.pdf")).toBeInTheDocument();
+    expect(names()).toHaveLength(2);
+  });
+
+  it("takes its Undo away at logout", async () => {
+    serveRoute([node(1), node(2)]);
+    await removeFirst();
+    await press("sign out");
+    await waitFor(() => expect(log).toContain("POST logout"));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Undo" })).not.toBeInTheDocument());
+  });
+
+  it("says it is back when only its own name could not be", async () => {
+    serveRoute([node(1, { poi_id: 7, name: "Our hotel" }), node(2)], { 7: "Hotel Zoku" });
+    await removeFirst();
+    server.use(http.patch("/api/routes/5/nodes/99", () => HttpResponse.json({ detail: "Busy" }, { status: 500 })));
+    await press("Undo");
+    expect(await screen.findByText("Hotel Zoku is back, but couldn't be named Our hotel again: Busy")).toBeInTheDocument();
   });
 
   it("says so when the route is gone", async () => {

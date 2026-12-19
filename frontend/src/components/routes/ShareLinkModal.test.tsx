@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { ApiError } from "../../api/client";
 import ShareLinkModal from "./ShareLinkModal";
 import type { RouteDetail, ShareInfo } from "../../types/api";
 import { renderWithProviders } from "../../test/utils";
@@ -86,6 +87,14 @@ describe("ShareLinkModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /^(set|change)$/i }));
     expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Use at least 8 characters");
     expect(putShareSpy).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's word on the password at the field", async () => {
+    putShareSpy.mockRejectedValueOnce(new ApiError(422, "password: too long", { password: "Password is too long (max 72 bytes)" }));
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "é".repeat(40) } });
+    fireEvent.click(screen.getByRole("button", { name: /^(set|change)$/i }));
+    await waitFor(() => expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Password is too long (max 72 bytes)"));
   });
 
   it("revokes the link", async () => {

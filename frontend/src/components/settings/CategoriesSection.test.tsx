@@ -31,4 +31,12 @@ describe("CategoriesSection", () => {
     expect(screen.getByLabelText(/category name/i)).toHaveAccessibleDescription("Give the category a name");
     expect(screen.getByLabelText(/category name/i)).toHaveFocus();
   });
+
+  it("drops the old error when another category is opened", async () => {
+    renderWithProviders(<CategoriesSection />);
+    await userEvent.click(await screen.findByRole("button", { name: /add category/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    await userEvent.click(screen.getAllByRole("button", { name: /^edit$/i })[0]);
+    expect(screen.getByLabelText(/category name/i)).not.toBeInvalid();
+  });
 });

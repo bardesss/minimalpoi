@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { inputMark } from "../lib/inputMark";
 import { ToastProvider, useToast, type ToastOptions } from "./Toast";
 
 let api: ReturnType<typeof useToast>;
@@ -92,13 +93,19 @@ describe("Toast with an action", () => {
     expect(onExpire).not.toHaveBeenCalled();
   });
 
-  it("takes focus after a keyboard action, not after a click", () => {
+  it("takes focus after a keyboard action, not after a click or when someone went on", () => {
     mount();
-    const notify = () => act(() => { api.notify("Deleted", "success", { action: { label: "Undo", onAction: () => {} }, focusAfterKeyboard: true }); });
+    const notify = (pressed = inputMark()) => act(() => { api.notify("Deleted", "success", { action: { label: "Undo", onAction: () => {} }, focusAfter: pressed }); });
     fireEvent.pointerDown(document.body);
     notify();
     expect(screen.getByRole("button", { name: "Undo" })).not.toHaveFocus();
     wait(5000);
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    const pressed = inputMark();
+    fireEvent.keyDown(document.body, { key: " " });
+    notify(pressed);
+    expect(screen.getByRole("button", { name: "Undo" })).not.toHaveFocus();
+    wait(9000);
     fireEvent.keyDown(document.body, { key: "Enter" });
     notify();
     expect(screen.getByRole("button", { name: "Undo" })).toHaveFocus();

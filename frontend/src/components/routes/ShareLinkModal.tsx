@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
 import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
+import { fieldErrorsOf } from "../../api/client";
 import { passwordError } from "../../lib/password";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
@@ -54,8 +55,10 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
       setShare(result);
       qc.invalidateQueries({ queryKey: ["routes", route.id] });
       return true;
-    } catch {
-      setError("Something went wrong. Try again.");
+    } catch (err) {
+      const atFields = fieldErrorsOf(err, ["password"]);
+      if (atFields) show(atFields);
+      else setError("Something went wrong. Try again.");
       return false;
     } finally {
       setBusy(false);

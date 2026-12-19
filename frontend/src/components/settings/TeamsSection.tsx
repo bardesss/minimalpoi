@@ -73,7 +73,7 @@ export default function TeamsSection() {
         {items.map((t) => (
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
-            {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
+            {canManage(t) && <Button onClick={() => { clear("name"); setDraft({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
             {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
             {confirming === t.id && (
               <ConfirmBar
