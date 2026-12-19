@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 import * as maplibregl from "maplibre-gl";
 import type { GeoJSONSource, Map as MlMap, MapGeoJSONFeature } from "maplibre-gl";
 import type { Category, MapSettings, Poi, RouteLeg, RouteNode, RouteNodeKind } from "../../types/api";
+import { useIsDark } from "../../lib/schemePref";
 import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../../map/style";
 import { routeLine } from "../../map/routeLine";
 import { toFeatureCollection } from "../../map/featureCollection";
@@ -154,6 +155,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
   focusTick?: number;
 }) {
   const isMobile = useIsMobile();
+  const dark = useIsDark();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MlMap | null>(null);
   // Only re-fit the camera when the pins actually move — not on every refetch or
@@ -252,7 +254,7 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: resolveMapStyle(settings),
+      style: resolveMapStyle(settings, dark),
       center: [settings.default_map_center_lng, settings.default_map_center_lat],
       zoom: settings.default_map_zoom,
     });
@@ -409,15 +411,15 @@ export default function RouteMap({ nodes, legs, pois, categories, settings, canA
     frameRoute(map);
   }, [nodes, legs, passedNodeIds, dayIndexByNode, states, focusNodes, focusTick]);
 
-  // Swap the basemap when the tile URL or raster attribution changes.
-  const styleKey = mapStyleKey(settings);
+  // Swap the basemap when the tile URL, the raster attribution or the scheme changes.
+  const styleKey = mapStyleKey(settings, dark);
   const lastStyleKeyRef = useRef(styleKey);
   useEffect(() => {
     if (lastStyleKeyRef.current === styleKey) return;
     lastStyleKeyRef.current = styleKey;
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(resolveMapStyle(settings), { diff: false });
+    map.setStyle(resolveMapStyle(settings, dark), { diff: false });
     map.once("style.load", () => {
       addRouteContent(map);
       frameRoute(map); // for a day clicked in the meantime

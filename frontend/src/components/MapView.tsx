@@ -5,6 +5,7 @@ import type { GeoJSONSource, Map as MlMap } from "maplibre-gl";
 import type { Category, MapSettings, Poi } from "../types/api";
 import { categoryColorExpression } from "../map/colorExpression";
 import { toFeatureCollection } from "../map/featureCollection";
+import { useIsDark } from "../lib/schemePref";
 import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../map/style";
 import { buildPoiMiniCard } from "./PoiMiniCard";
 import { palette, theme } from "../theme";
@@ -104,6 +105,7 @@ function addPoiSourceAndLayers(map: MlMap, pois: Poi[], visited: Set<number>, ca
 }
 
 export default function MapView({ pois, categories, settings, selectedId, onSelect, onMapClick, addMode, visitedPoiIds, mapRef, onMoveEnd, onUserLocate, highlightId = null, draftPin = null, onDraftPinMove }: Props) {
+  const dark = useIsDark();
   const containerRef = useRef<HTMLDivElement | null>(null);
   // Keep latest callbacks/flags in refs so the load handler closure stays current.
   const onSelectRef = useRef(onSelect);
@@ -139,7 +141,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     if (!containerRef.current) return;
     const map = new maplibregl.Map({
       container: containerRef.current,
-      style: resolveMapStyle(settings),
+      style: resolveMapStyle(settings, dark),
       center: [settings.default_map_center_lng, settings.default_map_center_lat],
       zoom: settings.default_map_zoom,
       // attributionControl defaults to showing; the option takes
@@ -292,16 +294,16 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
     }
   }, [categories, mapRef]);
 
-  // Swap the basemap when the tile URL or raster attribution changes. setStyle drops our
+  // Swap the basemap when the tile URL, the raster attribution or the scheme changes. setStyle drops our
   // source and layers, so re-add them once the new style has loaded.
-  const styleKey = mapStyleKey(settings);
+  const styleKey = mapStyleKey(settings, dark);
   const lastStyleKeyRef = useRef(styleKey);
   useEffect(() => {
     if (lastStyleKeyRef.current === styleKey) return;
     lastStyleKeyRef.current = styleKey;
     const map = mapRef.current;
     if (!map) return;
-    map.setStyle(resolveMapStyle(settings), { diff: false });
+    map.setStyle(resolveMapStyle(settings, dark), { diff: false });
     map.once("style.load", () => {
       addPoiSourceAndLayers(map, poisRef.current, visitedRef.current, categoriesRef.current, selectedIdRef.current, highlightIdRef.current);
     });

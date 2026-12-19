@@ -93,6 +93,14 @@ describe("colour schemes", () => {
     expect(value("--c-scrim")).toBe(`light-dark(${scrim.light}, ${scrim.dark})`);
   });
 
+  it("turns MapLibre's own controls, credits and cards along", () => {
+    for (const sel of [".maplibregl-ctrl-group", ".maplibregl-popup-content"]) expect(ruleFor(sel)).toContain(`background: ${theme.color.surface0}`);
+    for (const side of ["top", "bottom", "left", "right"]) expect(ruleFor(`.maplibregl-popup-anchor-${side} .maplibregl-popup-tip`)).toContain(theme.color.surface0);
+    // The icons are black images: inverted in both ways the page can be dark.
+    const icon = ".maplibregl-ctrl-icon";
+    for (const sel of [`:root:not([data-scheme="light"]) ${icon}`, `:root[data-scheme="dark"] ${icon}`]) expect(ruleFor(sel)).toContain("filter: invert(1)");
+  });
+
   it("follows the system unless a scheme was chosen", () => {
     expect(ruleFor(":root")).toContain("color-scheme: light dark");
     expect(ruleFor(':root[data-scheme="light"]')).toContain("color-scheme: light");

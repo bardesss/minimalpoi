@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { palette, tintFromColor, routeDayPalette, routeDayPaint } from "./theme";
+import { palette, theme, tintFromColor, routeDayPalette, routeDayPaint } from "./theme";
 
 describe("theme", () => {
   it("mixes a tint into the panel, so it follows the scheme", () => {
     expect(tintFromColor("#E1574C")).toBe("color-mix(in srgb, #E1574C 15%, var(--c-surface0))");
+    expect(tintFromColor(theme.color.inkMuted)).toBe("color-mix(in srgb, var(--c-ink-muted) 15%, var(--c-surface0))");
+  });
+
+  it.each(["red;position:fixed", "#fff, url(https://evil.example)", "url(https://evil.example)", "var(--c-ink);x", ""])("lets no CSS in through a category colour: %j", (color) => {
+    // The API takes any text as a colour, and the card on the map builds its CSS as a string.
+    expect(tintFromColor(color)).toBe(theme.color.rail);
   });
 });
 

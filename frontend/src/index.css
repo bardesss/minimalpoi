@@ -43,6 +43,11 @@
   --c-day-3: light-dark(#7A3E9D, #B57FD6);
   --c-day-4: light-dark(#6B4E2E, #B58D63);
   --c-day-5: light-dark(#4B57C2, #8A94EE);
+  /* MapLibre's credits: its own values in light. */
+  --c-credit: light-dark(#ffffff80, #181E23CC);
+  --c-credit-text: light-dark(#000, #EDF1F3);
+  --c-credit-link: light-dark(#000000bf, #BAC4C9);
+  --c-map-rule: light-dark(#ddd, #343E45);
   --c-scrim: light-dark(rgba(27,34,40,.5), rgba(0,0,0,.6));
 }
 /* Set from the account menu, and by the script in index.html on load. */
@@ -94,10 +99,25 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .maplibregl-map { background: var(--c-rail); font-family: 'Barlow', system-ui, sans-serif; }
-.maplibregl-ctrl-group { border-radius: 0 !important; border: 2px solid var(--c-frame); overflow: hidden; box-shadow: none !important; }
-.maplibregl-popup-content { border-radius: 0; border: 2px solid var(--c-frame); box-shadow: none; }
+.maplibregl-ctrl-group { border-radius: 0 !important; border: 2px solid var(--c-frame); background: var(--c-surface0); overflow: hidden; box-shadow: none !important; }
+.maplibregl-ctrl-group button + button { border-top-color: var(--c-map-rule); }
+.maplibregl-popup-content { border-radius: 0; border: 2px solid var(--c-frame); background: var(--c-surface0); box-shadow: none; }
+.maplibregl-popup-anchor-top .maplibregl-popup-tip, .maplibregl-popup-anchor-top-left .maplibregl-popup-tip, .maplibregl-popup-anchor-top-right .maplibregl-popup-tip { border-bottom-color: var(--c-surface0); }
+.maplibregl-popup-anchor-bottom .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-left .maplibregl-popup-tip, .maplibregl-popup-anchor-bottom-right .maplibregl-popup-tip { border-top-color: var(--c-surface0); }
+.maplibregl-popup-anchor-left .maplibregl-popup-tip { border-right-color: var(--c-surface0); }
+.maplibregl-popup-anchor-right .maplibregl-popup-tip { border-left-color: var(--c-surface0); }
 .maplibregl-ctrl-group button { width: 30px; height: 30px; }
-.maplibregl-ctrl-attrib { font-size: 10px; }
+.maplibregl-ctrl-attrib { font-size: 10px; background-color: var(--c-credit); }
+.maplibregl-ctrl-attrib.maplibregl-compact { background-color: var(--c-surface0); color: var(--c-credit-text); }
+.maplibregl-ctrl-attrib a { color: var(--c-credit-link); }
+/* The icons are black images. The hue turn keeps the blue of "following you".
+   Forced colors bring their own icons. */
+@media (prefers-color-scheme: dark) and (forced-colors: none) {
+  :root:not([data-scheme="light"]) .maplibregl-ctrl-icon, :root:not([data-scheme="light"]) .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+}
+@media (forced-colors: none) {
+  :root[data-scheme="dark"] .maplibregl-ctrl-icon, :root[data-scheme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(1) hue-rotate(180deg); }
+}
 .maplibregl-ctrl-attrib.maplibregl-compact, .maplibregl-ctrl-attrib-button { border-radius: 0 !important; }
 
 /* Horizontal scroll strips (category chips on mobile): hide the scrollbar. */

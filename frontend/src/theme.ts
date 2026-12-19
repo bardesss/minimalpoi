@@ -66,8 +66,12 @@ export const cssName = (key: ThemeColor) => `--c-${key.replace(/[A-Z]/g, (ch) =>
 
 const base = Object.fromEntries(Object.keys(light).map((key) => [key, `var(${cssName(key as ThemeColor)})`])) as Record<ThemeColor, string>;
 
-/** 15% of a colour on the panel: the tile behind a category's icon. */
+const COLOR = /^(#[0-9a-f]{3}|#[0-9a-f]{6}|var\(--c-[a-z0-9-]+\))$/i;
+
+/** 15% of a colour on the panel: the tile behind a category's icon. The colour is
+ * another user's text, so anything but a hex or a token gives a plain tile. */
 export function tintFromColor(color: string): string {
+  if (!COLOR.test(color)) return base.rail;
   return `color-mix(in srgb, ${color} 15%, ${base.surface0})`;
 }
 

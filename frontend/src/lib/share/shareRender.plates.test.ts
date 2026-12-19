@@ -6,6 +6,7 @@ import { SHARE_FORMATS } from "./shareFormats";
 
 vi.mock("maplibre-gl", () => ({
   Map: class {
+    constructor(options: { style: unknown }) { styles.push(options.style); }
     once(_event: string, done: () => void) { done(); }
     fitBounds() {}
     remove() {}
@@ -14,10 +15,12 @@ vi.mock("maplibre-gl", () => ({
   },
 }));
 
+const styles = vi.hoisted((): unknown[] => []);
 const texts: string[] = [];
 const rects: { x: number; y: number; w: number; h: number; fill: string }[] = [];
 
 beforeEach(() => {
+  styles.length = 0;
   texts.length = 0;
   rects.length = 0;
   const ctx: Record<string, unknown> = {
@@ -44,9 +47,13 @@ it("draws every stop's plate, none of them done, and gives a stay the heavier ed
     nodes: [node(1, { role: "start" }), node(2), node(3, { kind: "stay", nights: 1 }), node(4, { role: "end" })],
     legs: [], attachments: [], total_distance_m: 0, total_duration_s: 0,
   } as unknown as RouteDetail;
-  const settings = { map_tile_url: "", default_map_center_lat: 0, default_map_center_lng: 0, default_map_zoom: 5 } as never;
+  // The app being dark does not reach a file that is shared.
+  document.documentElement.dataset.scheme = "dark";
+  const settings = { map_tile_url: "https://tiles.openfreemap.org/styles/positron", default_map_center_lat: 0, default_map_center_lng: 0, default_map_zoom: 5 } as never;
 
   await renderShareImage({ route, settings, format: SHARE_FORMATS[0], variant: "map" });
+  delete document.documentElement.dataset.scheme;
+  expect(styles).toEqual(["https://tiles.openfreemap.org/styles/positron"]);
 
   expect(texts.filter((t) => ["▶", "1", "2", "■"].includes(t)).slice(0, 4)).toEqual(["▶", "1", "2", "■"]);
   const size = Math.round(SHARE_FORMATS[0].width * 0.034);
