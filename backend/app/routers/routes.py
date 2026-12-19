@@ -777,7 +777,7 @@ async def upload_attachment(route_id: int, request: Request, session: SessionDep
         raise HTTPException(status_code=415, detail="Unsupported file (PDF, PNG, JPEG, WebP only)")
     node = session.get(RouteNode, node_id)
     if not node or node.route_id != route_id:
-        raise HTTPException(status_code=400, detail="Unknown node_id")
+        raise HTTPException(status_code=400, detail="This stop is no longer in the route")
     stored = att.save(data, att.ALLOWED[mime])
     row = RouteAttachment(route_id=route_id, node_id=node_id, filename=file.filename or "file",
                           stored_filename=stored, content_type=mime, size=len(data), uploaded_by=user.id)

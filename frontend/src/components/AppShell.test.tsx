@@ -238,6 +238,14 @@ describe("AppShell", () => {
     });
   });
 
+  it("says so when logging out fails", async () => {
+    server.use(http.post("/api/auth/logout", () => HttpResponse.error()));
+    renderWithProviders(<AppShell />);
+    await userEvent.click(await screen.findByRole("button", { name: /^account/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
+    expect(await screen.findByText("Couldn't log out. Check your connection and try again.")).toBeInTheDocument();
+  });
+
   it("gives the focus to the list once Retry has loaded it", async () => {
     server.use(http.get("/api/pois", () => HttpResponse.json({}, { status: 500 }), { once: true }));
     renderWithProviders(<AppShell />);

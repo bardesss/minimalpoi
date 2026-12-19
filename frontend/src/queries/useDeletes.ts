@@ -5,6 +5,7 @@ import { ApiError } from "../api/client";
 import { deletePoi } from "../api/pois";
 import { addNode, deleteNode, deleteRoute, deleteRouteAttachment, getRoute, updateNode } from "../api/routes";
 import { useToast } from "../components/Toast";
+import { because } from "../lib/because";
 import { inputMark, stillAtKeyboard } from "../lib/inputMark";
 import { byFocusId, moveFocusTo, REDRAW_MS } from "../lib/moveFocus";
 import { flushDeletes, hiddenIds, scheduleDelete } from "../lib/pendingDeletes";
@@ -18,8 +19,6 @@ export type DeleteTarget =
   | { kind: "poi"; id: number; name: string }
   | { kind: "route"; id: number; name: string }
   | { kind: "attachment"; id: number; name: string; routeId: number };
-
-const because = (e: unknown) => (e instanceof ApiError ? `: ${e.message}` : ". Check your connection and try again.");
 
 /** Takes an item out of a cached list. A fetch that started before the delete
  * could bring it back, so that one is stopped and repeated. */

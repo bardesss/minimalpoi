@@ -5,6 +5,7 @@ import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
 import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
 import { useDeleteWithUndo } from "../queries/useDeletes";
+import { because, ERROR_MS } from "../lib/because";
 import { byFocusId, moveFocus } from "../lib/moveFocus";
 import { useHiddenIds } from "../lib/pendingDeletes";
 import type { Poi, RouteNodeKind } from "../types/api";
@@ -122,7 +123,12 @@ export default function RoutesPage() {
   });
 
   async function onLogout() {
-    await signOut();
+    try {
+      await signOut();
+    } catch (e) {
+      toast.notify(`Couldn't log out${because(e)}`, "error", { durationMs: ERROR_MS });
+      return;
+    }
     navigate("/login", { replace: true });
   }
 
@@ -196,7 +202,6 @@ export default function RoutesPage() {
         const message = detail && describeAdded(detail, after);
         if (message) toast.notify(message);
       },
-      onError: (e) => toast.notify(e instanceof ApiError ? e.message : "Couldn't add the place", "error"),
     });
   };
   const teams = teamsQuery.data ?? [];

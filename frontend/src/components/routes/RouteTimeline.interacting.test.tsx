@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ToastProvider } from "../Toast";
 import RouteTimeline from "./RouteTimeline";
 import type { RouteDetail } from "../../types/api";
 
@@ -17,7 +18,7 @@ function renderTimeline(onInteractingChange: (a: boolean) => void) {
   const qc = new QueryClient();
   return render(
     <QueryClientProvider client={qc}>
-      <RouteTimeline route={route()} canEdit onInteractingChange={onInteractingChange} />
+      <ToastProvider><RouteTimeline route={route()} canEdit onInteractingChange={onInteractingChange} /></ToastProvider>
     </QueryClientProvider>,
   );
 }

@@ -15,6 +15,7 @@ import { readMapViewMode, writeMapViewMode, type MapViewMode } from "../lib/mapV
 import { readSortMode, writeSortMode, type SortMode } from "../lib/sortPref";
 import { readListDensity, writeListDensity, type ListDensity } from "../lib/listDensityPref";
 import { inputMark } from "../lib/inputMark";
+import { because, ERROR_MS } from "../lib/because";
 import { byFocusId, moveFocus, moveFocusTo } from "../lib/moveFocus";
 import { plural } from "../lib/plural";
 import { sortPois } from "../lib/sortPois";
@@ -199,7 +200,12 @@ export default function AppShell() {
   const pickMode = formState != null && (formState.mode === "add" || !isMobile);
 
   async function onLogout() {
-    await signOut();
+    try {
+      await signOut();
+    } catch (e) {
+      notify(`Couldn't log out${because(e)}`, "error", { durationMs: ERROR_MS });
+      return;
+    }
     navigate("/login", { replace: true });
   }
 

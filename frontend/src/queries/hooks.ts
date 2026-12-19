@@ -15,6 +15,9 @@ import { restoreBackup } from "../api/backup";
 import { getVersion } from "../api/version";
 import { createUser, deleteUser, getUsers, updateUser } from "../api/users";
 import { createTeam, deleteTeam, getTeamCandidates, getTeams, setPreferredTeam, updateTeam } from "../api/teams";
+import { ApiError } from "../api/client";
+import { useToast } from "../components/Toast";
+import { because, ERROR_MS } from "../lib/because";
 import { inputMark } from "../lib/inputMark";
 import { byFocusId, moveFocus, REDRAW_MS } from "../lib/moveFocus";
 import { useHiddenIds } from "../lib/pendingDeletes";
@@ -432,14 +435,27 @@ export function useUpdateRoutePlan() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["routes"] }),
   });
 }
-function useNodeMutation<T>(fn: (v: T) => Promise<RouteDetail>, beforeRedraw?: (r: RouteDetail) => void) {
+/** Says that a change to a route failed, here and not where it was asked for:
+ * the row can be gone by the time the answer comes. */
+function useRouteChangeFailed(routeId: number) {
   const qc = useQueryClient();
+  const { notify } = useToast();
+  return (what: string, e: unknown) => {
+    notify(`Couldn't ${what}${because(e)}`, "error", { durationMs: ERROR_MS });
+    // What it was about is gone, so the route on screen is out of date.
+    if (e instanceof ApiError && (e.status === 400 || e.status === 404)) void qc.invalidateQueries({ queryKey: ["routes", routeId] });
+  };
+}
+function useNodeMutation<T>(routeId: number, fn: (v: T) => Promise<RouteDetail>, what: (v: T) => string, beforeRedraw?: (r: RouteDetail) => void) {
+  const qc = useQueryClient();
+  const failed = useRouteChangeFailed(routeId);
   return useMutation({ mutationFn: fn,
+    onError: (e, v) => failed(what(v), e),
     onSuccess: (r) => { beforeRedraw?.(r); qc.setQueryData(["routes", r.id], r); qc.invalidateQueries({ queryKey: ["routes"] }); } });
 }
 export function useAddNode(routeId: number) {
   const qc = useQueryClient();
-  return useNodeMutation((body: RouteNodeCreate) => addNode(routeId, body), (after) => {
+  return useNodeMutation(routeId, (body: RouteNodeCreate) => addNode(routeId, body), (body) => `add the ${body.kind}`, (after) => {
     if (!inputMark().keyboard) return;
     const known = new Set(qc.getQueryData<RouteDetail>(["routes", after.id])?.nodes.map((n) => n.id));
     const added = after.nodes.find((n) => n.role == null && !known.has(n.id));
@@ -450,10 +466,12 @@ export function useAddNode(routeId: number) {
   });
 }
 export function useUpdateNode(routeId: number) {
-  return useNodeMutation(({ nodeId, body }: { nodeId: number; body: RouteNodeUpdate }) => updateNode(routeId, nodeId, body));
+  return useNodeMutation(routeId, ({ nodeId, body }: { nodeId: number; body: RouteNodeUpdate }) => updateNode(routeId, nodeId, body), () => "change the stop");
 }
 export function useUploadRouteAttachment(routeId: number) {
+  const failed = useRouteChangeFailed(routeId);
   const qc = useQueryClient();
   return useMutation({ mutationFn: ({ file, nodeId }: { file: File; nodeId?: number }) => uploadRouteAttachment(routeId, file, nodeId),
+    onError: (e, { file }) => failed(`add ${file.name}`, e),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["routes", routeId] }) });
 }

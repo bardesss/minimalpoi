@@ -18,7 +18,7 @@ function sameInOtherRows(opener: Element | null): Element[] {
  * the button that opened this is still there: keep it mounted. When that button
  * is deleted too, focus goes to the same one in the next or the previous row
  * (see `data-row-action`), and then to `focusAfter`. */
-export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, onCancel, pending = false, focusAfter }: {
+export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, onCancel, pending = false, takeFocus = true, focusAfter }: {
   question: string;
   detail?: ReactNode;
   confirmLabel: string;
@@ -26,6 +26,9 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
   onCancel: () => void;
   /** The action is running, and can no longer be called off. */
   pending?: boolean;
+  /** False when it opens late and the user has gone on with something else. It
+   * is announced instead. */
+  takeFocus?: boolean;
   /** Where the focus goes after the confirmation, best first. */
   focusAfter?: () => (Element | null | undefined)[];
 }) {
@@ -37,19 +40,21 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
   const otherRowsRef = useRef<Element[] | null>(null);
   const focusAfterRef = useRef(focusAfter);
   focusAfterRef.current = focusAfter;
+  const takeFocusRef = useRef(takeFocus);
 
   useLayoutEffect(() => {
     const bar = barRef.current;
-    const cameFrom = document.activeElement;
+    // Without the focus, what has it now is not what opened this.
+    const cameFrom = takeFocusRef.current ? document.activeElement : null;
     openerRef.current = cameFrom;
-    cancelRef.current?.focus();
+    if (takeFocusRef.current) cancelRef.current?.focus();
     return () => {
       // Only when the focus would be lost, not when the user went elsewhere.
       const now = document.activeElement;
       const held = bar?.contains(now) || now === document.body;
       if (!held) return;
       const otherRows = otherRowsRef.current;
-      if (otherRows) moveFocus(() => [...otherRows, ...(focusAfterRef.current?.() ?? []), cameFrom]);
+      if (otherRows || !cameFrom) moveFocus(() => [...(otherRows ?? []), ...(focusAfterRef.current?.() ?? []), cameFrom]);
       else if (cameFrom instanceof HTMLElement && cameFrom.isConnected) cameFrom.focus();
     };
   }, []);
@@ -82,7 +87,7 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
       onKeyDown={onKeyDown}
       style={{ flex: "1 1 100%", minWidth: 0, display: "flex", flexDirection: "column", gap: theme.space.xs, fontFamily: theme.font.ui }}
     >
-      <span id={`${id}-question`} style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink, overflowWrap: "anywhere" }}>{question}</span>
+      <span id={`${id}-question`} role={takeFocus ? undefined : "alert"} style={{ fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink, overflowWrap: "anywhere" }}>{question}</span>
       {detail && <span id={`${id}-detail`} style={{ fontSize: theme.text.small, color: theme.color.inkSoft, overflowWrap: "anywhere" }}>{detail}</span>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, marginTop: theme.space.xs }}>
         <Button ref={cancelRef} onClick={cancel} disabled={pending} size="sm" style={{ minHeight: 44 }}>Cancel</Button>

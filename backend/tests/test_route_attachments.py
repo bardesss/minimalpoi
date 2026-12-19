@@ -21,6 +21,16 @@ def test_upload_without_node_id_422(client):
     assert res.status_code == 422
 
 
+def test_upload_to_a_stop_that_is_gone_says_so(client):
+    rid = _route(client)
+    nid = _node(client, rid)
+    client.delete(f"/api/routes/{rid}/nodes/{nid}")
+    res = client.post(f"/api/routes/{rid}/attachments", data={"node_id": str(nid)},
+                      files={"file": ("hotel.pdf", io.BytesIO(PDF), "application/pdf")})
+    assert res.status_code == 400
+    assert res.json()["detail"] == "This stop is no longer in the route"
+
+
 def test_upload_download_delete_pdf(client):
     rid = _route(client)
     nid = _node(client, rid)

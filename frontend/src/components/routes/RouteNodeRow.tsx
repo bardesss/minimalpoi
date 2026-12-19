@@ -10,6 +10,8 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Bookmark, Navigation } from "lucide-react";
 import { formatDateRange } from "../../lib/formatDate";
+import { inputMark, nothingSince } from "../../lib/inputMark";
+import { byFocusId } from "../../lib/moveFocus";
 import { hopWaypoints } from "../../lib/routeNav";
 import MenuButton from "../MenuButton";
 import Flag from "../Flag";
@@ -100,7 +102,8 @@ function RouteNodeRow({
    * plain string, like the rest the memo compares. */
   fileNames?: string;
 }) {
-  const [confirming, setConfirming] = useState(false);
+  // "late": the server asked for it, and the user has gone on with something else.
+  const [confirming, setConfirming] = useState<boolean | "late">(false);
   const updateNode = useUpdateNode(routeId);
   const removeStop = useRemoveStop(routeId);
   const isMobile = useIsMobile();
@@ -141,7 +144,8 @@ function RouteNodeRow({
   // A teammate deleted the last file: the question is gone, also when a new one comes.
   useEffect(() => { if (!fileNames) setConfirming(false); }, [fileNames]);
   async function remove() {
-    if (await removeStop(node)) setConfirming(true);
+    const pressed = inputMark();
+    if (await removeStop(node)) setConfirming(nothingSince(pressed) ? true : "late");
   }
 
   // The bookmark glyph says a stop is a saved place; for the ones that aren't,
@@ -315,6 +319,8 @@ function RouteNodeRow({
               question={`Remove ${node.name} and its ${files.length === 1 ? "file" : `${files.length} files`}?`}
               detail={`${listOf(files)} ${files.length === 1 ? "is" : "are"} deleted for good.`}
               confirmLabel="Remove stop"
+              takeFocus={confirming !== "late"}
+              focusAfter={() => byFocusId(`stop:${node.id}`)}
               onConfirm={() => { setConfirming(false); void remove(); }}
               onCancel={() => setConfirming(false)}
             />
