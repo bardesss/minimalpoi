@@ -1,5 +1,13 @@
 # Changelog
 
+## [4.12.1](https://github.com/bardesss/minimalpoi/compare/v4.12.0...v4.12.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **test:** stop pending focus moves after each test ([a32ef22](https://github.com/bardesss/minimalpoi/commit/a32ef2203f04926f367af71caf5eac022962cd24))
+* **test:** stop pending focus moves after each test ([7710d7f](https://github.com/bardesss/minimalpoi/commit/7710d7fb33274c8a43b40a59893fe7ced43fef32)), closes [#420](https://github.com/bardesss/minimalpoi/issues/420)
+
 ## [4.12.0](https://github.com/bardesss/minimalpoi/compare/v4.11.0...v4.12.0) (2026-12-19)
 
 
