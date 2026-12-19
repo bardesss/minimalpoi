@@ -410,6 +410,32 @@ export default function AppShell() {
       {!isMobile && sidebarCollapsed && <Legend categories={categories} counts={counts} uncategorizedCount={hasUncategorized ? counts[UNCATEGORIZED_ID] ?? 0 : 0} />}
       {detailProps && detailMode === "panel" && <DetailPanel {...detailProps} />}
       {!formState && !(detailMode === "sheet" || detailMode === "panel") && <AddFab onClick={openAdd} mobile={isMobile} />}
+    </>
+  );
+
+  return (
+    <>
+      <AppLayout
+        routesEnabled={settingsQuery.data?.routes_enabled ?? false}
+        sheetLabel="Places"
+        collapsed={sidebarCollapsed}
+        onCollapse={() => setSidebarCollapsed(true)}
+        onExpand={() => setSidebarCollapsed(false)}
+        reopenLabel={`» ${countText}`}
+        sheetCount={countText}
+        sidebar={sidebarContent}
+        main={main}
+        detail={layoutDetail}
+        account={{
+          username: user?.username ?? "",
+          role: user?.role ?? "member",
+          onLogout: onLogout,
+          onOpenSettings: () => setSettingsModalOpen(true),
+          updateAvailable: version.data?.update_available ?? false,
+        }}
+      />
+      {/* Beside the layout, not in it: the layout is rebuilt when a phone is
+          turned to desktop width, and the form would lose what was typed. */}
       {formState && (
         <PoiFormModal
           // Remount on a new target so no stale fields carry over.
@@ -444,27 +470,5 @@ export default function AppShell() {
         </Suspense>
       )}
     </>
-  );
-
-  return (
-    <AppLayout
-      routesEnabled={settingsQuery.data?.routes_enabled ?? false}
-      sheetLabel="Places"
-      collapsed={sidebarCollapsed}
-      onCollapse={() => setSidebarCollapsed(true)}
-      onExpand={() => setSidebarCollapsed(false)}
-      reopenLabel={`» ${countText}`}
-      sheetCount={countText}
-      sidebar={sidebarContent}
-      main={main}
-      detail={layoutDetail}
-      account={{
-        username: user?.username ?? "",
-        role: user?.role ?? "member",
-        onLogout: onLogout,
-        onOpenSettings: () => setSettingsModalOpen(true),
-        updateAvailable: version.data?.update_available ?? false,
-      }}
-    />
   );
 }
