@@ -14,6 +14,7 @@ import { Field, FieldError } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
@@ -40,12 +41,18 @@ export default function UsersSection() {
   const [newRole, setNewRole] = useState<Role>("member");
   const [resetFor, setResetFor] = useState<number | null>(null);
   const [resetPass, setResetPass] = useState("");
+  // Not for a user that is gone: the form, and so the question, is gone too.
+  const unsavedReset = resetPass !== "" && users.some((u) => u.id === resetFor);
+  const saveResetRef = useRef<HTMLButtonElement | null>(null);
+  const { discardFirst, question } = useDiscardQuestion({ dirty: unsavedReset, returnTo: () => saveResetRef.current });
 
+  function closeNew() { setAdding(false); setNewName(""); setNewPass(""); setNewRole("member"); }
+  function openReset(id: number | null) { setResetFor(id); setResetPass(""); clearReset("password"); }
   async function create() {
     if (show({ username: newName.trim() === "" ? "Enter a username" : null, password: passwordError(newPass) })) return;
     try {
       await createUser.mutateAsync({ username: newName.trim(), password: newPass, role: newRole });
-      setAdding(false); setNewName(""); setNewPass(""); setNewRole("member");
+      closeNew();
       notify("User created");
     } catch (e) {
       const atFields = fieldErrorsOf(e, ["username", "password"]);
@@ -98,7 +105,7 @@ export default function UsersSection() {
               <option value="admin">Admin</option>
             </Select>
             <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
-            <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); clearReset("password"); }} size="sm">Reset password</Button>
+            <Button onClick={() => { if (resetFor === u.id) openReset(null); else discardFirst(() => openReset(u.id)); }} size="sm">Reset password</Button>
             <Button aria-label={`Delete ${u.username}`} data-row-action="user" onClick={() => setConfirming(u.id)} disabled={locked} variant="danger" size="sm">Delete</Button>
             {confirming === u.id && (
               <ConfirmBar
@@ -112,10 +119,11 @@ export default function UsersSection() {
               />
             )}
             {resetFor === u.id && (
-              <InlineForm label={`Reset the password of ${u.username}`} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
+              <InlineForm label={`Reset the password of ${u.username}`} unsaved={unsavedReset} style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
                 <Input id="reset-pass" aria-label={`New password for ${u.username}`} type="password" autoComplete="new-password" invalid={resetErrors.password != null} aria-describedby={resetErrors.password ? "reset-pass-error" : undefined} style={{ flex: 1 }} value={resetPass} onChange={(e) => { setResetPass(e.target.value); clearReset("password"); }} placeholder="New password" />
-                <Button onClick={() => saveReset(u)} pending={updateUser.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
+                {!question && <Button ref={saveResetRef} onClick={() => saveReset(u)} pending={updateUser.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>}
                 {resetErrors.password && <FieldError id="reset-pass-error" style={{ flex: "1 1 100%" }}>{resetErrors.password}</FieldError>}
+                {question && <div style={{ flex: "1 1 100%" }}>{question}</div>}
               </InlineForm>
             )}
           </Panel>
@@ -123,7 +131,7 @@ export default function UsersSection() {
       })}</AsyncList>
 
       {adding ? (
-        <InlineForm label="New user" returnTo={() => [addRef.current]}>
+        <InlineForm label="New user" returnTo={() => [addRef.current]} unsaved={newName !== "" || newPass !== "" || newRole !== "member"}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="nu-name" label="Username" error={errors.username}>
             {(control) => <Input {...control} autoComplete="off" value={newName} onChange={(e) => { setNewName(e.target.value); clear("username"); }} />}
@@ -140,7 +148,7 @@ export default function UsersSection() {
             )}
           </Field>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => { setAdding(false); clear("username", "password"); }}>Cancel</Button>
+            <Button onClick={() => { closeNew(); clear("username", "password"); }}>Cancel</Button>
             <Button onClick={create} pending={createUser.isPending} pendingLabel="Creating…" variant="primary">Create</Button>
           </div>
         </Panel>

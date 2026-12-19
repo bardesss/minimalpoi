@@ -1,15 +1,18 @@
 import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
+import { useUnsavedInput } from "../../lib/unsavedInput";
 
 /** A form that opens in the page instead of in a dialog. The focus goes to its
  * first field, or to the form itself where a field would open the on-screen
  * keyboard. When it closes, the focus goes back to the button that opened it. */
-export default function InlineForm({ label, returnTo, takeFocus = true, style, children }: {
+export default function InlineForm({ label, returnTo, takeFocus = true, unsaved = false, style, children }: {
   label: string;
   /** Where the focus goes when the button that opened this was replaced by it, best first. */
   returnTo?: () => (Element | null | undefined)[];
   /** False for a form that is there without being asked for. */
   takeFocus?: boolean;
+  /** Something was typed that closing the dialog around this would drop. */
+  unsaved?: boolean;
   style?: CSSProperties;
   children: ReactNode;
 }) {
@@ -17,6 +20,7 @@ export default function InlineForm({ label, returnTo, takeFocus = true, style, c
   const returnToRef = useRef(returnTo);
   returnToRef.current = returnTo;
   const takeFocusRef = useRef(takeFocus);
+  useUnsavedInput(unsaved);
 
   useLayoutEffect(() => {
     const form = ref.current;

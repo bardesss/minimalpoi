@@ -11,6 +11,7 @@ import { FieldError } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
@@ -23,6 +24,10 @@ export default function TagsSection() {
   const [confirming, setConfirming] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
+  // Not for a tag that is gone: the form, and so the question, is gone too.
+  const unsaved = value !== editing && (tagsQuery.data ?? []).some((t) => t.tag === editing);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const { discardFirst, question } = useDiscardQuestion({ dirty: unsaved, returnTo: () => cancelRef.current });
 
   // The tag whose Rename gets the focus after the form: after a rename, the new name.
   const renamedRef = useRef("");
@@ -55,17 +60,22 @@ export default function TagsSection() {
       {tags.map((t) => (
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
-            <InlineForm label={`Rename ${t.tag}`} returnTo={() => [renameButton(), sectionTab()]} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <InlineForm label={`Rename ${t.tag}`} returnTo={() => [renameButton(), sectionTab()]} unsaved={unsaved} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <Input id="tag-name" aria-label={`New name for ${t.tag}`} invalid={errors.name != null} aria-describedby={errors.name ? "tag-name-error" : undefined} style={{ flex: 1 }} value={value} onChange={(e) => { setValue(e.target.value); clear("name"); }} />
-              <Button onClick={save} pending={renameTag.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
-              <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
+              {!question && (
+                <>
+                  <Button onClick={save} pending={renameTag.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
+                  <Button ref={cancelRef} onClick={() => setEditing(null)} size="sm">Cancel</Button>
+                </>
+              )}
               {errors.name && <FieldError id="tag-name-error" style={{ flex: "1 1 100%" }}>{errors.name}</FieldError>}
+              {question && <div style={{ flex: "1 1 100%" }}>{question}</div>}
             </InlineForm>
           ) : (
             <>
               <span style={rowName}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
-              <Button aria-label={`Rename ${t.tag}`} data-rename={t.tag} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
+              <Button aria-label={`Rename ${t.tag}`} data-rename={t.tag} onClick={() => discardFirst(() => startRename(t.tag))} size="sm">Rename</Button>
               <Button aria-label={`Delete ${t.tag}`} data-row-action="tag" onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
               {confirming === t.tag && (
                 <ConfirmBar

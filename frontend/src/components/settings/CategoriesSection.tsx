@@ -17,6 +17,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 import { TOUCH } from "../ui/styles";
@@ -39,9 +40,15 @@ export default function CategoriesSection() {
   const addRef = useRef<HTMLButtonElement | null>(null);
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
+  // The draft as it was when the form opened.
+  const [opened, setOpened] = useState<Draft>(EMPTY);
+  const unsaved = draft != null && (draft.name !== opened.name || draft.color !== opened.color || draft.icon !== opened.icon);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const { discardFirst, question } = useDiscardQuestion({ dirty: unsaved, returnTo: () => cancelRef.current });
 
-  function startAdd() { setDraft({ ...EMPTY }); }
-  function startEdit(c: Category) { clear("name"); setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
+  function start(from: Draft) { setOpened(from); setDraft(from); }
+  function startAdd() { start(EMPTY); }
+  function startEdit(c: Category) { clear("name"); start({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
 
   async function save() {
     if (!draft || show({ name: draft.name.trim() === "" ? "Give the category a name" : null })) return;
@@ -80,7 +87,7 @@ export default function CategoriesSection() {
             <span style={rowName}>{c.name}</span>
             {canModify(user, c.created_by) && (
               <>
-                <Button onClick={() => startEdit(c)} size="sm">Edit</Button>
+                <Button onClick={() => discardFirst(() => startEdit(c))} size="sm">Edit</Button>
                 <Button aria-label={`Delete ${c.name}`} data-row-action="category" onClick={() => setConfirming(c.id)} variant="danger" size="sm">Delete</Button>
               </>
             )}
@@ -101,7 +108,7 @@ export default function CategoriesSection() {
       )}</AsyncList>
 
       {draft ? (
-        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New category" : "Edit category"} returnTo={() => [addRef.current]}>
+        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New category" : "Edit category"} returnTo={() => [addRef.current]} unsaved={unsaved}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="cat-name" label="Category name" error={errors.name}>
             {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
@@ -120,10 +127,12 @@ export default function CategoriesSection() {
               ))}
             </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
-            <Button onClick={save} pending={createCat.isPending || updateCat.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
-          </div>
+          {question || (
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <Button ref={cancelRef} onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+              <Button onClick={save} pending={createCat.isPending || updateCat.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
+            </div>
+          )}
         </Panel>
         </InlineForm>
       ) : (
