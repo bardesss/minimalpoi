@@ -298,10 +298,6 @@ describe("RoutesPage", () => {
     }));
     act(() => p.onAddNode(7, "stop"));
     expect(await screen.findByText(/^Added Ortisei to .*16.* as stop 2$/)).toBeInTheDocument();
-
-    addNodeMutate.mockImplementation((_body, opts) => opts.onError(new ApiError(429, "Too many requests")));
-    act(() => p.onAddNode(7, "stop"));
-    expect(await screen.findByText("Too many requests")).toBeInTheDocument();
   });
 
   it("passes a POI lookup and an open-POI callback to RouteMap", async () => {

@@ -121,6 +121,17 @@ describe("DataSection", () => {
     expect(await screen.findByText(/restored/i)).toBeInTheDocument();
   });
 
+  it("puts the focus on the file once a restore has emptied the form", async () => {
+    server.use(http.post("/api/restore", () => HttpResponse.json({ restored: { pois: 2 } })));
+    renderWithProviders(<DataSection />);
+    await userEvent.upload(await screen.findByLabelText(/choose backup file/i), new File(["x"], "b.zip", { type: "application/zip" }));
+    await userEvent.type(screen.getByLabelText(/type restore to confirm/i), "RESTORE");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    expect(await screen.findByText(/restored 2 records/i)).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText(/choose backup file/i)).toHaveFocus());
+  });
+
   it("shows an inline message when the database is not empty (409)", async () => {
     server.use(
       http.post("/api/restore", () => HttpResponse.json({ detail: "Database is not empty — restore is only allowed into a fresh instance." }, { status: 409 })),

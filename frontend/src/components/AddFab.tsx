@@ -7,6 +7,7 @@ export default function AddFab({ onClick, mobile = false }: { onClick: () => voi
     return (
       <button
         type="button"
+        data-focus-id="add-place"
         onClick={onClick}
         aria-label="Add place"
         className="hover-fab"
@@ -36,6 +37,7 @@ export default function AddFab({ onClick, mobile = false }: { onClick: () => voi
   return (
     <button
       type="button"
+      data-focus-id="add-place"
       onClick={onClick}
       className="hover-fab"
       style={{ position: "absolute", right: 22, bottom: 36, zIndex: 700, padding: "14px 22px 14px 18px", border: `2px solid ${theme.color.surface0}`, background: theme.color.ink, color: theme.color.surface0, fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, cursor: "pointer" }}

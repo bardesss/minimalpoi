@@ -35,14 +35,14 @@ describe("LoginPage", () => {
     renderWithProviders(<LoginPage />);
     await submit("admin", "wrong");
     expect(button()).toHaveTextContent("Logging in…");
-    expect(button()).toBeDisabled();
+    await userEvent.click(button());
     expect(button()).toHaveAttribute("aria-busy", "true");
     // Enter in a field does not go through the button.
     fireEvent.submit(screen.getByRole("form", { name: "Log in" }));
     answer();
     await screen.findByRole("alert");
     expect(asked).toHaveBeenCalledOnce();
-    expect(button()).toBeEnabled();
+    expect(button()).not.toHaveAttribute("aria-busy");
     expect(button()).toHaveTextContent("Log in");
   });
 

@@ -274,3 +274,63 @@ describe("PoiActions — review list and guarded mutations", () => {
     expect(screen.getByRole("button", { name: /save review/i })).toBeInTheDocument();
   });
 });
+
+describe("PoiActions: the focus and the draft", () => {
+  /** A server that remembers the review. */
+  function serve(start: { rating: number; text?: string } | null) {
+    let rating = start?.rating ?? null;
+    let text = start?.text ?? null;
+    server.use(
+      http.get("/api/pois/1/visits", () => HttpResponse.json(rating == null ? [] : [visit({ rating })])),
+      http.get("/api/pois/1/comments", () => HttpResponse.json(text == null ? [] : [comment({ text })])),
+      http.put("/api/pois/1/visit", async ({ request }) => { rating = ((await request.json()) as { rating: number }).rating; return HttpResponse.json(visit({ rating })); }),
+      http.post("/api/pois/1/comments", async ({ request }) => { text = ((await request.json()) as { text: string }).text; return HttpResponse.json(comment({ text }), { status: 201 }); }),
+      http.delete("/api/pois/1/visit", () => { rating = null; return new HttpResponse(null, { status: 204 }); }),
+      http.delete("/api/pois/1/comments/:id", () => { text = null; return new HttpResponse(null, { status: 204 }); }),
+    );
+    renderWithProviders(<PoiActions poiId={1} />);
+  }
+  async function press(name: string) {
+    (await screen.findByRole("button", { name })).focus();
+    await userEvent.keyboard("{Enter}");
+  }
+  const focusOn = (name: string) => waitFor(() => expect(screen.getByRole("button", { name })).toHaveFocus());
+
+  it("goes to Edit once a first review is saved", async () => {
+    serve(null);
+    await press("Rate 4");
+    await press("Save review");
+    await focusOn("Edit review");
+  });
+
+  it("goes to the form when editing, and back to Edit after Cancel and after Save", async () => {
+    serve({ rating: 4 });
+    await press("Edit review");
+    await focusOn("Rate 1");
+    await press("Cancel");
+    await focusOn("Edit review");
+    await press("Edit review");
+    await press("Save review");
+    await focusOn("Edit review");
+  });
+
+  it("leaves the focus alone when the reviews arrive", async () => {
+    serve({ rating: 4 });
+    await screen.findByRole("button", { name: "Edit review" });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(document.body).toHaveFocus();
+  });
+
+  it("empties the stars and the comment after the review is deleted", async () => {
+    serve(null);
+    await press("Rate 4");
+    await userEvent.type(screen.getByPlaceholderText(/share a comment/i), "great");
+    await press("Save review");
+    await press("Delete review");
+    screen.getAllByRole("button", { name: "Delete review" })[1].focus();
+    await userEvent.keyboard("{Enter}");
+    const field = await screen.findByPlaceholderText(/share a comment/i);
+    expect(field).toHaveValue("");
+    expect(screen.getAllByRole("button", { name: /^Rate / }).map((b) => b.textContent)).toEqual(["☆", "☆", "☆", "☆", "☆"]);
+  });
+});

@@ -197,6 +197,73 @@ describe("AppShell", () => {
     } finally { restore(); }
   });
 
+  describe("the focus after closing the Add place form", () => {
+    const phone = (q: string) => q === "(max-width: 768px)";
+    it.each([["on desktop", () => false], ["on a phone", phone]])("goes to Add place %s", async (_where, media) => {
+      const restore = stubMediaQueries(media);
+      try {
+        renderWithProviders(<AppShell />);
+        await screen.findByText("Café Modern");
+        screen.getByRole("button", { name: /add place/i }).focus();
+        await userEvent.keyboard("{Enter}");
+        await userEvent.type(screen.getByLabelText(/^name$/i), "Café X");
+        screen.getByRole("button", { name: "Cancel" }).focus();
+        await userEvent.keyboard("{Enter}");
+        screen.getByRole("button", { name: "Discard" }).focus();
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(screen.getByRole("button", { name: /add place/i })).toHaveFocus());
+      } finally { restore(); }
+    });
+
+    it("goes to Add place, not to the place that was open beside it on a narrow desktop", async () => {
+      const restore = stubMediaQueries((q) => q === "(min-width: 769px) and (max-width: 1279px)");
+      try {
+        renderWithProviders(<AppShell />);
+        await userEvent.click(await screen.findByRole("button", { name: /café modern/i }));
+        await screen.findByRole("button", { name: /back to list/i });
+        screen.getByRole("button", { name: /add place/i }).focus();
+        await userEvent.keyboard("{Enter}");
+        await userEvent.keyboard("{Escape}");
+        await screen.findByRole("button", { name: /back to list/i });
+        await waitFor(() => expect(screen.getByRole("button", { name: /add place/i })).toHaveFocus());
+      } finally { restore(); }
+    });
+
+    it("goes to Add place after Escape", async () => {
+      renderWithProviders(<AppShell />);
+      await screen.findByText("Café Modern");
+      await userEvent.click(screen.getByRole("button", { name: /add place/i }));
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.getByRole("button", { name: /add place/i })).toHaveFocus());
+    });
+  });
+
+  it("says so when logging out fails", async () => {
+    server.use(http.post("/api/auth/logout", () => HttpResponse.error()));
+    renderWithProviders(<AppShell />);
+    await userEvent.click(await screen.findByRole("button", { name: /^account/i }));
+    await userEvent.click(screen.getByRole("menuitem", { name: "Log out" }));
+    expect(await screen.findByText("Couldn't log out. Check your connection and try again.")).toBeInTheDocument();
+  });
+
+  it("gives the focus to the list once Retry has loaded it", async () => {
+    server.use(http.get("/api/pois", () => HttpResponse.json({}, { status: 500 }), { once: true }));
+    renderWithProviders(<AppShell />);
+    (await screen.findByRole("button", { name: "Retry" })).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("group", { name: "Places" })).toHaveFocus());
+  });
+
+  it("gives the focus to the opposite button when the sidebar is collapsed and opened again", async () => {
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    screen.getByRole("button", { name: "Collapse panel" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: /^» / })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Collapse panel" })).toHaveFocus());
+  });
+
   it("creates a place and selects it", async () => {
     const user = userEvent.setup();
     server.use(

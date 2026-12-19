@@ -9,6 +9,7 @@ import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
+import InlineForm from "../ui/InlineForm";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
@@ -94,6 +95,7 @@ export default function TeamsSection() {
       )}</AsyncList>
 
       {draft ? (
+        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New team" : "Edit team"} returnTo={() => [addRef.current]}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="team-name" label="Team name" error={errors.name}>
             {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
@@ -113,6 +115,7 @@ export default function TeamsSection() {
             <Button onClick={save} pending={createTeam.isPending || updateTeam.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
+        </InlineForm>
       ) : (
         <Button ref={addRef} onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}

@@ -15,6 +15,7 @@ import { readMapViewMode, writeMapViewMode, type MapViewMode } from "../lib/mapV
 import { readSortMode, writeSortMode, type SortMode } from "../lib/sortPref";
 import { readListDensity, writeListDensity, type ListDensity } from "../lib/listDensityPref";
 import { inputMark } from "../lib/inputMark";
+import { because, ERROR_MS } from "../lib/because";
 import { byFocusId, moveFocus, moveFocusTo } from "../lib/moveFocus";
 import { plural } from "../lib/plural";
 import { sortPois } from "../lib/sortPois";
@@ -91,6 +92,21 @@ export default function AppShell() {
   // Narrow desktop with a selection: the detail sits in the sidebar (or will,
   // once expanded) over the inert list, so #poi-search can't take focus.
   const detailInSidebar = !isMobile && isNarrow && selectedId != null;
+
+  // The form takes the place of the button that opened it, so on closing there
+  // is a new button. After a save the detail of the new place has the focus.
+  const adding = formState?.mode === "add";
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  useEffect(() => {
+    if (!adding) return;
+    const before = selectedIdRef.current;
+    return () => {
+      // On a narrow desktop the place that was open comes back too, and takes the focus.
+      const back = selectedIdRef.current === before ? document.querySelector('button[data-focus-id="list"]') : null;
+      moveFocus(() => byFocusId("add-place"), { leaving: back });
+    };
+  }, [adding]);
 
   // Global "/" or Ctrl/Cmd-K shortcut: reveal the sidebar (desktop) and focus
   // the search input. On mobile the sidebar/search box is always mounted
@@ -184,7 +200,12 @@ export default function AppShell() {
   const pickMode = formState != null && (formState.mode === "add" || !isMobile);
 
   async function onLogout() {
-    await signOut();
+    try {
+      await signOut();
+    } catch (e) {
+      notify(`Couldn't log out${because(e)}`, "error", { durationMs: ERROR_MS });
+      return;
+    }
     navigate("/login", { replace: true });
   }
 

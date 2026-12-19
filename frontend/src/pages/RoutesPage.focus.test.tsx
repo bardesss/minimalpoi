@@ -44,12 +44,12 @@ beforeEach(() => {
   );
 });
 
-const open = () => renderWithProviders(
+const open = (route = "/routes/5") => renderWithProviders(
   <Routes>
     <Route path="/routes" element={<RoutesPage />} />
     <Route path="/routes/:id" element={<RoutesPage />} />
   </Routes>,
-  { route: "/routes/5" },
+  { route },
 );
 async function press(name: string | RegExp, role = "button") {
   (await screen.findByRole(role, { name })).focus();
@@ -125,5 +125,48 @@ describe("the focus after removing a stop that has no Undo", () => {
   it("goes to the previous stop after the last one", async () => {
     await removeWithFile(3);
     await waitFor(() => expect(screen.getByRole("button", { name: "More actions for Stop 2" })).toHaveFocus());
+  });
+});
+
+describe("the focus when going between the list and a route", () => {
+  it("goes to All routes in the route, and back to the route in the list", async () => {
+    open("/routes");
+    await press(/^Alps/);
+    await waitFor(() => expect(screen.getByRole("button", { name: /All routes/ })).toHaveFocus());
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Alps/ })).toHaveFocus());
+  });
+
+  it("stays away when a route is opened by its address", async () => {
+    open();
+    await screen.findByRole("heading", { name: "Alps" });
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(document.body).toHaveFocus();
+  });
+});
+
+describe("the focus after adding to a route", () => {
+  it("goes to the new stay when its button goes away", async () => {
+    open();
+    await press(/^Add stay to/);
+    await press("Enter coordinates");
+    await userEvent.type(screen.getByLabelText("Point name"), "Hut");
+    await userEvent.type(screen.getByLabelText("Latitude"), "1");
+    await userEvent.type(screen.getByLabelText("Longitude"), "2");
+    await press("Add point");
+    await waitFor(() => expect(screen.getByRole("button", { name: "More actions for Hut" })).toHaveFocus());
+  });
+
+  it("stays on Add stop, which does not go away", async () => {
+    open();
+    await press(/^Add stop to/);
+    await press("Enter coordinates");
+    await userEvent.type(screen.getByLabelText("Point name"), "Hut");
+    await userEvent.type(screen.getByLabelText("Latitude"), "1");
+    await userEvent.type(screen.getByLabelText("Longitude"), "2");
+    await press("Add point");
+    await screen.findByRole("button", { name: "More actions for Hut" });
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    expect(screen.getByRole("button", { name: /^Add stop to/ })).toHaveFocus();
   });
 });

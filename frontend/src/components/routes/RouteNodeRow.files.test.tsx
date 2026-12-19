@@ -120,6 +120,45 @@ describe("removing a stop that has a file this person has not seen", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "More actions for Museum" })).toHaveFocus());
   });
 
+  describe("when the question comes late", () => {
+    /** Refuses the removal, but only answers when told to. */
+    function holdAnswer() {
+      let release = () => {};
+      const held = new Promise<void>((resolve) => { release = resolve; });
+      server.use(http.delete("/api/routes/5/nodes/1", async () => { await held; return HttpResponse.json({ detail: "x" }, { status: 409 }); }));
+      return () => act(async () => { release(); });
+    }
+
+    it("leaves the focus where the user is typing, and is announced", async () => {
+      renderWithProviders(<><Rows /><input aria-label="Notes" /></>);
+      await screen.findByText("Hotel");
+      files = [file(3, "ticket.pdf")];
+      const answer = holdAnswer();
+      await remove();
+      await userEvent.type(screen.getByLabelText("Notes"), "hel");
+      await answer();
+      expect(await screen.findByRole("alert")).toHaveTextContent("Remove Hotel and its file?");
+      await userEvent.keyboard("lo");
+      expect(screen.getByLabelText("Notes")).toHaveFocus();
+      expect(screen.getByLabelText("Notes")).toHaveValue("hello");
+      // Closed on the keyboard later, the focus goes to the stop it was about.
+      screen.getByRole("button", { name: "Cancel" }).focus();
+      await userEvent.keyboard("{Enter}");
+      await waitFor(() => expect(screen.getByRole("button", { name: "More actions for Hotel" })).toHaveFocus());
+    });
+
+    it("takes the focus when nothing was pressed since", async () => {
+      await open();
+      files = [file(3, "ticket.pdf")];
+      const answer = holdAnswer();
+      await remove();
+      await answer();
+      await screen.findByRole("group", { name: "Remove Hotel and its file?" });
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+  });
+
   it("says so when the files cannot be fetched", async () => {
     await open();
     files = [file(3, "ticket.pdf")];

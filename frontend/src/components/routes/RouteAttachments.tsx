@@ -1,8 +1,10 @@
+import { useRef } from "react";
 import type { RouteAttachment } from "../../types/api";
 import { theme } from "../../theme";
 import { attachmentUrl } from "../../api/routes";
 import { useUploadRouteAttachment } from "../../queries/hooks";
 import { useDeleteWithUndo } from "../../queries/useDeletes";
+import Button from "../ui/Button";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp";
 
@@ -27,6 +29,7 @@ export default function RouteAttachments({
 }) {
   const upload = useUploadRouteAttachment(routeId);
   const remove = useDeleteWithUndo();
+  const inputRef = useRef<HTMLInputElement | null>(null);
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -64,19 +67,16 @@ export default function RouteAttachments({
         </ul>
       )}
       {canEdit && (
-        <label
-          style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm, marginTop: attachments.length ? theme.space.sm : 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, cursor: "pointer" }}
-        >
-          + Add file
-          <input
-            type="file"
-            accept={ACCEPT}
-            aria-label="Add file"
-            onChange={onFile}
-            disabled={upload.isPending}
-            style={{ display: "none" }}
-          />
-        </label>
+        <>
+          <Button
+            onClick={() => inputRef.current?.click()}
+            pending={upload.isPending}
+            style={{ border: "none", background: "none", padding: 0, marginTop: attachments.length ? theme.space.sm : 0, fontSize: theme.text.small }}
+          >
+            + Add file
+          </Button>
+          <input ref={inputRef} type="file" accept={ACCEPT} aria-label="Add file" onChange={onFile} style={{ display: "none" }} />
+        </>
       )}
     </div>
   );

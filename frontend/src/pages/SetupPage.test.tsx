@@ -56,9 +56,9 @@ describe("SetupPage", () => {
     renderWithProviders(<SetupPage />);
     await fill("ada", "long enough");
     expect(screen.getByRole("button")).toHaveTextContent("Creating account…");
-    expect(screen.getByRole("button")).toBeDisabled();
+    expect(screen.getByRole("button")).toHaveAttribute("aria-busy", "true");
     answer();
     expect(await screen.findByRole("alert")).toHaveTextContent("Setup already completed");
-    expect(screen.getByRole("button")).toBeEnabled();
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-busy");
   });
 });

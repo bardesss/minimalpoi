@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
 import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
 import { useDeleteWithUndo } from "../queries/useDeletes";
+import { because, ERROR_MS } from "../lib/because";
+import { byFocusId, moveFocus } from "../lib/moveFocus";
 import { useHiddenIds } from "../lib/pendingDeletes";
 import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
@@ -101,13 +103,32 @@ export default function RoutesPage() {
     setConfirmDel(false);
   }, [selectedId]);
 
+  // Going between the list and a route takes away the button that was pressed.
+  // Not for an address or the browser's own Back, hence the mark.
+  const cameFromRef = useRef<{ id: number | null } | null>(null);
+  function goTo(id: number | null) {
+    cameFromRef.current = { id: selectedId };
+    navigate(id == null ? "/routes" : "/routes/" + id);
+  }
+  useEffect(() => {
+    const cameFrom = cameFromRef.current;
+    cameFromRef.current = null;
+    // "list" is "All routes" while a route is open.
+    if (cameFrom) moveFocus(() => [...(cameFrom.id == null ? [] : byFocusId(`route:${cameFrom.id}`)), ...byFocusId("list")]);
+  }, [selectedId]);
+
   useRouteEvents(selectedId, {
     suspended: newRouteOpen || editingRoute || timelineBusy,
     onDeleted: () => { toast.notify("This route was deleted", "error"); navigate("/routes"); },
   });
 
   async function onLogout() {
-    await signOut();
+    try {
+      await signOut();
+    } catch (e) {
+      toast.notify(`Couldn't log out${because(e)}`, "error", { durationMs: ERROR_MS });
+      return;
+    }
     navigate("/login", { replace: true });
   }
 
@@ -181,7 +202,6 @@ export default function RoutesPage() {
         const message = detail && describeAdded(detail, after);
         if (message) toast.notify(message);
       },
-      onError: (e) => toast.notify(e instanceof ApiError ? e.message : "Couldn't add the place", "error"),
     });
   };
   const teams = teamsQuery.data ?? [];
@@ -229,7 +249,7 @@ export default function RoutesPage() {
           <SectionLabel>Your routes</SectionLabel>
           <div data-focus-id="list" tabIndex={-1} role="group" aria-label="Your routes" style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
             <AsyncList query={routesQuery} what="your routes" rowHeight={56} empty="No routes yet. Create your first one.">{(routes) => routes.map((r) => (
-              <Button key={r.id} data-focus-id={`route:${r.id}`} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
+              <Button key={r.id} data-focus-id={`route:${r.id}`} variant="row" onClick={() => goTo(r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
@@ -242,7 +262,7 @@ export default function RoutesPage() {
         </>
       ) : (
         <>
-          <Button data-focus-id="list" size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
+          <Button data-focus-id="list" size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => goTo(null)}>← All routes</Button>
           {!detail && (
             !routeQuery.isError ? <RouteSkeleton />
             : routeQuery.error instanceof ApiError && routeQuery.error.status === 404
@@ -368,7 +388,7 @@ export default function RoutesPage() {
           teams={myTeams.map((t) => ({ id: t.id, name: t.name }))}
           existing={null}
           onClose={() => setNewRouteOpen(false)}
-          onSaved={(route) => { setNewRouteOpen(false); navigate("/routes/" + route.id); }}
+          onSaved={(route) => { setNewRouteOpen(false); goTo(route.id); }}
         />
       )}
       {editingRoute && detail && (

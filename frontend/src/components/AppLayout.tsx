@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
+import { byFocusId, moveFocus } from "../lib/moveFocus";
 import { theme } from "../theme";
 import SidebarHeader from "./Sidebar/SidebarHeader";
 import AccountMenu from "./AccountMenu";
@@ -47,6 +48,16 @@ export default function AppLayout(props: AppLayoutProps) {
   const nav = props.routesEnabled ? <NavToggle /> : null;
   const account = <AccountMenu {...props.account} />;
 
+  // Either button is out of reach once it is pressed, and the other one takes over.
+  function collapse() {
+    props.onCollapse();
+    moveFocus(() => byFocusId("list"), { leaving: document.activeElement?.closest('[data-focus-id="collapse"]') });
+  }
+  function expand() {
+    props.onExpand();
+    moveFocus(() => [...byFocusId("collapse"), ...byFocusId("list")]);
+  }
+
   // One tree for both widths. With two, turning a phone would rebuild the list
   // and the map, and lose everything that is open or typed in them.
   return (
@@ -65,7 +76,7 @@ export default function AppLayout(props: AppLayoutProps) {
         column={isMobile ? undefined : {
           width: sidebarWidth,
           collapsed: props.collapsed,
-          header: <SidebarHeader onCollapse={props.onCollapse} nav={nav} account={account} />,
+          header: <SidebarHeader onCollapse={collapse} nav={nav} account={account} />,
           cover: props.detail,
         }}
       >
@@ -74,7 +85,7 @@ export default function AppLayout(props: AppLayoutProps) {
       <main style={{ ...(isMobile ? { position: "absolute", inset: 0 } : { position: "relative", flex: 1 }), background: theme.color.rail }}>
         {props.main}
         {!isMobile && props.collapsed && (
-          <button type="button" data-focus-id="list" onClick={props.onExpand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>
+          <button type="button" data-focus-id="list" onClick={expand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>
         )}
       </main>
       {isMobile && props.detail}

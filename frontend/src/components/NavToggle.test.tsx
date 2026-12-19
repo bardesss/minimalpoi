@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import NavToggle from "./NavToggle";
 
 const loadRoutesPage = vi.hoisted(() => vi.fn(() => Promise.resolve({})));
@@ -27,6 +28,21 @@ describe("NavToggle", () => {
     expect(screen.getByRole("link", { name: "Map" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: "Map" })).toHaveStyle({ color: "rgb(255, 255, 255)" });
     expect(screen.getByRole("link", { name: "Routes" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("keeps the focus on the section it went to, whose page has its own toggle", async () => {
+    render(
+      <MemoryRouter>
+        <Routes>
+          <Route path="/" element={<main><NavToggle /></main>} />
+          <Route path="/routes" element={<section><NavToggle /></section>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    screen.getByRole("link", { name: "Routes" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("link", { name: "Routes" })).toHaveFocus());
+    expect(screen.getByRole("link", { name: "Routes" })).toHaveAttribute("aria-current", "page");
   });
 
   // Warm the lazy routes chunk so the first switch to Routes doesn't flash the

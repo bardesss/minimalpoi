@@ -74,3 +74,13 @@ it("falls back on the list when the item is not on screen", () => {
   settle();
   expect(el("list")).toHaveFocus();
 });
+
+it("may give a file input the focus on a phone, as it opens no keyboard", () => {
+  const restore = stubMediaQueries((q) => q === "(pointer: coarse)");
+  const file = Object.assign(document.createElement("input"), { type: "file" });
+  document.body.append(file);
+  moveFocus(() => [file, el("a")]);
+  settle();
+  restore();
+  expect(file).toHaveFocus();
+});

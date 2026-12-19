@@ -63,21 +63,22 @@ describe("ConfirmBar", () => {
     expect(outer).not.toHaveBeenCalled();
   });
 
-  it("takes the focus back when the action fails", async () => {
-    // Chrome takes the focus off a button that gets disabled; jsdom does not.
+  it("keeps the focus on its button when the action fails", async () => {
     const { rerender } = render(<Host />);
     await open();
     await userEvent.click(screen.getByRole("button", { name: "Delete team" }));
     rerender(<Host pending />);
-    (document.activeElement as HTMLElement).blur();
+    expect(screen.getByRole("button", { name: "Delete team" })).not.toHaveAttribute("disabled");
     rerender(<Host />);
     expect(screen.getByRole("button", { name: "Delete team" })).toHaveFocus();
   });
 
   it("cannot be confirmed twice while it runs", async () => {
-    render(<Host pending />);
+    const onConfirm = vi.fn();
+    render(<Host pending onConfirm={onConfirm} />);
     await open();
-    expect(screen.getByRole("button", { name: "Delete team" })).toBeDisabled();
+    await userEvent.click(screen.getByRole("button", { name: "Delete team" }));
+    expect(onConfirm).not.toHaveBeenCalled();
   });
 
   it("cannot be cancelled any more while it runs", async () => {

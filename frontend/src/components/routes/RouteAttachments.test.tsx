@@ -1,21 +1,24 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import RouteAttachments from "./RouteAttachments";
 import type { RouteAttachment } from "../../types/api";
 
 const upload = vi.fn();
+const pending = { value: false };
 const del = vi.fn();
 vi.mock("../../queries/useDeletes", () => ({
   useDeleteWithUndo: () => del,
   useRemoveStop: () => vi.fn(),
 }));
 vi.mock("../../queries/hooks", () => ({
-  useUploadRouteAttachment: () => ({ mutate: upload, isPending: false }),
+  useUploadRouteAttachment: () => ({ mutate: upload, isPending: pending.value }),
 }));
 
 beforeEach(() => {
   upload.mockClear();
   del.mockClear();
+  pending.value = false;
 });
 
 const pdf: RouteAttachment = {
@@ -30,6 +33,27 @@ describe("RouteAttachments", () => {
     const input = screen.getByLabelText(/add file/i) as HTMLInputElement;
     fireEvent.change(input, { target: { files: [file] } });
     expect(upload).toHaveBeenCalledWith({ file, nodeId: 5 });
+  });
+
+  it.each(["{Enter}", " "])("opens the file picker from the keyboard with '%s'", async (key) => {
+    render(<RouteAttachments routeId={1} nodeId={5} attachments={[]} canEdit />);
+    const picker = vi.fn();
+    screen.getByLabelText("Add file").addEventListener("click", picker);
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "+ Add file" })).toHaveFocus();
+    await userEvent.keyboard(key);
+    expect(picker).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the focus while a file uploads, and opens no second picker", async () => {
+    pending.value = true;
+    render(<RouteAttachments routeId={1} nodeId={5} attachments={[]} canEdit />);
+    const picker = vi.fn();
+    screen.getByLabelText("Add file").addEventListener("click", picker);
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    expect(screen.getByRole("button", { name: "+ Add file" })).toHaveFocus();
+    expect(picker).not.toHaveBeenCalled();
   });
 
   it("lists an existing attachment with a download link", () => {

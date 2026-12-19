@@ -1,12 +1,22 @@
-import { useEffect, type CSSProperties } from "react";
+import { useEffect, type CSSProperties, type MouseEvent } from "react";
 import { NavLink, useMatch } from "react-router-dom";
 import { MapPin, Route } from "lucide-react";
+import { moveFocus, REDRAW_MS } from "../lib/moveFocus";
 import { loadRoutesPage } from "../pages/loadRoutesPage";
 import { theme } from "../theme";
 
 function prefetchRoutes() {
   // Best effort: a failed prefetch just means the route loads on click.
   loadRoutesPage().catch(() => {});
+}
+
+/** Every page has its own toggle, so the link that was pressed goes away. */
+function followToPage(e: MouseEvent<HTMLAnchorElement>) {
+  const link = e.currentTarget;
+  moveFocus(
+    () => [document.querySelector(`nav[aria-label="Sections"] a[aria-current="page"][href="${link.getAttribute("href")}"]`)],
+    { leaving: link, waitMs: REDRAW_MS },
+  );
 }
 
 /** Warm the lazy routes chunk once the browser is idle, so the first switch
@@ -60,13 +70,14 @@ export default function NavToggle() {
         borderRadius: theme.radius.icon,
       }}
     >
-      <NavLink to="/" end aria-label="Map" title="Map" style={({ isActive }) => seg(isActive)}>
+      <NavLink to="/" end onClick={followToPage} aria-label="Map" title="Map" style={({ isActive }) => seg(isActive)}>
         <MapPin size={16} aria-hidden />
       </NavLink>
       <NavLink
         to="/routes"
         aria-label="Routes"
         title="Routes"
+        onClick={followToPage}
         onPointerEnter={prefetchRoutes}
         onFocus={prefetchRoutes}
         style={({ isActive }) => seg(isActive)}

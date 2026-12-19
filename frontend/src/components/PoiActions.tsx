@@ -8,6 +8,7 @@ import { useToast } from "./Toast";
 import { theme } from "../theme";
 import Button from "./ui/Button";
 import ConfirmBar from "./ui/ConfirmBar";
+import InlineForm from "./ui/InlineForm";
 import { Textarea } from "./ui/Input";
 import SectionLabel from "./ui/SectionLabel";
 
@@ -99,6 +100,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   const [confirming, setConfirming] = useState<"me" | number | null>(null);
   const { notify } = useToast();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const editRef = useRef<HTMLButtonElement | null>(null);
 
   // This component is reused as you click between places (only `poiId` changes),
   // so reset the draft when the place changes — otherwise the rating/comment you
@@ -155,6 +157,9 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   }
 
   async function deleteMyReview() {
+    // The form comes back once the review is gone, and starts empty.
+    setRating(0);
+    setText("");
     const ok = await guarded(
       () => Promise.all([deleteVisit.mutateAsync(), ...myComments.map((c) => deleteComment.mutateAsync(c.id))]),
       "Could not delete your review",
@@ -176,7 +181,8 @@ export default function PoiActions({ poiId }: { poiId: number }) {
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
         {/* Your review */}
         {showEditor ? (
-          <div style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
+          // Without a review the form is simply there, so it only takes the focus after Edit.
+          <InlineForm label="Your review" takeFocus={editing} returnTo={() => [editRef.current, rootRef.current]} style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
             <SectionLabel style={{ margin: 0 }}>Your review</SectionLabel>
             <RatePicker value={rating} onRate={setRating} />
             <Textarea
@@ -202,13 +208,13 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                 </button>
               )}
             </div>
-          </div>
+          </InlineForm>
         ) : (
           <div style={{ fontSize: theme.text.body, lineHeight: 1.45 }}>
             <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 700 }}>{user?.username}</span>
               {myVisit?.rating != null && <RatingStars value={myVisit.rating} />}
-              <button type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
+              <button ref={editRef} type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
                 Edit
               </button>
               <Button aria-label="Delete review" onClick={() => setConfirming("me")} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>

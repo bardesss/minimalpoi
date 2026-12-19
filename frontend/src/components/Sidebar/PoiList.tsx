@@ -3,6 +3,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import type { Category, Poi } from "../../types/api";
 import type { ListDensity } from "../../lib/listDensityPref";
 import { theme } from "../../theme";
+import { moveFocusFromRetry } from "../../lib/moveFocus";
 import Button from "../ui/Button";
 import VisuallyHidden from "../ui/VisuallyHidden";
 import { useMediaQuery } from "../../lib/useMediaQuery";
@@ -100,7 +101,7 @@ export default function PoiList({
     return (
       <div style={{ flex: 1, padding: 20, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: theme.space.lg }}>
         <p style={{ color: theme.color.inkSoft, margin: 0 }}>Couldn't load places.</p>
-        <Button onClick={onRetry} style={{ padding: `${theme.space.md}px ${theme.space.xl}px` }}>Retry</Button>
+        <Button onClick={(e) => { onRetry(); moveFocusFromRetry(e.currentTarget); }} style={{ padding: `${theme.space.md}px ${theme.space.xl}px` }}>Retry</Button>
       </div>
     );
   }

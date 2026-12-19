@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { moveFocusFromRetry } from "../../lib/moveFocus";
 import { theme } from "../../theme";
 import Button from "./Button";
 import VisuallyHidden from "./VisuallyHidden";
@@ -24,7 +25,7 @@ export function ListError({ what, onRetry, retrying }: { what: string; onRetry: 
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: theme.space.md }}>
       <p role="alert" style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>Couldn't load {what}.</p>
-      <Button size="sm" onClick={onRetry} pending={retrying} pendingLabel="Retrying…">Retry</Button>
+      <Button size="sm" onClick={(e) => { onRetry(); moveFocusFromRetry(e.currentTarget); }} pending={retrying} pendingLabel="Retrying…">Retry</Button>
     </div>
   );
 }

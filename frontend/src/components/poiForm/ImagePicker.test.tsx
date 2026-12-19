@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ImagePicker } from "./ImagePicker";
 
@@ -14,6 +15,17 @@ describe("ImagePicker", () => {
   it("reads 'Change photo' once an image is set", () => {
     render(<ImagePicker imageUrl="https://img.example/p.jpg" onImageUrl={vi.fn()} onUploadImage={vi.fn()} />);
     expect(screen.getByText("Change photo")).toBeInTheDocument();
+  });
+
+  it("gives the focus to the photo picker when the image is removed", async () => {
+    function Host() {
+      const [url, setUrl] = useState<string | null>("https://img.example/p.jpg");
+      return <ImagePicker imageUrl={url} onImageUrl={setUrl} onUploadImage={vi.fn()} />;
+    }
+    render(<Host />);
+    screen.getByRole("button", { name: "Remove image" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByLabelText("Add photo")).toHaveFocus());
   });
 
   it("shows a 'Take photo' camera input on mobile with capture=environment", () => {
