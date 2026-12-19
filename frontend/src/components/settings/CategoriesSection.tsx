@@ -13,6 +13,7 @@ import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
+import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
@@ -96,6 +97,7 @@ export default function CategoriesSection() {
       )}</AsyncList>
 
       {draft ? (
+        <InlineForm key={draft.id ?? "new"} label={draft.id == null ? "New category" : "Edit category"} returnTo={() => [addRef.current]}>
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
           <Field id="cat-name" label="Category name" error={errors.name}>
             {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
@@ -119,6 +121,7 @@ export default function CategoriesSection() {
             <Button onClick={save} pending={createCat.isPending || updateCat.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
+        </InlineForm>
       ) : (
         <Button ref={addRef} onClick={startAdd} style={{ alignSelf: "flex-start" }}>+ Add category</Button>
       )}

@@ -4,17 +4,21 @@ import { inputMark, nothingSince } from "./inputMark";
  * browser drops it, and a keyboard user starts at the top of the page again.
  *
  * Elements that can take it carry `data-focus-id`: "poi:3", "route:5",
- * "attachment:2" and "stop:9" for an item, "itinerary" for a route's stops, and
- * "list" for the list of the screen or the button that brings that list back. */
+ * "attachment:2" and "stop:9" for an item, "itinerary" for a route's stops,
+ * "list" for the list of the screen or the button that brings that list back,
+ * "add-place" for the button on the map and "collapse" for the one that hides
+ * the sidebar. */
 
 type Candidate = Element | null | undefined;
 
 /** Opening the on-screen keyboard over the page is worse than no focus. */
 const typingOpensKeyboard = () => window.matchMedia("(max-width: 768px)").matches || window.matchMedia("(pointer: coarse)").matches;
 
+const TYPING = 'textarea, input:not([type="file"], [type="checkbox"], [type="radio"], [type="color"])';
+
 function take(el: Candidate): boolean {
   if (!(el instanceof HTMLElement) || !el.isConnected || el.closest("[inert]")) return false;
-  if (el.matches("input, textarea") && typingOpensKeyboard()) return false;
+  if (el.matches(TYPING) && typingOpensKeyboard()) return false;
   el.focus();
   // A disabled or hidden element does not take it.
   return document.activeElement === el;
@@ -61,4 +65,14 @@ export function moveFocusTo(ids: string[], options?: Parameters<typeof moveFocus
     const items = ids.map((id) => byFocusId(id)[0]);
     return [...items, ...byFocusId("itinerary"), ...byFocusId("list")];
   }, options);
+}
+
+/** After Retry, which goes away while the list loads: to the list, or in a
+ * dialog to the name of the open section or else its first button. */
+export function moveFocusFromRetry(pressed: Element): void {
+  const dialog = pressed.closest('[role="dialog"]');
+  moveFocus(
+    () => (dialog ? [dialog.querySelector('nav [aria-current="true"]') ?? dialog.querySelector("button")] : byFocusId("list")),
+    { leaving: pressed, waitMs: REDRAW_MS },
+  );
 }

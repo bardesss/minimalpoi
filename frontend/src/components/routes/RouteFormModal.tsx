@@ -1,6 +1,7 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError, fieldErrorsOf } from "../../api/client";
+import { moveFocus } from "../../lib/moveFocus";
 import { theme } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
@@ -61,6 +62,10 @@ export default function RouteFormModal({
   const [endBody, setEndBody] = useState<RouteNodeCreate | null>(null);
   const [picking, setPicking] = useState<"start" | "end" | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  // "Set start place" makes way for "Change" once there is one.
+  useEffect(() => { if (startBody) moveFocus(() => [document.getElementById("route-start-place")]); }, [startBody]);
+  useEffect(() => { if (endBody) moveFocus(() => [document.getElementById("route-end-place")]); }, [endBody]);
 
   const startLabel = startBody ? pointLabel(startBody, poiName) : startNode?.name ?? null;
   const endLabel = endBody ? pointLabel(endBody, poiName) : endNode?.name ?? null;
@@ -180,7 +185,7 @@ export default function RouteFormModal({
             {startLabel ? (
               <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
                 <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>▶ {startLabel}</span>
-                <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
+                <Button id="route-start-place" size="xs" onClick={() => setPicking("start")}>Change</Button>
               </Panel>
             ) : (
               <PickPlace id="route-start-place" error={errors.start} onClick={() => setPicking("start")}>+ Set start place</PickPlace>
@@ -198,7 +203,7 @@ export default function RouteFormModal({
               {endLabel ? (
                 <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
                   <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>■ {endLabel}</span>
-                  <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
+                  <Button id="route-end-place" size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </Panel>
               ) : (
                 <PickPlace id="route-end-place" error={errors.end} onClick={() => setPicking("end")}>+ Set end place</PickPlace>

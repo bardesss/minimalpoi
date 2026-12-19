@@ -190,11 +190,15 @@ describe("hover highlight", () => {
 });
 
 describe("nights stepper guards", () => {
-  it("stepper disabled while pending", () => {
+  it("stepper does nothing while pending, and can keep the focus", () => {
     pending.value = true;
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
-    expect(screen.getByRole("button", { name: /one more night/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /one fewer night/i })).toBeDisabled();
+    for (const name of [/one more night/i, /one fewer night/i]) {
+      const button = screen.getByRole("button", { name });
+      fireEvent.click(button);
+      expect(button).not.toHaveAttribute("disabled");
+    }
+    expect(update).not.toHaveBeenCalled();
   });
 
   it("stepper never goes above 365 nights", () => {

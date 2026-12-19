@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { stubMediaQueries } from "../../test/utils";
 import AddPlaceModal from "./AddPlaceModal";
 
 vi.mock("../../queries/hooks", () => ({
@@ -58,6 +60,29 @@ describe("AddPlaceModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /enter coordinates/i }));
     fireEvent.click(screen.getByRole("button", { name: /back/i }));
     expect(screen.getByRole("button", { name: /saved place/i })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Saved place", "Search places"],
+    ["Search a place", "Search places"],
+    ["Enter coordinates", "Point name"],
+  ])("gives the focus to the first field of '%s', and back on Back", async (method, field) => {
+    render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
+    screen.getByRole("button", { name: method }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus());
+    screen.getByRole("button", { name: "Back" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: method })).toHaveFocus());
+  });
+
+  it("gives the focus to Back on a phone, where the field would open the keyboard", async () => {
+    const restore = stubMediaQueries((q) => q === "(pointer: coarse)");
+    try {
+      render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
+      await userEvent.click(screen.getByRole("button", { name: "Saved place" }));
+      await waitFor(() => expect(screen.getByRole("button", { name: "Back" })).toHaveFocus());
+    } finally { restore(); }
   });
 
   it("closes on Escape", () => {

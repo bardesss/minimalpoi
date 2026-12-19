@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { PlaceSearchResult, PoiCreate, PoiDraft } from "../../../types/api";
 import type { PlaceSelection } from "./placeSelection";
 import { ApiError } from "../../../api/client";
+import { moveFocus, REDRAW_MS } from "../../../lib/moveFocus";
 import { theme } from "../../../theme";
 import { useCreatePoi, usePlaceDraft, useSearchPlaces } from "../../../queries/hooks";
 import Button from "../../ui/Button";
@@ -38,6 +39,10 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
   const [gError, setGError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const searchRef = useRef<HTMLButtonElement | null>(null);
+  const addRef = useRef<HTMLButtonElement | null>(null);
+
   async function runSearch() {
     if (gQuery.trim() === "") return;
     setBusy(true);
@@ -58,17 +63,26 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
   }
 
   async function selectResult(r: PlaceSearchResult) {
+    const pressed = document.activeElement;
     setBusy(true);
     setGError(null);
     try {
       const draft = await placeDraft.mutateAsync(r.place_id);
       setSelected(draft);
       setResults([]);
+      moveFocus(() => [addRef.current], { leaving: pressed, waitMs: REDRAW_MS });
     } catch {
       setGError("Couldn't load that place. Try another.");
     } finally {
       setBusy(false);
     }
+  }
+
+  function backToResults() {
+    setSelected(null);
+    setAlsoSave(false);
+    setGError(null);
+    moveFocus(() => [inputRef.current, searchRef.current]);
   }
 
   async function addSelected() {
@@ -106,14 +120,15 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             Also save to my places
           </label>
           <div style={{ display: "flex", gap: theme.space.md }}>
-            <Button variant="primary" onClick={addSelected} disabled={busy}>Add place</Button>
-            <Button onClick={() => { setSelected(null); setAlsoSave(false); setGError(null); }}>Back to results</Button>
+            <Button ref={addRef} variant="primary" onClick={addSelected} pending={busy}>Add place</Button>
+            <Button onClick={backToResults}>Back to results</Button>
           </div>
         </div>
       ) : (
         <>
           <div style={{ display: "flex", gap: theme.space.md }}>
             <Input
+              ref={inputRef}
               aria-label="Search places"
               placeholder="Search places…"
               value={gQuery}
@@ -121,7 +136,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
               onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runSearch(); } }}
               enterKeyHint="search"
             />
-            <Button style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
+            <Button ref={searchRef} style={{ whiteSpace: "nowrap" }} onClick={runSearch} pending={busy} pendingLabel="Searching…">Search</Button>
           </div>
           {results.length > 0 && (
             <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>

@@ -13,6 +13,7 @@ import { formatDateRange } from "../../lib/formatDate";
 import { hopWaypoints } from "../../lib/routeNav";
 import MenuButton from "../MenuButton";
 import Flag from "../Flag";
+import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { listOf } from "../../lib/plural";
 import { safeImageCss } from "../../lib/safeUrl";
@@ -294,11 +295,11 @@ function RouteNodeRow({
             )}
             <span style={{ display: "flex", alignItems: "center", gap: theme.space.sm, fontSize: theme.text.small, color: theme.color.inkSoft }}>
               {canEdit && (
-                <button type="button" aria-label="One fewer night" style={iconBtn} disabled={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) - 1)}>−</button>
+                <Button aria-label="One fewer night" style={iconBtn} pending={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) - 1)}>−</Button>
               )}
               <span>{node.nights ?? 0} {(node.nights ?? 0) === 1 ? "night" : "nights"}</span>
               {canEdit && (
-                <button type="button" aria-label="One more night" style={iconBtn} disabled={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) + 1)}>+</button>
+                <Button aria-label="One more night" style={iconBtn} pending={updateNode.isPending} onClick={() => setNights((node.nights ?? 0) + 1)}>+</Button>
               )}
             </span>
           </div>

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { RouteNodeCreate, RouteNodeKind, RouteNodeRole } from "../../types/api";
+import { moveFocus } from "../../lib/moveFocus";
 import { theme } from "../../theme";
 import ModalShell from "../ui/ModalShell";
 import SavedPlacePanel from "./placePanels/SavedPlacePanel";
@@ -38,6 +39,19 @@ export default function AddPlaceModal({
   const [method, setMethod] = useState<Method | null>(null);
   const [nights, setNights] = useState(1);
 
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  const backRef = useRef<HTMLButtonElement | null>(null);
+
+  // Each step takes away the button that was pressed.
+  function choose(next: Method) {
+    setMethod(next);
+    moveFocus(() => [bodyRef.current?.querySelector("input"), backRef.current]);
+  }
+  function back() {
+    setMethod(null);
+    moveFocus(() => [bodyRef.current?.querySelector(`[data-method="${method}"]`)]);
+  }
+
   const title =
     role === "start" ? "Set start place"
     : role === "end" ? "Set end place"
@@ -51,13 +65,13 @@ export default function AddPlaceModal({
     <ModalShell label={title} onClose={onClose} layout="sheet" desktopWidth={480} zIndex={2100} cardClassName="poi-scroll">
         <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", gap: theme.space.md, padding: "18px 20px 14px", zIndex: 2 }}>
           {method !== null && (
-            <Button aria-label="Back" onClick={() => setMethod(null)} size="xs">←</Button>
+            <Button ref={backRef} aria-label="Back" onClick={back} size="xs">←</Button>
           )}
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", flex: 1 }}>{title}</h2>
           <CloseButton onClick={onClose} />
         </div>
 
-        <div style={{ padding: "0 20px 20px", display: "grid", gap: 10 }}>
+        <div ref={bodyRef} style={{ padding: "0 20px 20px", display: "grid", gap: 10 }}>
           {kind === "stay" && method !== null && (
             <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
               Nights
@@ -75,7 +89,7 @@ export default function AddPlaceModal({
           {method === null ? (
             <div style={{ display: "grid", gap: theme.space.md }}>
               {(Object.keys(methodLabel) as Method[]).map((m) => (
-                <Button key={m} variant="row" style={chooserBtn} onClick={() => setMethod(m)}>{methodLabel[m]}</Button>
+                <Button key={m} data-method={m} variant="row" style={chooserBtn} onClick={() => choose(m)}>{methodLabel[m]}</Button>
               ))}
             </div>
           ) : method === "saved" ? (

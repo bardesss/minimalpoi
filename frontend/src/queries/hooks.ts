@@ -15,6 +15,8 @@ import { restoreBackup } from "../api/backup";
 import { getVersion } from "../api/version";
 import { createUser, deleteUser, getUsers, updateUser } from "../api/users";
 import { createTeam, deleteTeam, getTeamCandidates, getTeams, setPreferredTeam, updateTeam } from "../api/teams";
+import { inputMark } from "../lib/inputMark";
+import { byFocusId, moveFocus, REDRAW_MS } from "../lib/moveFocus";
 import { useHiddenIds } from "../lib/pendingDeletes";
 import { useAuth } from "../auth/AuthContext";
 import {
@@ -430,13 +432,22 @@ export function useUpdateRoutePlan() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["routes"] }),
   });
 }
-function useNodeMutation<T>(fn: (v: T) => Promise<RouteDetail>) {
+function useNodeMutation<T>(fn: (v: T) => Promise<RouteDetail>, beforeRedraw?: (r: RouteDetail) => void) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn,
-    onSuccess: (r) => { qc.setQueryData(["routes", r.id], r); qc.invalidateQueries({ queryKey: ["routes"] }); } });
+    onSuccess: (r) => { beforeRedraw?.(r); qc.setQueryData(["routes", r.id], r); qc.invalidateQueries({ queryKey: ["routes"] }); } });
 }
 export function useAddNode(routeId: number) {
-  return useNodeMutation((body: RouteNodeCreate) => addNode(routeId, body));
+  const qc = useQueryClient();
+  return useNodeMutation((body: RouteNodeCreate) => addNode(routeId, body), (after) => {
+    if (!inputMark().keyboard) return;
+    const known = new Set(qc.getQueryData<RouteDetail>(["routes", after.id])?.nodes.map((n) => n.id));
+    const added = after.nodes.find((n) => n.role == null && !known.has(n.id));
+    const opener = document.activeElement;
+    // "Add stay", and both buttons of an empty route, go away once there is
+    // one. A button that stays keeps the focus.
+    if (added) moveFocus(() => (opener !== document.body && opener?.isConnected ? [] : byFocusId(`stop:${added.id}`)), { leaving: opener, waitMs: REDRAW_MS });
+  });
 }
 export function useUpdateNode(routeId: number) {
   return useNodeMutation(({ nodeId, body }: { nodeId: number; body: RouteNodeUpdate }) => updateNode(routeId, nodeId, body));

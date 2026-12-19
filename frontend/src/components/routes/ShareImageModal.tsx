@@ -118,8 +118,8 @@ export default function ShareImageModal({ route, settings, onClose }: { route: R
         )}
 
         <div style={{ display: "flex", gap: theme.space.md }}>
-          <Button variant="primary" onClick={onDownload} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>{format === "pdf" ? "Download PDF" : "Download"}</Button>
-          {canShare && <Button onClick={onShare} disabled={format === "pdf" ? pdfBusy : (busy || !!error || !blob)}>Share</Button>}
+          <Button variant="primary" onClick={onDownload} disabled={format !== "pdf" && (busy || !!error || !blob)} pending={format === "pdf" && pdfBusy}>{format === "pdf" ? "Download PDF" : "Download"}</Button>
+          {canShare && <Button onClick={onShare} disabled={format !== "pdf" && (busy || !!error || !blob)} pending={format === "pdf" && pdfBusy}>Share</Button>}
         </div>
     </ModalShell>
   );

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import SearchPlacePanel from "./SearchPlacePanel";
 import { ApiError } from "../../../api/client";
 
@@ -25,6 +26,19 @@ describe("SearchPlacePanel", () => {
     fireEvent.click(await screen.findByRole("button", { name: /eiffel/i }));
     fireEvent.click(await screen.findByRole("button", { name: /add place/i }));
     await waitFor(() => expect(onPick).toHaveBeenCalledWith({ name: "Eiffel Tower", lat: 48.85, lng: 2.29 }));
+  });
+
+  it("gives the focus to Add place for the chosen result, and to the search on the way back", async () => {
+    searchMut.mutateAsync.mockResolvedValue([{ place_id: "p1", name: "Eiffel", address: "Paris" }]);
+    draftMut.mutateAsync.mockResolvedValue({ name: "Eiffel Tower", lat: 48.85, lng: 2.29 });
+    render(<SearchPlacePanel onPick={vi.fn()} />);
+    await userEvent.type(screen.getByLabelText("Search places"), "eiffel{Enter}");
+    (await screen.findByRole("button", { name: /eiffel/i })).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Add place" })).toHaveFocus());
+    screen.getByRole("button", { name: "Back to results" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByLabelText("Search places")).toHaveFocus());
   });
 
   it("shows a caption crediting OpenStreetMap when a result comes from OSM", async () => {

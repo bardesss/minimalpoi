@@ -92,6 +92,21 @@ export default function AppShell() {
   // once expanded) over the inert list, so #poi-search can't take focus.
   const detailInSidebar = !isMobile && isNarrow && selectedId != null;
 
+  // The form takes the place of the button that opened it, so on closing there
+  // is a new button. After a save the detail of the new place has the focus.
+  const adding = formState?.mode === "add";
+  const selectedIdRef = useRef(selectedId);
+  selectedIdRef.current = selectedId;
+  useEffect(() => {
+    if (!adding) return;
+    const before = selectedIdRef.current;
+    return () => {
+      // On a narrow desktop the place that was open comes back too, and takes the focus.
+      const back = selectedIdRef.current === before ? document.querySelector('button[data-focus-id="list"]') : null;
+      moveFocus(() => byFocusId("add-place"), { leaving: back });
+    };
+  }, [adding]);
+
   // Global "/" or Ctrl/Cmd-K shortcut: reveal the sidebar (desktop) and focus
   // the search input. On mobile the sidebar/search box is always mounted
   // inside the bottom sheet, so no expand step is needed there.

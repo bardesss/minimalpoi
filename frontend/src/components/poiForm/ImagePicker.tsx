@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { ApiError } from "../../api/client";
+import { moveFocus } from "../../lib/moveFocus";
 import { safeImageCss } from "../../lib/safeUrl";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
@@ -51,6 +52,11 @@ export function ImagePicker({
     }
   }
 
+  function removeImage() {
+    onImageUrl(null);
+    moveFocus(() => [document.getElementById("poi-image")]);
+  }
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       <FieldLabel htmlFor="poi-image">Photo</FieldLabel>
@@ -75,7 +81,7 @@ export function ImagePicker({
           </>
         )}
         {imageUrl && (
-          <Button onClick={() => onImageUrl(null)} size="sm">Remove image</Button>
+          <Button onClick={removeImage} size="sm">Remove image</Button>
         )}
       </div>
       {uploading && <span role="status" style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Uploading…</span>}

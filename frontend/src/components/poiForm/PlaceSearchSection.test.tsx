@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { PlaceSearchSection } from "./PlaceSearchSection";
 import { ApiError } from "../../api/client";
 
@@ -49,6 +50,15 @@ describe("PlaceSearchSection", () => {
     fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
     fireEvent.click(await screen.findByRole("button", { name: /cafe/i }));
     await waitFor(() => expect(onApplyDraft).toHaveBeenCalledWith({ name: "Cafe", lat: 1, lng: 2 }, "Google Places"));
+  });
+
+  it("gives the focus back to the search when a result is picked and the list goes away", async () => {
+    const onSearchPlaces = vi.fn().mockResolvedValue([{ place_id: "g1", name: "Cafe", address: "Somewhere", source: "google" }]);
+    render(<PlaceSearchSection onSearchPlaces={onSearchPlaces} onPickPlace={vi.fn().mockResolvedValue({ name: "Cafe" })} onApplyDraft={vi.fn()} />);
+    await userEvent.type(screen.getByPlaceholderText("Search places by name"), "cafe{Enter}");
+    (await screen.findByRole("button", { name: /cafe/i })).focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(screen.getByPlaceholderText("Search places by name")).toHaveFocus());
   });
 
   it("shows a provider-neutral error with no mention of a Google API key", async () => {

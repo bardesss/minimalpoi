@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
+import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { theme } from "../../theme";
@@ -32,17 +33,27 @@ export default function ApiTokensSection() {
   const [revealed, setRevealed] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState<"token" | "url" | null>(null);
 
+  const copyRef = useRef<HTMLButtonElement | null>(null);
+
   async function create() {
     if (name.trim() === "") return;
+    const pressed = document.activeElement;
     try {
       const created = await createToken.mutateAsync(name.trim());
       setName("");
       setRevealed(created);
       setCopied(null);
+      // The name is empty again, which disables the button that was pressed.
+      moveFocus(() => [copyRef.current], { leaving: pressed, waitMs: REDRAW_MS });
       notify("Token created");
     } catch (e) {
       notify(e instanceof Error ? e.message : "Could not create token", "error");
     }
+  }
+
+  function closeRevealed() {
+    setRevealed(null);
+    moveFocus(() => [document.getElementById("new-token-name"), sectionTab()]);
   }
 
   function remove(id: number) {
@@ -85,9 +96,9 @@ export default function ApiTokensSection() {
           </p>
           <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
-            <Button aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
+            <Button ref={copyRef} aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
-          <button type="button" onClick={() => setRevealed(null)} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
+          <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
             Done
           </button>
         </div>

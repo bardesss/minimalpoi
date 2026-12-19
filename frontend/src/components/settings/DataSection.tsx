@@ -3,6 +3,7 @@ import { useImportPois, useRestoreBackup } from "../../queries/hooks";
 import { exportPois } from "../../api/portability";
 import { downloadBackup } from "../../api/backup";
 import { triggerDownload } from "../../lib/download";
+import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
 import { ApiError } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import type { ImportResult } from "../../types/api";
@@ -87,6 +88,7 @@ export default function DataSection() {
 
   async function onRestore() {
     if (!restoreFile) return;
+    const pressed = document.activeElement;
     setRestoreSummary(null);
     setRestoreError(null);
     try {
@@ -96,6 +98,8 @@ export default function DataSection() {
       setRestoreSummary(`Restored ${plural(total, "record")}. Reload and sign in with the restored credentials.`);
       setRestoreFile(null);
       setConfirmText("");
+      // The form is empty again, which disables the button that was pressed.
+      moveFocus(() => [document.getElementById("restore-file")], { leaving: pressed, waitMs: REDRAW_MS });
     } catch (err) {
       setRestoreError(err instanceof ApiError ? err.message : "Restore failed. Check that the file is a MinimalPOI backup.");
     }

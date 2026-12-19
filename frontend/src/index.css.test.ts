@@ -25,7 +25,7 @@ describe("index.css identity", () => {
   it("keeps every hover look to devices that hover, so none sticks after a tap", () => {
     const plain = css.replace(/\/\*[\s\S]*?\*\//g, "");
     const outside = plain.replace(/@media \(hover: hover\) \{(?:[^{}]*\{[^{}]*\})*\s*\}/g, "");
-    expect(plain).toMatch(/\.hover-btn:not\(:disabled\):hover/);
+    expect(plain).toMatch(/\.hover-btn:not\(:disabled, \[aria-disabled="true"\]\):hover/);
     expect(outside.match(/\.hover-[^{]*:hover/g)).toBeNull();
   });
 

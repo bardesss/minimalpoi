@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { PlaceSearchResult, PoiDraft } from "../../types/api";
 import { ApiError } from "../../api/client";
+import { moveFocus } from "../../lib/moveFocus";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { FieldError, FieldLabel } from "../ui/Field";
@@ -25,6 +26,8 @@ export function PlaceSearchSection({
   const [searchError, setSearchError] = useState<string | null>(null);
   const [results, setResults] = useState<PlaceSearchResult[]>([]);
 
+  const searchRef = useRef<HTMLButtonElement | null>(null);
+
   async function runSearch() {
     if (searchText.trim() === "") return;
     setSearching(true);
@@ -48,6 +51,7 @@ export function PlaceSearchSection({
     setSearchError(null);
     setResults([]);
     setSearchText("");
+    moveFocus(() => [document.getElementById("poi-place-search"), searchRef.current]);
     try {
       const draft = await onPickPlace(result.place_id);
       onApplyDraft(draft, result.source === "osm" ? "OpenStreetMap" : "Google Places");
@@ -70,7 +74,7 @@ export function PlaceSearchSection({
           placeholder="Search places by name"
           enterKeyHint="search"
         />
-        <Button onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ whiteSpace: "nowrap" }}>Search</Button>
+        <Button ref={searchRef} onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ whiteSpace: "nowrap" }}>Search</Button>
       </div>
       {searchError && <FieldError role="status">{searchError}</FieldError>}
       {results.length > 0 && (

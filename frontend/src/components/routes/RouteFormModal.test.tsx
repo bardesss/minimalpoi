@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError } from "../../api/client";
@@ -54,6 +54,15 @@ describe("RouteFormModal", () => {
     fireEvent.click(screen.getByRole("button", { name: /saved place/i }));
     fireEvent.click(screen.getByRole("button", { name: "Utrecht" }));
     expect(screen.getByText(/utrecht/i)).toBeInTheDocument();
+  });
+
+  it("gives the focus to Change once a start place is chosen", async () => {
+    wrap(<RouteFormModal teams={[]} existing={null} onClose={vi.fn()} onSaved={vi.fn()} />);
+    for (const name of [/set start place/i, /saved place/i, "Utrecht"]) {
+      screen.getByRole("button", { name }).focus();
+      await userEvent.keyboard("{Enter}");
+    }
+    await waitFor(() => expect(screen.getByRole("button", { name: "Change" })).toHaveFocus());
   });
 
   it("closes on Escape", async () => {

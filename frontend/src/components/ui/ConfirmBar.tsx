@@ -32,7 +32,6 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
   const id = useId();
   const barRef = useRef<HTMLDivElement | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
-  const confirmRef = useRef<HTMLButtonElement | null>(null);
   const openerRef = useRef<Element | null>(null);
   // Read when confirmed: by the time this closes the row may be gone.
   const otherRowsRef = useRef<Element[] | null>(null);
@@ -54,12 +53,6 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
       else if (cameFrom instanceof HTMLElement && cameFrom.isConnected) cameFrom.focus();
     };
   }, []);
-
-  // A disabled button loses the focus, so a refused action would leave it
-  // nowhere while the question is still open.
-  useLayoutEffect(() => {
-    if (!pending && otherRowsRef.current && document.activeElement === document.body) confirmRef.current?.focus();
-  }, [pending]);
 
   function confirm() {
     otherRowsRef.current = sameInOtherRows(openerRef.current);
@@ -93,7 +86,7 @@ export default function ConfirmBar({ question, detail, confirmLabel, onConfirm, 
       {detail && <span id={`${id}-detail`} style={{ fontSize: theme.text.small, color: theme.color.inkSoft, overflowWrap: "anywhere" }}>{detail}</span>}
       <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, marginTop: theme.space.xs }}>
         <Button ref={cancelRef} onClick={cancel} disabled={pending} size="sm" style={{ minHeight: 44 }}>Cancel</Button>
-        <Button ref={confirmRef} onClick={confirm} pending={pending} variant="danger" size="sm" style={{ minHeight: 44 }}>{confirmLabel}</Button>
+        <Button onClick={confirm} pending={pending} variant="danger" size="sm" style={{ minHeight: 44 }}>{confirmLabel}</Button>
       </div>
     </div>
   );

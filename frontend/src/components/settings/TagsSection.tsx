@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
@@ -8,6 +8,7 @@ import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { FieldError } from "../ui/Field";
+import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
@@ -22,11 +23,17 @@ export default function TagsSection() {
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
 
-  function startRename(tag: string) { setConfirming(null); clear("name"); setEditing(tag); setValue(tag); }
+  // The tag whose Rename gets the focus after the form: after a rename, the new name.
+  const renamedRef = useRef("");
+  const sectionRef = useRef<HTMLDivElement | null>(null);
+  const renameButton = () => [...(sectionRef.current?.querySelectorAll("[data-rename]") ?? [])].find((b) => b.getAttribute("data-rename") === renamedRef.current);
+
+  function startRename(tag: string) { renamedRef.current = tag; setConfirming(null); clear("name"); setEditing(tag); setValue(tag); }
   async function save() {
     if (editing == null || show({ name: value.trim() === "" ? "Give the tag a name" : null })) return;
     try {
       await renameTag.mutateAsync({ oldTag: editing, newTag: value.trim() });
+      renamedRef.current = value.trim();
       setEditing(null);
       notify("Tag renamed");
     } catch (e) {
@@ -43,21 +50,21 @@ export default function TagsSection() {
 
   return (
     <AsyncList query={tagsQuery} what="the tags" rowHeight={48} empty="No tags yet. Tags you add to places show up here.">{(tags) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
+    <div ref={sectionRef} style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
-            <>
+            <InlineForm label={`Rename ${t.tag}`} returnTo={() => [renameButton(), sectionTab()]} style={{ flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               <Input id="tag-name" aria-label={`New name for ${t.tag}`} invalid={errors.name != null} aria-describedby={errors.name ? "tag-name-error" : undefined} style={{ flex: 1 }} value={value} onChange={(e) => { setValue(e.target.value); clear("name"); }} />
-              <Button onClick={save} variant="primary" size="sm">Save</Button>
+              <Button onClick={save} pending={renameTag.isPending} pendingLabel="Saving…" variant="primary" size="sm">Save</Button>
               <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
               {errors.name && <FieldError id="tag-name-error" style={{ flex: "1 1 100%" }}>{errors.name}</FieldError>}
-            </>
+            </InlineForm>
           ) : (
             <>
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
-              <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
+              <Button aria-label={`Rename ${t.tag}`} data-rename={t.tag} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
               <Button aria-label={`Delete ${t.tag}`} data-row-action="tag" onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
               {confirming === t.tag && (
                 <ConfirmBar
