@@ -281,3 +281,96 @@ it("keeps the question when the phone is turned", async () => {
     width.restore();
   }
 });
+
+describe("opening another row while a form holds unsaved input", () => {
+  beforeEach(() => {
+    const cat = (id: number, name: string) => ({ id, name, color: "#E1574C", icon: null, created_by: 1 });
+    const team = (id: number, name: string) => ({ id, name, created_by: 1, member_ids: [1], created_at: "" });
+    server.use(
+      http.get("/api/categories", () => HttpResponse.json([cat(11, "Food"), cat(12, "Walks")])),
+      http.patch("/api/categories/:id", () => HttpResponse.json(cat(11, "Food"))),
+      http.get("/api/teams", () => HttpResponse.json([team(11, "Family"), team(12, "Friends")])),
+      http.get("/api/tags", () => HttpResponse.json([{ tag: "food", count: 1 }, { tag: "walk", count: 1 }])),
+    );
+  });
+
+  const all = (name: string) => screen.findAllByRole("button", { name });
+  const rows = [
+    { what: "category", tab: "Categories", opener: async (n: number) => (await all("Edit"))[n], field: ["Category name", "Category name"], second: "Walks" },
+    { what: "team", tab: "Teams", opener: async (n: number) => (await all("Edit"))[n], field: ["Team name", "Team name"], second: "Friends" },
+    { what: "tag", tab: "Tags", opener: (n: number) => screen.findByRole("button", { name: ["Rename food", "Rename walk"][n] }), field: ["New name for food", "New name for walk"], second: "walk" },
+    { what: "password", tab: "Users", opener: async (n: number) => (await all("Reset password"))[n], field: ["New password for admin", "New password for bob"], second: "" },
+  ];
+
+  describe.each(rows)("$what", ({ tab, opener, field, second }) => {
+    it("asks, and Discard opens the other one with the focus in it", async () => {
+      await open();
+      await section(tab);
+      await userEvent.click(await opener(0));
+      await retype(field[0], "typed");
+      await userEvent.click(await opener(1));
+      expect(question()).toBeInTheDocument();
+      expect(screen.getByLabelText(field[0])).toHaveValue("typed");
+      await press("Discard");
+      expect(question()).not.toBeInTheDocument();
+      expect(screen.getByLabelText(field[1])).toHaveValue(second);
+      await waitFor(() => expect(screen.getByLabelText(field[1])).toHaveFocus());
+      // The new form starts clean.
+      await press("Close");
+      expect(question()).not.toBeInTheDocument();
+    });
+
+    it("keeps what was typed after Cancel, with the focus on the button that was pressed", async () => {
+      await open();
+      await section(tab);
+      await userEvent.click(await opener(0));
+      await retype(field[0], "typed");
+      const pressed = await opener(1);
+      await userEvent.click(pressed);
+      await userEvent.click(within(question()!).getByRole("button", { name: "Cancel" }));
+      expect(question()).not.toBeInTheDocument();
+      expect(screen.getByLabelText(field[0])).toHaveValue("typed");
+      expect(pressed).toHaveFocus();
+    });
+
+    it("does not ask when nothing was typed", async () => {
+      await open();
+      await section(tab);
+      await userEvent.click(await opener(0));
+      await screen.findByLabelText(field[0]);
+      await userEvent.click(await opener(1));
+      expect(question()).not.toBeInTheDocument();
+      expect(screen.getByLabelText(field[1])).toHaveValue(second);
+    });
+  });
+
+  it("does not hold on to the form of a user that was deleted", async () => {
+    let users = [user(1, "admin", "admin"), user(2, "bob"), user(3, "cleo")];
+    server.use(
+      http.get("/api/users", () => HttpResponse.json(users)),
+      http.delete("/api/users/2", () => { users = users.filter((u) => u.id !== 2); return new HttpResponse(null, { status: 204 }); }),
+    );
+    await open();
+    await section("Users");
+    await userEvent.click((await all("Reset password"))[1]);
+    await retype("New password for bob", "typed");
+    await press("Delete bob");
+    await press("Delete user");
+    await waitFor(() => expect(screen.queryByLabelText("New password for bob")).not.toBeInTheDocument());
+    await userEvent.click((await all("Reset password"))[1]);
+    expect(screen.getByLabelText("New password for cleo")).toHaveValue("");
+  });
+
+  it("opens the row that was pressed last", async () => {
+    server.use(http.get("/api/tags", () => HttpResponse.json(["food", "walk", "view"].map((tag) => ({ tag, count: 1 })))));
+    await open();
+    await section("Tags");
+    await press("Rename food");
+    await retype("New name for food", "typed");
+    await press("Rename walk");
+    await press("Rename view");
+    expect(within(question()!).getByRole("button", { name: "Cancel" })).toHaveFocus();
+    await press("Discard");
+    expect(screen.getByLabelText("New name for view")).toBeInTheDocument();
+  });
+});

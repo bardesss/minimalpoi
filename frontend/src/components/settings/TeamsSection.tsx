@@ -13,6 +13,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { useDiscardQuestion } from "../ui/useDiscardQuestion";
 import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
@@ -38,6 +39,8 @@ export default function TeamsSection() {
   // The draft as it was when the form opened.
   const [opened, setOpened] = useState<Draft | null>(null);
   const unsaved = draft != null && opened != null && (draft.name !== opened.name || !sameMembers(draft.memberIds, opened.memberIds));
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
+  const { discardFirst, question } = useDiscardQuestion({ dirty: unsaved, returnTo: () => cancelRef.current });
 
   function start(from: Draft) { setOpened(from); setDraft(from); }
 
@@ -75,7 +78,7 @@ export default function TeamsSection() {
         {items.map((t) => (
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={rowName}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
-            {canManage(t) && <Button onClick={() => { clear("name"); start({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
+            {canManage(t) && <Button onClick={() => discardFirst(() => { clear("name"); start({ id: t.id, name: t.name, memberIds: t.member_ids }); })} size="sm">Edit</Button>}
             {canManage(t) && <Button aria-label={`Delete ${t.name}`} data-row-action="team" onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
             {confirming === t.id && (
               <ConfirmBar
@@ -107,10 +110,12 @@ export default function TeamsSection() {
               ))}
             </div>
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
-            <Button onClick={save} pending={createTeam.isPending || updateTeam.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
-          </div>
+          {question || (
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+              <Button ref={cancelRef} onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+              <Button onClick={save} pending={createTeam.isPending || updateTeam.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
+            </div>
+          )}
         </Panel>
         </InlineForm>
       ) : (
