@@ -1,6 +1,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { stubMediaQueries } from "../../test/utils";
 import RouteNodeRow from "./RouteNodeRow";
 import type { Category, Poi, RouteNode } from "../../types/api";
 
@@ -278,5 +279,24 @@ describe("save as place", () => {
   it("offers nothing at all on a read-only route", () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit={false} onSaveAsPlace={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /more actions/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("finding a stop on the map", () => {
+  it("marks it with a tap on a touch screen", () => {
+    const restore = stubMediaQueries((q) => q === "(pointer: coarse)");
+    try {
+      const onHover = vi.fn();
+      render(<RouteNodeRow node={stay} routeId={1} canEdit onHover={onHover} />);
+      fireEvent.click(screen.getByTestId("stop-name"));
+      expect(onHover).toHaveBeenCalledWith(5);
+    } finally { restore(); }
+  });
+
+  it("leaves that to pointing with a mouse", () => {
+    const onHover = vi.fn();
+    render(<RouteNodeRow node={stay} routeId={1} canEdit onHover={onHover} />);
+    fireEvent.click(screen.getByTestId("stop-name"));
+    expect(onHover).not.toHaveBeenCalled();
   });
 });

@@ -177,6 +177,8 @@ function RouteNodeRow({
       onMouseLeave={() => onHover?.(null)}
       onFocus={() => onHover?.(node.id)}
       onBlur={() => onHover?.(null)}
+      // A finger cannot point at a row, so a tap shows where the stop is.
+      onClick={touch ? () => onHover?.(node.id) : undefined}
       style={{
         display: "flex",
         gap: PLATE.gap,

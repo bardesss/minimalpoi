@@ -377,3 +377,14 @@ it("opens a new route in the place of its form, so one Back goes to the list", a
   expect(window.location.pathname).toBe("/routes");
   expect(screen.getByRole("button", { name: /new route/i })).toBeInTheDocument();
 });
+
+it("drops the mark of a stop when a day is chosen", async () => {
+  const node = { id: 7, kind: "stop", position: 1, nights: null, notes: null, poi_id: null, name: "Urk", lat: 1, lng: 1, arrive_date: "2099-07-14", depart_date: "2099-07-14", inbound_distance_m: null, inbound_duration_s: null, role: null } as const;
+  routeState.detail = { ...detail, start_date: "2099-07-14", end_date: "2099-07-15", scheduled_end_date: "2099-07-15", nodes: [node] };
+  renderPage(["/routes/5"]);
+  const marked = () => ((globalThis as Record<string, unknown>).__routeMapProps as { highlightNodeId: number | null }).highlightNodeId;
+  fireEvent.mouseEnter(screen.getByText("Urk", { selector: '[data-testid="stop-name"]' }));
+  expect(marked()).toBe(7);
+  fireEvent.click(screen.getAllByTestId("day-tab")[0]);
+  expect(marked()).toBeNull();
+});

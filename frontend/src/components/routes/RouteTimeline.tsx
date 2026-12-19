@@ -47,21 +47,20 @@ const dayCardStyle = {
   scrollMarginTop: DAY_STRIP_HEIGHT,
 } as const;
 
-// A droppable target for an empty day, so a stop dragged there lands on that day
-// instead of snapping to the nearest node in an adjacent day. Highlights while a
-// drag hovers it.
-function EmptyDayDropZone({ id, expanded, children }: { id: string; expanded: boolean; children?: ReactNode }) {
+// Where a dragged stop lands at the end of a day: the whole of an empty day, or
+// the add buttons under the stops of another. Without it a stop can only be
+// dropped on another stop. Highlights while a drag hovers it.
+function DayDropZone({ id, flush = false, children }: { id: string; /** No room of its own beside its content. */ flush?: boolean; children?: ReactNode }) {
   const { setNodeRef, isOver } = useDroppable({ id });
   return (
     <div
       ref={setNodeRef}
       style={{
-        minHeight: expanded ? undefined : 12,
         borderRadius: theme.radius.input,
         border: `1.5px dashed ${isOver ? theme.color.ink : "transparent"}`,
         background: isOver ? theme.color.rail : "transparent",
-        padding: expanded ? "8px 10px" : theme.space.xxs,
-        marginTop: theme.space.sm,
+        padding: flush ? 0 : "8px 10px",
+        marginTop: flush ? 0 : theme.space.sm,
         transition: "background .12s, border-color .12s",
       }}
     >
@@ -319,7 +318,7 @@ export default function RouteTimeline({
     if (from === -1) return;
     const dragged = middle[from];
 
-    // Dropped onto an empty day's zone ("day:<index>") — land the node on that
+    // Dropped onto a day's own zone ("day:<index>") — land the node on that
     // day and expand it so the drop is visible.
     if (typeof over.id === "string" && over.id.startsWith("day:")) {
       const gi = Number(over.id.slice(4));
@@ -360,6 +359,10 @@ export default function RouteTimeline({
       </div>
     );
   }
+
+  /** An empty day has its zone above the buttons already. */
+  const addZone = (gi: number, hasStops: boolean, buttons: ReactNode) =>
+    hasStops ? <DayDropZone id={`day:${gi}`} flush>{buttons}</DayDropZone> : buttons;
 
   // Start/end are pinned, display-only bookends of the itinerary: the start
   // rides at the top of the first day, the end at the bottom of the last day,
@@ -438,9 +441,9 @@ export default function RouteTimeline({
                   } },
                 )}
                 {!hasStops && expanded && lineRow(
-                  <EmptyDayDropZone id={`day:${gi}`} expanded={expanded}>
+                  <DayDropZone id={`day:${gi}`}>
                     {!cover && <p style={{ margin: 0, fontSize: theme.text.small, color: theme.color.inkMuted }}>No stops yet.</p>}
-                  </EmptyDayDropZone>,
+                  </DayDropZone>,
                 )}
                 {expanded && group.nodes.map((n, k) => {
                   const inbound = inboundLegByNode.get(n.id);
@@ -482,7 +485,7 @@ export default function RouteTimeline({
                   );
                 })}
                 {expanded && canEdit && lineRow(
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
+                    addZone(gi, hasStops, <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md }}>
                       <Button
                         aria-label={`Add stop to ${formatDayLabel(group.dayKey)}`}
                         style={{ padding: isMobile ? "10px 14px" : "4px 10px", minHeight: isMobile ? 44 : undefined, fontSize: theme.text.small }}
@@ -499,7 +502,7 @@ export default function RouteTimeline({
                           + Add stay
                         </Button>
                       )}
-                    </div>,
+                    </div>),
                     { line: isLast && endNode && hasStops ? line : null },
                 )}
                 {expanded && isLast && endLeg && <LegRow leg={endLeg} color={line} gutter={gutter} />}

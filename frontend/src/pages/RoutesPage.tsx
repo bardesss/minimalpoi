@@ -95,6 +95,8 @@ export default function RoutesPage() {
   const chooseDay = useCallback((key: string | null) => {
     setChosenDay((prev) => ({ key, tick: prev.tick + 1 }));
     setVisibleDayKey(key);
+    // On a touch screen nothing else clears it.
+    setHoverNodeId(null);
   }, []);
 
   // A different route has different days; start it on Overview.
