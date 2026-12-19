@@ -2,9 +2,10 @@ import { useState, type ChangeEvent } from "react";
 import { ApiError } from "../../api/client";
 import { moveFocus } from "../../lib/moveFocus";
 import { safeImageCss } from "../../lib/safeUrl";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
-import { buttonStyle } from "../ui/styles";
+import { buttonStyle, TOUCH } from "../ui/styles";
 import { FieldError, FieldLabel } from "../ui/Field";
 
 
@@ -30,6 +31,7 @@ export function ImagePicker({
   mobile?: boolean;
   onUploadingChange?: (uploading: boolean) => void;
 }) {
+  const touch = useNeedsTouchTargets();
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
   const safeImage = safeImageCss(imageUrl);
@@ -67,13 +69,13 @@ export function ImagePicker({
         {onUploadImage && (
           <>
             <input id="poi-image" type="file" accept="image/*" onChange={onPickFile} style={hiddenInputStyle} className="photo-file-input" />
-            <label htmlFor="poi-image" className="hover-btn" style={{ ...buttonStyle(), padding: "8px 14px" }}>
+            <label htmlFor="poi-image" className="hover-btn" style={{ ...buttonStyle(), ...(touch && { minHeight: TOUCH }), display: "inline-flex", alignItems: "center", padding: "8px 14px" }}>
               {imageUrl ? "Change photo" : "Add photo"}
             </label>
             {mobile && (
               <>
                 <input id="poi-image-camera" type="file" accept="image/*" capture="environment" onChange={onPickFile} style={hiddenInputStyle} className="photo-file-input" />
-                <label htmlFor="poi-image-camera" className="hover-btn" style={{ ...buttonStyle(), padding: "8px 14px" }}>
+                <label htmlFor="poi-image-camera" className="hover-btn" style={{ ...buttonStyle(), ...(touch && { minHeight: TOUCH }), display: "inline-flex", alignItems: "center", padding: "8px 14px" }}>
                   Take photo
                 </label>
               </>

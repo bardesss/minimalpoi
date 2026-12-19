@@ -61,7 +61,7 @@ export function EnrichSection({
           onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); runEnrich(); } }}
           placeholder="Paste a Google Maps or website link"
         />
-        <Button onClick={runEnrich} pending={enriching} pendingLabel="Enriching…" style={{ whiteSpace: "nowrap" }}>Enrich</Button>
+        <Button onClick={runEnrich} pending={enriching} pendingLabel="Enriching…" style={{ flex: "none", whiteSpace: "nowrap" }}>Enrich</Button>
       </div>
       {enrichError && <FieldError role="status">{enrichError}</FieldError>}
       {filledCount > 0 && enrichHost && (

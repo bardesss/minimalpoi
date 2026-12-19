@@ -12,12 +12,13 @@ vi.mock("../../queries/hooks", () => ({
 }));
 
 describe("AddPlaceModal", () => {
-  it("shows the three methods and the action title", () => {
+  it("opens on the saved places, with the other ways beside it", () => {
     render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
     expect(screen.getByText(/add stop/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /saved place/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /search a place/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /enter coordinates/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Utrecht" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Saved place" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Search a place" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Enter coordinates" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("says which day the stop lands in", () => {
@@ -29,7 +30,6 @@ describe("AddPlaceModal", () => {
   it("routes a saved-place pick into a stop body", () => {
     const onSubmit = vi.fn();
     render(<AddPlaceModal kind="stop" onSubmit={onSubmit} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /saved place/i }));
     fireEvent.click(screen.getByRole("button", { name: "Utrecht" }));
     expect(onSubmit).toHaveBeenCalledWith({ kind: "stop", poi_id: 7, nights: null });
   });
@@ -37,7 +37,6 @@ describe("AddPlaceModal", () => {
   it("includes a nights field for a stay and puts it in the body", () => {
     const onSubmit = vi.fn();
     render(<AddPlaceModal kind="stay" onSubmit={onSubmit} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /saved place/i }));
     fireEvent.change(screen.getByLabelText(/nights/i), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Utrecht" }));
     expect(onSubmit).toHaveBeenCalledWith({ kind: "stay", poi_id: 7, nights: 3 });
@@ -55,33 +54,38 @@ describe("AddPlaceModal", () => {
     expect(onSubmit).toHaveBeenCalledWith({ kind: "stop", role: "start", name: "Home", lat: 1, lng: 2, nights: null });
   });
 
-  it("Back returns to the chooser", () => {
-    render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /enter coordinates/i }));
-    fireEvent.click(screen.getByRole("button", { name: /back/i }));
-    expect(screen.getByRole("button", { name: /saved place/i })).toBeInTheDocument();
-  });
-
   it.each([
-    ["Saved place", "Search places"],
     ["Search a place", "Search places"],
     ["Enter coordinates", "Point name"],
-  ])("gives the focus to the first field of '%s', and back on Back", async (method, field) => {
+  ])("switches to '%s', and leaves the focus on it", async (method, field) => {
     render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
-    screen.getByRole("button", { name: method }).focus();
+    const chip = screen.getByRole("button", { name: method });
+    chip.focus();
     await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(screen.getByLabelText(field)).toHaveFocus());
-    screen.getByRole("button", { name: "Back" }).focus();
-    await userEvent.keyboard("{Enter}");
-    await waitFor(() => expect(screen.getByRole("button", { name: method })).toHaveFocus());
+    expect(screen.getByLabelText(field)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Utrecht" })).not.toBeInTheDocument();
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+    expect(chip).toHaveFocus();
   });
 
-  it("gives the focus to Back on a phone, where the field would open the keyboard", async () => {
+  it("wraps a long place name inside the list", () => {
+    render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
+    const row = screen.getByRole("button", { name: "Utrecht" });
+    expect(row).toHaveStyle({ overflowWrap: "anywhere" });
+    expect(row.parentElement).toHaveStyle({ gridTemplateColumns: "minmax(0, 1fr)" });
+  });
+
+  it("starts in the search field", async () => {
+    render(<AddPlaceModal kind="stay" onSubmit={vi.fn()} onClose={vi.fn()} />);
+    await waitFor(() => expect(screen.getByLabelText("Search places")).toHaveFocus());
+  });
+
+  it("stays out of the field on a phone, where it would open the keyboard", async () => {
     const restore = stubMediaQueries((q) => q === "(pointer: coarse)");
     try {
       render(<AddPlaceModal kind="stop" onSubmit={vi.fn()} onClose={vi.fn()} />);
-      await userEvent.click(screen.getByRole("button", { name: "Saved place" }));
-      await waitFor(() => expect(screen.getByRole("button", { name: "Back" })).toHaveFocus());
+      await new Promise((done) => setTimeout(done, 50));
+      expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
     } finally { restore(); }
   });
 

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { type CountryCode, getCountries, getCountryCallingCode } from "libphonenumber-js";
 import Flag from "./Flag";
+import { useNeedsTouchTargets } from "../lib/useNeedsTouchTargets";
 import { theme } from "../theme";
 import { Input } from "./ui/Input";
-import { controlStyle } from "./ui/styles";
+import { controlStyle, TOUCH } from "./ui/styles";
 
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
@@ -25,6 +26,7 @@ export default function CountrySelect({
   value: CountryCode;
   onChange: (code: CountryCode) => void;
 }) {
+  const touch = useNeedsTouchTargets();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -68,6 +70,7 @@ export default function CountrySelect({
         onClick={() => setOpen((o) => !o)}
         style={{
           ...controlStyle(),
+          minHeight: touch ? TOUCH : undefined,
           width: "auto",
           display: "flex",
           alignItems: "center",
@@ -124,7 +127,8 @@ export default function CountrySelect({
                   alignItems: "center",
                   gap: theme.space.md,
                   width: "100%",
-                  padding: "10px 8px",  // comfortable touch target on mobile
+                  minHeight: touch ? TOUCH : undefined,
+                  padding: "10px 8px",
                   border: "none",
                   borderRadius: theme.radius.tag,
                   cursor: "pointer",

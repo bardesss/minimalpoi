@@ -86,7 +86,7 @@ export default function FilterPopover({
         aria-expanded={open}
         data-active={active}
         onClick={() => (open ? close(false) : setOpen(true))}
-        style={{ position: "relative", padding: "6px 10px", minHeight: isMobile ? 44 : undefined, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
+        style={{ position: "relative", padding: "6px 10px", display: "inline-flex", alignItems: "center", justifyContent: "center" }}
       >
         <SlidersHorizontal size={isMobile ? 18 : 15} />
         {active && (

@@ -21,26 +21,20 @@ let dialogStack: number[] = [];
 // that case would need a depth counter or per-back() generation token instead.
 let suppressPop = false;
 
+/** Whether the current history entry was made by a dialog. A page that a dialog
+ * opens can then take its place (`replace`), so Back does not stop there. */
+export const onDialogEntry = () => window.history.state?.__dialog != null;
+
 export interface UseDialogOptions {
   closeOnBackdrop?: boolean;
   trapFocus?: boolean;
-  /**
-   * When false, the dialog does NOT push/consume a browser-history entry.
-   * Use this for modals that navigate on close (e.g. to a newly created
-   * resource), so their history.back() doesn't fight that navigation —
-   * pushing an extra entry and then popping it on unmount would revert a
-   * `navigate()` issued in the same close, sending the user to the wrong
-   * place. Trade-off: no mobile hardware-Back close for that modal.
-   * Defaults to true.
-   */
-  manageHistory?: boolean;
 }
 
 export function useDialog<T extends HTMLElement = HTMLElement>(
   onClose: () => void,
   opts: UseDialogOptions = {},
 ): { dialogRef: RefObject<T | null>; onBackdropClick: (e: MouseEvent) => void } {
-  const { closeOnBackdrop = true, trapFocus = true, manageHistory = true } = opts;
+  const { closeOnBackdrop = true, trapFocus = true } = opts;
   const dialogRef = useRef<T | null>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -84,7 +78,7 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
         return;
       }
       if (e.key === "Tab" && trapFocus && node) {
-        const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE));
+        const items = Array.from(node.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !el.closest("[inert]"));
         if (items.length === 0) {
           e.preventDefault();
           return;
@@ -112,7 +106,6 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
   // Back closes the dialog instead of navigating the SPA away. A programmatic
   // close (Escape/backdrop/×) unmounts the hook and pops our own entry.
   useEffect(() => {
-    if (!manageHistory) return;
     let closedByPop = false;
     let restoreTimer: ReturnType<typeof setTimeout> | undefined;
     if (pendingBackRef.current !== null) {
@@ -125,7 +118,7 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
       // Opening a dialog clears any stale suppression left by a programmatic
       // close whose echo popstate had no listener to consume it.
       suppressPop = false;
-      window.history.pushState({ __dialog: true }, "");
+      window.history.pushState({ __dialog: myId }, "");
     }
     function onPop() {
       // Ignore (and clear) the echo of a lower/own programmatic history.back().
@@ -144,7 +137,7 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
       clearTimeout(restoreTimer);
       restoreTimer = setTimeout(() => {
         closedByPop = false;
-        window.history.pushState({ __dialog: true }, "");
+        window.history.pushState({ __dialog: myId }, "");
       }, 0);
     }
     window.addEventListener("popstate", onPop);
@@ -157,12 +150,16 @@ export function useDialog<T extends HTMLElement = HTMLElement>(
       if (!closedByPop) {
         pendingBackRef.current = setTimeout(() => {
           pendingBackRef.current = null;
+          // A page took the place of our entry: going back would leave it again.
+          // The entry of a dialog that opened as this one closed does count. It
+          // is one step for each dialog that closes, whichever entry is on top.
+          if (!onDialogEntry()) return;
           suppressPop = true;
           window.history.back();
         }, 0);
       }
     };
-  }, [manageHistory]);
+  }, [myId]);
 
   function onBackdropClick(e: MouseEvent) {
     if (closeOnBackdrop && e.target === e.currentTarget) onCloseRef.current();

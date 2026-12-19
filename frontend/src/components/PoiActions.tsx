@@ -7,12 +7,14 @@ import {
 import { useToast } from "./Toast";
 import { useDetailState } from "./detail/detailState";
 import { moveFocus } from "../lib/moveFocus";
+import { useNeedsTouchTargets } from "../lib/useNeedsTouchTargets";
 import { theme } from "../theme";
 import Button from "./ui/Button";
 import ConfirmBar from "./ui/ConfirmBar";
 import InlineForm from "./ui/InlineForm";
 import { Textarea } from "./ui/Input";
 import SectionLabel from "./ui/SectionLabel";
+import { TOUCH } from "./ui/styles";
 
 /** Read-only star rating shown next to a reviewer's name. */
 function RatingStars({ value }: { value: number }) {
@@ -50,6 +52,7 @@ function RatePicker({ value, onRate, size = 26 }: { value: number; onRate: (n: n
  * delete it).
  */
 export default function PoiActions({ poiId }: { poiId: number }) {
+  const touch = useNeedsTouchTargets();
   const { user } = useAuth();
   const meId = user?.id;
   const isAdmin = user?.role === "admin";
@@ -206,7 +209,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                 {rating < 1 ? "Tap a star to rate" : "Save review"}
               </Button>
               {editing && (
-                <button type="button" disabled={busy} onClick={() => setEditing(false)} style={{ border: "none", background: "none", padding: `0 ${theme.space.sm}px`, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkMuted }}>
+                <button type="button" disabled={busy} onClick={() => setEditing(false)} style={{ border: "none", background: "none", minHeight: touch ? TOUCH : undefined, padding: `0 ${theme.space.sm}px`, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkMuted }}>
                   Cancel
                 </button>
               )}
@@ -217,7 +220,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
             <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 700 }}>{user?.username}</span>
               {myVisit?.rating != null && <RatingStars value={myVisit.rating} />}
-              <button ref={editRef} type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
+              <button ref={editRef} type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, ...(touch && { minHeight: TOUCH, minWidth: TOUCH }), cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
                 Edit
               </button>
               <Button aria-label="Delete review" onClick={() => setConfirming("me")} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>

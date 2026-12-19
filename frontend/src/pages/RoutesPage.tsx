@@ -7,6 +7,7 @@ import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeathe
 import { useDeleteWithUndo } from "../queries/useDeletes";
 import { because, ERROR_MS } from "../lib/because";
 import { byFocusId, moveFocus } from "../lib/moveFocus";
+import { onDialogEntry } from "../lib/useDialog";
 import { useHiddenIds } from "../lib/pendingDeletes";
 import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
@@ -94,6 +95,8 @@ export default function RoutesPage() {
   const chooseDay = useCallback((key: string | null) => {
     setChosenDay((prev) => ({ key, tick: prev.tick + 1 }));
     setVisibleDayKey(key);
+    // On a touch screen nothing else clears it.
+    setHoverNodeId(null);
   }, []);
 
   // A different route has different days; start it on Overview.
@@ -106,9 +109,9 @@ export default function RoutesPage() {
   // Going between the list and a route takes away the button that was pressed.
   // Not for an address or the browser's own Back, hence the mark.
   const cameFromRef = useRef<{ id: number | null } | null>(null);
-  function goTo(id: number | null) {
+  function goTo(id: number | null, options?: { replace?: boolean }) {
     cameFromRef.current = { id: selectedId };
-    navigate(id == null ? "/routes" : "/routes/" + id);
+    navigate(id == null ? "/routes" : "/routes/" + id, options);
   }
   useEffect(() => {
     const cameFrom = cameFromRef.current;
@@ -247,10 +250,10 @@ export default function RoutesPage() {
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
-          <div data-focus-id="list" tabIndex={-1} role="group" aria-label="Your routes" style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
+          <div data-focus-id="list" tabIndex={-1} role="group" aria-label="Your routes" style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: theme.space.md, marginBottom: 20 }}>
             <AsyncList query={routesQuery} what="your routes" rowHeight={56} empty="No routes yet. Create your first one.">{(routes) => routes.map((r) => (
               <Button key={r.id} data-focus-id={`route:${r.id}`} variant="row" onClick={() => goTo(r.id)} style={{ padding: "10px 12px" }}>
-                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
+                <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink, overflowWrap: "anywhere" }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
@@ -272,7 +275,7 @@ export default function RoutesPage() {
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
-                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.ink }}>{detail.name}</h2>
+                <h2 style={{ margin: `0 0 ${theme.space.xs}px`, fontFamily: theme.font.cond, fontWeight: 700, fontSize: theme.text.lead, color: theme.color.ink, overflowWrap: "anywhere" }}>{detail.name}</h2>
                 <p style={{ margin: "0 0 10px", fontSize: theme.text.small, color: theme.color.inkSoft }}>
                   {formatDateRange(detail.start_date, detail.end_date ?? detail.scheduled_end_date)}
                   {detail.end_date && detail.end_date !== detail.scheduled_end_date && (
@@ -388,7 +391,7 @@ export default function RoutesPage() {
           teams={myTeams.map((t) => ({ id: t.id, name: t.name }))}
           existing={null}
           onClose={() => setNewRouteOpen(false)}
-          onSaved={(route) => { setNewRouteOpen(false); goTo(route.id); }}
+          onSaved={(route) => { setNewRouteOpen(false); goTo(route.id, { replace: onDialogEntry() }); }}
         />
       )}
       {editingRoute && detail && (

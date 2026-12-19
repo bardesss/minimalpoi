@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { renderWithProviders } from "../../test/utils";
+import { renderWithProviders, stubMediaQueries } from "../../test/utils";
 import { server } from "../../test/msw";
 import SettingsModal from "../SettingsModal";
+
+afterEach(() => localStorage.clear());
 
 const user = (id: number, username: string, role = "member") => ({ id, username, role, preferred_team_id: null, disabled: false, created_at: "2026-06-23T00:00:00Z" });
 const admin = user(1, "admin", "admin");
@@ -49,7 +51,7 @@ describe.each(cases)("the focus after deleting a $what", ({ tab, url, verb, conf
   async function remove(name: string) {
     (await screen.findByRole("button", { name: `${verb} ${name}` })).focus();
     await userEvent.keyboard("{Enter}");
-    within(screen.getByRole("group")).getByRole("button", { name: confirm }).focus();
+    screen.getByRole("button", { name: confirm }).focus();
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(screen.queryByRole("button", { name: `${verb} ${name}` })).not.toBeInTheDocument());
   }
@@ -90,4 +92,22 @@ it("stays where the user went while the server was busy", async () => {
   await waitFor(() => expect(screen.queryByRole("button", { name: "Delete food" })).not.toBeInTheDocument());
   await new Promise((r) => setTimeout(r, 50));
   expect(screen.getByRole("button", { name: "Close" })).toHaveFocus();
+});
+
+it("goes to the way back on a phone, where the list of sections is away", async () => {
+  const restore = stubMediaQueries((q) => q === "(max-width: 768px)");
+  try {
+    let tags = ["food"];
+    server.use(
+      http.get("/api/tags", () => HttpResponse.json(tags.map((tag) => ({ tag, count: 1 })))),
+      http.delete("/api/tags/food", () => { tags = []; return HttpResponse.json([]); }),
+    );
+    renderWithProviders(<SettingsModal onClose={() => {}} />);
+    await userEvent.click(await screen.findByRole("button", { name: "Tags" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Delete food" }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete tag" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Back to settings" })).toHaveFocus());
+  } finally {
+    restore();
+  }
 });

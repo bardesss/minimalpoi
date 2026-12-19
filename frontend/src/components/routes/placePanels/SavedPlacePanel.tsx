@@ -13,7 +13,7 @@ export default function SavedPlacePanel({ onPick }: { onPick: (sel: PlaceSelecti
   return (
     <div>
       <Input aria-label="Search places" placeholder="Search places…" style={{ marginBottom: theme.space.md }} value={search} onChange={(e) => setSearch(e.target.value)} />
-      <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: theme.space.xs }}>
+      <div className="poi-scroll ring-inside" style={{ maxHeight: 220, overflowY: "auto", display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: theme.space.xs }}>
         <AsyncList query={poisQuery} what="your places" rowHeight={36} empty="No places yet. Search for one, or enter coordinates.">
           {(all) => {
             const pois = all.filter((p) => p.name.toLowerCase().includes(search.trim().toLowerCase()));

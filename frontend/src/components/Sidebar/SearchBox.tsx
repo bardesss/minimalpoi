@@ -1,11 +1,14 @@
 import { useRef, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
+import { TOUCH } from "../ui/styles";
 
-/** `compact` is the phone layout: tighter, with finger-sized targets. */
+/** `compact` is the phone layout: tighter. */
 export default function SearchBox({ value, onChange, trailing, compact = false }: { value: string; onChange: (v: string) => void; trailing?: ReactNode; compact?: boolean }) {
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const clearSize = compact ? 44 : 30;
+  const touch = useNeedsTouchTargets();
+  const clearSize = touch ? TOUCH : 30;
   return (
     <div style={{ padding: compact ? "8px 20px 4px" : "14px 20px 4px" }}>
       <div style={{ display: "flex", alignItems: "center", gap: theme.space.md }}>
@@ -18,7 +21,7 @@ export default function SearchBox({ value, onChange, trailing, compact = false }
             placeholder="Search places, cities, countries or tags"
             value={value}
             onChange={(e) => onChange(e.target.value)}
-            style={{ width: "100%", padding: `10px ${clearSize + 2}px 10px 32px`, borderRadius: theme.radius.input, border: `1px solid ${theme.color.edge}`, background: theme.color.page, fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink, boxSizing: "border-box" }}
+            style={{ width: "100%", minHeight: touch ? TOUCH : undefined, padding: `10px ${clearSize + 2}px 10px 32px`, borderRadius: theme.radius.input, border: `1px solid ${theme.color.edge}`, background: theme.color.page, fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink, boxSizing: "border-box" }}
           />
           {value !== "" ? (
             <button

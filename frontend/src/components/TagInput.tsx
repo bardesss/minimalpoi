@@ -1,5 +1,7 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useNeedsTouchTargets } from "../lib/useNeedsTouchTargets";
 import { theme } from "../theme";
+import { TOUCH } from "./ui/styles";
 import { splitTags } from "../lib/tags";
 
 export interface TagSuggestion {
@@ -101,6 +103,7 @@ export default function TagInput({
   inputId?: string;
   placeholder?: string;
 }) {
+  const touch = useNeedsTouchTargets();
   const [text, setText] = useState("");
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(-1);
@@ -182,12 +185,12 @@ export default function TagInput({
     <div style={{ position: "relative" }} data-dialog-escape={open && filtered.length > 0 ? "ignore" : undefined}>
       <div className="focus-box" style={boxStyle} onClick={() => document.getElementById(inputId ?? "")?.focus()}>
         {value.map((tag, i) => (
-          <span key={`${tag}-${i}`} style={chipStyle}>
+          <span key={`${tag}-${i}`} style={touch ? { ...chipStyle, paddingTop: 0, paddingBottom: 0, paddingRight: 0 } : chipStyle}>
             {tag}
             <button
               type="button"
               aria-label={`Remove ${tag}`}
-              style={removeBtnStyle}
+              style={touch ? { ...removeBtnStyle, width: TOUCH, height: TOUCH } : removeBtnStyle}
               onClick={() => removeAt(i)}
             >
               ×
@@ -196,7 +199,7 @@ export default function TagInput({
         ))}
         <input
           id={inputId}
-          style={innerInputStyle}
+          style={touch ? { ...innerInputStyle, minHeight: TOUCH, boxSizing: "border-box" } : innerInputStyle}
           value={text}
           placeholder={value.length === 0 ? placeholder : "Add a tag…"}
           role="combobox"

@@ -74,7 +74,7 @@ export function PlaceSearchSection({
           placeholder="Search places by name"
           enterKeyHint="search"
         />
-        <Button ref={searchRef} onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ whiteSpace: "nowrap" }}>Search</Button>
+        <Button ref={searchRef} onClick={runSearch} pending={searching} pendingLabel="Searching…" style={{ flex: "none", whiteSpace: "nowrap" }}>Search</Button>
       </div>
       {searchError && <FieldError role="status">{searchError}</FieldError>}
       {results.length > 0 && (

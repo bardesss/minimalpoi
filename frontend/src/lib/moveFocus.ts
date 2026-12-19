@@ -6,7 +6,8 @@ import { inputMark, nothingSince } from "./inputMark";
  * Elements that can take it carry `data-focus-id`: "poi:3", "route:5",
  * "attachment:2" and "stop:9" for an item, "itinerary" for a route's stops,
  * "list" for the list of the screen or the button that brings that list back,
- * "add-place" for the button on the map and "collapse" for the one that hides
+ * "settings:teams" for a section in the settings and "settings-back" for the way
+ * back to them, "add-place" for the button on the map and "collapse" for the one that hides
  * the sidebar. */
 
 type Candidate = Element | null | undefined;
@@ -86,7 +87,7 @@ export function moveFocusTo(ids: string[], options?: Parameters<typeof moveFocus
 export function moveFocusFromRetry(pressed: Element): void {
   const dialog = pressed.closest('[role="dialog"]');
   moveFocus(
-    () => (dialog ? [dialog.querySelector('nav [aria-current="true"]') ?? dialog.querySelector("button")] : byFocusId("list")),
+    () => (dialog ? [dialog.querySelector('nav:not([inert]) [aria-current="true"]') ?? dialog.querySelector("button")] : byFocusId("list")),
     { leaving: pressed, waitMs: REDRAW_MS },
   );
 }

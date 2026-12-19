@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "../../test/msw";
 import { renderWithProviders } from "../../test/utils";
-import ConnectionsSection from "./ConnectionsSection";
+import PlaceSearchSection from "./PlaceSearchSection";
 
 const FULL = {
   google_api_key_set: false, nominatim_url: "https://nom.example",
@@ -12,7 +12,7 @@ const FULL = {
   default_map_zoom: 11, cookie_secure: false,
 };
 
-describe("ConnectionsSection", () => {
+describe("PlaceSearchSection", () => {
   it("sends a secret only when entered", async () => {
     let patched: Record<string, unknown> | null = null;
     server.use(
@@ -22,13 +22,13 @@ describe("ConnectionsSection", () => {
         return HttpResponse.json(FULL);
       }),
     );
-    renderWithProviders(<ConnectionsSection />);
+    renderWithProviders(<PlaceSearchSection />);
     await screen.findByDisplayValue("https://nom.example");
     await userEvent.type(screen.getByLabelText(/google api key/i), "newkey");
-    await userEvent.click(screen.getByRole("button", { name: /save connections/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save place search/i }));
     await waitFor(() => expect(patched).not.toBeNull());
     expect(patched).toMatchObject({ google_api_key: "newkey", nominatim_url: "https://nom.example" });
-    expect(await screen.findByText(/connections saved/i)).toBeInTheDocument(); // save feedback
+    expect(await screen.findByText(/place search saved/i)).toBeInTheDocument(); // save feedback
   });
 
   it("does not send the google api key when it is left untouched", async () => {
@@ -40,9 +40,9 @@ describe("ConnectionsSection", () => {
         return HttpResponse.json(FULL);
       }),
     );
-    renderWithProviders(<ConnectionsSection />);
+    renderWithProviders(<PlaceSearchSection />);
     await screen.findByDisplayValue("https://nom.example");
-    await userEvent.click(screen.getByRole("button", { name: /save connections/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save place search/i }));
     await waitFor(() => expect(patched).not.toBeNull());
     expect(patched).not.toHaveProperty("google_api_key");
   });
@@ -52,15 +52,15 @@ describe("ConnectionsSection", () => {
       http.get("/api/settings", () => HttpResponse.json(FULL)),
       http.patch("/api/settings", () => HttpResponse.json({ detail: "nope" }, { status: 500 })),
     );
-    renderWithProviders(<ConnectionsSection />);
+    renderWithProviders(<PlaceSearchSection />);
     await screen.findByDisplayValue("https://nom.example");
-    await userEvent.click(screen.getByRole("button", { name: /save connections/i }));
+    await userEvent.click(screen.getByRole("button", { name: /save place search/i }));
     expect(await screen.findByText(/nope/i)).toBeInTheDocument();
   });
 
   it("no longer offers any TRIP control", async () => {
     server.use(http.get("/api/settings", () => HttpResponse.json(FULL)));
-    renderWithProviders(<ConnectionsSection />);
+    renderWithProviders(<PlaceSearchSection />);
     await screen.findByDisplayValue("https://nom.example");
     expect(screen.queryByText(/trip/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/sync/i)).not.toBeInTheDocument();
