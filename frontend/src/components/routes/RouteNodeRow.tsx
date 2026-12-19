@@ -1,4 +1,4 @@
-import { memo, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { Category, Poi, RouteNode } from "../../types/api";
 import { PLATE, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
@@ -137,6 +137,11 @@ function RouteNodeRow({
   const hasMeta = poi != null && (category != null || city !== "" || countryCode != null || poi.avg_rating != null);
 
   const files = fileNames ? fileNames.split("\n") : [];
+  // A teammate deleted the last file: the question is gone, also when a new one comes.
+  useEffect(() => { if (!fileNames) setConfirming(false); }, [fileNames]);
+  async function remove() {
+    if (await removeStop(node)) setConfirming(true);
+  }
 
   // The bookmark glyph says a stop is a saved place; for the ones that aren't,
   // the menu offers to make them one.
@@ -144,7 +149,7 @@ function RouteNodeRow({
     ...(node.poi_id == null && canEdit
       ? [{ key: "save", label: "Save as place", onSelect: () => onSaveAsPlace?.(node) }]
       : []),
-    { key: "remove", label: "Remove from route", danger: true, onSelect: () => (files.length > 0 ? setConfirming(true) : void removeStop(node)) },
+    { key: "remove", label: "Remove from route", danger: true, onSelect: () => (files.length > 0 ? setConfirming(true) : void remove()) },
   ];
 
   const dragHandleProps = draggable
@@ -309,7 +314,7 @@ function RouteNodeRow({
               question={`Remove ${node.name} and its ${files.length === 1 ? "file" : `${files.length} files`}?`}
               detail={`${listOf(files)} ${files.length === 1 ? "is" : "are"} deleted for good.`}
               confirmLabel="Remove stop"
-              onConfirm={() => { setConfirming(false); void removeStop(node); }}
+              onConfirm={() => { setConfirming(false); void remove(); }}
               onCancel={() => setConfirming(false)}
             />
           </div>

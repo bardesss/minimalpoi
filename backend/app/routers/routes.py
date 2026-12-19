@@ -3,10 +3,12 @@ import json
 import queue as _queue
 import secrets
 import time
+from collections.abc import Iterable
 from datetime import date
+from typing import Annotated
 
 import httpx
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, Response, UploadFile, status
 from fastapi.responses import FileResponse, StreamingResponse
 from starlette.concurrency import run_in_threadpool
 from sqlalchemy.exc import IntegrityError
@@ -161,6 +163,41 @@ def _detail_and_publish(request: Request, session, route: Route, user: User) -> 
             "route": payload,
         })
     return detail
+
+
+def _publish_files_changed(request: Request, route_id: int) -> None:
+    """Tell live subscribers to fetch the route again because its files changed.
+    Any signed-in user can subscribe and files are team-private, so the event
+    says nothing about them; the fetch decides what each viewer may see."""
+    hub = route_hub(request)
+    if hub is not None:
+        hub.publish(route_id, {
+            "type": "files",
+            "client_id": request.headers.get("X-Route-Client"),
+            "route": None,
+        })
+
+
+KnownFiles = Annotated[str | None, Query(
+    pattern=r"^(\d{1,18}(,\d{1,18})*)?$",
+    description="Ids of the files the caller knows will be deleted along, separated by commas; "
+                "empty for none. With any other file present nothing is deleted and the answer is 409. "
+                "Leave it out to delete without this check.",
+)]
+
+
+def _assert_files_known(files: Iterable[RouteAttachment], known_files: str | None) -> None:
+    """Refuse (409) when a file would be deleted that the caller has not seen.
+
+    The check holds because uploads and the deletes that call this are all
+    `async def` in a single process: without an `await` between this check and the
+    commit, no upload can come in between."""
+    if known_files is None:
+        return
+    known = {int(i) for i in known_files.split(",") if i}
+    if any(a.id not in known for a in files):
+        raise HTTPException(
+            status_code=409, detail="It has a file you have not seen yet. Look at its files and try again.")
 
 
 def _get_route_or_404(session, route_id: int) -> Route:
@@ -482,11 +519,15 @@ async def update_route(route_id: int, request: Request, body: RouteUpdate, sessi
 
 @router.delete("/{route_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[Gate])
 @limiter.limit(WRITE_LIMIT, key_func=user_or_ip)
-def delete_route(route_id: int, request: Request, session: SessionDep, user: CurrentUser) -> Response:
+async def delete_route(route_id: int, request: Request, session: SessionDep, user: CurrentUser,
+                       known_files: KnownFiles = None) -> Response:
+    # `async` without an await on purpose: see _assert_files_known.
     route = _get_route_or_404(session, route_id)
     require_route_editor(session, route, user)
+    files = session.exec(select(RouteAttachment).where(RouteAttachment.route_id == route_id)).all()
+    _assert_files_known(files, known_files)
     # Explicit child cleanup (no DB-level cascade configured on these tables).
-    for a in session.exec(select(RouteAttachment).where(RouteAttachment.route_id == route_id)).all():
+    for a in files:
         att.remove(a.stored_filename)
         session.delete(a)
     for model in (RouteLeg, RouteNode):
@@ -682,14 +723,17 @@ async def update_node(route_id: int, node_id: int, request: Request, body: Route
 
 @router.delete("/{route_id}/nodes/{node_id}", response_model=RouteDetail, dependencies=[Gate])
 @limiter.limit(WRITE_LIMIT, key_func=user_or_ip)
-async def delete_node(route_id: int, node_id: int, request: Request, session: SessionDep, user: CurrentUser) -> RouteDetail:
+async def delete_node(route_id: int, node_id: int, request: Request, session: SessionDep, user: CurrentUser,
+                      known_files: KnownFiles = None) -> RouteDetail:
     route = _get_route_or_404(session, route_id)
     require_route_editor(session, route, user)
     node = session.get(RouteNode, node_id)
     if not node or node.route_id != route_id:
         raise HTTPException(status_code=404, detail="Not found")
+    files = session.exec(select(RouteAttachment).where(RouteAttachment.node_id == node_id)).all()
+    _assert_files_known(files, known_files)
     # Clean up attachments scoped to this node (no DB-level cascade configured).
-    for a in session.exec(select(RouteAttachment).where(RouteAttachment.node_id == node_id)).all():
+    for a in files:
         att.remove(a.stored_filename)
         session.delete(a)
     session.delete(node)
@@ -740,6 +784,7 @@ async def upload_attachment(route_id: int, request: Request, session: SessionDep
     session.add(row)
     session.commit()
     session.refresh(row)
+    _publish_files_changed(request, route_id)
     return _attach_read(row)
 
 
@@ -769,4 +814,5 @@ def delete_attachment(route_id: int, aid: int, request: Request, session: Sessio
     att.remove(row.stored_filename)
     session.delete(row)
     session.commit()
+    _publish_files_changed(request, route_id)
     return Response(status_code=204)

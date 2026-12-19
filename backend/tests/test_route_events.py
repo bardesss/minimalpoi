@@ -140,6 +140,39 @@ def test_broadcast_payload_omits_share(client):
     assert client.get(f"/api/routes/{rid}").json()["share"] is not None
 
 
+def test_uploading_and_deleting_a_file_signal_a_refetch_without_naming_it(client):
+    rid = _make_route(client)
+    nid = client.post(f"/api/routes/{rid}/nodes",
+                      json={"kind": "stop", "name": "X", "lat": 1.0, "lng": 2.0}).json()["nodes"][0]["id"]
+    from app.main import app
+    q = app.state.route_hub.subscribe(rid)
+    signal = {"type": "files", "client_id": "tab-abc", "route": None}
+    headers = {"X-Route-Client": "tab-abc"}
+
+    aid = client.post(f"/api/routes/{rid}/attachments", data={"node_id": str(nid)}, headers=headers,
+                      files={"file": ("secret.pdf", b"%PDF-1.4\n", "application/pdf")}).json()["id"]
+    assert q.get_nowait() == signal  # the exact envelope: files are team-private
+
+    client.delete(f"/api/routes/{rid}/attachments/{aid}", headers=headers)
+    assert q.get_nowait() == signal
+    assert q.empty()
+
+
+def test_a_refused_upload_or_stop_removal_sends_no_event(client):
+    rid = _make_route(client)
+    nid = client.post(f"/api/routes/{rid}/nodes",
+                      json={"kind": "stop", "name": "X", "lat": 1.0, "lng": 2.0}).json()["nodes"][0]["id"]
+    client.post(f"/api/routes/{rid}/attachments", data={"node_id": str(nid)},
+                files={"file": ("a.pdf", b"%PDF-1.4\n", "application/pdf")})
+    from app.main import app
+    q = app.state.route_hub.subscribe(rid)
+    assert client.post(f"/api/routes/{rid}/attachments", data={"node_id": str(nid)},
+                       files={"file": ("a.pdf", b"<html>", "application/pdf")}).status_code == 415
+    assert client.delete(f"/api/routes/{rid}/nodes/{nid}?known_files=").status_code == 409
+    assert client.delete(f"/api/routes/{rid}?known_files=").status_code == 409
+    assert q.empty()
+
+
 def test_deleting_a_route_publishes_a_deleted_event(client):
     rid = _make_route(client)
     from app.main import app

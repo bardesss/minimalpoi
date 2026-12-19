@@ -174,6 +174,41 @@ describe("useRouteEvents", () => {
     expect(spy.mock.calls.filter(detailKey)).toHaveLength(2);
   });
 
+  describe("when the files changed", () => {
+    const changed = (client_id: string) => JSON.stringify({ type: "files", client_id, route: null });
+    function open(suspended = false) {
+      const qc = new QueryClient();
+      const before = detail({ attachments: [{ id: 9 } as never] });
+      qc.setQueryData(["routes", 1], before);
+      const { rerender } = renderHook(
+        ({ s }: { s: boolean }) => useRouteEvents(1, { suspended: s }),
+        { wrapper: wrapper(qc), initialProps: { s: suspended } },
+      );
+      return { rerender, before, stale: () => qc.getQueryState(["routes", 1])!.isInvalidated, data: () => qc.getQueryData(["routes", 1]) };
+    }
+
+    it("fetches the route again, and leaves what is shown alone until then", () => {
+      const { stale, data, before } = open();
+      act(() => MockEventSource.instances[0].emit(changed("other")));
+      expect(stale()).toBe(true);
+      expect(data()).toBe(before);
+    });
+
+    it("ignores its own echo", () => {
+      const { stale } = open();
+      act(() => MockEventSource.instances[0].emit(changed(clientId)));
+      expect(stale()).toBe(false);
+    });
+
+    it("waits until an edit is done", () => {
+      const { stale, rerender } = open(true);
+      act(() => MockEventSource.instances[0].emit(changed("other")));
+      expect(stale()).toBe(false);
+      act(() => rerender({ s: false }));
+      expect(stale()).toBe(true);
+    });
+  });
+
   it("drops a buffered update when routeId changes while suspended (no cross-route clobber)", () => {
     const qc = new QueryClient();
     qc.setQueryData(["routes", 1], detail({ id: 1, node_count: 0 }));

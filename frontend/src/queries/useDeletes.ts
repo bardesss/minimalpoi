@@ -3,7 +3,7 @@ import { useQueryClient, type QueryClient, type QueryKey } from "@tanstack/react
 import type { Poi, RouteDetail, RouteNode, RouteSummary } from "../types/api";
 import { ApiError } from "../api/client";
 import { deletePoi } from "../api/pois";
-import { addNode, deleteNode, deleteRoute, deleteRouteAttachment, updateNode } from "../api/routes";
+import { addNode, deleteNode, deleteRoute, deleteRouteAttachment, getRoute, updateNode } from "../api/routes";
 import { useToast } from "../components/Toast";
 import { inputMark, stillAtKeyboard } from "../lib/inputMark";
 import { byFocusId, moveFocusTo, REDRAW_MS } from "../lib/moveFocus";
@@ -30,10 +30,10 @@ async function dropFrom<T>(qc: QueryClient, queryKey: QueryKey, drop: (old: T) =
   if (fetching) void qc.invalidateQueries({ queryKey, exact: true });
 }
 
-function request(target: DeleteTarget): Promise<void> {
+function request(target: DeleteTarget, knownFiles?: number[]): Promise<void> {
   switch (target.kind) {
     case "poi": return deletePoi(target.id);
-    case "route": return deleteRoute(target.id);
+    case "route": return deleteRoute(target.id, knownFiles);
     case "attachment": return deleteRouteAttachment(target.routeId, target.id);
   }
 }
@@ -60,12 +60,17 @@ export function useDeleteWithUndo(): (target: DeleteTarget) => void {
   const { notify, dismiss } = useToast();
   return useCallback((target) => {
     const pressed = inputMark();
+    // As they are now: a file that comes in while this can be undone is not one
+    // the user agreed to lose.
+    const knownFiles = target.kind === "route"
+      ? qc.getQueryData<RouteDetail>(["routes", target.id])?.attachments.map((a) => a.id)
+      : undefined;
     const scheduled = scheduleDelete({
       kind: target.kind,
       id: target.id,
       send: async () => {
         try {
-          await request(target);
+          await request(target, knownFiles);
         } catch (e) {
           // A 404 means somebody else deleted it first, which is fine.
           if (!(e instanceof ApiError && e.status === 404)) {
@@ -120,12 +125,15 @@ async function restoreStop(routeId: number, node: RouteNode, now: RouteDetail | 
 const removing = new Set<number>();
 
 /** Removes a stop. Unlike the deletes above it goes at once, because the server
- * works out the dates and drives that change with it; Undo adds it again. */
-export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<void> {
+ * works out the dates and drives that change with it; Undo adds it again.
+ *
+ * Resolves to true when nothing was removed because the stop has a file the user
+ * had not seen. The route is up to date by then: ask, and call this again. */
+export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<boolean> {
   const qc = useQueryClient();
   const { notify } = useToast();
   return useCallback(async (node) => {
-    if (removing.has(node.id)) return;
+    if (removing.has(node.id)) return false;
     removing.add(node.id);
     const pressed = inputMark();
     const key = ["routes", routeId];
@@ -133,16 +141,30 @@ export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<voi
       qc.setQueryData(key, route);
       void qc.invalidateQueries({ queryKey: ["routes"] });
     };
+    const filesOf = (route?: RouteDetail) => route?.attachments.filter((a) => a.node_id === node.id).map((a) => a.id) ?? [];
+    // Read before anything is awaited: a file that comes in later is not one the
+    // user agreed to lose.
+    const known = filesOf(qc.getQueryData<RouteDetail>(key));
     try {
       // A file of this stop that can still be undone would go with the stop, and
       // its Undo would do nothing. So that delete is finished first.
       const hidden = hiddenIds("attachment");
-      const own = new Set(qc.getQueryData<RouteDetail>(key)?.attachments.filter((a) => a.node_id === node.id && hidden.has(a.id)).map((a) => a.id));
+      const own = new Set(known.filter((id) => hidden.has(id)));
       if (own.size > 0) await flushDeletes((entry) => entry.kind === "attachment" && own.has(entry.id));
       const before = qc.getQueryData<RouteDetail>(key);
       // It was refused, and said so: the stop has a file nobody agreed to lose.
-      if (before?.attachments.some((a) => own.has(a.id))) return;
-      const after = await deleteNode(routeId, node.id);
+      if (before?.attachments.some((a) => own.has(a.id))) return false;
+      let after: RouteDetail;
+      try {
+        after = await deleteNode(routeId, node.id, known);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 409)) throw e;
+        // A fetch that is already running may be from before that file.
+        await qc.cancelQueries({ queryKey: key, exact: true });
+        const now = await qc.fetchQuery({ queryKey: key, queryFn: () => getRoute(routeId), staleTime: 0 });
+        if (filesOf(now).some((id) => !known.includes(id))) return true;
+        throw e;
+      }
       store(after);
       // Without an Undo to go to, the focus would go with the row.
       const stops = before?.nodes.filter((n) => n.role == null) ?? [];
@@ -150,7 +172,7 @@ export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<voi
       const others = [...stops.slice(index + 1), ...stops.slice(0, Math.max(index, 0)).reverse()];
       const focusOthers = () => moveFocusTo(others.map((n) => `stop:${n.id}`), { leaving: byFocusId(`stop:${node.id}`)[0] });
       // Its files are gone from disk, so a stop that had any cannot come back whole.
-      const hadFiles = before?.attachments.some((a) => a.node_id === node.id) ?? false;
+      const hadFiles = filesOf(before).length > 0;
       const undo = async () => {
         const undone = inputMark();
         let id: number | undefined;
@@ -174,5 +196,6 @@ export function useRemoveStop(routeId: number): (node: RouteNode) => Promise<voi
     } finally {
       removing.delete(node.id);
     }
+    return false;
   }, [qc, notify, routeId]);
 }

@@ -4,7 +4,9 @@ import type { RouteDetail } from "../types/api";
 import { clientId } from "../lib/clientId";
 
 interface RouteEventEnvelope {
-  type: "update" | "deleted";
+  /** "files" says only that the files changed. They are private to the team, so
+   * the viewer's own fetch gets what they may see. */
+  type: "update" | "deleted" | "files";
   client_id: string | null;
   route: RouteDetail | null;
 }
@@ -24,7 +26,7 @@ function applyUpdate(qc: QueryClient, routeId: number, incoming: RouteDetail) {
 
 /** Subscribe to live updates for `routeId` while its detail is open. One-way
  * push; mutations still go through REST. Preserves the viewer's own can_edit /
- * attachments, suppresses self-echo, and buffers while `suspended`. */
+ * attachments, suppresses self-echo, and holds updates back while `suspended`. */
 export function useRouteEvents(
   routeId: number | null,
   opts: { suspended?: boolean; onDeleted?: () => void } = {},
@@ -32,23 +34,22 @@ export function useRouteEvents(
   const qc = useQueryClient();
   const suspended = opts.suspended ?? false;
   const suspendedRef = useRef(suspended);
-  // The buffer is tagged with the route it was captured for, so a flush can
+  // The route that changed while suspended. Keeping its id means a flush can
   // never land under a different ["routes", id] key — even if `suspended`
   // lifts and `routeId` changes in the same commit (effect-order independent).
-  const bufferRef = useRef<{ forRouteId: number; route: RouteDetail } | null>(null);
+  const changedRef = useRef<number | null>(null);
   const onDeletedRef = useRef(opts.onDeleted);
   onDeletedRef.current = opts.onDeleted;
 
-  // Track suspension and flush the last buffered payload when it lifts.
+  // Track suspension and fetch what was missed when it lifts.
   useEffect(() => {
     suspendedRef.current = suspended;
-    const buffered = bufferRef.current;
-    if (buffered && buffered.forRouteId !== routeId) {
-      bufferRef.current = null;                 // buffer belongs to a route we left — drop it
-    } else if (!suspended && buffered && routeId != null) {
-      // The buffered payload predates whatever the user just saved; applying it
-      // would visibly revert their edit. Drop it and refetch the truth instead.
-      bufferRef.current = null;
+    if (changedRef.current !== routeId) {
+      changedRef.current = null;                // a route we left — drop it
+    } else if (!suspended && routeId != null) {
+      // The payload that came in predates whatever the user just saved; applying
+      // it would visibly revert their edit. Fetch the truth instead.
+      changedRef.current = null;
       qc.invalidateQueries({ queryKey: ["routes", routeId] });
     }
   }, [suspended, qc, routeId]);
@@ -69,19 +70,16 @@ export function useRouteEvents(
       }
       if (msg.client_id && msg.client_id === clientId) return; // self-echo
       if (msg.type === "deleted") {
-        bufferRef.current = null;               // don't let a buffered update resurrect it
+        changedRef.current = null;              // don't let a held-back update resurrect it
         qc.removeQueries({ queryKey: ["routes", routeId] });
         qc.invalidateQueries({ queryKey: ["routes"] });
         onDeletedRef.current?.();
         return;
       }
-      if (msg.type === "update" && msg.route) {
-        if (suspendedRef.current) {
-          bufferRef.current = { forRouteId: routeId, route: msg.route };
-          return;
-        }
-        applyUpdate(qc, routeId, msg.route);
-      }
+      if (msg.type !== "files" && !(msg.type === "update" && msg.route)) return;
+      if (suspendedRef.current) changedRef.current = routeId;
+      else if (msg.route) applyUpdate(qc, routeId, msg.route);
+      else void qc.invalidateQueries({ queryKey: ["routes", routeId], exact: true });
     };
 
     return () => es.close();
