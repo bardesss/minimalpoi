@@ -5,6 +5,7 @@ import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { ChoiceChip } from "../ui/Chip";
 import { FieldError } from "../ui/Field";
 import { Input } from "../ui/Input";
@@ -28,6 +29,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
   const [share, setShare] = useState<ShareInfo | null>(route.share ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirming, setConfirming] = useState<"regenerate" | "revoke" | null>(null);
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState("");
   const [expiryPreset, setExpiryPreset] = useState<ExpiryPreset>(share?.expires_at ? "custom" : "never");
@@ -62,14 +64,14 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
   }
 
   function onRegenerate() {
-    void run(() => regenerateShare(route.id));
+    void run(() => regenerateShare(route.id)).then((ok) => { if (ok) setConfirming(null); });
   }
 
   function onRevoke() {
     void run(async () => {
       await deleteShare(route.id);
       return null;
-    });
+    }).then((ok) => { if (ok) setConfirming(null); });
   }
 
   function onExpiryChange(preset: ExpiryPreset) {
@@ -178,9 +180,31 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
               </div>
             </div>
 
-            <div style={{ display: "flex", gap: theme.space.md, justifyContent: "space-between" }}>
-              <Button onClick={onRegenerate} disabled={busy}>Regenerate</Button>
-              <Button variant="danger" onClick={onRevoke} disabled={busy}>Revoke</Button>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, justifyContent: "space-between" }}>
+              <Button onClick={() => setConfirming("regenerate")} disabled={busy}>Regenerate</Button>
+              <Button variant="danger" onClick={() => setConfirming("revoke")} disabled={busy}>Revoke</Button>
+              {confirming === "regenerate" && (
+                <ConfirmBar
+                  key="regenerate"
+                  question="Make a new link?"
+                  detail="The current one stops working for everyone who has it."
+                  confirmLabel="Make new link"
+                  onConfirm={onRegenerate}
+                  onCancel={() => setConfirming(null)}
+                  pending={busy}
+                />
+              )}
+              {confirming === "revoke" && (
+                <ConfirmBar
+                  key="revoke"
+                  question="Revoke the public link?"
+                  detail="Everyone who has it loses access at once."
+                  confirmLabel="Revoke link"
+                  onConfirm={onRevoke}
+                  onCancel={() => setConfirming(null)}
+                  pending={busy}
+                />
+              )}
             </div>
           </>
         )}

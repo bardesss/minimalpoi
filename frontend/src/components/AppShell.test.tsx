@@ -170,7 +170,7 @@ describe("AppShell", () => {
     await screen.findByRole("button", { name: /edit place/i });
     await user.click(screen.getByRole("button", { name: /more actions/i }));
     await user.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    await user.click(within(screen.getByRole("group", { name: /confirm/i })).getByRole("button", { name: /delete/i }));
+    await user.click(screen.getByRole("button", { name: "Delete place" }));
     expect(screen.queryByRole("heading", { name: "Café Modern" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /café modern/i })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Undo" }));

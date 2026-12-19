@@ -167,7 +167,10 @@ describe("RoutesPage", () => {
     renderPage();
     fireEvent.click(screen.getByRole("button", { name: /NL trip/i }));
     fireEvent.click(await screen.findByRole("button", { name: /delete route/i }));
-    fireEvent.click(screen.getByRole("button", { name: /confirm delete/i }));
+    const bar = screen.getByRole("group", { name: "Delete NL trip?" });
+    expect(bar).toHaveAccessibleDescription(/Your saved places stay\.$/);
+    expect(deleteItem).not.toHaveBeenCalled();
+    fireEvent.click(within(bar).getByRole("button", { name: "Delete route" }));
     expect(deleteItem).toHaveBeenCalledWith({ kind: "route", id: 5, name: "NL trip" });
     expect(await screen.findByRole("button", { name: /new route/i })).toBeInTheDocument();
   });

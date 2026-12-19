@@ -42,7 +42,6 @@ describe("ApiTokensSection", () => {
   });
 
   it("lists existing tokens and revokes one", async () => {
-    vi.spyOn(window, "confirm").mockReturnValue(true);
     let revoked = false;
     server.use(
       http.get("/api/tokens", () => HttpResponse.json([
@@ -57,6 +56,7 @@ describe("ApiTokensSection", () => {
     expect(await screen.findByText("cli")).toBeInTheDocument();
     expect(screen.getByText(/ab12cd34/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /revoke cli/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Revoke token" }));
     await waitFor(() => expect(revoked).toBe(true));
   });
 });

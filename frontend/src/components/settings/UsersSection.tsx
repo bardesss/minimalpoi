@@ -5,6 +5,7 @@ import { useToast } from "../Toast";
 import type { Role, UserRead } from "../../types/api";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
@@ -21,6 +22,7 @@ export default function UsersSection() {
   const adminCount = users.filter((u) => u.role === "admin" && !u.disabled).length;
   const isOnlyAdmin = (u: UserRead) => u.role === "admin" && adminCount <= 1;
 
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newPass, setNewPass] = useState("");
@@ -60,9 +62,9 @@ export default function UsersSection() {
   }
 
   async function remove(u: UserRead) {
-    if (!confirm(`Delete user "${u.username}"? This removes their visits and comments.`)) return;
     try {
       await deleteUser.mutateAsync(u.id);
+      setConfirming(null);
       notify("User deleted");
     } catch (e) {
       notify(e instanceof Error ? e.message : "Delete failed", "error");
@@ -82,7 +84,17 @@ export default function UsersSection() {
             </Select>
             <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
             <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} size="sm">Reset password</Button>
-            <Button aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} variant="danger" size="sm">Delete</Button>
+            <Button aria-label={`Delete ${u.username}`} onClick={() => setConfirming(u.id)} disabled={locked} variant="danger" size="sm">Delete</Button>
+            {confirming === u.id && (
+              <ConfirmBar
+                question={`Delete ${u.username}?`}
+                detail="Deletes their ratings, comments and API tokens. Their places, routes and teams stay."
+                confirmLabel="Delete user"
+                onConfirm={() => remove(u)}
+                onCancel={() => setConfirming(null)}
+                pending={deleteUser.isPending}
+              />
+            )}
             {resetFor === u.id && (
               <div style={{ display: "flex", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
                 <Input aria-label={`New password for ${u.username}`} type="password" style={{ flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />

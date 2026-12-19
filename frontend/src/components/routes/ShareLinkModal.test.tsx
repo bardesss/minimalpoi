@@ -82,13 +82,21 @@ describe("ShareLinkModal", () => {
 
   it("revokes the link", async () => {
     renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /revoke/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    expect(screen.getByRole("group", { name: "Revoke the public link?" })).toHaveAccessibleDescription("Everyone who has it loses access at once.");
+    expect(deleteShareSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Revoke link" }));
     await waitFor(() => expect(deleteShareSpy).toHaveBeenCalledWith(1));
   });
 
   it("regenerates the link", async () => {
     renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /regenerate/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
+    expect(screen.getByRole("group", { name: "Make a new link?" })).toHaveAccessibleDescription("The current one stops working for everyone who has it.");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(regenerateShareSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make new link" }));
     await waitFor(() => expect(regenerateShareSpy).toHaveBeenCalledWith(1));
   });
 

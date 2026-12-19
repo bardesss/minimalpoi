@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
 import { useToast } from "../Toast";
+import { plural } from "../../lib/plural";
 import { figureStyle, theme } from "../../theme";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 
@@ -11,10 +13,11 @@ export default function TagsSection() {
   const renameTag = useRenameTag();
   const deleteTag = useDeleteTag();
   const { notify } = useToast();
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
 
-  function startRename(tag: string) { setEditing(tag); setValue(tag); }
+  function startRename(tag: string) { setConfirming(null); setEditing(tag); setValue(tag); }
   async function save() {
     if (editing == null || value.trim() === "") return;
     try {
@@ -27,9 +30,8 @@ export default function TagsSection() {
   }
 
   function remove(tag: string) {
-    if (!confirm(`Delete the "${tag}" tag from all places?`)) return;
     deleteTag.mutate(tag, {
-      onSuccess: () => notify("Tag deleted"),
+      onSuccess: () => { setConfirming(null); notify("Tag deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
     });
   }
@@ -39,7 +41,7 @@ export default function TagsSection() {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
-        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
+        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
             <>
               <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
@@ -51,7 +53,17 @@ export default function TagsSection() {
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
               <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
-              <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
+              <Button aria-label={`Delete ${t.tag}`} onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
+              {confirming === t.tag && (
+                <ConfirmBar
+                  question={`Remove “${t.tag}” from ${plural(t.count, "place")}?`}
+                  detail={t.count === 1 ? "The place stays." : "The places stay."}
+                  confirmLabel="Delete tag"
+                  onConfirm={() => remove(t.tag)}
+                  onCancel={() => setConfirming(null)}
+                  pending={deleteTag.isPending}
+                />
+              )}
             </>
           )}
         </Panel>

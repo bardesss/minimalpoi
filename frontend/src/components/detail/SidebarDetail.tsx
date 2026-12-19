@@ -27,7 +27,7 @@ export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete
         <DetailBody poi={poi} />
       </div>
       {canModify && <div style={{ display: "flex", padding: "14px 18px", borderTop: `1px solid ${theme.color.line}`, flex: "none" }}>
-        <DetailControls key={poi.id} layout="footer" onEdit={onEdit} onDelete={onDelete} />
+        <DetailControls key={poi.id} poi={poi} layout="footer" onEdit={onEdit} onDelete={onDelete} />
       </div>}
     </div>
   );

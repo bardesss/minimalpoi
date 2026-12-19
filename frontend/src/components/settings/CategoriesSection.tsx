@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "../../queries/hooks";
+import { useCategories, useCreateCategory, useDeleteCategory, usePois, useUpdateCategory } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
 import { DEFAULT_CATEGORY_COLOR, theme } from "../../theme";
+import { plural } from "../../lib/plural";
 import { readableOn } from "../../lib/contrast";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
@@ -24,6 +26,8 @@ export default function CategoriesSection() {
   const deleteCat = useDeleteCategory();
   const { notify } = useToast();
   const { user } = useAuth();
+  const pois = usePois().data ?? [];
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
   function startAdd() { setDraft({ ...EMPTY }); }
@@ -42,10 +46,14 @@ export default function CategoriesSection() {
     }
   }
 
+  function effectOn(c: Category): string | undefined {
+    const n = pois.filter((p) => p.category_id === c.id).length;
+    return n === 0 ? undefined : `${plural(n, "place")} ${n === 1 ? "becomes" : "become"} uncategorized.`;
+  }
+
   function remove(c: Category) {
-    if (!confirm(`Delete "${c.name}"? Places keep existing but become uncategorized.`)) return;
     deleteCat.mutate(c.id, {
-      onSuccess: () => notify("Category deleted"),
+      onSuccess: () => { setConfirming(null); notify("Category deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
     });
   }
@@ -54,7 +62,7 @@ export default function CategoriesSection() {
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
         {categories.map((c) => (
-          <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
+          <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
             </span>
@@ -62,8 +70,18 @@ export default function CategoriesSection() {
             {canModify(user, c.created_by) && (
               <>
                 <Button onClick={() => startEdit(c)} size="sm">Edit</Button>
-                <Button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} variant="danger" size="sm">Delete</Button>
+                <Button aria-label={`Delete ${c.name}`} onClick={() => setConfirming(c.id)} variant="danger" size="sm">Delete</Button>
               </>
+            )}
+            {confirming === c.id && (
+              <ConfirmBar
+                question={`Delete ${c.name}?`}
+                detail={effectOn(c)}
+                confirmLabel="Delete category"
+                onConfirm={() => remove(c)}
+                onCancel={() => setConfirming(null)}
+                pending={deleteCat.isPending}
+              />
             )}
           </Panel>
         ))}

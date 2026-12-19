@@ -447,6 +447,7 @@ export default function RouteTimeline({
                   const poi = n.poi_id != null ? poiById[n.poi_id] : undefined;
                   const joinedAbove = k > 0 || inbound != null || cover != null || (isFirst && startNode != null);
                   const joinedBelow = k < group.nodes.length - 1 || (isLast && endNode != null);
+                  const files = route.attachments.filter((a) => a.node_id === n.id);
                   const category = poi?.category_id != null ? categoryById.get(poi.category_id) : undefined;
                   return (
                     <div key={n.id}>
@@ -466,11 +467,12 @@ export default function RouteTimeline({
                         poi={poi}
                         category={category}
                         onSaveAsPlace={openSaveAsPlace}
+                        fileNames={files.map((f) => f.filename).join("\n")}
                       >
                         <RouteAttachments
                           routeId={route.id}
                           nodeId={n.id}
-                          attachments={route.attachments.filter((a) => a.node_id === n.id)}
+                          attachments={files}
                           canEdit={canEdit}
                         />
                       </RouteNodeRow>

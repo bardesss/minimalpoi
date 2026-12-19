@@ -1,4 +1,4 @@
-import { memo, type CSSProperties, type ReactNode } from "react";
+import { memo, useState, type CSSProperties, type ReactNode } from "react";
 import type { Category, Poi, RouteNode } from "../../types/api";
 import { PLATE, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
@@ -13,6 +13,8 @@ import { formatDateRange } from "../../lib/formatDate";
 import { hopWaypoints } from "../../lib/routeNav";
 import MenuButton from "../MenuButton";
 import Flag from "../Flag";
+import ConfirmBar from "../ui/ConfirmBar";
+import { listOf } from "../../lib/plural";
 import { safeImageCss } from "../../lib/safeUrl";
 import { cityFromAddress, countryCodeFromAddress } from "../../lib/country";
 import { CategoryIcon } from "../../lib/categoryIcon";
@@ -63,6 +65,7 @@ function RouteNodeRow({
   poi,
   category,
   onSaveAsPlace,
+  fileNames,
 }: {
   node: RouteNode;
   routeId: number;
@@ -92,7 +95,11 @@ function RouteNodeRow({
   category?: Category;
   /** Offered on ad-hoc stops only: turns this bare point into a saved place. */
   onSaveAsPlace?: (node: RouteNode) => void;
+  /** The names of this stop's files, one per line. They are deleted with it. A
+   * plain string, like the rest the memo compares. */
+  fileNames?: string;
 }) {
+  const [confirming, setConfirming] = useState(false);
   const updateNode = useUpdateNode(routeId);
   const removeStop = useRemoveStop(routeId);
   const isMobile = useIsMobile();
@@ -127,13 +134,15 @@ function RouteNodeRow({
   const countryCode = poi ? poi.country_code ?? countryCodeFromAddress(poi.address) : null;
   const hasMeta = poi != null && (category != null || city !== "" || countryCode != null || poi.avg_rating != null);
 
+  const files = fileNames ? fileNames.split("\n") : [];
+
   // The bookmark glyph says a stop is a saved place; for the ones that aren't,
   // the menu offers to make them one.
   const menuItems = [
     ...(node.poi_id == null && canEdit
       ? [{ key: "save", label: "Save as place", onSelect: () => onSaveAsPlace?.(node) }]
       : []),
-    { key: "remove", label: "Remove from route", danger: true, onSelect: () => void removeStop(node) },
+    { key: "remove", label: "Remove from route", danger: true, onSelect: () => (files.length > 0 ? setConfirming(true) : void removeStop(node)) },
   ];
 
   const dragHandleProps = draggable
@@ -289,6 +298,18 @@ function RouteNodeRow({
 
         {node.notes && (
           <p style={{ margin: `${theme.space.xs}px 0 0`, fontSize: theme.text.small, lineHeight: 1.5, color: theme.color.ink }}>{node.notes}</p>
+        )}
+
+        {confirming && files.length > 0 && (
+          <div style={{ marginTop: theme.space.md }}>
+            <ConfirmBar
+              question={`Remove ${node.name} and its ${files.length === 1 ? "file" : `${files.length} files`}?`}
+              detail={`${listOf(files)} ${files.length === 1 ? "is" : "are"} deleted for good.`}
+              confirmLabel="Remove stop"
+              onConfirm={() => { setConfirming(false); void removeStop(node); }}
+              onCancel={() => setConfirming(false)}
+            />
+          </div>
         )}
 
         {children}

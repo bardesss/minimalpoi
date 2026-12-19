@@ -77,6 +77,18 @@ describe("RouteNodeRow", () => {
     expect(update).toHaveBeenCalledWith({ nodeId: 5, body: { nights: 3 } });
   });
 
+  it("names the files that go with a stop, and removes it only after the confirmation", async () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit fileNames={"ticket.pdf\nhotel.pdf"} />);
+    await userEvent.click(await menuItem(/^remove from route$/i));
+    expect(del).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Remove Amsterdam and its 2 files?" })).toHaveAccessibleDescription("ticket.pdf and hotel.pdf are deleted for good.");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(del).not.toHaveBeenCalled();
+    await userEvent.click(await menuItem(/^remove from route$/i));
+    await userEvent.click(screen.getByRole("button", { name: "Remove stop" }));
+    expect(del).toHaveBeenCalledWith(stay);
+  });
+
   it("deletes from the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
     await userEvent.click(await menuItem(/^remove from route$/i));

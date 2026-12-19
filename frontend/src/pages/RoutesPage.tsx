@@ -20,7 +20,7 @@ import ShareLinkModal from "../components/routes/ShareLinkModal";
 import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
 import { formatDayLabel } from "../lib/formatDayLabel";
-import { plural } from "../lib/plural";
+import { listOf, plural } from "../lib/plural";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds } from "../lib/dayState";
 import { stopStates, type StopState } from "../lib/stopState";
@@ -33,6 +33,7 @@ import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
 import Button from "../components/ui/Button";
+import ConfirmBar from "../components/ui/ConfirmBar";
 import SectionLabel from "../components/ui/SectionLabel";
 
 export default function RoutesPage() {
@@ -94,6 +95,7 @@ export default function RoutesPage() {
   useEffect(() => {
     setChosenDay({ key: null, tick: 0 });
     setVisibleDayKey(null);
+    setConfirmDel(false);
   }, [selectedId]);
 
   useRouteEvents(selectedId, {
@@ -208,6 +210,15 @@ export default function RoutesPage() {
     navigate("/routes", { replace: true });
   }
 
+  const stopCount = detail?.nodes.filter((n) => n.role == null).length ?? 0;
+  const alsoDeleted = detail
+    ? [
+        ...(stopCount > 0 ? [plural(stopCount, "stop")] : []),
+        ...(detail.attachments.length > 0 ? [plural(detail.attachments.length, "file")] : []),
+        ...(detail.share ? ["the public link"] : []),
+      ]
+    : [];
+
   const panel = (
     <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: theme.space.xl }}>
       {selectedId == null ? (
@@ -281,13 +292,17 @@ export default function RoutesPage() {
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
-                  {confirmDel ? (
-                    <div style={{ display: "flex", gap: theme.space.md }}>
-                      <Button variant="danger" onClick={onDeleteRoute}>Confirm delete</Button>
-                      <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
+                  <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
+                  {confirmDel && (
+                    <div style={{ marginTop: theme.space.lg }}>
+                      <ConfirmBar
+                        question={`Delete ${detail.name}?`}
+                        detail={`${alsoDeleted.length > 0 ? `Also deletes ${listOf(alsoDeleted)}. ` : ""}Your saved places stay.`}
+                        confirmLabel="Delete route"
+                        onConfirm={onDeleteRoute}
+                        onCancel={() => setConfirmDel(false)}
+                      />
                     </div>
-                  ) : (
-                    <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
                   )}
                 </div>
               )}

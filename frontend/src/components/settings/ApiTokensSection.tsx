@@ -4,6 +4,7 @@ import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle } from "../ui/styles";
@@ -25,6 +26,7 @@ export default function ApiTokensSection() {
   const revokeToken = useRevokeToken();
   const { notify } = useToast();
   const [name, setName] = useState("");
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState<"token" | "url" | null>(null);
 
@@ -41,10 +43,9 @@ export default function ApiTokensSection() {
     }
   }
 
-  function remove(id: number, tokenName: string) {
-    if (!confirm(`Revoke the "${tokenName}" token? Anything using it will stop working.`)) return;
+  function remove(id: number) {
     revokeToken.mutate(id, {
-      onSuccess: () => notify("Token revoked"),
+      onSuccess: () => { setConfirming(null); notify("Token revoked"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Revoke failed", "error"),
     });
   }
@@ -100,7 +101,17 @@ export default function ApiTokensSection() {
               <span style={{ fontSize: theme.text.small, color: theme.color.inkSoft, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Last used {formatDate(t.last_used_at)}</span>
-              <Button aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} variant="danger" size="sm">Revoke</Button>
+              <Button aria-label={`Revoke ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Revoke</Button>
+              {confirming === t.id && (
+                <ConfirmBar
+                  question={`Revoke ${t.name}?`}
+                  detail="Anything using it stops working at once."
+                  confirmLabel="Revoke token"
+                  onConfirm={() => remove(t.id)}
+                  onCancel={() => setConfirming(null)}
+                  pending={revokeToken.isPending}
+                />
+              )}
             </Panel>
           ))}
         </div>

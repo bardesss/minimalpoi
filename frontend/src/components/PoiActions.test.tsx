@@ -142,9 +142,25 @@ describe("PoiActions — after a review exists", () => {
     );
     renderWithProviders(<PoiActions poiId={1} />);
     await userEvent.click(await screen.findByRole("button", { name: /^delete review$/i }));
-    await userEvent.click(within(screen.getByRole("group", { name: /confirm delete/i })).getByRole("button", { name: /^delete$/i }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Delete your rating and comment?" })).getByRole("button", { name: "Delete review" }));
     await waitFor(() => expect(visitDeleted).toBe(true));
     await waitFor(() => expect(commentDeleted).toBe(true));
+  });
+
+  it("names only what there is, and Cancel keeps it", async () => {
+    const asked = vi.fn();
+    server.use(
+      http.get("/api/pois/1/visits", () => HttpResponse.json([visit(), visit({ user_id: 2, rating: 4 })])),
+      http.get("/api/pois/1/comments", () => HttpResponse.json([comment({ id: 5, user_id: 2, username: "bob", text: "hi" })])),
+      http.delete("/api/pois/1/visit", () => { asked(); return new HttpResponse(null, { status: 204 }); }),
+    );
+    renderWithProviders(<PoiActions poiId={1} />);
+    await screen.findByText("hi");
+    await userEvent.click(screen.getByRole("button", { name: /^delete review$/i }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Delete your rating?" })).getByRole("button", { name: "Cancel" }));
+    expect(asked).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: /delete bob's comment/i }));
+    expect(screen.getByRole("group", { name: "Delete bob's comment?" })).toHaveAccessibleDescription("Their rating stays.");
   });
 
   it("shows another person's review read-only; admin can delete it", async () => {
@@ -157,7 +173,7 @@ describe("PoiActions — after a review exists", () => {
     expect(screen.getByLabelText(/rated 4/i)).toBeInTheDocument();
     // bob's review has no Edit button (not mine)
     expect(screen.queryByRole("button", { name: /edit review/i })).toBeInTheDocument(); // mine has Edit
-    expect(screen.getByRole("button", { name: /delete bob's review/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /delete bob's comment/i })).toBeInTheDocument();
   });
 });
 
@@ -203,8 +219,8 @@ describe("PoiActions — review list and guarded mutations", () => {
       http.delete("/api/pois/1/visit", () => { visitDeleted = true; return new HttpResponse(null, { status: 204 }); }),
     );
     renderWithProviders(<PoiActions poiId={1} />);
-    await userEvent.click(await screen.findByRole("button", { name: /delete bob's review/i }));
-    await userEvent.click(within(screen.getByRole("group", { name: /confirm delete/i })).getByRole("button", { name: /^delete$/i }));
+    await userEvent.click(await screen.findByRole("button", { name: /delete bob's comment/i }));
+    await userEvent.click(within(screen.getByRole("group", { name: "Delete bob's 2 comments?" })).getByRole("button", { name: "Delete comments" }));
     await waitFor(() => expect(deleted.sort()).toEqual(["5", "6"]));
     expect(visitDeleted).toBe(false);
   });
