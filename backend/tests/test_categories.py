@@ -82,3 +82,11 @@ def test_stored_bad_color_reads_as_the_default_and_stays_editable(client):
     assert (renamed.json()["name"], renamed.json()["color"]) == ("New", DEFAULT_COLOR)
     with Session(db.engine) as s:
         assert s.get(Category, cat["id"]).color == "banana"  # reading changes no data
+
+
+def test_category_icon_length_is_limited(client):
+    _setup_admin(client)
+    assert client.post("/api/categories", json={"name": "A", "icon": "x" * 201}).status_code == 422
+    cat = client.post("/api/categories", json={"name": "A", "icon": "x" * 200}).json()
+    assert client.patch(f"/api/categories/{cat['id']}", json={"icon": "x" * 201}).status_code == 422
+    assert client.patch(f"/api/categories/{cat['id']}", json={"icon": None}).json()["icon"] is None

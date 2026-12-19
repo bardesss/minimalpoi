@@ -158,13 +158,13 @@ class TeamRead(SQLModel):
 class CategoryCreate(SQLModel):
     name: Name
     color: Color = DEFAULT_CATEGORY_COLOR
-    icon: str | None = None
+    icon: ShortText | None = None
 
 
 class CategoryUpdate(SQLModel):
     name: Name | None = None
     color: Color | None = None
-    icon: str | None = None
+    icon: ShortText | None = None
 
 
 class CategoryRead(SQLModel):
