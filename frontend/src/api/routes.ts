@@ -21,8 +21,12 @@ export function createRoute(body: RouteCreate): Promise<RouteDetail> {
 export function updateRoute(id: number, body: RouteUpdate): Promise<RouteDetail> {
   return apiFetch<RouteDetail>(`/api/routes/${id}`, { method: "PATCH", headers: routeClientHeaders(), body: JSON.stringify(body) });
 }
-export function deleteRoute(id: number): Promise<void> {
-  return apiFetch<void>(`/api/routes/${id}`, { method: "DELETE", keepalive: true, headers: routeClientHeaders() });
+/** The files the user knows will be deleted along. With any other file present
+ * the server deletes nothing and answers 409. Left out, it does not check. */
+const knownFilesQuery = (ids?: readonly number[]) => (ids ? `?known_files=${ids.join(",")}` : "");
+
+export function deleteRoute(id: number, knownFiles?: readonly number[]): Promise<void> {
+  return apiFetch<void>(`/api/routes/${id}${knownFilesQuery(knownFiles)}`, { method: "DELETE", keepalive: true, headers: routeClientHeaders() });
 }
 export function addNode(routeId: number, body: RouteNodeCreate): Promise<RouteDetail> {
   return apiFetch<RouteDetail>(`/api/routes/${routeId}/nodes`, { method: "POST", headers: routeClientHeaders(), body: JSON.stringify(body) });
@@ -30,17 +34,17 @@ export function addNode(routeId: number, body: RouteNodeCreate): Promise<RouteDe
 export function updateNode(routeId: number, nodeId: number, body: RouteNodeUpdate): Promise<RouteDetail> {
   return apiFetch<RouteDetail>(`/api/routes/${routeId}/nodes/${nodeId}`, { method: "PATCH", headers: routeClientHeaders(), body: JSON.stringify(body) });
 }
-export function deleteNode(routeId: number, nodeId: number): Promise<RouteDetail> {
-  return apiFetch<RouteDetail>(`/api/routes/${routeId}/nodes/${nodeId}`, { method: "DELETE", headers: routeClientHeaders() });
+export function deleteNode(routeId: number, nodeId: number, knownFiles: readonly number[]): Promise<RouteDetail> {
+  return apiFetch<RouteDetail>(`/api/routes/${routeId}/nodes/${nodeId}${knownFilesQuery(knownFiles)}`, { method: "DELETE", headers: routeClientHeaders() });
 }
 export function uploadRouteAttachment(routeId: number, file: File, nodeId?: number): Promise<RouteAttachment> {
   const form = new FormData();
   form.append("file", file);
   if (nodeId != null) form.append("node_id", String(nodeId));
-  return apiFetch<RouteAttachment>(`/api/routes/${routeId}/attachments`, { method: "POST", body: form });
+  return apiFetch<RouteAttachment>(`/api/routes/${routeId}/attachments`, { method: "POST", headers: routeClientHeaders(), body: form });
 }
 export function deleteRouteAttachment(routeId: number, aid: number): Promise<void> {
-  return apiFetch<void>(`/api/routes/${routeId}/attachments/${aid}`, { method: "DELETE", keepalive: true });
+  return apiFetch<void>(`/api/routes/${routeId}/attachments/${aid}`, { method: "DELETE", keepalive: true, headers: routeClientHeaders() });
 }
 export type RouteExportFormat = "geojson" | "gpx" | "kml";
 const routeExportUrl = (id: number, format: RouteExportFormat = "geojson") =>

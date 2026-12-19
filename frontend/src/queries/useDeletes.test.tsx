@@ -144,6 +144,50 @@ describe.each([
   });
 });
 
+describe("deleting a route whose files change", () => {
+  /** Answers like the backend: 409 when there is a file the request does not list. */
+  function serveRoute() {
+    const state = { files: [file], known: [] as (string | null)[] };
+    server.use(
+      http.get("/api/routes/5", () => HttpResponse.json({ ...route(), attachments: state.files })),
+      http.delete("/api/routes/5", ({ request }) => {
+        const raw = new URL(request.url).searchParams.get("known_files");
+        state.known.push(raw);
+        const ids = raw?.split(",").map(Number) ?? [];
+        if (state.files.some((f) => !ids.includes(f.id))) return HttpResponse.json({ detail: "It has a file you have not seen yet." }, { status: 409 });
+        gone.add("route");
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    return state;
+  }
+
+  it("comes back when a teammate added one during the undo time, with that file in it", async () => {
+    const state = serveRoute();
+    renderWithProviders(<Page />);
+    await screen.findByText("hotel.pdf");
+    await press("delete route");
+    state.files = [file, { ...file, id: 4, filename: "ticket.pdf" }];
+    await press("refetch"); // Seeing it later is not the same as agreeing to lose it.
+    await pass(8500);
+    expect(await screen.findByText("Couldn't delete Alps: It has a file you have not seen yet.")).toBeInTheDocument();
+    expect(state.known).toEqual(["3"]);
+    expect(screen.getByText("Alps")).toBeInTheDocument();
+    expect(await screen.findByText("ticket.pdf")).toBeInTheDocument();
+  });
+
+  it("is not held up by a file whose own delete is still pending", async () => {
+    const state = serveRoute();
+    renderWithProviders(<Page />);
+    await screen.findByText("hotel.pdf");
+    await press("delete file");
+    await press("delete route");
+    act(() => { window.dispatchEvent(new Event("pagehide")); });
+    await waitFor(() => expect(state.known).toEqual(["3"]));
+    await waitFor(() => expect(gone.has("route")).toBe(true));
+  });
+});
+
 describe("pending deletes when the page or the session ends", () => {
   it("are sent when the page closes, and the toast goes", async () => {
     renderWithProviders(<Page />);
