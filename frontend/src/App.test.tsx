@@ -75,7 +75,7 @@ test("after first-run setup, lands on the app (not bounced back to setup)", asyn
   renderApp("/setup");
   await screen.findByRole("heading", { name: "Create the admin account" });
   await userEvent.type(screen.getByLabelText("Username"), "admin");
-  await userEvent.type(screen.getByLabelText("Password"), "good");
+  await userEvent.type(screen.getByLabelText("Password"), "good password");
   await userEvent.click(screen.getByRole("button", { name: "Create account" }));
   // Regression: a stale needs_setup=true used to bounce the new admin back to /setup.
   expect(await screen.findByText("Café Modern")).toBeInTheDocument();
@@ -99,5 +99,5 @@ test("logging in with a bad password shows an error", async () => {
   await userEvent.type(screen.getByLabelText("Username"), "ada");
   await userEvent.type(screen.getByLabelText("Password"), "bad");
   await userEvent.click(screen.getByRole("button", { name: "Log in" }));
-  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials"));
+  await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Wrong username or password."));
 });

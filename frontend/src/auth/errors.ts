@@ -1,3 +1,5 @@
+import { ApiError } from "../api/client";
+
 /** Thrown when the server accepts a login but the session it created cannot be
  * read back on the very next request — the browser did not keep the cookie.
  * The usual cause is a `Secure` cookie on a plain-HTTP origin, which the
@@ -26,4 +28,13 @@ export function sessionNotPersistedMessage(protocol: string): string {
     "Signed in, but the browser discarded the session cookie, so no session was started. " +
     "Check that cookies aren't blocked for this site."
   );
+}
+
+/** Why signing in did not work, for the line above the button. */
+export function signInMessage(error: unknown): string {
+  if (error instanceof SessionNotPersistedError) return sessionNotPersistedMessage(window.location.protocol);
+  if (!(error instanceof ApiError)) return "Couldn't reach the server. Check your connection and try again.";
+  // The limits are per minute and per hour, and the answer does not say which.
+  if (error.status === 429) return "Too many attempts. Wait a while and try again.";
+  return error.message;
 }

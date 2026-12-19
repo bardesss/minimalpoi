@@ -8,7 +8,7 @@ describe("AuthCard", () => {
     const onChange = vi.fn();
     render(
       <AuthCard ariaLabel="Log in" heading="MinimalPOI" onSubmit={onSubmit} submitLabel="Log in" error="Bad creds">
-        <AuthField id="u" label="Username" value="" onChange={onChange} />
+        <AuthField id="u" autoComplete="username" label="Username" value="" onChange={onChange} />
       </AuthCard>,
     );
     expect(screen.getByRole("form", { name: "Log in" })).toBeInTheDocument();
@@ -20,7 +20,7 @@ describe("AuthCard", () => {
 
   it("AuthField reports typed values and honours disabled", () => {
     const onChange = vi.fn();
-    render(<AuthField id="p" label="Password" type="password" value="" onChange={onChange} disabled />);
+    render(<AuthField id="p" autoComplete="off" label="Password" type="password" value="" onChange={onChange} disabled />);
     const input = screen.getByLabelText("Password") as HTMLInputElement;
     expect(input).toBeDisabled();
     expect(input.type).toBe("password");

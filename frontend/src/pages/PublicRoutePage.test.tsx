@@ -109,6 +109,18 @@ describe("PublicRoutePage", () => {
     fireEvent.change(input, { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
     expect(await screen.findByText(/incorrect password/i)).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription("Incorrect password");
+    expect(input).toHaveFocus();
+  });
+
+  it("asks for the password before asking the server, and keeps it out of password managers", async () => {
+    getPublicRoute.mockResolvedValue({ locked: true, route: null });
+    renderPage();
+    const input = await screen.findByLabelText(/password/i);
+    expect(input).toHaveAttribute("autocomplete", "off");
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(input).toHaveAccessibleDescription("Enter the password");
+    expect(unlockPublicRoute).not.toHaveBeenCalled();
   });
 
   it("shows a not-found message on a 404", async () => {

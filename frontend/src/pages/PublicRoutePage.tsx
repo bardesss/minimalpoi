@@ -14,6 +14,7 @@ import { passedNodeIds } from "../lib/dayState";
 import { stopStates, type StopState } from "../lib/stopState";
 import { useToday } from "../lib/useToday";
 import { AuthCard, AuthField } from "../components/AuthCard";
+import { useFieldErrors } from "../lib/useFieldErrors";
 import SectionLabel from "../components/ui/SectionLabel";
 
 /** Adapts a `PublicRouteView` into the `RouteDetail` shape `RouteTimeline`
@@ -55,24 +56,26 @@ function CenteredMessage({ children }: { children: React.ReactNode }) {
 function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route: PublicRouteView) => void }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { errors, show, clear } = useFieldErrors({ password: "public-route-password" });
   const [busy, setBusy] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+    if (show({ password: password === "" ? "Enter the password" : null })) return;
     setBusy(true);
     try {
       const res = await unlockPublicRoute(token, password);
       if (res.route) onUnlocked(res.route);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        setError("Incorrect password");
+        show({ password: "Incorrect password" });
       } else if (err instanceof ApiError && err.status === 429) {
         setRateLimited(true);
-        setError("Too many attempts — please wait and try again.");
+        setError("Too many attempts. Wait a while and try again.");
       } else {
-        setError("Something went wrong. Please try again.");
+        setError("Something went wrong. Try again.");
       }
     } finally {
       setBusy(false);
@@ -86,10 +89,12 @@ function PasswordGate({ token, onUnlocked }: { token: string; onUnlocked: (route
       onSubmit={onSubmit}
       submitLabel="Unlock"
       error={error}
-      submitDisabled={busy || rateLimited}
+      submitDisabled={rateLimited}
+      pending={busy}
+      pendingLabel="Unlocking…"
       width={320}
     >
-      <AuthField id="public-route-password" label="Password" type="password" value={password} onChange={setPassword} disabled={rateLimited} autoFocus />
+      <AuthField id="public-route-password" label="Password" type="password" value={password} onChange={(v) => { setPassword(v); clear("password"); }} disabled={rateLimited} autoFocus autoComplete="off" error={errors.password} />
     </AuthCard>
   );
 }

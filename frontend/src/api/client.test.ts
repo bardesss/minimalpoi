@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { apiFetch, fetchBlob, setUnauthorizedHandler } from "./client";
+import { ApiError, apiFetch, fetchBlob, fieldErrorsOf, setUnauthorizedHandler } from "./client";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -142,4 +142,21 @@ test("a plain string detail is shown as-is", async () => {
     status: 409,
     message: "Token limit reached",
   });
+});
+
+test("a 422 names every field it is about, without pydantic's prefix", async () => {
+  mockFetch(422, { detail: [
+    { loc: ["body", "password"], msg: "Value error, Password must be at most 72 bytes" },
+    { loc: ["body", "username"], msg: "String should have at least 1 character" },
+  ] });
+  const error = await apiFetch("/api/auth/setup").catch((e: unknown) => e);
+  expect(error).toMatchObject({ fields: { password: "Password must be at most 72 bytes", username: "String should have at least 1 character" } });
+  expect(fieldErrorsOf(error, ["username", "password"])).toEqual({ password: "Password must be at most 72 bytes", username: "String should have at least 1 character" });
+  // One the form has no place for: the whole message belongs above the button.
+  expect(fieldErrorsOf(error, ["username"])).toBeNull();
+});
+
+test("an error that is not about a field has none", () => {
+  expect(fieldErrorsOf(new ApiError(409, "Taken"), ["name"])).toBeNull();
+  expect(fieldErrorsOf(new Error("offline"), ["name"])).toBeNull();
 });
