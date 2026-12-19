@@ -1,7 +1,7 @@
 // frontend/src/components/PoiFormModal.test.tsx
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Category, PoiDraft } from "../types/api";
 import { ApiError } from "../api/client";
@@ -750,28 +750,12 @@ describe("PoiFormModal correctness (Task 20)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
-  it("escape on dirty form asks to confirm", async () => {
+  it("closes a pristine form without asking", async () => {
     const onClose = vi.fn();
-    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    render(<PoiFormModal mode="add" initial={null} coords={null} {...props} onClose={onClose} />);
-    await userEvent.type(screen.getByLabelText(/^name$/i), "Draft");
-    await userEvent.keyboard("{Escape}");
-    expect(confirm).toHaveBeenCalledWith("Discard changes?");
-    expect(onClose).not.toHaveBeenCalled();
-    confirm.mockReturnValue(true);
-    await userEvent.keyboard("{Escape}");
-    expect(onClose).toHaveBeenCalledTimes(1);
-    confirm.mockRestore();
-  });
-
-  it("closes a pristine form without confirming", async () => {
-    const onClose = vi.fn();
-    const confirm = vi.spyOn(window, "confirm");
     render(<PoiFormModal mode="add" initial={null} coords={null} {...props} onClose={onClose} />);
     await userEvent.click(screen.getByRole("button", { name: /^close$/i }));
-    expect(confirm).not.toHaveBeenCalled();
-    expect(onClose).toHaveBeenCalled();
-    confirm.mockRestore();
+    expect(screen.queryByRole("group", { name: "Discard changes?" })).not.toBeInTheDocument();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("invalid phone warning persists", async () => {
@@ -876,15 +860,100 @@ describe("PoiFormModal in the shared shell", () => {
     expect(backdrop()).toHaveStyle({ background: theme.scrim, zIndex: "2000" });
   });
 
-  it("keeps the text when a click outside is not confirmed", () => {
-    vi.spyOn(window, "confirm").mockReturnValue(false);
-    const onClose = vi.fn();
-    render(form({ mode: "edit", initial: editInitial, onClose }));
-    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Typed" } });
-    fireEvent.click(backdrop());
-    expect(window.confirm).toHaveBeenCalledOnce();
-    expect(onClose).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
+  describe("with something typed", () => {
+    const question = () => screen.queryByRole("group", { name: "Discard changes?" });
+    const nameField = () => screen.getByLabelText(/^name$/i);
+    const pressBack = () => act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    const tick = () => act(() => new Promise<void>((resolve) => { setTimeout(resolve, 20); }));
+    const ways: [string, () => void | Promise<void>][] = [
+      ["Escape", () => userEvent.keyboard("{Escape}")],
+      ["Back", pressBack],
+      ["a click outside", () => { fireEvent.click(backdrop()); }],
+      ["the close button", () => userEvent.click(screen.getByRole("button", { name: "Close" }))],
+      ["Cancel", () => userEvent.click(screen.getByRole("button", { name: "Cancel" }))],
+    ];
+    async function openTyped(props: Parameters<typeof form>[0] = {}) {
+      // Let the history echo of the test before this one pass.
+      await tick();
+      const onClose = vi.fn();
+      render(form({ mode: "edit", initial: editInitial, onClose, ...props }));
+      fireEvent.change(nameField(), { target: { value: "Typed" } });
+      nameField().focus();
+      return onClose;
+    }
+
+    it.each(ways)("asks once on %s, and closes only after Discard", async (_way, close) => {
+      const browserConfirm = vi.spyOn(window, "confirm").mockReturnValue(true);
+      const onClose = await openTyped();
+      await close();
+      expect(question()).toBeInTheDocument();
+      expect(within(question()!).getByRole("button", { name: "Cancel" })).toHaveFocus();
+      expect(onClose).not.toHaveBeenCalled();
+      await userEvent.click(screen.getByRole("button", { name: "Discard" }));
+      expect(onClose).toHaveBeenCalledOnce();
+      expect(browserConfirm).not.toHaveBeenCalled();
+    });
+
+    it.each(ways)("keeps the text when %s is called off, and asks again the next time", async (_way, close) => {
+      const onClose = await openTyped();
+      for (let i = 0; i < 2; i++) {
+        await close();
+        await tick();
+        await userEvent.click(within(question()!).getByRole("button", { name: "Cancel" }));
+        expect(question()).not.toBeInTheDocument();
+        expect(nameField()).toHaveValue("Typed");
+        expect(document.body).not.toHaveFocus();
+      }
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("puts the history entry back after Back, so the next Back asks too", async () => {
+      await openTyped();
+      const push = vi.spyOn(window.history, "pushState");
+      pressBack();
+      await tick();
+      expect(push).toHaveBeenCalledOnce();
+    });
+
+    it("closes only the question on Escape, and returns to the field", async () => {
+      const onClose = await openTyped();
+      await userEvent.keyboard("{Escape}{Escape}");
+      expect(question()).not.toBeInTheDocument();
+      expect(nameField()).toHaveFocus();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("goes back to the question when closing again from elsewhere", async () => {
+      const onClose = await openTyped();
+      await userEvent.keyboard("{Escape}");
+      nameField().focus();
+      await userEvent.keyboard("{Escape}");
+      expect(within(question()!).getByRole("button", { name: "Cancel" })).toHaveFocus();
+      pressBack();
+      fireEvent.click(backdrop());
+      expect(screen.getAllByRole("group", { name: "Discard changes?" })).toHaveLength(1);
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("does not save on Enter in a field while the question is open", async () => {
+      const onSubmit = vi.fn();
+      await openTyped({ onSubmit });
+      await userEvent.keyboard("{Escape}");
+      await userEvent.type(nameField(), "{Enter}");
+      expect(onSubmit).not.toHaveBeenCalled();
+      expect(question()).toBeInTheDocument();
+    });
+
+    it("asks while a location is being picked, and goes back to picking", async () => {
+      const onClose = await openTyped({ mode: "add", initial: null });
+      await userEvent.click(screen.getByRole("button", { name: /pick on map/i }));
+      await userEvent.keyboard("{Escape}");
+      expect(question()).toBeInTheDocument();
+      await userEvent.keyboard("{Escape}");
+      expect(screen.getByRole("button", { name: "Use this location" })).toHaveFocus();
+      expect(crosshair()).not.toBeNull();
+      expect(onClose).not.toHaveBeenCalled();
+    });
   });
 
   it("keeps the text when the phone is turned into desktop width", () => {

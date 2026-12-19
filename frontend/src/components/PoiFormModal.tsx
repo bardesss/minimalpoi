@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
 import { ApiError, fieldErrorsOf } from "../api/client";
 import { theme } from "../theme";
@@ -13,6 +14,7 @@ import { ImagePicker } from "./poiForm/ImagePicker";
 import { EnrichSection } from "./poiForm/EnrichSection";
 import { PlaceSearchSection } from "./poiForm/PlaceSearchSection";
 import Button from "./ui/Button";
+import ConfirmBar from "./ui/ConfirmBar";
 import { Field, FieldError, FieldLabel } from "./ui/Field";
 import { Input, Select, Textarea } from "./ui/Input";
 import ModalShell from "./ui/ModalShell";
@@ -190,10 +192,27 @@ export default function PoiFormModal({
   ]);
   const baselineRef = useRef(signature);
   const isDirty = signature !== baselineRef.current;
+  const [askingDiscard, setAskingDiscard] = useState(false);
+  const discardRef = useRef<HTMLDivElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const requestClose = () => {
-    if (isDirty && !window.confirm("Discard changes?")) return;
-    onClose();
+    if (!isDirty) onClose();
+    // Asked already, and closing again from outside the question: back to it.
+    else if (askingDiscard) discardRef.current?.querySelector("button")?.focus();
+    else setAskingDiscard(true);
   };
+  function keepEditing() {
+    flushSync(() => setAskingDiscard(false));
+    // ConfirmBar returns the focus, unless it came from a button it replaced.
+    if (document.activeElement === document.body) (picking ? useThisLocationRef : cancelRef).current?.focus();
+  }
+  // Takes the place of the buttons at the bottom, which stay in view however
+  // far the form is scrolled.
+  const discardQuestion = askingDiscard && (
+    <div ref={discardRef}>
+      <ConfirmBar question="Discard changes?" confirmLabel="Discard" onConfirm={onClose} onCancel={keepEditing} />
+    </div>
+  );
   // On desktop the docked panel covers the map's left edge only when the
   // sidebar it replaces is collapsed (`coversMap`); otherwise it sits beside
   // the sidebar and the map needs no extra inset.
@@ -360,10 +379,12 @@ export default function PoiFormModal({
       {picking ? (
         <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, padding: "18px 24px" }}>
           <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>Pan the map so the crosshair marks the spot.</p>
-          <div style={{ display: "flex", gap: 10 }}>
-            <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
-            <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
-          </div>
+          {discardQuestion || (
+            <div style={{ display: "flex", gap: 10 }}>
+              <Button onClick={cancelPick} style={{ flex: 1, minHeight: 44 }}>Cancel</Button>
+              <Button ref={useThisLocationRef} onClick={confirmPick} variant="primary" style={{ flex: 1, minHeight: 44 }}>Use this location</Button>
+            </div>
+          )}
         </div>
       ) : (
       <>
@@ -529,10 +550,12 @@ export default function PoiFormModal({
         {saveError && (
           <FieldError style={{ textAlign: "right" }}>{saveError}</FieldError>
         )}
-        <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-          <Button onClick={requestClose}>Cancel</Button>
-          <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
-        </div>
+        {discardQuestion || (
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
+            <Button ref={cancelRef} onClick={requestClose}>Cancel</Button>
+            <Button type="submit" disabled={uploading} pending={saving} pendingLabel="Saving…" variant="primary">{mode === "add" ? "Add place" : "Save changes"}</Button>
+          </div>
+        )}
       </div>
       </form>
       </>
