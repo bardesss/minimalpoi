@@ -31,6 +31,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from . import attachments, config
+from .colors import color_or_default
 from .db import (
     dedupe_role_rows,
     log_username_collisions,
@@ -161,11 +162,14 @@ def _normalise_rows(rows: dict[str, list[dict]]) -> None:
     """Apply the boot-time pre-steps (db.init_db) to archive rows before they are
     inserted, since restore happens after boot: lower-case usernames, clear the
     role on duplicate start/end nodes, and null dangling team/POI references
-    (Postgres enforces the foreign keys an old SQLite backup may violate)."""
+    (Postgres enforces the foreign keys an old SQLite backup may violate). Also
+    replace a category colour the API would refuse with the default."""
     renames, collisions = plan_username_lowercasing([u["username"] for u in rows["users"]])
     log_username_collisions(collisions)
     for user in rows["users"]:
         user["username"] = renames.get(user["username"], user["username"])
+    for category in rows["categories"]:
+        category["color"] = color_or_default(category.get("color"))
     dedupe_role_rows(rows["route_nodes"])
     null_dangling_ref_rows({model.__tablename__: rows[key] for key, model in _TABLES})
 

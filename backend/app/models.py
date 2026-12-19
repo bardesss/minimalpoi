@@ -4,6 +4,8 @@ from enum import Enum
 from sqlalchemy import JSON, Column, Index, UniqueConstraint, text
 from sqlmodel import Field, SQLModel, select
 
+from .colors import DEFAULT_CATEGORY_COLOR
+
 
 def utcnow() -> datetime:
     return datetime.now(timezone.utc)
@@ -71,7 +73,7 @@ class TeamMember(SQLModel, table=True):
 class Category(SQLModel, table=True):
     id: int | None = Field(default=None, primary_key=True)
     name: str
-    color: str = Field(default="#4f46e5")
+    color: str = Field(default=DEFAULT_CATEGORY_COLOR)
     icon: str | None = Field(default=None)  # lucide icon name, MinimalPOI-local
     created_by: int = Field(foreign_key="user.id")
     created_at: datetime = Field(default_factory=utcnow)

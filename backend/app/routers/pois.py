@@ -5,6 +5,7 @@ from pydantic import ValidationError
 from sqlalchemy import func
 from sqlmodel import select
 
+from ..colors import DEFAULT_CATEGORY_COLOR
 from ..dedup import find_duplicate, find_duplicate_in
 from ..deps import CurrentUser, SessionDep, require_owner_or_admin
 from ..enrich.images import localize
@@ -130,7 +131,7 @@ async def import_pois(request: Request, session: SessionDep, user: CurrentUser, 
         cat_name = (cat_raw or "").strip()
         cat_key = cat_name.lower() if cat_name else None
         if cat_key and cat_key not in cache and cat_key not in new_cats:
-            new_cats[cat_key] = Category(name=cat_name[:200], color="#4f46e5", created_by=user.id)
+            new_cats[cat_key] = Category(name=cat_name[:200], color=DEFAULT_CATEGORY_COLOR, created_by=user.id)
         data["phone"] = to_e164(data["phone"])
         pending.append((POI(**data, created_by=user.id), cat_key))
 

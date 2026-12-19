@@ -77,6 +77,25 @@ def test_build_and_restore_round_trip(data_dir):
         assert s.get(Settings, 1).google_api_key_enc == "ENC"
 
 
+@pytest.mark.parametrize(("color", "restored"), [
+    ("banana", "#4f46e5"), ("", "#4f46e5"), (None, "#4f46e5"), (7, "#4f46e5"),
+    ("#FfA", "#ffffaa"), ("#2F9E63", "#2f9e63"),
+])
+def test_restore_normalises_category_colors(data_dir, color, restored):
+    from app import backup, db
+    from app.models import Category
+
+    db.reset_engine()
+    db.init_db()
+    with _session() as s:
+        ids = _seed(s)
+        data = backup.build_backup(s)
+        data["categories"][0]["color"] = color
+        assert backup.restore_backup(s, data)["pois"] == 1
+    with _session() as s:
+        assert s.get(Category, ids["cat_id"]).color == restored
+
+
 def test_restore_rejects_unknown_version(data_dir):
     from app import backup, db
 
