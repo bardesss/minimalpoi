@@ -25,6 +25,9 @@ export interface SheetColumn {
   cover?: ReactNode;
 }
 
+/** The row with the grip. Fits the navigation, which is 44 px inside its border. */
+const HANDLE_H = 52;
+
 const noRaise = () => {};
 
 const stopDrag = (e: PointerEvent) => e.stopPropagation();
@@ -79,7 +82,6 @@ export default function BottomSheet({
   // every snap — otherwise its scroll viewport hangs below the fold and the
   // visible slice can't be scrolled. Recomputes whenever `translate` changes
   // (drag / snap / resize all update it).
-  const HANDLE_H = 44;
   const viewport = typeof window === "undefined" ? 800 : window.innerHeight;
   const contentHeight = Math.max(viewport - translate - HANDLE_H, 0);
 
@@ -146,7 +148,7 @@ export default function BottomSheet({
             // (z-index 2) below.
             zIndex: 3,
             flex: "none",
-            minHeight: 44,
+            minHeight: HANDLE_H,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",

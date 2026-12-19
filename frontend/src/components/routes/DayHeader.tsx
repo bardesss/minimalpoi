@@ -4,7 +4,8 @@ import { figureStyle, theme } from "../../theme";
 import { formatTravel } from "../../lib/formatTravel";
 import { formatTemps, weatherLook } from "../../lib/weatherCode";
 import type { DayForecast } from "../../types/api";
-import { useIsMobile } from "../../lib/useMediaQuery";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
+import { TOUCH } from "../ui/styles";
 
 // A day's header, on white: the place the day is about, with the date, "Day N",
 // the stop count and the day's driving under it. The whole left side is the fold
@@ -30,7 +31,7 @@ export default function DayHeader({ label, place, dayNumber, distance_m, duratio
    * toggle-off state exactly as they were. */
   forecast?: DayForecast;
 }) {
-  const isMobile = useIsMobile();
+  const touch = useNeedsTouchTargets();
   const look = forecast ? weatherLook(forecast.code) : null;
   const temps = forecast ? formatTemps(forecast.temp_max_c, forecast.temp_min_c) : "";
   const WeatherIcon = look?.icon;
@@ -46,7 +47,7 @@ export default function DayHeader({ label, place, dayNumber, distance_m, duratio
         type="button"
         onClick={onToggle}
         aria-expanded={!collapsed}
-        style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, minWidth: 0, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
+        style={{ display: "flex", alignItems: "baseline", gap: theme.space.md, flex: 1, minWidth: 0, minHeight: touch ? TOUCH : undefined, background: "none", border: "none", padding: 0, cursor: "pointer", textAlign: "left" }}
       >
         <span aria-hidden style={{ flex: "none", fontSize: theme.text.micro, color: theme.color.inkMuted }}>{collapsed ? "▸" : "▾"}</span>
         {color && (
@@ -86,7 +87,7 @@ export default function DayHeader({ label, place, dayNumber, distance_m, duratio
             onClick={onNavigate}
             aria-label={`Navigate ${label}`}
             title="Navigate"
-            style={{ color: theme.color.ink, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: isMobile ? 44 : undefined, minHeight: isMobile ? 44 : undefined }}
+            style={{ color: theme.color.ink, background: "none", border: "none", padding: 0, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", minWidth: touch ? TOUCH : undefined, minHeight: touch ? TOUCH : undefined }}
           >
             <Navigation size={16} aria-hidden />
           </button>

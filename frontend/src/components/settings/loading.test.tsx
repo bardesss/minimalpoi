@@ -6,8 +6,9 @@ import { renderWithProviders } from "../../test/utils";
 import { server, sampleSettings } from "../../test/msw";
 import ApiTokensSection from "./ApiTokensSection";
 import CategoriesSection from "./CategoriesSection";
-import ConnectionsSection from "./ConnectionsSection";
+import FeaturesSection from "./FeaturesSection";
 import MapSection from "./MapSection";
+import PlaceSearchSection from "./PlaceSearchSection";
 import TagsSection from "./TagsSection";
 import TeamsSection from "./TeamsSection";
 import UsersSection from "./UsersSection";
@@ -20,7 +21,8 @@ const cases = [
   { what: "the users", Section: UsersSection, url: "/api/users", answer: [user], after: "admin" },
   { what: "the API tokens", Section: ApiTokensSection, url: "/api/tokens", answer: [], after: "No API tokens yet." },
   { what: "the map settings", Section: MapSection, url: "/api/settings", answer: sampleSettings, after: "Default zoom" },
-  { what: "the connections", Section: ConnectionsSection, url: "/api/settings", answer: sampleSettings, after: "Nominatim URL" },
+  { what: "the features", Section: FeaturesSection, url: "/api/settings", answer: sampleSettings, after: "Show weather on routes" },
+  { what: "the place search settings", Section: PlaceSearchSection, url: "/api/settings", answer: sampleSettings, after: "Nominatim URL" },
 ];
 
 describe.each(cases)("loading $what", ({ what, Section, url, answer, after }) => {

@@ -1,16 +1,19 @@
 import type { CSSProperties } from "react";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
+import { TOUCH } from "./styles";
 
 export interface CloseButtonProps {
   onClick: () => void;
-  /** Width and height in px. Use 44 where the pointer is a finger. */
+  /** Width and height in px with a mouse. A finger always gets 44. */
   size?: number;
   /** An ink outline on white, for a button that floats over a photo or map. */
   framed?: boolean;
   style?: CSSProperties;
 }
 
-export default function CloseButton({ onClick, size = 30, framed = false, style }: CloseButtonProps) {
+export default function CloseButton({ onClick, size: mouseSize = 30, framed = false, style }: CloseButtonProps) {
+  const size = useNeedsTouchTargets() ? TOUCH : mouseSize;
   const small = framed ? theme.text.lead : theme.text.body;
   return (
     <button

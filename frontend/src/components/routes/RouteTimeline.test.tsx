@@ -99,7 +99,6 @@ describe("RouteTimeline", () => {
   it("add-stop picks a place and calls the add mutation with the day", () => {
     render(<RouteTimeline route={route} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: /add stop to tue 14 jul/i }));
-    fireEvent.click(screen.getByRole("button", { name: /saved place/i }));
     fireEvent.click(screen.getByRole("button", { name: "Utrecht" }));
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ kind: "stop", poi_id: 7 }));
     expect(add.mock.calls[0][0]).toHaveProperty("day_offset");
@@ -115,7 +114,6 @@ describe("RouteTimeline", () => {
   it("adds a stay to a stay-less day with a position but no day_offset", () => {
     render(<RouteTimeline route={route} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: /add stay to thu 16 jul/i }));
-    fireEvent.click(screen.getByRole("button", { name: /saved place/i }));
     fireEvent.click(screen.getByRole("button", { name: "Utrecht" }));
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ kind: "stay", poi_id: 7 }));
     expect(add.mock.calls[0][0]).toHaveProperty("position");
@@ -211,7 +209,6 @@ describe("RouteTimeline per-day add", () => {
     // Each day's own "+ Add stop" has a day-specific accessible name; the bottom
     // controls' "+ Add stop" is just "Add stop", so this query is unambiguous.
     await userEvent.click(screen.getByRole("button", { name: /add stop to wed 15 jul/i }));
-    await userEvent.click(screen.getByRole("button", { name: /saved place/i }));
     await userEvent.click(screen.getByRole("button", { name: "Utrecht" })); // mocked saved POI
     expect(add).toHaveBeenCalledWith(expect.objectContaining({ kind: "stop", poi_id: 7, day_offset: 1 }));
     expect(add.mock.calls[0][0].position).toBeGreaterThan(1); // positioned after Hotel X (pos 1)

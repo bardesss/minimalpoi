@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import { theme } from "../theme";
 import Button from "./ui/Button";
-import { useIsMobile } from "../lib/useMediaQuery";
+import { useNeedsTouchTargets } from "../lib/useNeedsTouchTargets";
+import { TOUCH } from "./ui/styles";
 import Panel from "./ui/Panel";
 
 export interface MenuItem {
@@ -41,7 +42,7 @@ export default function MenuButton({
    * "left" grows rightward — for a trigger near the left edge of a clipping box. */
   align?: "left" | "right";
 }) {
-  const isMobile = useIsMobile();
+  const touch = useNeedsTouchTargets();
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -117,7 +118,7 @@ export default function MenuButton({
         ref={triggerRef}
         size="sm"
         aria-label={ariaLabel}
-        style={triggerStyle ?? { whiteSpace: "nowrap", minHeight: isMobile ? 44 : undefined }}
+        style={triggerStyle ?? { whiteSpace: "nowrap" }}
         onClick={() => (open ? close() : openAt(0))}
         onKeyDown={onTriggerKeyDown}
         aria-haspopup="menu"
@@ -158,7 +159,7 @@ export default function MenuButton({
                 tabIndex={i === activeIndex ? 0 : -1}
                 className="hover-row"
                 onClick={() => select(item)}
-                style={{ textAlign: "left", padding: isMobile ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.delay : theme.color.ink }}
+                style={{ textAlign: "left", minHeight: touch ? TOUCH : undefined, padding: touch ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.delay : theme.color.ink }}
               >
                 {item.checked !== undefined && <span aria-hidden style={{ display: "inline-block", width: 20 }}>{item.checked ? "✓" : ""}</span>}
                 {item.label}

@@ -88,7 +88,7 @@ export default function PoiList({
         data-testid="poi-skeleton"
         role="status"
         className="poi-scroll"
-        style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg, display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: density === "list" ? theme.space.xs : 10, gridAutoRows: "min-content", alignContent: "start" }}
+        style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: density === "list" ? `${theme.space.md}px ${theme.space.lg}px ${theme.space.lg}px` : theme.space.lg, display: "grid", gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gap: density === "list" ? theme.space.xs : 10, gridAutoRows: "min-content", alignContent: "start" }}
       >
         {Array.from({ length: cols * 3 }).map((_, i) => (
           <div key={i} aria-hidden className="skeleton" style={{ height: placeholderHeight, borderRadius: theme.radius.card, background: theme.color.rail }} />
@@ -141,7 +141,7 @@ export default function PoiList({
                 width: "100%",
                 transform: `translateY(${vr.start}px)`,
                 display: "grid",
-                gridTemplateColumns: `repeat(${cols}, 1fr)`,
+                gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
                 gap: density === "list" ? theme.space.xs : 10,
                 paddingBottom: density === "list" ? theme.space.xs : 10,
               }}

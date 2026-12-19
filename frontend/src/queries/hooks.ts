@@ -126,7 +126,9 @@ export function useUpdateSettings() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (patch: SettingsUpdate) => updateSettings(patch),
-    onSuccess: () => {
+    onSuccess: (now) => {
+      // A form drops what was typed once it is saved, and needs the new values then.
+      qc.setQueryData(["settings", "full"], now);
       qc.invalidateQueries({ queryKey: ["settings", "full"] });
       qc.invalidateQueries({ queryKey: ["settings"] });
     },

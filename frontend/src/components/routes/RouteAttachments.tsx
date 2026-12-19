@@ -1,10 +1,12 @@
 import { useRef } from "react";
 import type { RouteAttachment } from "../../types/api";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
 import { attachmentUrl } from "../../api/routes";
 import { useUploadRouteAttachment } from "../../queries/hooks";
 import { useDeleteWithUndo } from "../../queries/useDeletes";
 import Button from "../ui/Button";
+import { TOUCH } from "../ui/styles";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp";
 
@@ -27,6 +29,7 @@ export default function RouteAttachments({
   attachments: RouteAttachment[];
   canEdit: boolean;
 }) {
+  const touch = useNeedsTouchTargets();
   const upload = useUploadRouteAttachment(routeId);
   const remove = useDeleteWithUndo();
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -47,7 +50,7 @@ export default function RouteAttachments({
                 href={attachmentUrl(routeId, a.id)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: theme.color.ink, textDecoration: "underline", fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
+                style={{ color: theme.color.ink, textDecoration: "underline", fontWeight: 600, ...(touch && { minHeight: TOUCH, lineHeight: `${TOUCH}px` }), overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}
               >
                 📎 {a.filename}
               </a>
@@ -57,7 +60,7 @@ export default function RouteAttachments({
                   type="button"
                   aria-label={`Delete ${a.filename}`}
                   onClick={() => remove({ kind: "attachment", id: a.id, name: a.filename, routeId })}
-                  style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.delay, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
+                  style={{ marginLeft: "auto", ...(touch && { flex: "none", minWidth: TOUCH, minHeight: TOUCH }), border: "none", background: "none", color: theme.color.delay, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
                 >
                   ×
                 </button>

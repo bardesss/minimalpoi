@@ -259,7 +259,7 @@ the mount to `minimalpoi-postgres:/var/lib/postgresql/data`, then
 
 Then:
 
-1. Open **Settings** and use **Download backup**, and keep the archive
+1. Open **Settings → Backup & restore**, use **Download backup**, and keep the archive
    somewhere safe. Later steps remove the old database.
 2. Stop the stack: `docker compose --profile postgres down`.
 3. If you want a way back, copy the volume before emptying it. Check its name
@@ -285,7 +285,7 @@ Then:
    restore needs.
 6. Restore the archive. The fresh database makes the app show the first-run
    setup screen, so create an admin account to get in, then use **Settings →
-   Restore from backup**. The restore replaces that account together with the
+   Backup & restore**. The restore replaces that account together with the
    rest of the instance, so sign in afterwards with your old credentials.
 
 Note that `docker compose --profile postgres down -v` deletes the live Postgres

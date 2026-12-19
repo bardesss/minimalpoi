@@ -1,20 +1,22 @@
 import type { ComponentProps, CSSProperties } from "react";
 import { readableOn } from "../../lib/contrast";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
-import { buttonStyle } from "./styles";
+import { buttonStyle, TOUCH } from "./styles";
 
 interface ChipProps extends ComponentProps<"button"> {
   selected: boolean;
 }
 
 function ChipButton({ selected, look, disabled, style, ...rest }: ChipProps & { look: CSSProperties }) {
+  const touch = useNeedsTouchTargets();
   return (
     <button
       type="button"
       {...rest}
       disabled={disabled}
       aria-pressed={selected}
-      style={{ ...look, ...style, ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}) }}
+      style={{ ...look, ...(touch && { minHeight: TOUCH, minWidth: TOUCH }), ...style, ...(disabled ? { opacity: 0.5, cursor: "not-allowed" } : {}) }}
     />
   );
 }

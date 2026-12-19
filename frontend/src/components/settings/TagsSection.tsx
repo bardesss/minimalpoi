@@ -11,6 +11,7 @@ import { FieldError } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
 export default function TagsSection() {
@@ -62,7 +63,7 @@ export default function TagsSection() {
             </InlineForm>
           ) : (
             <>
-              <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
+              <span style={rowName}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
               <Button aria-label={`Rename ${t.tag}`} data-rename={t.tag} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
               <Button aria-label={`Delete ${t.tag}`} data-row-action="tag" onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>

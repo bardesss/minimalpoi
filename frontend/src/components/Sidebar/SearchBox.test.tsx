@@ -53,10 +53,8 @@ describe("SearchBox", () => {
     expect(screen.getByRole("textbox")).toHaveFocus();
   });
 
-  it("has a finger-sized clear button and no key hint on phones", () => {
-    const { rerender } = render(<SearchBox value="cof" onChange={() => {}} compact />);
-    expect(screen.getByRole("button", { name: "Clear search" }).style.width).toBe("44px");
-    rerender(<SearchBox value="" onChange={() => {}} compact />);
+  it("has no key hint on phones", () => {
+    render(<SearchBox value="" onChange={() => {}} compact />);
     expect(screen.queryByText("/")).not.toBeInTheDocument();
   });
 

@@ -37,6 +37,8 @@ const DRAFT_PIN_LABEL = "Place location (drag to move)";
 
 const VISITED_RING_COLOR = palette.light.ink;
 
+/** The pins are drawn on the canvas, so the keyboard cannot reach them. The list
+ * has the same places, and opens them. */
 function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpression>, selectedId: number | null, highlightId: number | null, ringColor: string) {
   map.addLayer({
     id: "clusters",

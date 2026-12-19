@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { theme } from "../../theme";
 
 /** The small capitals above a section. With `htmlFor` it labels a control. */
-export default function SectionLabel({ htmlFor, style, children }: { htmlFor?: string; style?: CSSProperties; children: ReactNode }) {
+export default function SectionLabel({ id, htmlFor, style, children }: { id?: string; htmlFor?: string; style?: CSSProperties; children: ReactNode }) {
   const look: CSSProperties = {
     display: "block",
     margin: `0 0 ${theme.space.md}px`,
@@ -14,5 +14,5 @@ export default function SectionLabel({ htmlFor, style, children }: { htmlFor?: s
     color: theme.color.inkMuted,
     ...style,
   };
-  return htmlFor ? <label htmlFor={htmlFor} style={look}>{children}</label> : <p style={look}>{children}</p>;
+  return htmlFor ? <label id={id} htmlFor={htmlFor} style={look}>{children}</label> : <p id={id} style={look}>{children}</p>;
 }

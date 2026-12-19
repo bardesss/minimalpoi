@@ -5,7 +5,6 @@ import { readableOn } from "../../lib/contrast";
 import { safeImageCss, safeLinkHref, safeMailtoHref } from "../../lib/safeUrl";
 import { formatPhoneDisplay, telHref } from "../../lib/phone";
 import { CategoryIcon } from "../../lib/categoryIcon";
-import { useIsCoarsePointer } from "../../lib/useMediaQuery";
 import PoiActions from "../PoiActions";
 import PlaceActionRow from "./PlaceActionRow";
 import SectionLabel from "../ui/SectionLabel";
@@ -13,7 +12,7 @@ import CloseButton from "../ui/CloseButton";
 
 /** Floats over the photo. Finger sized on touch screens. */
 export function DetailCloseButton({ onClick, style }: { onClick: () => void; style?: CSSProperties }) {
-  return <CloseButton framed size={useIsCoarsePointer() ? 44 : 32} onClick={onClick} style={style} />;
+  return <CloseButton framed size={32} onClick={onClick} style={style} />;
 }
 
 export function CategoryPill({ category }: { category: Category | undefined }) {
