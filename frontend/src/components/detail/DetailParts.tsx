@@ -108,7 +108,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
         </div>
       )}
 
-      <PoiActions poiId={poi.id} />
+      <PoiActions key={poi.id} poiId={poi.id} />
     </div>
   );
 }

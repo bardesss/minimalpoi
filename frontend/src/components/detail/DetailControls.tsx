@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import { theme } from "../../theme";
 import MenuButton from "../MenuButton";
 import Button from "../ui/Button";
@@ -6,6 +6,7 @@ import ConfirmBar from "../ui/ConfirmBar";
 import { useComments } from "../../queries/hooks";
 import { listOf, plural } from "../../lib/plural";
 import type { Poi } from "../../types/api";
+import { useDetailState } from "./detailState";
 
 /** Other people's reviews go with a place, so the question counts them. */
 function ConfirmPlace({ poi, onConfirm, onCancel }: { poi: Poi; onConfirm: () => void; onCancel: () => void }) {
@@ -33,7 +34,7 @@ function ConfirmPlace({ poi, onConfirm, onCancel }: { poi: Poi; onConfirm: () =>
  * to another place.
  */
 export default function DetailControls({ poi, onEdit, onDelete, layout, trailing, canModify = true }: { poi: Poi; onEdit: () => void; onDelete: () => void; layout: "footer" | "header"; trailing?: ReactNode; canModify?: boolean }) {
-  const [confirming, setConfirming] = useState(false);
+  const [confirming, setConfirming] = useDetailState(poi.id, "confirming", false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   // Set when the confirmation is dismissed, so focus goes back to the ⋯ trigger
   // (which re-mounts) instead of falling to <body>.
