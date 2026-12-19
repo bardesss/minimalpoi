@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import { plural } from "../../lib/plural";
 import { figureStyle, theme } from "../../theme";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
+import { FieldError } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 
@@ -13,13 +15,14 @@ export default function TagsSection() {
   const renameTag = useRenameTag();
   const deleteTag = useDeleteTag();
   const { notify } = useToast();
+  const { errors, show, clear } = useFieldErrors({ name: "tag-name" });
   const [confirming, setConfirming] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
 
-  function startRename(tag: string) { setConfirming(null); setEditing(tag); setValue(tag); }
+  function startRename(tag: string) { setConfirming(null); clear("name"); setEditing(tag); setValue(tag); }
   async function save() {
-    if (editing == null || value.trim() === "") return;
+    if (editing == null || show({ name: value.trim() === "" ? "Give the tag a name" : null })) return;
     try {
       await renameTag.mutateAsync({ oldTag: editing, newTag: value.trim() });
       setEditing(null);
@@ -44,9 +47,10 @@ export default function TagsSection() {
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
             <>
-              <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
+              <Input id="tag-name" aria-label={`New name for ${t.tag}`} invalid={errors.name != null} aria-describedby={errors.name ? "tag-name-error" : undefined} style={{ flex: 1 }} value={value} onChange={(e) => { setValue(e.target.value); clear("name"); }} />
               <Button onClick={save} variant="primary" size="sm">Save</Button>
               <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
+              {errors.name && <FieldError id="tag-name-error" style={{ flex: "1 1 100%" }}>{errors.name}</FieldError>}
             </>
           ) : (
             <>

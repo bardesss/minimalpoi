@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { RouteDetail, RouteNodeCreate } from "../../types/api";
-import { ApiError } from "../../api/client";
+import { ApiError, fieldErrorsOf } from "../../api/client";
 import { theme } from "../../theme";
 import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "./ModalShell";
 import Button from "../ui/Button";
@@ -17,6 +18,16 @@ import SectionLabel from "../ui/SectionLabel";
 function pointLabel(body: RouteNodeCreate, poiName: (id: number) => string | undefined): string {
   if (body.poi_id != null) return poiName(body.poi_id) ?? "Saved place";
   return body.name ?? "Point";
+}
+
+/** A place is chosen in another dialog, so the button is the field here. */
+function PickPlace({ id, error, onClick, children }: { id: string; error?: string; onClick: () => void; children: ReactNode }) {
+  return (
+    <>
+      <Button id={id} size="sm" aria-describedby={error ? `${id}-error` : undefined} onClick={onClick}>{children}</Button>
+      {error && <FieldError id={`${id}-error`} style={{ marginTop: theme.space.xs }}>{error}</FieldError>}
+    </>
+  );
 }
 
 export default function RouteFormModal({
@@ -61,13 +72,21 @@ export default function RouteFormModal({
       ? [...teams, { id: existing.team_id, name: existing.team_name ?? `Team ${existing.team_id}` }]
       : teams;
 
-  const canSave = name.trim() !== "" && startDate !== ""
-    && (editing ? (startNode != null || startBody != null) : startBody != null)
-    && (roundTrip || (editing ? (endNode != null || endBody != null) : endBody != null));
+  const { errors, show, clear } = useFieldErrors({
+    name: "route-name", start_date: "route-start", end_date: "route-end", start: "route-start-place", end: "route-end-place",
+  });
 
   async function save() {
-    if (!canSave) return;
     setError(null);
+    const wrong = {
+      name: name.trim() === "" ? "Give the route a name" : null,
+      start_date: startDate === "" ? "Pick a start date" : null,
+      // ISO dates, so they compare as text.
+      end_date: startDate !== "" && endDate !== "" && endDate < startDate ? "The end date is before the start date" : null,
+      start: startLabel == null ? "Choose a start place" : null,
+      end: !roundTrip && endLabel == null ? "Choose an end place" : null,
+    };
+    if (show(wrong)) return;
     try {
       const route = { name: name.trim(), ...(endDate ? { end_date: endDate } : { end_date: null }), ...(teamId ? { team_id: Number(teamId) } : { team_id: null }) };
       if (editing) {
@@ -90,7 +109,9 @@ export default function RouteFormModal({
         onSaved(created);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Couldn't save the route — please try again.");
+      const atFields = fieldErrorsOf(err, ["name", "start_date", "end_date"]);
+      if (atFields) show(atFields);
+      else setError(err instanceof ApiError ? err.message : "Couldn't save the route. Check your connection and try again.");
     }
   }
 
@@ -115,6 +136,7 @@ export default function RouteFormModal({
           role={picking}
           onClose={() => setPicking(null)}
           onSubmit={(body) => {
+            clear(picking);
             if (picking === "start") setStartBody(body);
             else setEndBody(body);
             setPicking(null);
@@ -129,16 +151,16 @@ export default function RouteFormModal({
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>
         <div style={{ padding: `0 ${theme.space.xxl}px ${theme.space.md}px`, display: "flex", flexDirection: "column", gap: 14 }}>
-          <Field id="route-name" label="Name">
-            {(control) => <Input {...control} aria-label="Route name" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Alps loop" />}
+          <Field id="route-name" label="Name" error={errors.name}>
+            {(control) => <Input {...control} aria-label="Route name" value={name} onChange={(e) => { setName(e.target.value); clear("name"); }} placeholder="e.g. Alps loop" />}
           </Field>
 
           <div style={{ display: "flex", gap: theme.space.lg }}>
-            <Field id="route-start" label="Start date" style={{ flex: 1 }}>
-              {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />}
+            <Field id="route-start" label="Start date" error={errors.start_date} style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="Start date" type="date" value={startDate} onChange={(e) => { setStartDate(e.target.value); clear("start_date", "end_date"); }} />}
             </Field>
-            <Field id="route-end" label="End date (optional)" style={{ flex: 1 }}>
-              {(control) => <Input {...control} aria-label="End date (optional)" type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} />}
+            <Field id="route-end" label="End date (optional)" error={errors.end_date} style={{ flex: 1 }}>
+              {(control) => <Input {...control} aria-label="End date (optional)" type="date" value={endDate} onChange={(e) => { setEndDate(e.target.value); clear("end_date"); }} />}
             </Field>
           </div>
 
@@ -161,12 +183,12 @@ export default function RouteFormModal({
                 <Button size="xs" onClick={() => setPicking("start")}>Change</Button>
               </Panel>
             ) : (
-              <Button size="sm" onClick={() => setPicking("start")}>+ Set start place</Button>
+              <PickPlace id="route-start-place" error={errors.start} onClick={() => setPicking("start")}>+ Set start place</PickPlace>
             )}
           </div>
 
           <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
-            <input type="checkbox" checked={roundTrip} onChange={(e) => setRoundTrip(e.target.checked)} />
+            <input type="checkbox" checked={roundTrip} onChange={(e) => { setRoundTrip(e.target.checked); clear("end"); }} />
             Round trip (end where you start)
           </label>
 
@@ -179,7 +201,7 @@ export default function RouteFormModal({
                   <Button size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </Panel>
               ) : (
-                <Button size="sm" onClick={() => setPicking("end")}>+ Set end place</Button>
+                <PickPlace id="route-end-place" error={errors.end} onClick={() => setPicking("end")}>+ Set end place</PickPlace>
               )}
             </div>
           )}
@@ -189,7 +211,7 @@ export default function RouteFormModal({
           {error && <FieldError style={{ textAlign: "right" }}>{error}</FieldError>}
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
             <Button onClick={onClose}>Cancel</Button>
-            <Button type="submit" disabled={!canSave} pending={pending} variant="primary">{saveLabel}</Button>
+            <Button type="submit" pending={pending} variant="primary">{saveLabel}</Button>
           </div>
         </div>
         </form>

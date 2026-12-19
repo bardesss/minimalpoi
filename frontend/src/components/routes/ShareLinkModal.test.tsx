@@ -80,6 +80,14 @@ describe("ShareLinkModal", () => {
     await waitFor(() => expect(putShareSpy).toHaveBeenCalledWith(1, { expires_at: expect.any(String) }));
   });
 
+  it("stops a password the server would refuse", async () => {
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: /^(set|change)$/i }));
+    expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Use at least 8 characters");
+    expect(putShareSpy).not.toHaveBeenCalled();
+  });
+
   it("revokes the link", async () => {
     renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: "Revoke" }));

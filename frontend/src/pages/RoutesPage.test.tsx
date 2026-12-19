@@ -129,7 +129,9 @@ describe("RoutesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /new route/i }));
     fireEvent.change(screen.getByLabelText(/route name/i), { target: { value: "Alps" } });
     fireEvent.change(screen.getByLabelText(/start date/i), { target: { value: "2026-08-01" } });
-    expect(screen.getByRole("button", { name: /create route/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /create route/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Choose a start place");
+    expect(createPlanAsync).not.toHaveBeenCalled();
   });
 
   it("adds a custom end place when round trip is unchecked", async () => {

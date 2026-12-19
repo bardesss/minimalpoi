@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useCategories, useCreateCategory, useDeleteCategory, usePois, useUpdateCategory } from "../../queries/hooks";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
@@ -27,6 +28,7 @@ export default function CategoriesSection() {
   const { notify } = useToast();
   const { user } = useAuth();
   const pois = usePois().data ?? [];
+  const { errors, show, clear } = useFieldErrors({ name: "cat-name" });
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -34,7 +36,7 @@ export default function CategoriesSection() {
   function startEdit(c: Category) { setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
 
   async function save() {
-    if (!draft || draft.name.trim() === "") return;
+    if (!draft || show({ name: draft.name.trim() === "" ? "Give the category a name" : null })) return;
     const body = { name: draft.name.trim(), color: draft.color, icon: draft.icon };
     try {
       if (draft.id == null) await createCat.mutateAsync(body);
@@ -89,8 +91,8 @@ export default function CategoriesSection() {
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-          <Field id="cat-name" label="Category name">
-            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          <Field id="cat-name" label="Category name" error={errors.name}>
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
           </Field>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <FieldLabel htmlFor="cat-color" style={{ marginBottom: 0 }}>Color</FieldLabel>
@@ -107,8 +109,8 @@ export default function CategoriesSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button onClick={save} variant="primary">Save</Button>
+            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+            <Button onClick={save} pending={createCat.isPending || updateCat.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
       ) : (

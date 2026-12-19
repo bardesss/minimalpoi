@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, useTeams, useUpdateTeam } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import type { Team } from "../../types/api";
 import { theme } from "../../theme";
@@ -23,6 +24,7 @@ export default function TeamsSection() {
   const { user: me } = useAuth();
   const { notify } = useToast();
 
+  const { errors, show, clear } = useFieldErrors({ name: "team-name" });
   const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
@@ -35,7 +37,7 @@ export default function TeamsSection() {
   }
 
   async function save() {
-    if (!draft || draft.name.trim() === "") return;
+    if (!draft || show({ name: draft.name.trim() === "" ? "Give the team a name" : null })) return;
     const body = { name: draft.name.trim(), member_ids: draft.memberIds };
     try {
       if (draft.id == null) await createTeam.mutateAsync(body);
@@ -86,8 +88,8 @@ export default function TeamsSection() {
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-          <Field id="team-name" label="Team name">
-            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          <Field id="team-name" label="Team name" error={errors.name}>
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
           </Field>
           <div>
             <FieldLabel>Members</FieldLabel>
@@ -100,8 +102,8 @@ export default function TeamsSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button onClick={save} variant="primary">Save</Button>
+            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+            <Button onClick={save} pending={createTeam.isPending || updateTeam.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
       ) : (

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import type { Category, PlaceSearchResult, PoiCreate, PoiDraft, TagInfo } from "../types/api";
-import { ApiError } from "../api/client";
+import { ApiError, fieldErrorsOf } from "../api/client";
 import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useSidebarWidth } from "../lib/layout";
 import { useDialog } from "../lib/useDialog";
 import { useMapInset } from "../map/useMapInsets";
-import { roundCoord } from "../lib/geo";
+import { coordError, parseCoord, parseCoordPair, roundCoord } from "../lib/geo";
+import { useFieldErrors } from "../lib/useFieldErrors";
 import PhoneInput from "./PhoneInput";
 import TagInput from "./TagInput";
 import { ImagePicker } from "./poiForm/ImagePicker";
@@ -17,31 +18,6 @@ import { Field, FieldError, FieldLabel } from "./ui/Field";
 import { Input, Select, Textarea } from "./ui/Input";
 import Panel from "./ui/Panel";
 import CloseButton from "./ui/CloseButton";
-
-// Parse a single coordinate field into a finite number, or null when it isn't
-// usable. Accepts a decimal comma ("52,3676") as long as it's a lone value —
-// so a pasted "lat, lng" pair (handled by parseCoordPair) isn't mistaken for
-// one number.
-export function parseCoord(raw: string): number | null {
-  const s = raw.trim();
-  if (s === "") return null;
-  const normalized = /^-?\d+,\d+$/.test(s) ? s.replace(",", ".") : s;
-  const n = Number(normalized);
-  return Number.isFinite(n) ? n : null;
-}
-
-// A "lat, lng" pair pasted into one field → the two numbers. Only splits when
-// it's unambiguous: separated by whitespace, or dot-decimals split by a comma.
-// A lone "52,3676" stays a decimal-comma value.
-export function parseCoordPair(raw: string): { lat: number; lng: number } | null {
-  const s = raw.trim();
-  if (!/\s/.test(s) && !(s.includes(".") && s.includes(","))) return null;
-  const m = s.match(/^(-?\d+(?:[.,]\d+)?)\s*[,\s]\s*(-?\d+(?:[.,]\d+)?)$/);
-  if (!m) return null;
-  const lat = parseCoord(m[1]);
-  const lng = parseCoord(m[2]);
-  return lat != null && lng != null ? { lat, lng } : null;
-}
 
 export interface PoiFormInitial {
   name: string;
@@ -58,6 +34,13 @@ export interface PoiFormInitial {
   website: string | null;
   image_url: string | null;
 }
+
+/** Each field that can show an error, by the API's name for it, in the order of the form. */
+const FIELD_IDS = {
+  name: "poi-name", address: "poi-address", lat: "poi-lat", lng: "poi-lng",
+  email: "poi-email", website: "poi-website", notes: "poi-notes",
+};
+const FIELDS = Object.keys(FIELD_IDS) as (keyof typeof FIELD_IDS)[];
 
 const nn = (s: string) => (s.trim() === "" ? null : s.trim());
 
@@ -124,6 +107,7 @@ export default function PoiFormModal({
   const [filledCount, setFilledCount] = useState(0);
 
   const [saving, setSaving] = useState(false);
+  const { errors, show: showErrors, clear: clearErrors } = useFieldErrors(FIELD_IDS);
   const [saveError, setSaveError] = useState<string | null>(null);
   // Controls the mobile "Edit coordinates" disclosure so a coordinate-related
   // save error is visible instead of hidden behind the closed <details>.
@@ -243,24 +227,31 @@ export default function PoiFormModal({
       <span style={{ fontFamily: theme.font.mono, fontSize: theme.text.small, color: theme.color.inkMuted }}>from {fieldSources[field]}</span>
     ) : null;
 
+  const wrongFields = () => ({
+    name: name.trim() === "" ? "Give the place a name" : null,
+    lat: coordError(lat, "lat"),
+    lng: coordError(lng, "lng"),
+  });
+
+  /** Shows the errors, if any, and opens the section they are in on a phone. */
+  function reject(next: Parameters<typeof showErrors>[0]): boolean {
+    if (next.lat || next.lng) setCoordsOpen(true);
+    return showErrors(next);
+  }
+
+  // A pin drag, a pasted pair and a lookup correct these too, not only typing.
+  useEffect(() => {
+    const wrong = wrongFields();
+    clearErrors(...(["name", "lat", "lng"] as const).filter((key) => !wrong[key]));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- reads exactly these three
+  }, [name, lat, lng, clearErrors]);
+
   async function submit() {
     if (uploading) return;
     const latNum = parseCoord(lat);
     const lngNum = parseCoord(lng);
-    if (name.trim() === "") {
-      setSaveError("Give the place a name.");
-      return;
-    }
-    if (latNum === null || lngNum === null) {
-      setSaveError("Enter valid coordinates, e.g. 52.3676, 4.9041.");
-      setCoordsOpen(true);
-      return;
-    }
-    if (latNum < -90 || latNum > 90 || lngNum < -180 || lngNum > 180) {
-      setSaveError("Coordinates are out of range (latitude ±90, longitude ±180).");
-      setCoordsOpen(true);
-      return;
-    }
+    setSaveError(null);
+    if (reject(wrongFields()) || latNum === null || lngNum === null) return;
     const payload: PoiCreate = {
       name: name.trim(),
       address: nn(address),
@@ -278,11 +269,12 @@ export default function PoiFormModal({
       ...(sourceUrl ? { source_url: sourceUrl } : {}),
     };
     setSaving(true);
-    setSaveError(null);
     try {
       await onSubmit(payload);
     } catch (err) {
-      setSaveError(err instanceof ApiError ? err.message : "Couldn't save — please try again.");
+      const atFields = fieldErrorsOf(err, FIELDS);
+      if (atFields) reject(atFields);
+      else setSaveError(err instanceof ApiError ? err.message : "Couldn't save the place. Check your connection and try again.");
     } finally {
       setSaving(false);
     }
@@ -407,8 +399,9 @@ export default function PoiFormModal({
           )}
 
           <div>
-            <FieldLabel htmlFor="poi-name">Name</FieldLabel>
-            <Input id="poi-name" value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />
+            <Field id="poi-name" label="Name" error={errors.name}>
+              {(control) => <Input {...control} value={name} onChange={(e) => setName(e.target.value)} onBlur={() => maybeCheckDuplicate()} placeholder="e.g. Café Modern" />}
+            </Field>
             {caption("name")}
           </div>
 
@@ -428,8 +421,9 @@ export default function PoiFormModal({
           </div>
 
           <div>
-            <FieldLabel htmlFor="poi-address">Address</FieldLabel>
-            <Input id="poi-address" value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street 12, Amsterdam" />
+            <Field id="poi-address" label="Address" error={errors.address}>
+              {(control) => <Input {...control} value={address} onChange={(e) => { setAddress(e.target.value); clearErrors("address"); }} placeholder="Street 12, Amsterdam" />}
+            </Field>
             {caption("address")}
           </div>
 
@@ -437,29 +431,33 @@ export default function PoiFormModal({
             const coordFields = (
               <div style={{ display: "flex", gap: theme.space.lg }}>
                 <div style={{ flex: 1 }}>
-                  <FieldLabel htmlFor="poi-lat">Latitude</FieldLabel>
-                  <Input
-                    id="poi-lat"
-                    mono
-                    value={lat}
-                    onChange={(e) => {
-                      setSaveError(null);
-                      const pair = parseCoordPair(e.target.value);
-                      if (pair) {
-                        setLat(String(pair.lat));
-                        setLng(String(pair.lng));
-                      } else {
-                        setLat(e.target.value);
-                      }
-                    }}
-                    onBlur={() => maybeCheckDuplicate()}
-                    placeholder="52.3676"
-                  />
+                  <Field id="poi-lat" label="Latitude" error={errors.lat}>
+                    {(control) => (
+                      <Input
+                        {...control}
+                        mono
+                        value={lat}
+                        onChange={(e) => {
+                          setSaveError(null);
+                          const pair = parseCoordPair(e.target.value);
+                          if (pair) {
+                            setLat(String(pair.lat));
+                            setLng(String(pair.lng));
+                          } else {
+                            setLat(e.target.value);
+                          }
+                        }}
+                        onBlur={() => maybeCheckDuplicate()}
+                        placeholder="52.3676"
+                      />
+                    )}
+                  </Field>
                   {caption("lat")}
                 </div>
                 <div style={{ flex: 1 }}>
-                  <FieldLabel htmlFor="poi-lng">Longitude</FieldLabel>
-                  <Input id="poi-lng" mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />
+                  <Field id="poi-lng" label="Longitude" error={errors.lng}>
+                    {(control) => <Input {...control} mono value={lng} onChange={(e) => { setSaveError(null); setLng(e.target.value); }} onBlur={() => maybeCheckDuplicate()} placeholder="4.9041" />}
+                  </Field>
                   {caption("lng")}
                 </div>
               </div>
@@ -517,18 +515,19 @@ export default function PoiFormModal({
             {caption("phone")}
           </div>
 
-          <Field id="poi-email" label="Email">
-            {(control) => <Input {...control} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@example.com" />}
+          <Field id="poi-email" label="Email" error={errors.email}>
+            {(control) => <Input {...control} type="email" value={email} onChange={(e) => { setEmail(e.target.value); clearErrors("email"); }} placeholder="name@example.com" />}
           </Field>
 
           <div>
-            <FieldLabel htmlFor="poi-website">Website</FieldLabel>
-            <Input id="poi-website" type="url" inputMode="url" value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://…" />
+            <Field id="poi-website" label="Website" error={errors.website}>
+              {(control) => <Input {...control} type="url" inputMode="url" value={website} onChange={(e) => { setWebsite(e.target.value); clearErrors("website"); }} placeholder="https://…" />}
+            </Field>
             {caption("website")}
           </div>
 
-          <Field id="poi-notes" label="Notes">
-            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Anything worth remembering…" />}
+          <Field id="poi-notes" label="Notes" error={errors.notes}>
+            {(control) => <Textarea {...control} rows={3} value={notes} onChange={(e) => { setNotes(e.target.value); clearErrors("notes"); }} placeholder="Anything worth remembering…" />}
           </Field>
         </div>
 

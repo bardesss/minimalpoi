@@ -3,6 +3,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { RouteDetail, ShareInfo } from "../../types/api";
 import { theme } from "../../theme";
 import ModalShell from "./ModalShell";
+import { passwordError } from "../../lib/password";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { deleteShare, putShare, regenerateShare } from "../../api/share";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
@@ -29,6 +31,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
   const [share, setShare] = useState<ShareInfo | null>(route.share ?? null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { errors, show, clear } = useFieldErrors({ password: "share-link-password" });
   const [confirming, setConfirming] = useState<"regenerate" | "revoke" | null>(null);
   const [copied, setCopied] = useState(false);
   const [password, setPassword] = useState("");
@@ -88,7 +91,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
   }
 
   function onSetPassword() {
-    if (!password) return;
+    if (show({ password: passwordError(password) })) return;
     void run(() => putShare(route.id, { password })).then((ok) => {
       if (ok) setPassword("");
     });
@@ -167,8 +170,11 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                   id="share-link-password"
                   type="password"
                   placeholder={share.password_set ? "New password" : "Optional password"}
+                  autoComplete="off"
+                  invalid={errors.password != null}
+                  aria-describedby={errors.password ? "share-link-password-error" : undefined}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => { setPassword(e.target.value); clear("password"); }}
                   style={{ flex: 1 }}
                 />
                 <Button onClick={onSetPassword} disabled={!password || busy}>
@@ -178,6 +184,7 @@ export default function ShareLinkModal({ route, onClose }: { route: RouteDetail;
                   <Button onClick={onRemovePassword} disabled={busy}>Remove password</Button>
                 )}
               </div>
+              {errors.password && <FieldError id="share-link-password-error" style={{ marginTop: theme.space.xs }}>{errors.password}</FieldError>}
             </div>
 
             <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, justifyContent: "space-between" }}>

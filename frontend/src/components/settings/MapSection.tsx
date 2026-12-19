@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFullSettings, useUpdateSettings } from "../../queries/hooks";
+import { coordError, parseCoord } from "../../lib/geo";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
@@ -14,6 +16,7 @@ export default function MapSection() {
   const update = useUpdateSettings();
   const { notify } = useToast();
   const s = settings.data;
+  const { errors, show, clear } = useFieldErrors({ default_map_center_lat: "m-lat", default_map_center_lng: "m-lng", default_map_zoom: "m-zoom" });
   const [tileUrl, setTileUrl] = useState("");
   const [attribution, setAttribution] = useState("");
   const [lat, setLat] = useState("");
@@ -38,6 +41,15 @@ export default function MapSection() {
   if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
 
   async function submit() {
+    const latN = parseCoord(lat);
+    const lngN = parseCoord(lng);
+    const zoomN = parseCoord(zoom);
+    const wrong = {
+      default_map_center_lat: coordError(lat, "lat"),
+      default_map_center_lng: coordError(lng, "lng"),
+      default_map_zoom: zoomN === null || zoomN < 0 || zoomN > 22 ? "Zoom runs from 0 to 22" : null,
+    };
+    if (show(wrong) || latN === null || lngN === null || zoomN === null) return;
     // Turning this on from a page that isn't HTTPS sets a cookie the browser
     // will discard, signing the admin out on the next request — and the toggle
     // that undoes it lives behind that login. Warn before it happens.
@@ -56,13 +68,10 @@ export default function MapSection() {
       cookie_secure: cookieSecure,
       routes_enabled: routesEnabled,
       weather_enabled: weatherEnabled,
+      default_map_center_lat: latN,
+      default_map_center_lng: lngN,
+      default_map_zoom: zoomN,
     };
-    const latN = Number(lat);
-    const lngN = Number(lng);
-    const zoomN = Number(zoom);
-    if (lat.trim() !== "" && Number.isFinite(latN)) patch.default_map_center_lat = latN;
-    if (lng.trim() !== "" && Number.isFinite(lngN)) patch.default_map_center_lng = lngN;
-    if (zoom.trim() !== "" && Number.isFinite(zoomN)) patch.default_map_zoom = zoomN;
     try {
       await update.mutateAsync(patch);
       notify("Map settings saved");
@@ -85,14 +94,14 @@ export default function MapSection() {
         </p>
       </div>
       <div style={{ display: "flex", gap: theme.space.lg }}>
-        <Field id="m-lat" label="Default center lat" style={{ flex: 1 }}>
-          {(control) => <Input {...control} value={lat} onChange={(e) => setLat(e.target.value)} />}
+        <Field id="m-lat" label="Default center lat" error={errors.default_map_center_lat} style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lat} onChange={(e) => { setLat(e.target.value); clear("default_map_center_lat"); }} />}
         </Field>
-        <Field id="m-lng" label="Default center lng" style={{ flex: 1 }}>
-          {(control) => <Input {...control} value={lng} onChange={(e) => setLng(e.target.value)} />}
+        <Field id="m-lng" label="Default center lng" error={errors.default_map_center_lng} style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={lng} onChange={(e) => { setLng(e.target.value); clear("default_map_center_lng"); }} />}
         </Field>
-        <Field id="m-zoom" label="Default zoom" style={{ flex: 1 }}>
-          {(control) => <Input {...control} value={zoom} onChange={(e) => setZoom(e.target.value)} />}
+        <Field id="m-zoom" label="Default zoom" error={errors.default_map_zoom} style={{ flex: 1 }}>
+          {(control) => <Input {...control} value={zoom} onChange={(e) => { setZoom(e.target.value); clear("default_map_zoom"); }} />}
         </Field>
       </div>
       <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body, fontWeight: 700 }}>

@@ -26,4 +26,13 @@ describe("TagsSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
     await waitFor(() => expect(renamed).toEqual({ old: "food", new: "eats" }));
   });
+
+  it("asks for a name instead of ignoring Save", async () => {
+    server.use(http.get("/api/tags", () => HttpResponse.json([{ tag: "food", count: 3 }])));
+    renderWithProviders(<TagsSection />);
+    await userEvent.click(await screen.findByRole("button", { name: /rename food/i }));
+    await userEvent.clear(screen.getByLabelText(/new name for food/i));
+    await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(screen.getByLabelText(/new name for food/i)).toHaveAccessibleDescription("Give the tag a name");
+  });
 });

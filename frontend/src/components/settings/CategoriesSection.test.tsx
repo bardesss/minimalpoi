@@ -23,4 +23,12 @@ describe("CategoriesSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
     await waitFor(() => expect(created).toMatchObject({ name: "Bars", color: DEFAULT_CATEGORY_COLOR }));
   });
+
+  it("asks for a name instead of ignoring Save", async () => {
+    renderWithProviders(<CategoriesSection />);
+    await userEvent.click(await screen.findByRole("button", { name: /add category/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(screen.getByLabelText(/category name/i)).toHaveAccessibleDescription("Give the category a name");
+    expect(screen.getByLabelText(/category name/i)).toHaveFocus();
+  });
 });

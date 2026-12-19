@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ApiError } from "../../api/client";
 import RouteFormModal from "./RouteFormModal";
 import type { RouteDetail } from "../../types/api";
 
@@ -96,5 +97,43 @@ describe("RouteFormModal", () => {
     await userEvent.click(screen.getByLabelText(/route name/i));
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() => expect(onSaved).toHaveBeenCalledWith({ id: 1 }));
+  });
+
+  it("says what is missing instead of a button that does nothing", async () => {
+    createPlan.mockClear();
+    wrap(<RouteFormModal teams={[]} existing={null} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.click(screen.getByLabelText(/round trip/i));
+    const save = screen.getByRole("button", { name: /create route/i });
+    expect(save).toBeEnabled();
+    await userEvent.click(save);
+    expect(screen.getByLabelText(/route name/i)).toHaveAccessibleDescription("Give the route a name");
+    expect(screen.getByLabelText(/route name/i)).toHaveFocus();
+    expect(screen.getByLabelText(/start date/i)).toHaveAccessibleDescription("Pick a start date");
+    expect(screen.getByRole("button", { name: /set start place/i })).toHaveAccessibleDescription("Choose a start place");
+    expect(screen.getByRole("button", { name: /set end place/i })).toHaveAccessibleDescription("Choose an end place");
+    expect(createPlan).not.toHaveBeenCalled();
+    // Ending where you start needs no end place.
+    fireEvent.click(screen.getByLabelText(/round trip/i));
+    expect(screen.queryByText("Choose an end place")).not.toBeInTheDocument();
+  });
+
+  it("checks that the end is not before the start", async () => {
+    updatePlan.mockClear();
+    wrap(<RouteFormModal teams={[]} existing={existing} onClose={vi.fn()} onSaved={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText(/end date/i), { target: { value: "2026-07-13" } });
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(screen.getByLabelText(/end date/i)).toHaveAccessibleDescription("The end date is before the start date");
+    expect(updatePlan).not.toHaveBeenCalled();
+    fireEvent.change(screen.getByLabelText(/end date/i), { target: { value: "2026-07-14" } });
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(updatePlan).toHaveBeenCalledOnce();
+  });
+
+  it("puts the server's answer at its field", async () => {
+    updatePlan.mockRejectedValueOnce(new ApiError(422, "name: too long", { name: "String should have at most 200 characters" }));
+    wrap(<RouteFormModal teams={[]} existing={existing} onClose={vi.fn()} onSaved={vi.fn()} />);
+    await userEvent.click(screen.getByRole("button", { name: /save changes/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("String should have at most 200 characters");
+    expect(screen.getByLabelText(/route name/i)).toBeInvalid();
   });
 });
