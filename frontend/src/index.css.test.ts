@@ -108,6 +108,10 @@ describe("colour schemes", () => {
     for (const sel of [`:root:not([data-scheme="light"]) ${credits}`, `:root[data-scheme="dark"] ${credits}`]) expect(ruleFor(sel)).toContain(`outline-color: ${theme.color.page}`);
   });
 
+  it("lightens placeholders in dark, where the browser keeps its own grey", () => {
+    for (const root of [':root:not([data-scheme="light"])', ':root[data-scheme="dark"]']) expect(ruleFor(`${root} ::placeholder`)).toContain(`color: ${theme.color.inkMuted}`);
+  });
+
   it("follows the system unless a scheme was chosen", () => {
     expect(ruleFor(":root")).toContain("color-scheme: light dark");
     expect(ruleFor(':root[data-scheme="light"]')).toContain("color-scheme: light;");
