@@ -183,6 +183,17 @@ describe("PoiFormModal pick on map (mobile)", () => {
     }
   });
 
+  it("offers no Pick on map without a map to read the centre from", () => {
+    const restore = mockMobileMatchMedia();
+    try {
+      render(<PoiFormModal mode="add" initial={null} categories={cats} coords={{ lng: 1, lat: 2 }} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+      expect(screen.queryByRole("button", { name: /pick on map/i })).not.toBeInTheDocument();
+      expect(screen.getByText(/edit coordinates/i)).toBeInTheDocument();
+    } finally {
+      restore();
+    }
+  });
+
   it("cancel leaves pick mode without changing the coordinates", async () => {
     const restore = mockMobileMatchMedia();
     try {
@@ -519,7 +530,7 @@ describe("PoiFormModal mobile location section", () => {
     const restore = mockMobileMatchMedia();
     const restoreGeo = mockGeolocation({ getCurrentPosition: () => {} });
     try {
-      render(<PoiFormModal mode="add" initial={null} categories={cats} coords={{ lng: 4.9041, lat: 52.3676 }} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+      render(<PoiFormModal mode="add" initial={null} categories={cats} coords={{ lng: 4.9041, lat: 52.3676 }} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} getMapCenter={() => null} />);
       expect(screen.getByText("52.36760, 4.90410")).toBeInTheDocument();
       const useLocation = screen.getByRole("button", { name: /use my location/i });
       const pickOnMap = screen.getByRole("button", { name: /pick on map/i });
@@ -664,8 +675,13 @@ describe("PoiFormModal docked desktop form (Task 2)", () => {
     expect(out.get!().left).toBe(0);
   });
 
-  it("shows the drag-the-pin hint on desktop instead of the old click-anywhere hint", () => {
+  it("leaves the map hint out on desktop without a map to pick on", () => {
     render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+    expect(screen.queryByText(/click the map or drag the pin/i)).not.toBeInTheDocument();
+  });
+
+  it("shows the drag-the-pin hint on desktop instead of the old click-anywhere hint", () => {
+    render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} getMapCenter={() => null} />);
     expect(screen.getByText(/click the map or drag the pin to set the location/i)).toBeInTheDocument();
     expect(screen.queryByText(/click anywhere on the map/i)).not.toBeInTheDocument();
   });
