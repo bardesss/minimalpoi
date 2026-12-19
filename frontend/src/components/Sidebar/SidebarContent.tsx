@@ -2,8 +2,10 @@ import type { Category, Poi, VisitedFilter } from "../../types/api";
 import type { MapViewMode } from "../../lib/mapViewPref";
 import type { SortMode } from "../../lib/sortPref";
 import type { ListDensity } from "../../lib/listDensityPref";
+import { activeFilterNames } from "../../lib/activeFilters";
 import CategoryChips from "./CategoryChips";
 import FilterPopover from "./FilterPopover";
+import FilterStatus from "./FilterStatus";
 import ListToolbar from "./ListToolbar";
 import PoiList from "./PoiList";
 import SearchBox from "./SearchBox";
@@ -19,7 +21,12 @@ export interface SidebarContentProps {
   hasUncategorized: boolean;
   visited: VisitedFilter;
   onVisitedChange: (v: VisitedFilter) => void;
+  /** The places that are left after the filters, in order. */
   pois: Poi[];
+  /** How many places there are without any filter. */
+  total: number;
+  onClearFilters: () => void;
+  onAddPlace: () => void;
   categoriesById: Record<number, Category>;
   myVisitedPoiIds: Set<number>;
   selectedId: number | null;
@@ -50,11 +57,11 @@ export default function SidebarContent(props: SidebarContentProps) {
     density: props.density,
     onDensityChange: props.onDensityChange,
   };
-  // An empty result list means two different things, and only this component
-  // holds every input that could be narrowing it. The list is handed places
-  // that are already filtered, so it has to be told.
-  const filtersActive =
-    props.search.trim() !== "" || props.activeCategoryIds.length > 0 || props.visited !== "any";
+  // Nothing to filter yet (or no answer yet) means no filter to blame.
+  const filterNames = props.total === 0 ? [] : activeFilterNames(
+    { search: props.search, categoryIds: props.activeCategoryIds, visited: props.visited },
+    props.categories,
+  );
   return (
     <>
       <SearchBox
@@ -73,7 +80,8 @@ export default function SidebarContent(props: SidebarContentProps) {
         scroll={props.mobile}
         showUncategorized={props.hasUncategorized}
       />
-      {!props.mobile && <ListToolbar {...filterProps} count={props.pois.length} />}
+      {!props.mobile && <ListToolbar {...filterProps} count={filterNames.length > 0 || props.isLoading || props.isError ? undefined : props.pois.length} />}
+      <FilterStatus shown={props.pois.length} total={props.total} names={filterNames} onClear={props.onClearFilters} mobile={props.mobile} />
       <PoiList
         key={props.density}
         pois={props.pois}
@@ -86,7 +94,10 @@ export default function SidebarContent(props: SidebarContentProps) {
         onRetry={props.onRetry}
         onHover={props.onHover}
         density={props.density}
-        filtersActive={filtersActive}
+        total={props.total}
+        filterNames={filterNames}
+        onClearFilters={props.onClearFilters}
+        onAddPlace={props.onAddPlace}
       />
     </>
   );

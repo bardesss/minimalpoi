@@ -50,7 +50,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
       if (found.length === 0) setGError("No matching places found.");
     } catch (err) {
       setGError(
-        err instanceof ApiError && err.status === 400 ? err.message : "Search failed — try again, or fill the form manually.",
+        err instanceof ApiError && err.status === 400 ? err.message : "Search failed. Try again, or fill the form manually.",
       );
     } finally {
       setBusy(false);
@@ -65,7 +65,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
       setSelected(draft);
       setResults([]);
     } catch {
-      setGError("Couldn't load that place — try another.");
+      setGError("Couldn't load that place. Try another.");
     } finally {
       setBusy(false);
     }
@@ -74,7 +74,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
   async function addSelected() {
     if (!selected) return;
     if (selected.lat == null || selected.lng == null) {
-      setGError("This place has no coordinates — pick another.");
+      setGError("This place has no coordinates. Pick another.");
       return;
     }
     setBusy(true);
@@ -87,7 +87,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
         onPick({ name: selected.name ?? "", lat: selected.lat, lng: selected.lng });
       }
     } catch {
-      setGError("Couldn't add that place — try again.");
+      setGError("Couldn't add that place. Try again.");
     } finally {
       setBusy(false);
     }

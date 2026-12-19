@@ -16,7 +16,6 @@ export function routeLine(
     features: nodes.map((n, order) => {
       const properties: Record<string, unknown> = {
         order, kind: n.kind, name: n.name, id: n.id, state: states.get(n.id) ?? "ahead",
-        day: dayIndexByNode.get(n.id) ?? 0,
       };
       // Role nodes (start/end) get a glyph; every other node gets the next
       // sequence number. This counter is the numbering the itinerary mirrors.

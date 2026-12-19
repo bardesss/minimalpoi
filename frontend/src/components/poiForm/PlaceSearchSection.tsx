@@ -36,7 +36,7 @@ export function PlaceSearchSection({
       if (found.length === 0) setSearchError("No matching places found.");
     } catch (err) {
       setSearchError(
-        err instanceof ApiError && err.status === 400 ? err.message : "Search failed — try again, or fill the form manually.",
+        err instanceof ApiError && err.status === 400 ? err.message : "Search failed. Try again, or fill the form manually.",
       );
     } finally {
       setSearching(false);
@@ -52,7 +52,7 @@ export function PlaceSearchSection({
       const draft = await onPickPlace(result.place_id);
       onApplyDraft(draft, result.source === "osm" ? "OpenStreetMap" : "Google Places");
     } catch {
-      setSearchError("Couldn't load that place — try another or fill the form manually.");
+      setSearchError("Couldn't load that place. Try another or fill the form manually.");
     }
   }
 

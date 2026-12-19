@@ -4,7 +4,7 @@
 // extend this file and re-import `server`/`http`/`HttpResponse`/`samplePois`
 // when they add per-test `server.use(...)` overrides.)
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderWithProviders, stubMediaQueries } from "../test/utils";
@@ -37,6 +37,17 @@ describe("AppShell", () => {
     expect(screen.getByText(/2 places/i)).toBeInTheDocument();
   });
 
+  it("does not say there are no places while they are on their way", async () => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    server.use(http.get("/api/pois", async () => { await held; return HttpResponse.json(samplePois); }));
+    renderWithProviders(<AppShell />);
+    expect(await screen.findByRole("status", { name: "Loading your places" })).toBeInTheDocument();
+    expect(screen.queryByText(/0 places/)).not.toBeInTheDocument();
+    release();
+    expect(await screen.findByText("2 places")).toBeInTheDocument();
+  });
+
   it("renders the category legend with live counts", async () => {
     renderWithProviders(<AppShell />);
     // Legend + sidebar filter chips both render category names; expect at least one of each
@@ -51,7 +62,7 @@ describe("AppShell", () => {
     await user.type(screen.getByLabelText(/search places/i), "vondel");
     expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
     expect(screen.getByText("Vondelpark")).toBeInTheDocument();
-    expect(screen.getByText(/1 place\b/i)).toBeInTheDocument();
+    expect(screen.getByText("1 of 2 places")).toBeInTheDocument();
     const calls = mapPropsSpy.mock.calls;
     const lastPois = calls[calls.length - 1][0] as { id: number }[];
     expect(lastPois.map((p) => p.id)).toEqual([2]);
@@ -65,6 +76,48 @@ describe("AppShell", () => {
     await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
     expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
     expect(screen.getByText("Vondelpark")).toBeInTheDocument();
+  });
+
+  it("clears the search, the categories and the visited filter in one go", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
+    await user.selectOptions(screen.getByLabelText(/filter by visited/i), "visited");
+    await user.type(screen.getByLabelText(/search places/i), "zzz");
+    expect(await screen.findByText("No places match “zzz”, Nature, Visited")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByText("Café Modern")).toBeInTheDocument();
+    expect(screen.getByText("2 places")).toBeInTheDocument();
+    expect(screen.getByLabelText(/search places/i)).toHaveValue("");
+    expect(screen.getByLabelText(/filter by visited/i)).toHaveValue("any");
+    expect(screen.getByRole("button", { name: /nature/i, pressed: false })).toBeInTheDocument();
+  });
+
+  it("stops filtering on a category that was deleted", async () => {
+    const user = userEvent.setup();
+    const { client } = renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.click(screen.getByRole("button", { name: /nature/i, pressed: false }));
+    expect(screen.queryByText("Café Modern")).not.toBeInTheDocument();
+    act(() => client.setQueryData(["categories"], [{ id: 1, name: "Restaurants", color: "#E1574C", icon: "utensils", created_by: 1 }]));
+    expect(await screen.findByText("Café Modern")).toBeInTheDocument();
+  });
+
+  it("says so when the filters hide the place just added", async () => {
+    const user = userEvent.setup();
+    server.use(http.post("/api/pois", () => HttpResponse.json({ ...samplePois[0], id: 99, name: "Café X" }, { status: 201 })));
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.type(screen.getByLabelText(/search places/i), "vondel");
+    await user.click(screen.getByRole("button", { name: /add place/i }));
+    await user.type(screen.getByLabelText(/^name$/i), "Café X");
+    await user.type(screen.getByLabelText(/latitude/i), "52.37");
+    await user.type(screen.getByLabelText(/longitude/i), "4.9");
+    await user.click(screen.getByRole("button", { name: /^add place$/i }));
+    const message = await screen.findByText("Added Café X. Your filters hide it.");
+    await user.click(within(message.parentElement!).getByRole("button", { name: "Clear filters" }));
+    expect(screen.getByLabelText(/search places/i)).toHaveValue("");
   });
 
   it("creates a place and selects it", async () => {
@@ -120,44 +173,20 @@ describe("AppShell", () => {
     await waitFor(() => expect(search).toHaveFocus());
   });
 
-  it("deletes a place and closes the detail panel", async () => {
+  it("deletes a place: closes the detail, takes it off the list, and Undo brings it back", async () => {
     const user = userEvent.setup();
-    let deleted = false;
-    server.use(
-      http.delete("/api/pois/:id", () => {
-        deleted = true;
-        return new HttpResponse(null, { status: 204 });
-      }),
-      http.get("/api/pois", () =>
-        HttpResponse.json(deleted ? [samplePois[1]] : samplePois),
-      ),
-    );
-    renderWithProviders(<AppShell />);
-    await screen.findByText("Café Modern");
-    // Open detail panel by clicking the card in the sidebar
-    await user.click(screen.getByRole("button", { name: /café modern/i }));
-    // Wait for the detail panel heading to appear
-    expect(await screen.findByRole("heading", { name: "Café Modern" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /more actions/i }));
-    await user.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    // Detail panel should close
-    expect(screen.queryByRole("heading", { name: "Café Modern" })).not.toBeInTheDocument();
-  });
-
-  it("shows a toast and resets the confirm bar when delete is rejected", async () => {
-    const user = userEvent.setup();
-    server.use(
-      http.delete("/api/pois/:id", () => HttpResponse.json({ detail: "Not allowed" }, { status: 403 })),
-    );
+    const asked = vi.fn();
+    server.use(http.delete("/api/pois/:id", () => { asked(); return new HttpResponse(null, { status: 204 }); }));
     renderWithProviders(<AppShell />, { route: "/?place=1" });
     await screen.findByRole("button", { name: /edit place/i });
     await user.click(screen.getByRole("button", { name: /more actions/i }));
     await user.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(await screen.findByText(/not allowed/i)).toBeInTheDocument();
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /edit place/i })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Delete place" }));
+    expect(screen.queryByRole("heading", { name: "Café Modern" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /café modern/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("button", { name: /café modern/i })).toBeInTheDocument();
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it("member sees no Edit/Delete on others' POI", async () => {

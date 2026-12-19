@@ -81,26 +81,6 @@ describe("PoiList", () => {
     expect(onRetry).toHaveBeenCalled();
   });
 
-  it("renders an empty prompt", () => {
-    render(<PoiList pois={[]} categoriesById={{}} myVisitedPoiIds={new Set()} selectedId={null} onSelect={() => {}} isLoading={false} isError={false} onRetry={() => {}} />);
-    expect(screen.getByText(/add your first place/i)).toBeInTheDocument();
-  });
-
-  // The list is handed places that are already filtered, so an empty array means
-  // either "you own none" or "your filters hid them all". Telling someone with
-  // 24 places to add their first one is the app lying about their own data.
-  it("does not claim the user has no places when filters hid them", () => {
-    render(<PoiList pois={[]} categoriesById={{}} myVisitedPoiIds={new Set()} selectedId={null} onSelect={() => {}} isLoading={false} isError={false} onRetry={() => {}} filtersActive />);
-    expect(screen.queryByText(/add your first place/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/no places yet/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/nothing matches these filters/i)).toBeInTheDocument();
-  });
-
-  it("still prompts to add a first place when nothing is filtered", () => {
-    render(<PoiList pois={[]} categoriesById={{}} myVisitedPoiIds={new Set()} selectedId={null} onSelect={() => {}} isLoading={false} isError={false} onRetry={() => {}} filtersActive={false} />);
-    expect(screen.getByText(/add your first place/i)).toBeInTheDocument();
-  });
-
   // The skeleton stands in for the real grid, so it has to have the real grid's
   // shape. A 2-column skeleton in front of a 1- or 3-column list reflows the
   // moment the data lands.

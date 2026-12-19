@@ -1,17 +1,23 @@
 import { useState } from "react";
 import { useCreateUser, useDeleteUser, useUpdateUser, useUsers } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
+import { fieldErrorsOf } from "../../api/client";
+import { passwordError } from "../../lib/password";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import type { Role, UserRead } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
-import { Field } from "../ui/Field";
+import ConfirmBar from "../ui/ConfirmBar";
+import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
 
 
 export default function UsersSection() {
-  const users = useUsers().data ?? [];
+  const usersQuery = useUsers();
+  const users = usersQuery.data ?? [];
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
@@ -21,6 +27,9 @@ export default function UsersSection() {
   const adminCount = users.filter((u) => u.role === "admin" && !u.disabled).length;
   const isOnlyAdmin = (u: UserRead) => u.role === "admin" && adminCount <= 1;
 
+  const { errors, show, clear } = useFieldErrors({ username: "nu-name", password: "nu-pass" });
+  const { errors: resetErrors, show: showReset, clear: clearReset } = useFieldErrors({ password: "reset-pass" });
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [adding, setAdding] = useState(false);
   const [newName, setNewName] = useState("");
   const [newPass, setNewPass] = useState("");
@@ -29,13 +38,15 @@ export default function UsersSection() {
   const [resetPass, setResetPass] = useState("");
 
   async function create() {
-    if (newName.trim() === "" || newPass === "") return;
+    if (show({ username: newName.trim() === "" ? "Enter a username" : null, password: passwordError(newPass) })) return;
     try {
       await createUser.mutateAsync({ username: newName.trim(), password: newPass, role: newRole });
       setAdding(false); setNewName(""); setNewPass(""); setNewRole("member");
       notify("User created");
     } catch (e) {
-      notify(e instanceof Error ? e.message : "Could not create user", "error");
+      const atFields = fieldErrorsOf(e, ["username", "password"]);
+      if (atFields) show(atFields);
+      else notify(e instanceof Error ? e.message : "Could not create user", "error");
     }
   }
 
@@ -49,20 +60,22 @@ export default function UsersSection() {
   }
 
   async function saveReset(u: UserRead) {
-    if (resetPass === "") return;
+    if (showReset({ password: passwordError(resetPass) })) return;
     try {
       await updateUser.mutateAsync({ id: u.id, body: { password: resetPass } });
       setResetFor(null); setResetPass("");
       notify("Password reset");
     } catch (e) {
-      notify(e instanceof Error ? e.message : "Reset failed", "error");
+      const atFields = fieldErrorsOf(e, ["password"]);
+      if (atFields) showReset(atFields);
+      else notify(e instanceof Error ? e.message : "Reset failed", "error");
     }
   }
 
   async function remove(u: UserRead) {
-    if (!confirm(`Delete user "${u.username}"? This removes their visits and comments.`)) return;
     try {
       await deleteUser.mutateAsync(u.id);
+      setConfirming(null);
       notify("User deleted");
     } catch (e) {
       notify(e instanceof Error ? e.message : "Delete failed", "error");
@@ -71,7 +84,7 @@ export default function UsersSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-      {users.map((u) => {
+      <AsyncList query={usersQuery} what="the users" rowHeight={48}>{(items) => items.map((u) => {
         const locked = isOnlyAdmin(u);
         return (
           <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
@@ -81,25 +94,36 @@ export default function UsersSection() {
               <option value="admin">Admin</option>
             </Select>
             <Button onClick={() => patch(u, { disabled: !u.disabled })} disabled={locked && !u.disabled} size="sm">{u.disabled ? "Enable" : "Disable"}</Button>
-            <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); }} size="sm">Reset password</Button>
-            <Button aria-label={`Delete ${u.username}`} onClick={() => remove(u)} disabled={locked} variant="danger" size="sm">Delete</Button>
+            <Button onClick={() => { setResetFor(resetFor === u.id ? null : u.id); setResetPass(""); clearReset("password"); }} size="sm">Reset password</Button>
+            <Button aria-label={`Delete ${u.username}`} onClick={() => setConfirming(u.id)} disabled={locked} variant="danger" size="sm">Delete</Button>
+            {confirming === u.id && (
+              <ConfirmBar
+                question={`Delete ${u.username}?`}
+                detail="Deletes their ratings, comments and API tokens. Their places, routes and teams stay."
+                confirmLabel="Delete user"
+                onConfirm={() => remove(u)}
+                onCancel={() => setConfirming(null)}
+                pending={deleteUser.isPending}
+              />
+            )}
             {resetFor === u.id && (
-              <div style={{ display: "flex", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
-                <Input aria-label={`New password for ${u.username}`} type="password" style={{ flex: 1 }} value={resetPass} onChange={(e) => setResetPass(e.target.value)} placeholder="New password" />
+              <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.md, width: "100%", marginTop: theme.space.sm }}>
+                <Input id="reset-pass" aria-label={`New password for ${u.username}`} type="password" autoComplete="new-password" invalid={resetErrors.password != null} aria-describedby={resetErrors.password ? "reset-pass-error" : undefined} style={{ flex: 1 }} value={resetPass} onChange={(e) => { setResetPass(e.target.value); clearReset("password"); }} placeholder="New password" />
                 <Button onClick={() => saveReset(u)} variant="primary" size="sm">Save</Button>
+                {resetErrors.password && <FieldError id="reset-pass-error" style={{ flex: "1 1 100%" }}>{resetErrors.password}</FieldError>}
               </div>
             )}
           </Panel>
         );
-      })}
+      })}</AsyncList>
 
       {adding ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-          <Field id="nu-name" label="Username">
-            {(control) => <Input {...control} value={newName} onChange={(e) => setNewName(e.target.value)} />}
+          <Field id="nu-name" label="Username" error={errors.username}>
+            {(control) => <Input {...control} autoComplete="off" value={newName} onChange={(e) => { setNewName(e.target.value); clear("username"); }} />}
           </Field>
-          <Field id="nu-pass" label="Password">
-            {(control) => <Input {...control} type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} />}
+          <Field id="nu-pass" label="Password" error={errors.password} hint="At least 8 characters">
+            {(control) => <Input {...control} type="password" autoComplete="new-password" value={newPass} onChange={(e) => { setNewPass(e.target.value); clear("password"); }} />}
           </Field>
           <Field id="nu-role" label="Role">
             {(control) => (
@@ -110,8 +134,8 @@ export default function UsersSection() {
             )}
           </Field>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => setAdding(false)}>Cancel</Button>
-            <Button onClick={create} variant="primary">Create</Button>
+            <Button onClick={() => { setAdding(false); clear("username", "password"); }}>Cancel</Button>
+            <Button onClick={create} pending={createUser.isPending} pendingLabel="Creating…" variant="primary">Create</Button>
           </div>
         </Panel>
       ) : (

@@ -3,7 +3,9 @@ import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle } from "../ui/styles";
@@ -20,11 +22,12 @@ function formatDate(iso: string | null): string {
 const mcpUrl = `${window.location.origin}/api/mcp`;
 
 export default function ApiTokensSection() {
-  const tokens = useTokens().data ?? [];
+  const tokensQuery = useTokens();
   const createToken = useCreateToken();
   const revokeToken = useRevokeToken();
   const { notify } = useToast();
   const [name, setName] = useState("");
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [revealed, setRevealed] = useState<ApiTokenCreated | null>(null);
   const [copied, setCopied] = useState<"token" | "url" | null>(null);
 
@@ -41,10 +44,9 @@ export default function ApiTokensSection() {
     }
   }
 
-  function remove(id: number, tokenName: string) {
-    if (!confirm(`Revoke the "${tokenName}" token? Anything using it will stop working.`)) return;
+  function remove(id: number) {
     revokeToken.mutate(id, {
-      onSuccess: () => notify("Token revoked"),
+      onSuccess: () => { setConfirming(null); notify("Token revoked"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Revoke failed", "error"),
     });
   }
@@ -78,7 +80,7 @@ export default function ApiTokensSection() {
       {revealed && (
         <div style={{ border: `1px solid ${theme.color.line}`, background: theme.color.rail, borderRadius: theme.radius.card, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.md }}>
           <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>
-            Copy this token now — it won&apos;t be shown again.
+            Copy this token now. It won&apos;t be shown again.
           </p>
           <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
@@ -90,9 +92,7 @@ export default function ApiTokensSection() {
         </div>
       )}
 
-      {tokens.length === 0 ? (
-        <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft, margin: 0 }}>No API tokens yet.</p>
-      ) : (
+      <AsyncList query={tokensQuery} what="the API tokens" rowHeight={48} empty="No API tokens yet.">{(tokens) => (
         <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
           {tokens.map((t) => (
             <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
@@ -100,11 +100,21 @@ export default function ApiTokensSection() {
               <span style={{ fontSize: theme.text.small, color: theme.color.inkSoft, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Last used {formatDate(t.last_used_at)}</span>
-              <Button aria-label={`Revoke ${t.name}`} onClick={() => remove(t.id, t.name)} variant="danger" size="sm">Revoke</Button>
+              <Button aria-label={`Revoke ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Revoke</Button>
+              {confirming === t.id && (
+                <ConfirmBar
+                  question={`Revoke ${t.name}?`}
+                  detail="Anything using it stops working at once."
+                  confirmLabel="Revoke token"
+                  onConfirm={() => remove(t.id)}
+                  onCancel={() => setConfirming(null)}
+                  pending={revokeToken.isPending}
+                />
+              )}
             </Panel>
           ))}
         </div>
-      )}
+      )}</AsyncList>
 
       <div style={{ display: "flex", gap: theme.space.md, alignItems: "flex-end", flexWrap: "wrap" }}>
         <Field id="new-token-name" label="Token name" style={{ flex: 1, minWidth: 160 }}>

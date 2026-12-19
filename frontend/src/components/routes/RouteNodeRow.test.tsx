@@ -7,12 +7,21 @@ import type { Category, Poi, RouteNode } from "../../types/api";
 const update = vi.fn();
 const del = vi.fn();
 const pending = { value: false };
+vi.mock("../../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => vi.fn(),
+  useRemoveStop: () => del,
+}));
 vi.mock("../../queries/hooks", () => ({
   useUpdateNode: () => ({ mutate: update, isPending: pending.value }),
-  useDeleteNode: () => ({ mutate: del, isPending: false }),
 }));
 
-beforeEach(() => { update.mockClear(); del.mockClear(); pending.value = false; });
+const drag = vi.hoisted(() => ({ active: false }));
+vi.mock("@dnd-kit/sortable", async (original) => {
+  const real = await original<typeof import("@dnd-kit/sortable")>();
+  return { ...real, useSortable: (args: Parameters<typeof real.useSortable>[0]) => ({ ...real.useSortable(args), isDragging: drag.active }) };
+});
+
+beforeEach(() => { drag.active = false; update.mockClear(); del.mockClear(); pending.value = false; });
 
 const stay: RouteNode = {
   id: 5, kind: "stay", position: 1, nights: 2, notes: null, poi_id: null,
@@ -52,6 +61,13 @@ describe("RouteNodeRow", () => {
     expect(screen.getByText(/2 nights/)).toBeInTheDocument();
   });
 
+  it("leaves the route line behind while it is dragged", () => {
+    const row = () => <RouteNodeRow node={stay} routeId={1} canEdit lineBefore="red" lineAfter="blue" />;
+    expect(render(row()).container.querySelectorAll("[data-line]")).toHaveLength(2);
+    drag.active = true;
+    expect(render(row()).container.querySelectorAll("[data-line]")).toHaveLength(0);
+  });
+
   it("has no up/down arrows", () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
     expect(screen.queryByRole("button", { name: /move up/i })).not.toBeInTheDocument();
@@ -74,17 +90,29 @@ describe("RouteNodeRow", () => {
     expect(update).toHaveBeenCalledWith({ nodeId: 5, body: { nights: 3 } });
   });
 
+  it("names the files that go with a stop, and removes it only after the confirmation", async () => {
+    render(<RouteNodeRow node={stay} routeId={1} canEdit fileNames={"ticket.pdf\nhotel.pdf"} />);
+    await userEvent.click(await menuItem(/^remove from route$/i));
+    expect(del).not.toHaveBeenCalled();
+    expect(screen.getByRole("group", { name: "Remove Amsterdam and its 2 files?" })).toHaveAccessibleDescription("ticket.pdf and hotel.pdf are deleted for good.");
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(del).not.toHaveBeenCalled();
+    await userEvent.click(await menuItem(/^remove from route$/i));
+    await userEvent.click(screen.getByRole("button", { name: "Remove stop" }));
+    expect(del).toHaveBeenCalledWith(stay);
+  });
+
   it("deletes from the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
-    await userEvent.click(await menuItem(/^remove$/i));
-    expect(del).toHaveBeenCalledWith(5);
+    await userEvent.click(await menuItem(/^remove from route$/i));
+    expect(del).toHaveBeenCalledWith(stay);
   });
 });
 
 describe("row actions", () => {
   it("lists Remove in the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit ordered={ordered} />);
-    expect(await menuItem(/^remove$/i)).toBeInTheDocument();
+    expect(await menuItem(/^remove from route$/i)).toBeInTheDocument();
   });
 
   it("navigates from a node that has a next stop", async () => {
@@ -231,7 +259,7 @@ describe("save as place", () => {
     const onSaveAsPlace = vi.fn();
     render(<RouteNodeRow node={stay} routeId={1} canEdit onSaveAsPlace={onSaveAsPlace} />);
     const item = await menuItem(/^save as place$/i);
-    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Save as place", "Remove"]);
+    expect(screen.getAllByRole("menuitem").map((el) => el.textContent)).toEqual(["Save as place", "Remove from route"]);
     await userEvent.click(item);
     expect(onSaveAsPlace).toHaveBeenCalledWith(stay);
   });
@@ -240,7 +268,7 @@ describe("save as place", () => {
     render(<RouteNodeRow node={linked} routeId={1} canEdit poi={poi} onSaveAsPlace={vi.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: /more actions for amsterdam/i }));
     expect(screen.queryByRole("menuitem", { name: /save as place/i })).not.toBeInTheDocument();
-    expect(screen.getByRole("menuitem", { name: /^remove$/i })).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: /^remove from route$/i })).toBeInTheDocument();
   });
 
   it("offers nothing at all on a read-only route", () => {

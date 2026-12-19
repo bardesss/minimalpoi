@@ -36,6 +36,10 @@ vi.mock("../components/routes/RouteMap", () => ({
 
 vi.mock("../components/SettingsModal", () => ({ default: () => null }));
 
+vi.mock("../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => vi.fn(),
+  useRemoveStop: () => vi.fn(),
+}));
 vi.mock("../queries/hooks", () => ({
   useRoutes: () => ({ data: [], isLoading: false }),
   useRoute: () => ({ data: detail, isLoading: false }),
@@ -50,13 +54,10 @@ vi.mock("../queries/hooks", () => ({
   useCheckDuplicate: () => ({ mutateAsync: vi.fn() }),
   useAddNode: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateNode: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteNode: () => ({ mutate: vi.fn(), isPending: false }),
   usePois: () => ({ data: [] }),
   useCategories: () => ({ data: [] }),
   useUploadRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
   useVersion: () => ({ data: { update_available: false } }),
-  useDeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock("../auth/AuthContext", () => ({

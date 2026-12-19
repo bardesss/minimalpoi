@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import PublicRoutePage from "./PublicRoutePage";
+import { ToastProvider } from "../components/Toast";
 import { ApiError } from "../api/client";
 import type { PublicRouteResponse } from "../api/public";
 
@@ -53,13 +54,13 @@ const openRoute: PublicRouteResponse = {
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
+    <QueryClientProvider client={client}><ToastProvider>
       <MemoryRouter initialEntries={["/s/tok"]}>
         <Routes>
           <Route path="/s/:token" element={<PublicRoutePage />} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </ToastProvider></QueryClientProvider>,
   );
 }
 
@@ -108,6 +109,47 @@ describe("PublicRoutePage", () => {
     fireEvent.change(input, { target: { value: "wrong" } });
     fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
     expect(await screen.findByText(/incorrect password/i)).toBeInTheDocument();
+    expect(input).toHaveAccessibleDescription("Incorrect password");
+    expect(input).toHaveFocus();
+  });
+
+  it("asks for the password before asking the server, and keeps it out of password managers", async () => {
+    getPublicRoute.mockResolvedValue({ locked: true, route: null });
+    renderPage();
+    const input = await screen.findByLabelText(/password/i);
+    expect(input).toHaveAttribute("autocomplete", "off");
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(input).toHaveAccessibleDescription("Enter the password");
+    expect(unlockPublicRoute).not.toHaveBeenCalled();
+  });
+
+  it("lets you try again after too many attempts", async () => {
+    getPublicRoute.mockResolvedValue({ locked: true, route: null });
+    unlockPublicRoute.mockRejectedValueOnce(new ApiError(429, "slow down")).mockResolvedValue(openRoute);
+    renderPage();
+    fireEvent.change(await screen.findByLabelText(/password/i), { target: { value: "secret" } });
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Too many attempts. Wait a while and try again.");
+    fireEvent.click(screen.getByRole("button", { name: /unlock/i }));
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
+  });
+
+  it("has the page's own shape while it loads", async () => {
+    let answer: (r: PublicRouteResponse) => void = () => {};
+    getPublicRoute.mockReturnValue(new Promise<PublicRouteResponse>((resolve) => { answer = resolve; }));
+    renderPage();
+    expect(screen.getByRole("status", { name: "Loading the route" })).toBeInTheDocument();
+    answer(openRoute);
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading the route" })).not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the server fails", async () => {
+    getPublicRoute.mockRejectedValueOnce(new ApiError(500, "boom")).mockResolvedValue(openRoute);
+    renderPage();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load this shared route.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
   });
 
   it("shows a not-found message on a 404", async () => {

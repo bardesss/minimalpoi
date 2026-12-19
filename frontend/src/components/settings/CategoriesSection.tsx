@@ -1,13 +1,17 @@
 import { useState } from "react";
-import { useCategories, useCreateCategory, useDeleteCategory, useUpdateCategory } from "../../queries/hooks";
+import { useCategories, useCreateCategory, useDeleteCategory, usePois, useUpdateCategory } from "../../queries/hooks";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
 import { DEFAULT_CATEGORY_COLOR, theme } from "../../theme";
+import { plural } from "../../lib/plural";
 import { readableOn } from "../../lib/contrast";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
@@ -18,19 +22,22 @@ interface Draft { id: number | null; name: string; color: string; icon: string |
 const EMPTY: Draft = { id: null, name: "", color: DEFAULT_CATEGORY_COLOR, icon: null };
 
 export default function CategoriesSection() {
-  const categories = useCategories().data ?? [];
+  const categoriesQuery = useCategories();
   const createCat = useCreateCategory();
   const updateCat = useUpdateCategory();
   const deleteCat = useDeleteCategory();
   const { notify } = useToast();
   const { user } = useAuth();
+  const pois = usePois().data ?? [];
+  const { errors, show, clear } = useFieldErrors({ name: "cat-name" });
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
   function startAdd() { setDraft({ ...EMPTY }); }
-  function startEdit(c: Category) { setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
+  function startEdit(c: Category) { clear("name"); setDraft({ id: c.id, name: c.name, color: c.color, icon: c.icon }); }
 
   async function save() {
-    if (!draft || draft.name.trim() === "") return;
+    if (!draft || show({ name: draft.name.trim() === "" ? "Give the category a name" : null })) return;
     const body = { name: draft.name.trim(), color: draft.color, icon: draft.icon };
     try {
       if (draft.id == null) await createCat.mutateAsync(body);
@@ -42,19 +49,24 @@ export default function CategoriesSection() {
     }
   }
 
+  function effectOn(c: Category): string | undefined {
+    const n = pois.filter((p) => p.category_id === c.id).length;
+    return n === 0 ? undefined : `${plural(n, "place")} ${n === 1 ? "becomes" : "become"} uncategorized.`;
+  }
+
   function remove(c: Category) {
-    if (!confirm(`Delete "${c.name}"? Places keep existing but become uncategorized.`)) return;
     deleteCat.mutate(c.id, {
-      onSuccess: () => notify("Category deleted"),
+      onSuccess: () => { setConfirming(null); notify("Category deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
     });
   }
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <AsyncList query={categoriesQuery} what="the categories" rowHeight={48} empty="No categories yet.">{(items) => (
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-        {categories.map((c) => (
-          <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
+        {items.map((c) => (
+          <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
             </span>
@@ -62,17 +74,28 @@ export default function CategoriesSection() {
             {canModify(user, c.created_by) && (
               <>
                 <Button onClick={() => startEdit(c)} size="sm">Edit</Button>
-                <Button aria-label={`Delete ${c.name}`} onClick={() => remove(c)} variant="danger" size="sm">Delete</Button>
+                <Button aria-label={`Delete ${c.name}`} onClick={() => setConfirming(c.id)} variant="danger" size="sm">Delete</Button>
               </>
+            )}
+            {confirming === c.id && (
+              <ConfirmBar
+                question={`Delete ${c.name}?`}
+                detail={effectOn(c)}
+                confirmLabel="Delete category"
+                onConfirm={() => remove(c)}
+                onCancel={() => setConfirming(null)}
+                pending={deleteCat.isPending}
+              />
             )}
           </Panel>
         ))}
       </div>
+      )}</AsyncList>
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-          <Field id="cat-name" label="Category name">
-            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          <Field id="cat-name" label="Category name" error={errors.name}>
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
           </Field>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <FieldLabel htmlFor="cat-color" style={{ marginBottom: 0 }}>Color</FieldLabel>
@@ -89,8 +112,8 @@ export default function CategoriesSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button onClick={save} variant="primary">Save</Button>
+            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+            <Button onClick={save} pending={createCat.isPending || updateCat.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
       ) : (

@@ -35,6 +35,10 @@ vi.mock("../components/routes/RouteMap", () => ({
 }));
 vi.mock("../components/SettingsModal", () => ({ default: () => null }));
 vi.mock("../components/routes/ShareImageModal", () => ({ default: () => <div data-testid="share-modal" /> }));
+vi.mock("../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => vi.fn(),
+  useRemoveStop: () => vi.fn(),
+}));
 vi.mock("../queries/hooks", () => ({
   useRoutes: () => ({ data: [], isLoading: false }),
   useRoute: () => ({ data: detail, isLoading: false }),
@@ -47,10 +51,7 @@ vi.mock("../queries/hooks", () => ({
   useTeams: () => ({ data: [] }),
   useAddNode: () => ({ mutate: vi.fn(), isPending: false }),
   useUpdateNode: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteNode: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRoute: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUploadRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
   useVersion: () => ({ data: { update_available: false } }),
 }));
 vi.mock("../auth/AuthContext", () => ({

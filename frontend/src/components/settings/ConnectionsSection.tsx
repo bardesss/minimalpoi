@@ -4,6 +4,7 @@ import { useToast } from "../Toast";
 import type { SettingsUpdate } from "../../types/api";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { ListError, SkeletonRows } from "../ui/Skeleton";
 import { Field } from "../ui/Field";
 import { Input } from "../ui/Input";
 
@@ -22,7 +23,11 @@ export default function ConnectionsSection() {
     setNominatim(s.nominatim_url ?? "");
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
+  if (!s) {
+    return settings.isError
+      ? <ListError what="the connections" onRetry={() => settings.refetch()} retrying={settings.isFetching} />
+      : <SkeletonRows count={2} height={60} gap={theme.space.xl} label="Loading the connections" />;
+  }
 
   async function submit() {
     const patch: SettingsUpdate = { nominatim_url: nn(nominatim) };

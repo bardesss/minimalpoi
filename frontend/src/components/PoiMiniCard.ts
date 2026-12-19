@@ -20,13 +20,15 @@ export interface PoiMiniCardOpts {
   onOpen?: () => void;
   onClose?: () => void;
   onAdd?: (kind: "stay" | "stop") => void;
+  /** Shown above the add buttons: which day the place would go into. */
+  addNote?: string;
   bigTap?: boolean;
 }
 
 /** Imperative DOM (matches the existing route popup pattern). All user strings
  *  set via textContent / safe helpers — never innerHTML. */
 export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
-  const { poi, color, pinned, onOpen, onClose, onAdd, bigTap } = opts;
+  const { poi, color, pinned, onOpen, onClose, onAdd, addNote, bigTap } = opts;
   const root = document.createElement("div");
   root.style.cssText = `font-family:${theme.font.ui};width:200px;`;
 
@@ -85,6 +87,12 @@ export function buildPoiMiniCard(opts: PoiMiniCardOpts): HTMLElement {
   }
 
   if (pinned && onAdd) {
+    if (addNote) {
+      const note = document.createElement("div");
+      note.textContent = addNote;
+      note.style.cssText = `margin-top:10px;font-size:${theme.text.small}px;color:${theme.color.inkSoft};`;
+      root.appendChild(note);
+    }
     const row = document.createElement("div");
     row.style.cssText = "display:flex;gap:6px;margin-top:8px;";
     const mk = (label: string, kind: "stay" | "stop") => {

@@ -4,7 +4,8 @@ import type { Map as MlMap } from "maplibre-gl";
 import { useAuth } from "../auth/AuthContext";
 import { canModify } from "../auth/permissions";
 import { useToast } from "./Toast";
-import { useCategories, useCreatePoi, useDeletePoi, useEnrich, useMyVisits, usePlaceDraft, usePois, useSearchPlaces, useSettings, useTags, useUpdatePoi, useUploadImage, useCheckDuplicate, useVersion } from "../queries/hooks";
+import { useCategories, useCreatePoi, useEnrich, useMyVisits, usePlaceDraft, usePois, useSearchPlaces, useSettings, useTags, useUpdatePoi, useUploadImage, useCheckDuplicate, useVersion } from "../queries/hooks";
+import { useDeleteWithUndo } from "../queries/useDeletes";
 import { filterPois, UNCATEGORIZED_ID } from "../lib/filterPois";
 import type { Category, Poi, PoiCreate, VisitedFilter } from "../types/api";
 import { boundsOf } from "../map/bounds";
@@ -13,6 +14,7 @@ import { containerCenter } from "../map/mapInsets";
 import { readMapViewMode, writeMapViewMode, type MapViewMode } from "../lib/mapViewPref";
 import { readSortMode, writeSortMode, type SortMode } from "../lib/sortPref";
 import { readListDensity, writeListDensity, type ListDensity } from "../lib/listDensityPref";
+import { plural } from "../lib/plural";
 import { sortPois } from "../lib/sortPois";
 import { useIsMobile, useIsNarrowDesktop } from "../lib/useMediaQuery";
 import { useSearchHotkey } from "../lib/useSearchHotkey";
@@ -42,7 +44,7 @@ export default function AppShell() {
 
   const createPoi = useCreatePoi();
   const updatePoi = useUpdatePoi();
-  const deletePoi = useDeletePoi();
+  const remove = useDeleteWithUndo();
   const checkDuplicate = useCheckDuplicate();
   const enrich = useEnrich();
   const searchPlaces = useSearchPlaces();
@@ -56,7 +58,7 @@ export default function AppShell() {
   const [hoverId, setHoverId] = useState<number | null>(null);
   const [flyRequest, setFlyRequest] = useState<FlyRequest | null>(null);
   const [searchText, setSearchText] = useState("");
-  const [activeCategoryIds, setActiveCategoryIds] = useState<number[]>([]);
+  const [chosenCategoryIds, setActiveCategoryIds] = useState<number[]>([]);
   const [visitedFilter, setVisitedFilter] = useState<VisitedFilter>("any");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mapViewMode, setMapViewMode] = useState<MapViewMode>(() => readMapViewMode());
@@ -128,6 +130,17 @@ export default function AppShell() {
     () => new Set((myVisitsQuery.data ?? []).map((v) => v.poi_id)),
     [myVisitsQuery.data],
   );
+  // Show the "Uncategorized" bucket only when some place actually lacks a
+  // category (checked against the full set, not the current filter).
+  const hasUncategorized = useMemo(
+    () => (poisQuery.data ?? []).some((p) => p.category_id == null),
+    [poisQuery.data],
+  );
+  // A category that is gone has no chip to switch off, so it stops filtering.
+  const activeCategoryIds = useMemo(
+    () => chosenCategoryIds.filter((id) => (id === UNCATEGORIZED_ID ? hasUncategorized : categoriesById[id] != null)),
+    [chosenCategoryIds, hasUncategorized, categoriesById],
+  );
   const filtered = useMemo(
     () =>
       filterPois(
@@ -155,13 +168,6 @@ export default function AppShell() {
     return acc;
   }, [filtered]);
 
-  // Show the "Uncategorized" bucket only when some place actually lacks a
-  // category (checked against the full set, not the current filter).
-  const hasUncategorized = useMemo(
-    () => (poisQuery.data ?? []).some((p) => p.category_id == null),
-    [poisQuery.data],
-  );
-
   // Resolved from the full POI set (not `filtered`), so a selected place stays
   // open even when the current search/filter would hide it from the list.
   const selectedPoi = useMemo(
@@ -176,6 +182,15 @@ export default function AppShell() {
   async function onLogout() {
     await signOut();
     navigate("/login", { replace: true });
+  }
+
+  function clearFilters() {
+    setSearchText("");
+    setActiveCategoryIds([]);
+    setVisitedFilter("any");
+    // The button that was pressed goes away. Not on a phone, where focus in the
+    // field opens the keyboard over the list.
+    if (!isMobile) document.getElementById("poi-search")?.focus();
   }
 
   function toggleCategory(id: number) {
@@ -219,7 +234,7 @@ export default function AppShell() {
   function changeSort(mode: SortMode) {
     setSortMode(mode);
     writeSortMode(mode);
-    // Seed the center immediately so "Nearest" sorts on the current view without
+    // Seed the center immediately so this sorts on the current view without
     // waiting for the next pan.
     if (mode === "distance") {
       const c = mapRef.current?.getCenter();
@@ -289,6 +304,10 @@ export default function AppShell() {
     closeForm();
     setSelectedId(created.id);
     setFlyRequest((r) => ({ id: created.id, seq: (r?.seq ?? 0) + 1, center: [created.lng, created.lat] }));
+    const inList = filterPois([created], { search: searchText, categoryIds: activeCategoryIds, visited: visitedFilter }, { myVisitedPoiIds });
+    if (inList.length === 0) {
+      notify(`Added ${created.name}. Your filters hide it.`, "success", { action: { label: "Clear filters", onAction: clearFilters }, durationMs: 8000 });
+    }
   }
 
   // Only the latest check may set the banner; an older, slower response is dropped.
@@ -302,15 +321,15 @@ export default function AppShell() {
     }
   }
 
-  async function confirmDelete() {
-    if (selectedId == null) return;
-    try {
-      await deletePoi.mutateAsync(selectedId);
-      setSelectedId(null);
-    } catch (e) {
-      notify(e instanceof Error ? e.message : "Delete failed", "error");
-    }
+  function deleteSelected() {
+    if (!selectedPoi) return;
+    remove({ kind: "poi", id: selectedPoi.id, name: selectedPoi.name });
+    setSelectedId(null);
   }
+
+  const total = poisQuery.data?.length ?? 0;
+  const isFiltered = searchText.trim() !== "" || activeCategoryIds.length > 0 || visitedFilter !== "any";
+  const countText = !poisQuery.data ? "Places" : isFiltered && total > 0 ? `${filtered.length} of ${total}` : plural(total, "place");
 
   const sidebarContent = (
     <SidebarContent
@@ -324,6 +343,9 @@ export default function AppShell() {
       visited={visitedFilter}
       onVisitedChange={setVisitedFilter}
       pois={sorted}
+      total={total}
+      onClearFilters={clearFilters}
+      onAddPlace={openAdd}
       categoriesById={categoriesById}
       myVisitedPoiIds={myVisitedPoiIds}
       selectedId={selectedId}
@@ -356,7 +378,7 @@ export default function AppShell() {
         category: selectedPoi.category_id != null ? categoriesById[selectedPoi.category_id] : undefined,
         onClose: () => setSelectedId(null),
         onEdit: () => openEdit(selectedPoi),
-        onDelete: confirmDelete,
+        onDelete: deleteSelected,
         canModify: canModify(user, selectedPoi.created_by),
       }
     : null;
@@ -431,8 +453,8 @@ export default function AppShell() {
       collapsed={sidebarCollapsed}
       onCollapse={() => setSidebarCollapsed(true)}
       onExpand={() => setSidebarCollapsed(false)}
-      reopenLabel={`» ${filtered.length} places`}
-      sheetCount={filtered.length}
+      reopenLabel={`» ${countText}`}
+      sheetCount={countText}
       sidebar={sidebarContent}
       main={main}
       detail={layoutDetail}

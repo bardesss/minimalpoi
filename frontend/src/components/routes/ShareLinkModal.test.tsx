@@ -1,5 +1,6 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { ApiError } from "../../api/client";
 import ShareLinkModal from "./ShareLinkModal";
 import type { RouteDetail, ShareInfo } from "../../types/api";
 import { renderWithProviders } from "../../test/utils";
@@ -80,15 +81,39 @@ describe("ShareLinkModal", () => {
     await waitFor(() => expect(putShareSpy).toHaveBeenCalledWith(1, { expires_at: expect.any(String) }));
   });
 
+  it("stops a password the server would refuse", async () => {
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "short" } });
+    fireEvent.click(screen.getByRole("button", { name: /^(set|change)$/i }));
+    expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Use at least 8 characters");
+    expect(putShareSpy).not.toHaveBeenCalled();
+  });
+
+  it("shows the server's word on the password at the field", async () => {
+    putShareSpy.mockRejectedValueOnce(new ApiError(422, "password: too long", { password: "Password is too long (max 72 bytes)" }));
+    renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Password"), { target: { value: "é".repeat(40) } });
+    fireEvent.click(screen.getByRole("button", { name: /^(set|change)$/i }));
+    await waitFor(() => expect(screen.getByLabelText("Password")).toHaveAccessibleDescription("Password is too long (max 72 bytes)"));
+  });
+
   it("revokes the link", async () => {
     renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /revoke/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Revoke" }));
+    expect(screen.getByRole("group", { name: "Revoke the public link?" })).toHaveAccessibleDescription("Everyone who has it loses access at once.");
+    expect(deleteShareSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Revoke link" }));
     await waitFor(() => expect(deleteShareSpy).toHaveBeenCalledWith(1));
   });
 
   it("regenerates the link", async () => {
     renderWithProviders(<ShareLinkModal route={routeWithShare(activeShare)} onClose={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: /regenerate/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
+    expect(screen.getByRole("group", { name: "Make a new link?" })).toHaveAccessibleDescription("The current one stops working for everyone who has it.");
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(regenerateShareSpy).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Regenerate" }));
+    fireEvent.click(screen.getByRole("button", { name: "Make new link" }));
     await waitFor(() => expect(regenerateShareSpy).toHaveBeenCalledWith(1));
   });
 

@@ -25,4 +25,11 @@ describe("TeamsSection", () => {
     await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
     await waitFor(() => expect(created).toMatchObject({ name: "Scouts", member_ids: [1, 2] }));
   });
+
+  it("asks for a name instead of ignoring Save", async () => {
+    renderWithProviders(<TeamsSection />);
+    await userEvent.click(await screen.findByRole("button", { name: /add team/i }));
+    await userEvent.click(screen.getByRole("button", { name: /^save$/i }));
+    expect(screen.getByLabelText(/team name/i)).toHaveAccessibleDescription("Give the team a name");
+  });
 });

@@ -21,7 +21,7 @@ export default function DetailPanel({
   category: Category | undefined;
   onClose: () => void;
   onEdit: () => void;
-  onDelete: () => void | Promise<void>;
+  onDelete: () => void;
   canModify?: boolean;
 }) {
   // Not a backdrop modal: Escape/back/return-focus always apply. The panel is
@@ -35,7 +35,7 @@ export default function DetailPanel({
   const close = <DetailCloseButton onClick={onClose} style={{ position: "absolute", top: 14, right: 14 }} />;
   const footer = !canModify ? null : (
     <div style={{ display: "flex", gap: 9, padding: "14px 18px", paddingBottom: 14, borderTop: `1px solid ${theme.color.line}`, background: theme.color.surface0, flex: "none" }}>
-      <DetailControls key={poi.id} layout="footer" onEdit={onEdit} onDelete={onDelete} canModify={canModify} />
+      <DetailControls key={poi.id} poi={poi} layout="footer" onEdit={onEdit} onDelete={onDelete} canModify={canModify} />
     </div>
   );
   const content = (

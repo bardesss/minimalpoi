@@ -7,6 +7,7 @@ import {
 import { useToast } from "./Toast";
 import { theme } from "../theme";
 import Button from "./ui/Button";
+import ConfirmBar from "./ui/ConfirmBar";
 import { Textarea } from "./ui/Input";
 import SectionLabel from "./ui/SectionLabel";
 
@@ -163,19 +164,9 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   async function deleteOtherReview(userComments: { id: number }[]) {
     const ok = await guarded(
       () => Promise.all(userComments.map((c) => deleteComment.mutateAsync(c.id))),
-      "Could not delete the review",
+      "Could not delete the comment",
     );
     if (ok) setConfirming(null);
-  }
-
-  function confirmBar(onConfirm: () => void, label: string) {
-    return (
-      <span role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setConfirming(null); } }} style={{ display: "inline-flex", alignItems: "center", gap: theme.space.sm }}>
-        <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.delay }}>{label}</span>
-        <Button autoFocus onClick={() => setConfirming(null)} disabled={busy} style={{ padding: "1px 8px", fontSize: theme.text.small }}>Cancel</Button>
-        <Button onClick={onConfirm} disabled={busy} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>Delete</Button>
-      </span>
-    );
   }
 
   return (
@@ -216,13 +207,21 @@ export default function PoiActions({ poiId }: { poiId: number }) {
             <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, flexWrap: "wrap" }}>
               <span style={{ fontWeight: 700 }}>{user?.username}</span>
               {myVisit?.rating != null && <RatingStars value={myVisit.rating} />}
-              {confirming === "me" ? confirmBar(deleteMyReview, "Delete your review?") : (<>
               <button type="button" aria-label="Edit review" onClick={openEdit} style={{ border: "none", background: "none", padding: 0, cursor: "pointer", fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, textDecoration: "underline" }}>
                 Edit
               </button>
               <Button aria-label="Delete review" onClick={() => setConfirming("me")} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                 Delete
-              </Button></>)}
+              </Button>
+              {confirming === "me" && (
+                <ConfirmBar
+                  question={myComment ? "Delete your rating and comment?" : "Delete your rating?"}
+                  confirmLabel="Delete review"
+                  onConfirm={deleteMyReview}
+                  onCancel={() => setConfirming(null)}
+                  pending={busy}
+                />
+              )}
             </div>
             {myComment?.text && <div style={{ color: theme.color.ink, whiteSpace: "pre-wrap" }}>{myComment.text}</div>}
           </div>
@@ -235,11 +234,22 @@ export default function PoiActions({ poiId }: { poiId: number }) {
               <span style={{ fontWeight: 700 }}>{r.username}</span>
               {r.rating != null && <RatingStars value={r.rating} />}
               {r.comments[0] && <span style={{ color: theme.color.inkMuted }}>· {new Date(r.comments[0].created_at).toLocaleDateString()}</span>}
-              {isAdmin && r.comments.length > 0 && (confirming === r.userId ? confirmBar(() => deleteOtherReview(r.comments), `Delete ${r.username}'s review?`) : (
-                <Button aria-label={`Delete ${r.username}'s review`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
+              {/* A rating is its owner's to take back, so only the text goes. */}
+              {isAdmin && r.comments.length > 0 && (
+                <Button aria-label={`Delete ${r.username}'s comment`} onClick={() => setConfirming(r.userId)} variant="danger" style={{ padding: "1px 8px", fontSize: theme.text.small }}>
                   Delete
                 </Button>
-              ))}
+              )}
+              {confirming === r.userId && (
+                <ConfirmBar
+                  question={r.comments.length === 1 ? `Delete ${r.username}'s comment?` : `Delete ${r.username}'s ${r.comments.length} comments?`}
+                  detail={r.rating != null ? "Their rating stays." : undefined}
+                  confirmLabel={r.comments.length === 1 ? "Delete comment" : "Delete comments"}
+                  onConfirm={() => deleteOtherReview(r.comments)}
+                  onCancel={() => setConfirming(null)}
+                  pending={busy}
+                />
+              )}
             </div>
             {r.comments.map((c) => <div key={c.id} style={{ color: theme.color.ink, whiteSpace: "pre-wrap" }}>{c.text}</div>)}
           </div>

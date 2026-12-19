@@ -56,7 +56,7 @@ const other: Poi = { ...poi, id: 2, name: "Other Place" };
 async function armConfirm() {
   await userEvent.click(screen.getByRole("button", { name: /more actions/i }));
   await userEvent.click(screen.getByRole("menuitem", { name: /delete place/i }));
-  expect(screen.getByText(/delete this place\?/i)).toBeInTheDocument();
+  expect(screen.getByText(/^Delete .+\?$/)).toBeInTheDocument();
 }
 
 describe.each([
@@ -69,7 +69,7 @@ describe.each([
     const { rerender } = renderWithProviders(<Container poi={poi} {...props} />);
     await armConfirm();
     rerender(<Container poi={other} {...props} />);
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Delete .+\?$/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /more actions/i })).toBeInTheDocument();
   });
 

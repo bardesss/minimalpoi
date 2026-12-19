@@ -1,7 +1,29 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { theme } from "../../theme";
 import MenuButton from "../MenuButton";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
+import { useComments } from "../../queries/hooks";
+import { listOf, plural } from "../../lib/plural";
+import type { Poi } from "../../types/api";
+
+/** Other people's reviews go with a place, so the question counts them. */
+function ConfirmPlace({ poi, onConfirm, onCancel }: { poi: Poi; onConfirm: () => void; onCancel: () => void }) {
+  const comments = useComments(poi.id).data?.length ?? 0;
+  const lost = [
+    ...(poi.rating_count > 0 ? [plural(poi.rating_count, "rating")] : []),
+    ...(comments > 0 ? [plural(comments, "comment")] : []),
+  ];
+  return (
+    <ConfirmBar
+      question={`Delete ${poi.name}?`}
+      detail={`${lost.length > 0 ? `Also deletes ${listOf(lost)}. ` : ""}Routes keep the stop, without the link.`}
+      confirmLabel="Delete place"
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+    />
+  );
+}
 
 /**
  * Edit + a "⋯" menu holding Delete, with an inline confirmation. `footer` is
@@ -10,10 +32,9 @@ import Button from "../ui/Button";
  * Containers key this by place id so an armed confirmation never carries over
  * to another place.
  */
-export default function DetailControls({ onEdit, onDelete, layout, trailing, canModify = true }: { onEdit: () => void; onDelete: () => void | Promise<void>; layout: "footer" | "header"; trailing?: ReactNode; canModify?: boolean }) {
+export default function DetailControls({ poi, onEdit, onDelete, layout, trailing, canModify = true }: { poi: Poi; onEdit: () => void; onDelete: () => void; layout: "footer" | "header"; trailing?: ReactNode; canModify?: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const cancelRef = useRef<HTMLButtonElement | null>(null);
   // Set when the confirmation is dismissed, so focus goes back to the ⋯ trigger
   // (which re-mounts) instead of falling to <body>.
   const returnFocusRef = useRef(false);
@@ -22,9 +43,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
   const small = { ...(compact ? { padding: `${theme.space.md}px ${theme.space.lg}px` } : {}), minHeight: 44 };
 
   useEffect(() => {
-    if (confirming) {
-      cancelRef.current?.focus();
-    } else if (returnFocusRef.current) {
+    if (!confirming && returnFocusRef.current) {
       returnFocusRef.current = false;
       rootRef.current?.querySelector<HTMLButtonElement>('button[aria-haspopup="menu"]')?.focus();
     }
@@ -35,37 +54,9 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
     setConfirming(false);
   }
 
-  function onConfirmKeyDown(e: KeyboardEvent) {
-    if (e.key === "Escape") {
-      // Escape backs out of the confirmation only; the enclosing detail's
-      // dialog handler skips this group (data-dialog-escape="ignore").
-      e.stopPropagation();
-      cancel();
-    }
-  }
-
-  // Whether or not the delete succeeds, the confirm bar goes away; on success
-  // the container unmounts this (keyed by place id) anyway.
-  async function confirmDelete() {
-    try {
-      await onDelete();
-    } finally {
-      returnFocusRef.current = true;
-      setConfirming(false);
-    }
-  }
-
   if (!canModify) return <>{trailing}</>;
 
-  if (confirming) {
-    return (
-      <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: theme.space.md, flex: 1 }}>
-        <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.delay }}>Delete this place?</span>
-        <Button ref={cancelRef} onClick={cancel} style={small}>Cancel</Button>
-        <Button onClick={confirmDelete} variant="danger" style={small}>Delete</Button>
-      </div>
-    );
-  }
+  if (confirming) return <ConfirmPlace poi={poi} onConfirm={onDelete} onCancel={cancel} />;
 
   return (
     <div ref={rootRef} style={{ display: "flex", alignItems: "center", gap: compact ? theme.space.sm : 9, flex: compact ? undefined : 1 }}>

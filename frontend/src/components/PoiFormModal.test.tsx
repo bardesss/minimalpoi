@@ -5,7 +5,8 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Category, PoiDraft } from "../types/api";
 import { ApiError } from "../api/client";
-import PoiFormModal, { parseCoord, parseCoordPair } from "./PoiFormModal";
+import PoiFormModal from "./PoiFormModal";
+import { coordError, parseCoord, parseCoordPair } from "../lib/geo";
 import { splitTags } from "../lib/tags";
 import { MapInsetsProvider, useMapInsetsReader } from "../map/useMapInsets";
 import type { Insets } from "../map/mapInsets";
@@ -22,6 +23,16 @@ describe("parseCoord", () => {
     expect(parseCoord("")).toBeNull();
     expect(parseCoord("abc")).toBeNull();
     expect(parseCoord("52.3, 4.9")).toBeNull();
+  });
+});
+
+describe("coordError", () => {
+  it("takes the whole range, and says what is expected outside it", () => {
+    for (const ok of ["-90", "90", "52,3676"]) expect(coordError(ok, "lat")).toBeNull();
+    for (const ok of ["-180", "180", "0"]) expect(coordError(ok, "lng")).toBeNull();
+    expect(coordError("90.1", "lat")).toBe("Latitude runs from -90 to 90");
+    expect(coordError("-181", "lng")).toBe("Longitude runs from -180 to 180");
+    expect(coordError("x", "lng")).toBe("Enter a longitude, e.g. 4.9041");
   });
 });
 
@@ -90,8 +101,57 @@ describe("PoiFormModal", () => {
     render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={onSubmit} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
     await userEvent.type(screen.getByLabelText(/^name$/i), "No Coords");
     await userEvent.click(screen.getByRole("button", { name: /add place/i }));
-    expect(await screen.findByText(/enter valid coordinates/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/latitude/i)).toHaveAccessibleDescription("Enter a latitude, e.g. 52.3676");
+    expect(screen.getByLabelText(/longitude/i)).toHaveAccessibleDescription("Enter a longitude, e.g. 4.9041");
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("shows every wrong field at once, starts at the first, and lets go of one when it is right", async () => {
+    const onSubmit = vi.fn();
+    render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={onSubmit} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+    const name = screen.getByLabelText(/^name$/i);
+    fireEvent.change(screen.getByLabelText(/latitude/i), { target: { value: "91" } });
+    await userEvent.click(screen.getByRole("button", { name: /add place/i }));
+    expect(name).toHaveAccessibleDescription("Give the place a name");
+    expect(name).toHaveFocus();
+    expect(screen.getByLabelText(/latitude/i)).toHaveAccessibleDescription("Latitude runs from -90 to 90");
+    expect(screen.getByLabelText(/longitude/i)).toBeInvalid();
+    await userEvent.type(name, "X");
+    expect(name).not.toBeInvalid();
+    expect(screen.getByLabelText(/latitude/i)).toBeInvalid();
+    // Still out of range, so the message stays.
+    fireEvent.change(screen.getByLabelText(/latitude/i), { target: { value: "92" } });
+    expect(screen.getByLabelText(/latitude/i)).toBeInvalid();
+    fireEvent.change(screen.getByLabelText(/latitude/i), { target: { value: "52.3676, 4.9041" } });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("opens the coordinates on a phone when they are wrong, and goes there", async () => {
+    const restore = mockMobileMatchMedia();
+    try {
+      render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+      await userEvent.type(screen.getByLabelText(/^name$/i), "No Coords");
+      await userEvent.click(screen.getByRole("button", { name: /add place/i }));
+      expect(screen.getByText("Edit coordinates").closest("details")).toHaveAttribute("open");
+      expect(screen.getByLabelText(/latitude/i)).toHaveFocus();
+    } finally {
+      restore();
+    }
+  });
+
+  it("puts the server's answer at its field when there is one", async () => {
+    const onSubmit = vi.fn()
+      .mockRejectedValueOnce(new ApiError(422, "website: bad", { website: "Only http and https links" }))
+      .mockRejectedValueOnce(new ApiError(422, "image_url: bad", { image_url: "bad" }));
+    render(<PoiFormModal mode="add" initial={null} categories={cats} coords={{ lng: 4.9, lat: 52.37 }} onSubmit={onSubmit} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
+    await userEvent.type(screen.getByLabelText(/^name$/i), "Boom");
+    await userEvent.click(screen.getByRole("button", { name: /add place/i }));
+    await waitFor(() => expect(screen.getByLabelText(/^website$/i)).toHaveAccessibleDescription("Only http and https links"));
+    expect(screen.getByLabelText(/^website$/i)).toHaveFocus();
+    await userEvent.click(screen.getByRole("button", { name: /add place/i }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("image_url: bad");
+    expect(screen.getByLabelText(/^website$/i)).not.toBeInvalid();
   });
 
   it("surfaces a backend error instead of failing silently", async () => {
@@ -281,7 +341,7 @@ describe("PoiFormModal enrich", () => {
     render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} onSearchPlaces={onSearchPlaces} onPickPlace={vi.fn()} />);
     await userEvent.type(screen.getByLabelText(/search places/i), "taco");
     await userEvent.click(screen.getByRole("button", { name: /^search$/i }));
-    await screen.findByText(/search failed — try again, or fill the form manually/i);
+    await screen.findByText(/search failed. try again, or fill the form manually/i);
   });
 
   it("edit mode pre-fills the existing image and preserves it on save", async () => {
@@ -494,21 +554,6 @@ describe("PoiFormModal unmount guard", () => {
 });
 
 describe("PoiFormModal coordinate errors and duplicate checks", () => {
-  it("opens the Edit coordinates disclosure on mobile when submit reports an invalid coordinate", async () => {
-    const restore = mockMobileMatchMedia();
-    try {
-      render(<PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} />);
-      await userEvent.type(screen.getByLabelText(/^name$/i), "Bad Coords");
-      const details = screen.getByText(/edit coordinates/i).closest("details");
-      expect(details).not.toHaveAttribute("open");
-      await userEvent.click(screen.getByRole("button", { name: /add place/i }));
-      await screen.findByText(/enter valid coordinates/i);
-      expect(details).toHaveAttribute("open");
-    } finally {
-      restore();
-    }
-  });
-
   it("runs the duplicate check with the located coordinates after Use my location", async () => {
     const onCheckDuplicate = vi.fn();
     const restore = mockGeolocation({

@@ -34,7 +34,7 @@ describe("DetailPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: /more actions/i }));
     await userEvent.click(screen.getByRole("menuitem", { name: /delete place/i }));
     expect(onDelete).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole("button", { name: /^delete$/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Delete place" }));
     expect(onDelete).toHaveBeenCalledTimes(1);
   });
 
@@ -104,7 +104,7 @@ describe("DetailPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: /more actions/i }));
     await userEvent.click(screen.getByRole("menuitem", { name: /delete place/i }));
     await userEvent.keyboard("{Escape}");
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Delete .+\?$/)).not.toBeInTheDocument();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -113,9 +113,9 @@ describe("DetailPanel", () => {
     const { rerender } = renderWithProviders(<DetailPanel poi={poi} {...props} />);
     await userEvent.click(screen.getByRole("button", { name: /more actions/i }));
     await userEvent.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    expect(screen.getByText(/delete this place\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/^Delete .+\?$/)).toBeInTheDocument();
     rerender(<DetailPanel poi={{ ...poi, id: 2, name: "Other" }} {...props} />);
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^Delete .+\?$/)).not.toBeInTheDocument();
   });
 
   it("scrolls back to the top when another place is shown", () => {

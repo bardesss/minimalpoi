@@ -6,8 +6,8 @@ import type { ListDensity } from "../../lib/listDensityPref";
 import type { VisitedFilter } from "../../types/api";
 
 const VIEW_MODES: { mode: MapViewMode; label: string; title: string }[] = [
-  { mode: "fit", label: "Auto-fit", title: "Frame the map on the current results" },
-  { mode: "center", label: "Fixed view", title: "Keep the map where you leave it" },
+  { mode: "fit", label: "Fit results", title: "Frame the map on the current results" },
+  { mode: "center", label: "Default view", title: "Go to the default map position and stay there" },
 ];
 
 const DENSITIES: { value: ListDensity; label: string }[] = [
@@ -19,7 +19,7 @@ const SORTS: { mode: SortMode; label: string }[] = [
   { mode: "recent", label: "Recently added" },
   { mode: "name", label: "Name (A–Z)" },
   { mode: "rating", label: "Top rated" },
-  { mode: "distance", label: "Nearest" },
+  { mode: "distance", label: "Nearest to map center" },
 ];
 
 const VISITED: { value: VisitedFilter; label: string }[] = [

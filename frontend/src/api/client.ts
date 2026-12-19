@@ -1,10 +1,22 @@
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** What a 422 says per field, by the name the API uses. Empty otherwise. */
+  fields: Record<string, string>;
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
     super(message);
+    this.fields = fields;
     this.name = "ApiError";
     this.status = status;
   }
+}
+
+/** The server's errors, to show at their fields: only when the form has a place
+ * for each of them, otherwise null and the message belongs to the whole form. */
+export function fieldErrorsOf<K extends string>(error: unknown, known: readonly K[]): Partial<Record<K, string>> | null {
+  if (!(error instanceof ApiError)) return null;
+  const names = Object.keys(error.fields);
+  if (names.length === 0 || !names.every((name) => (known as readonly string[]).includes(name))) return null;
+  return error.fields as Partial<Record<K, string>>;
 }
 
 type UnauthorizedHandler = () => void;
@@ -55,15 +67,30 @@ function errorMessage(data: unknown): string | null {
   return null;
 }
 
+function fieldMessages(data: unknown): Record<string, string> {
+  const detail = (data as { detail?: unknown } | null)?.detail;
+  if (!Array.isArray(detail)) return {};
+  const fields: Record<string, string> = {};
+  for (const item of detail as ValidationItem[]) {
+    const name = Array.isArray(item?.loc) ? item.loc[item.loc.length - 1] : undefined;
+    if (typeof name !== "string" || typeof item.msg !== "string") continue;
+    fields[name] ??= item.msg.replace(/^Value error, /, "");
+  }
+  return fields;
+}
+
 async function toApiError(path: string, res: Response): Promise<ApiError> {
   let detail = res.statusText;
+  let fields: Record<string, string> = {};
   try {
-    detail = errorMessage(await res.json()) ?? detail;
+    const body: unknown = await res.json();
+    detail = errorMessage(body) ?? detail;
+    fields = fieldMessages(body);
   } catch {
     // non-JSON error body; keep statusText
   }
   notifyIfSessionLost(path, res.status);
-  return new ApiError(res.status, detail);
+  return new ApiError(res.status, detail, fields);
 }
 
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {

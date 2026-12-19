@@ -32,14 +32,14 @@ describe("FilterControls", () => {
   it("forwards a map-view change", async () => {
     const onViewModeChange = vi.fn();
     render(<FilterControls {...base} onViewModeChange={onViewModeChange} />);
-    await userEvent.click(screen.getByRole("button", { name: "Fixed view" }));
+    await userEvent.click(screen.getByRole("button", { name: "Default view" }));
     expect(onViewModeChange).toHaveBeenCalledWith("center");
   });
 
   it("labels the map-view modes clearly, with tooltips", () => {
     render(<FilterControls visited="any" onVisitedChange={() => {}} sortMode="recent" onSortChange={() => {}} viewMode="fit" onViewModeChange={() => {}} density="cards" onDensityChange={() => {}} />);
-    expect(screen.getByRole("button", { name: "Auto-fit" })).toHaveAttribute("title", "Frame the map on the current results");
-    expect(screen.getByRole("button", { name: "Fixed view" })).toHaveAttribute("title", "Keep the map where you leave it");
+    expect(screen.getByRole("button", { name: "Fit results" })).toHaveAttribute("title", "Frame the map on the current results");
+    expect(screen.getByRole("button", { name: "Default view" })).toHaveAttribute("title", "Go to the default map position and stay there");
   });
 
   it("switches list density", async () => {

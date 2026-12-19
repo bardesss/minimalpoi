@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
-import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
-import type { RouteNodeKind } from "../types/api";
+import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
+import { useDeleteWithUndo } from "../queries/useDeletes";
+import { useHiddenIds } from "../lib/pendingDeletes";
+import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
 import { computeInsertPosition } from "../map/insertPosition";
 import AppLayout from "../components/AppLayout";
@@ -17,18 +19,24 @@ import ShareImageModal from "../components/routes/ShareImageModal";
 import ShareLinkModal from "../components/routes/ShareLinkModal";
 import RouteFormModal from "../components/routes/RouteFormModal";
 import { formatTravel } from "../lib/formatTravel";
+import { formatDayLabel } from "../lib/formatDayLabel";
+import { listOf, plural } from "../lib/plural";
 import { formatDate, formatDateRange } from "../lib/formatDate";
 import { passedNodeIds } from "../lib/dayState";
 import { stopStates, type StopState } from "../lib/stopState";
 import { useMissingPlaces } from "../queries/useMissingPlaces";
 import { useToday } from "../lib/useToday";
-import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame } from "../lib/routeDays";
+import { dayIndexByNode as computeDayIndexByNode, groupNodesByDay, nodesToFrame, dayForInsert, describeAdded } from "../lib/routeDays";
 import { exportRoute, type RouteExportFormat } from "../api/routes";
 import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
+import AsyncList from "../components/ui/AsyncList";
 import Button from "../components/ui/Button";
+import { ListError } from "../components/ui/Skeleton";
+import RouteSkeleton from "../components/routes/RouteSkeleton";
+import ConfirmBar from "../components/ui/ConfirmBar";
 import SectionLabel from "../components/ui/SectionLabel";
 
 export default function RoutesPage() {
@@ -38,7 +46,8 @@ export default function RoutesPage() {
   const routesQuery = useRoutes();
   const settingsQuery = useSettings();
   const version = useVersion();
-  const deleteRoute = useDeleteRoute();
+  const remove = useDeleteWithUndo();
+  const hiddenRoutes = useHiddenIds("route");
   const teamsQuery = useTeams();
 
   const { id: routeIdParam } = useParams();
@@ -89,6 +98,7 @@ export default function RoutesPage() {
   useEffect(() => {
     setChosenDay({ key: null, tick: 0 });
     setVisibleDayKey(null);
+    setConfirmDel(false);
   }, [selectedId]);
 
   useRouteEvents(selectedId, {
@@ -156,14 +166,22 @@ export default function RoutesPage() {
     return detail && gi !== -1 ? nodesToFrame(detail.nodes, dayGroups, gi) : null;
   }, [chosenDay.key, dayGroups, detail]);
   const canAddFromMap = selectedId != null && canEdit;
+  const insertPosition = (poi: Poi) => computeInsertPosition(detail?.nodes ?? [], poi, passed);
+  const addNote = (poi: Poi) => (detail ? `Goes into ${formatDayLabel(dayForInsert(detail, insertPosition(poi)))}` : undefined);
   const addFromMap = (poiId: number, kind: RouteNodeKind) => {
     const poi = (poisQuery.data ?? []).find((p) => p.id === poiId);
-    const position = poi ? computeInsertPosition(detail?.nodes ?? [], poi, passed) : null;
+    const position = poi ? insertPosition(poi) : null;
     addNodeFromMap.mutate({
       kind,
       poi_id: poiId,
       nights: kind === "stay" ? 1 : null,
       ...(position != null ? { position } : {}),
+    }, {
+      onSuccess: (after) => {
+        const message = detail && describeAdded(detail, after);
+        if (message) toast.notify(message);
+      },
+      onError: (e) => toast.notify(e instanceof ApiError ? e.message : "Couldn't add the place", "error"),
     });
   };
   const teams = teamsQuery.data ?? [];
@@ -188,32 +206,36 @@ export default function RoutesPage() {
       ]
     : [];
 
-  async function onDeleteRoute() {
+  function onDeleteRoute() {
     if (!detail) return;
-    await deleteRoute.mutateAsync(detail.id);
+    remove({ kind: "route", id: detail.id, name: detail.name });
     setConfirmDel(false);
-    navigate("/routes");
+    navigate("/routes", { replace: true });
   }
 
+  const stopCount = detail?.nodes.filter((n) => n.role == null).length ?? 0;
+  const alsoDeleted = detail
+    ? [
+        ...(stopCount > 0 ? [plural(stopCount, "stop")] : []),
+        ...(detail.attachments.length > 0 ? [plural(detail.attachments.length, "file")] : []),
+        ...(detail.share ? ["the public link"] : []),
+      ]
+    : [];
 
   const panel = (
     <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: theme.space.xl }}>
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
-          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
           <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
-            {(routesQuery.data ?? []).map((r) => (
+            <AsyncList query={routesQuery} what="your routes" rowHeight={56} empty="No routes yet. Create your first one.">{(routes) => routes.map((r) => (
               <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
-                  {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {r.node_count} stops · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
+                  {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
               </Button>
-            ))}
-            {routesQuery.data?.length === 0 && (
-              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No routes yet. Create your first one.</p>
-            )}
+            ))}</AsyncList>
           </div>
 
           <Button variant="primary" onClick={() => setNewRouteOpen(true)}>+ New route</Button>
@@ -221,7 +243,12 @@ export default function RoutesPage() {
       ) : (
         <>
           <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
-          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
+          {!detail && (
+            !routeQuery.isError ? <RouteSkeleton />
+            : routeQuery.error instanceof ApiError && routeQuery.error.status === 404
+              ? <p role="alert" style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>This route doesn't exist, or it isn't shared with you.</p>
+              : <ListError what="the route" onRetry={() => routeQuery.refetch()} retrying={routeQuery.isFetching} />
+          )}
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>
@@ -269,13 +296,17 @@ export default function RoutesPage() {
               />
               {canEdit && (
                 <div style={{ marginTop: 18 }}>
-                  {confirmDel ? (
-                    <div style={{ display: "flex", gap: theme.space.md }}>
-                      <Button variant="danger" onClick={onDeleteRoute} pending={deleteRoute.isPending}>Confirm delete</Button>
-                      <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
+                  <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
+                  {confirmDel && (
+                    <div style={{ marginTop: theme.space.lg }}>
+                      <ConfirmBar
+                        question={`Delete ${detail.name}?`}
+                        detail={`${alsoDeleted.length > 0 ? `Also deletes ${listOf(alsoDeleted)}. ` : ""}Your saved places stay.`}
+                        confirmLabel="Delete route"
+                        onConfirm={onDeleteRoute}
+                        onCancel={() => setConfirmDel(false)}
+                      />
                     </div>
-                  ) : (
-                    <Button onClick={() => setConfirmDel(true)}>Delete route</Button>
                   )}
                 </div>
               )}
@@ -285,6 +316,9 @@ export default function RoutesPage() {
       )}
     </div>
   );
+
+  // Deleted a moment ago, and back is still possible.
+  if (selectedId != null && hiddenRoutes.has(selectedId)) return <Navigate to="/routes" replace />;
 
   return (
     <>
@@ -306,6 +340,7 @@ export default function RoutesPage() {
             settings={settingsQuery.data}
             canAdd={canAddFromMap}
             onAddNode={addFromMap}
+            addNote={addNote}
             passedNodeIds={passed}
             highlightNodeId={hoverNodeId}
             poiById={poiById}

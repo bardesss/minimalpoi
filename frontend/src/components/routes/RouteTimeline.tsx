@@ -372,7 +372,7 @@ export default function RouteTimeline({
 
   const startSlot = (line: string | null) => startNode ? (
     <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Starting point" state={states.get(startNode.id)} lineAfter={line} gutter={gutter} ordered={canEdit && middle.length > 0 ? nodes : undefined} onNavigate={navigateHop} />
-  ) : canEdit ? hint("Starting point", "No start set — use Edit.") : null;
+  ) : canEdit ? hint("Starting point", "No start set. Use Edit.") : null;
 
   // Round trip: the return to the start IS the last stop, so show it as a proper
   // pinned row (matching the start row) rather than a faint caption. The backend
@@ -382,7 +382,7 @@ export default function RouteTimeline({
   const endSlot = (line: string | null) => endNode ? (
     <RouteNodeRow node={{ ...endNode, name: endName! }} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Ending point" state={states.get(endNode.id)} lineBefore={line} gutter={gutter} />
   ) : route.round_trip ? lineRow(<><RowCaption>Ending point</RowCaption><p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>{endName}</p></>)
-    : canEdit ? hint("Ending point", "No end set — use Edit.") : null;
+    : canEdit ? hint("Ending point", "No end set. Use Edit.") : null;
 
   // The drive to the end, on the last day. A route without stops has no days,
   // and then this is the one drive from its start to its end.
@@ -449,6 +449,7 @@ export default function RouteTimeline({
                   const poi = n.poi_id != null ? poiById[n.poi_id] : undefined;
                   const joinedAbove = k > 0 || inbound != null || cover != null || (isFirst && startNode != null);
                   const joinedBelow = k < group.nodes.length - 1 || (isLast && endNode != null);
+                  const files = route.attachments.filter((a) => a.node_id === n.id);
                   const category = poi?.category_id != null ? categoryById.get(poi.category_id) : undefined;
                   return (
                     <div key={n.id}>
@@ -468,11 +469,12 @@ export default function RouteTimeline({
                         poi={poi}
                         category={category}
                         onSaveAsPlace={openSaveAsPlace}
+                        fileNames={files.map((f) => f.filename).join("\n")}
                       >
                         <RouteAttachments
                           routeId={route.id}
                           nodeId={n.id}
-                          attachments={route.attachments.filter((a) => a.node_id === n.id)}
+                          attachments={files}
                           canEdit={canEdit}
                         />
                       </RouteNodeRow>
@@ -542,6 +544,7 @@ export default function RouteTimeline({
       {addTarget && (
         <AddPlaceModal
           kind={addTarget.kind}
+          dayLabel={addTarget.scope === "day" && dayGroups[addTarget.gi] ? formatDayLabel(dayGroups[addTarget.gi].dayKey) : undefined}
           onClose={() => setAddTarget(null)}
           onSubmit={(body) => {
             if (addTarget.scope === "day") submitDay(body, addTarget.gi);

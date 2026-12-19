@@ -80,6 +80,10 @@ def _username(session, user_id: int) -> str:
     return u.username if u else "(deleted)"
 
 
+def _stop_count(nodes) -> int:
+    return sum(1 for n in nodes if n.role is None)
+
+
 def _summary(session, route: Route, *, user_names=None, team_names=None) -> RouteSummary:
     # user_names/team_names let a listing preload every name in one query each;
     # None keeps the single-route path resolving them per call.
@@ -96,7 +100,7 @@ def _summary(session, route: Route, *, user_names=None, team_names=None) -> Rout
     return RouteSummary(
         id=route.id, name=route.name, start_date=route.start_date,
         end_date=route.end_date, round_trip=route.round_trip, scheduled_end_date=d["end_date"],
-        node_count=len(nodes), created_by=route.created_by,
+        node_count=len(nodes), stop_count=_stop_count(nodes), created_by=route.created_by,
         owner_username=owner,
         team_id=route.team_id, team_name=team,
     )
@@ -124,7 +128,7 @@ def _detail(session, route: Route, user: User, request: Request | None = None) -
     return RouteDetail(
         id=route.id, name=route.name, start_date=route.start_date,
         end_date=route.end_date, round_trip=route.round_trip, scheduled_end_date=d["end_date"],
-        node_count=len(nodes), created_by=route.created_by,
+        node_count=len(nodes), stop_count=_stop_count(nodes), created_by=route.created_by,
         owner_username=_username(session, route.created_by),
         team_id=route.team_id, team_name=_team_name(session, route.team_id),
         can_edit=can_edit,

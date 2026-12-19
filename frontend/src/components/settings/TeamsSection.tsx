@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, useTeams, useUpdateTeam } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import type { Team } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
@@ -13,7 +16,8 @@ import Panel from "../ui/Panel";
 interface Draft { id: number | null; name: string; memberIds: number[]; }
 
 export default function TeamsSection() {
-  const teams = useTeams().data ?? [];
+  const teamsQuery = useTeams();
+  const teams = teamsQuery.data ?? [];
   const candidates = useTeamCandidates().data ?? [];
   const createTeam = useCreateTeam();
   const updateTeam = useUpdateTeam();
@@ -22,6 +26,8 @@ export default function TeamsSection() {
   const { user: me } = useAuth();
   const { notify } = useToast();
 
+  const { errors, show, clear } = useFieldErrors({ name: "team-name" });
+  const [confirming, setConfirming] = useState<number | null>(null);
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const canManage = (t: Team) => me?.role === "admin" || t.created_by === me?.id;
@@ -33,7 +39,7 @@ export default function TeamsSection() {
   }
 
   async function save() {
-    if (!draft || draft.name.trim() === "") return;
+    if (!draft || show({ name: draft.name.trim() === "" ? "Give the team a name" : null })) return;
     const body = { name: draft.name.trim(), member_ids: draft.memberIds };
     try {
       if (draft.id == null) await createTeam.mutateAsync(body);
@@ -46,9 +52,8 @@ export default function TeamsSection() {
   }
 
   function remove(t: Team) {
-    if (!confirm(`Delete team "${t.name}"?`)) return;
     deleteTeam.mutate(t.id, {
-      onSuccess: () => notify("Team deleted"),
+      onSuccess: () => { setConfirming(null); notify("Team deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
     });
   }
@@ -63,20 +68,32 @@ export default function TeamsSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.xl }}>
+      <AsyncList query={teamsQuery} what="the teams" rowHeight={48} empty="No teams yet.">{(items) => (
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-        {teams.map((t) => (
-          <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
+        {items.map((t) => (
+          <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
-            {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
-            {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => remove(t)} variant="danger" size="sm">Delete</Button>}
+            {canManage(t) && <Button onClick={() => { clear("name"); setDraft({ id: t.id, name: t.name, memberIds: t.member_ids }); }} size="sm">Edit</Button>}
+            {canManage(t) && <Button aria-label={`Delete ${t.name}`} onClick={() => setConfirming(t.id)} variant="danger" size="sm">Delete</Button>}
+            {confirming === t.id && (
+              <ConfirmBar
+                question={`Delete ${t.name}?`}
+                detail="Its routes stay, but only their owner and admins can edit them."
+                confirmLabel="Delete team"
+                onConfirm={() => remove(t)}
+                onCancel={() => setConfirming(null)}
+                pending={deleteTeam.isPending}
+              />
+            )}
           </Panel>
         ))}
       </div>
+      )}</AsyncList>
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-          <Field id="team-name" label="Team name">
-            {(control) => <Input {...control} value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />}
+          <Field id="team-name" label="Team name" error={errors.name}>
+            {(control) => <Input {...control} value={draft.name} onChange={(e) => { setDraft({ ...draft, name: e.target.value }); clear("name"); }} />}
           </Field>
           <div>
             <FieldLabel>Members</FieldLabel>
@@ -89,8 +106,8 @@ export default function TeamsSection() {
             </div>
           </div>
           <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
-            <Button onClick={save} variant="primary">Save</Button>
+            <Button onClick={() => { setDraft(null); clear("name"); }}>Cancel</Button>
+            <Button onClick={save} pending={createTeam.isPending || updateTeam.isPending} pendingLabel="Saving…" variant="primary">Save</Button>
           </div>
         </Panel>
       ) : (

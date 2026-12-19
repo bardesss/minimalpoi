@@ -13,8 +13,9 @@ export function updatePoi(id: number, body: PoiUpdate): Promise<Poi> {
   return apiFetch<Poi>(`/api/pois/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 }
 
+/** `keepalive` on the deletes: a pending one is sent as the page closes. */
 export function deletePoi(id: number): Promise<void> {
-  return apiFetch<void>(`/api/pois/${id}`, { method: "DELETE" });
+  return apiFetch<void>(`/api/pois/${id}`, { method: "DELETE", keepalive: true });
 }
 
 export function checkDuplicate(body: {

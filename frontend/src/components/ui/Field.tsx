@@ -21,12 +21,15 @@ export function FieldError({ id, role = "alert", style, children }: { id?: strin
 
 /** Label, control and error. The control comes from a function rather than a
  * context, so its id cannot leak into another input nested inside it. */
-export function Field({ id, label, error, style, children }: { id: string; label: ReactNode; error?: ReactNode; style?: CSSProperties; children: (control: FieldControl) => ReactNode }) {
+export function Field({ id, label, error, hint, style, children }: { id: string; label: ReactNode; error?: ReactNode; /** What the field expects. The error takes its place. */ hint?: ReactNode; style?: CSSProperties; children: (control: FieldControl) => ReactNode }) {
   const errorId = `${id}-error`;
+  const hintId = `${id}-hint`;
+  const plain: FieldControl = hint ? { id, "aria-describedby": hintId } : { id };
   return (
     <div style={style}>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      {children(error ? { id, invalid: true, "aria-describedby": errorId } : { id })}
+      {children(error ? { id, invalid: true, "aria-describedby": errorId } : plain)}
+      {hint && !error && <div id={hintId} style={{ marginTop: theme.space.xs, fontSize: theme.text.small, color: theme.color.inkSoft }}>{hint}</div>}
       {error && <FieldError id={errorId} style={{ marginTop: theme.space.xs }}>{error}</FieldError>}
     </div>
   );

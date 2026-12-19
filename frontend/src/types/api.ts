@@ -241,6 +241,8 @@ export interface RouteSummary {
   end_date: string | null;
   scheduled_end_date: string;
   node_count: number;
+  /** Stops and stays, without the start and end points. */
+  stop_count: number;
   created_by: number;
   owner_username: string;
   team_id: number | null;
@@ -275,7 +277,8 @@ export interface RouteLeg {
   geometry: string | null;
 }
 
-export interface RouteDetail extends RouteSummary {
+/** Without the summary's stop count: a detail has the nodes themselves. */
+export interface RouteDetail extends Omit<RouteSummary, "stop_count"> {
   can_edit: boolean;
   nodes: RouteNode[];
   legs: RouteLeg[];

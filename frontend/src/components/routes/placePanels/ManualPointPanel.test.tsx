@@ -13,15 +13,30 @@ describe("ManualPointPanel", () => {
     expect(onPick).toHaveBeenCalledWith({ name: "Camp", lat: 52.1, lng: 5.2 });
   });
 
-  it("does nothing when the name is blank or coords are not numbers", () => {
+  it("says which fields are wrong, all at once", () => {
     const onPick = vi.fn();
     render(<ManualPointPanel onPick={onPick} />);
     fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "x" } });
     fireEvent.click(screen.getByRole("button", { name: /add point/i }));
+    expect(screen.getByLabelText("Point name")).toHaveAccessibleDescription("Give the point a name");
+    expect(screen.getByLabelText("Point name")).toHaveFocus();
+    expect(screen.getByLabelText("Latitude")).toHaveAccessibleDescription("Enter a latitude, e.g. 52.3676");
+    expect(screen.getByLabelText("Longitude")).toHaveAccessibleDescription("Enter a longitude, e.g. 4.9041");
     expect(onPick).not.toHaveBeenCalled();
   });
 
-  it("does nothing when the name is filled but coordinates are blank", () => {
+  it("refuses a point outside the world", () => {
+    const onPick = vi.fn();
+    render(<ManualPointPanel onPick={onPick} />);
+    fireEvent.change(screen.getByLabelText("Point name"), { target: { value: "Camp" } });
+    fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "95" } });
+    fireEvent.change(screen.getByLabelText("Longitude"), { target: { value: "5" } });
+    fireEvent.click(screen.getByRole("button", { name: /add point/i }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Latitude runs from -90 to 90");
+    expect(onPick).not.toHaveBeenCalled();
+  });
+
+  it("adds nothing when the name is filled but coordinates are blank", () => {
     const onPick = vi.fn();
     render(<ManualPointPanel onPick={onPick} />);
     fireEvent.change(screen.getByLabelText("Point name"), { target: { value: "Camp" } });

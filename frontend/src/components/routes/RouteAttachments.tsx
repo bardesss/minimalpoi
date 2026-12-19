@@ -1,7 +1,8 @@
 import type { RouteAttachment } from "../../types/api";
 import { theme } from "../../theme";
 import { attachmentUrl } from "../../api/routes";
-import { useDeleteRouteAttachment, useUploadRouteAttachment } from "../../queries/hooks";
+import { useUploadRouteAttachment } from "../../queries/hooks";
+import { useDeleteWithUndo } from "../../queries/useDeletes";
 
 const ACCEPT = ".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp";
 
@@ -25,7 +26,7 @@ export default function RouteAttachments({
   canEdit: boolean;
 }) {
   const upload = useUploadRouteAttachment(routeId);
-  const del = useDeleteRouteAttachment(routeId);
+  const remove = useDeleteWithUndo();
 
   function onFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -52,7 +53,7 @@ export default function RouteAttachments({
                 <button
                   type="button"
                   aria-label={`Delete ${a.filename}`}
-                  onClick={() => del.mutate(a.id)}
+                  onClick={() => remove({ kind: "attachment", id: a.id, name: a.filename, routeId })}
                   style={{ marginLeft: "auto", border: "none", background: "none", color: theme.color.delay, cursor: "pointer", fontSize: theme.text.body, lineHeight: 1 }}
                 >
                   ×

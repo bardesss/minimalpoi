@@ -1,4 +1,5 @@
 import { theme } from "../../theme";
+import { plural } from "../../lib/plural";
 import type { MapViewMode } from "../../lib/mapViewPref";
 import type { SortMode } from "../../lib/sortPref";
 import type { ListDensity } from "../../lib/listDensityPref";
@@ -47,7 +48,7 @@ export default function ListToolbar({
       </div>
       {count != null && (
         <span style={{ fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink, whiteSpace: "nowrap" }}>
-          {count} {count === 1 ? "place" : "places"}
+          {plural(count, "place")}
         </span>
       )}
     </div>

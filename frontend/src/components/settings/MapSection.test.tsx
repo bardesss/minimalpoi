@@ -13,7 +13,7 @@ const FULL = {
 };
 
 describe("MapSection", () => {
-  it("omits a cleared numeric field instead of sending 0", async () => {
+  it("saves nothing while a number is missing or out of range, and says which", async () => {
     let patched: Record<string, unknown> | null = null;
     server.use(
       http.get("/api/settings", () => HttpResponse.json(FULL)),
@@ -30,8 +30,20 @@ describe("MapSection", () => {
     await waitFor(() => expect(lat).toHaveValue("52"));
     await userEvent.clear(lat);
     await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
-    await waitFor(() => expect(patched).not.toBeNull());
-    expect(patched).not.toHaveProperty("default_map_center_lat");
+    expect(lat).toHaveAccessibleDescription("Enter a latitude, e.g. 52.3676");
+    expect(lat).toHaveFocus();
+    await userEvent.type(lat, "52,5");
+    const zoom = screen.getByLabelText(/default zoom/i);
+    await userEvent.clear(zoom);
+    await userEvent.type(zoom, "23");
+    await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+    expect(lat).not.toBeInvalid();
+    expect(zoom).toHaveAccessibleDescription("Zoom runs from 0 to 22");
+    expect(patched).toBeNull();
+    await userEvent.clear(zoom);
+    await userEvent.type(zoom, "0");
+    await userEvent.click(screen.getByRole("button", { name: /save map settings/i }));
+    await waitFor(() => expect(patched).toMatchObject({ default_map_center_lat: 52.5, default_map_zoom: 0 }));
   });
 
   it.each([

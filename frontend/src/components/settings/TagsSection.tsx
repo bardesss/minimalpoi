@@ -1,22 +1,29 @@
 import { useState } from "react";
 import { useDeleteTag, useRenameTag, useTags } from "../../queries/hooks";
+import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
+import { plural } from "../../lib/plural";
 import { figureStyle, theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
+import ConfirmBar from "../ui/ConfirmBar";
+import { FieldError } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 
 export default function TagsSection() {
-  const tags = useTags().data ?? [];
+  const tagsQuery = useTags();
   const renameTag = useRenameTag();
   const deleteTag = useDeleteTag();
   const { notify } = useToast();
+  const { errors, show, clear } = useFieldErrors({ name: "tag-name" });
+  const [confirming, setConfirming] = useState<string | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [value, setValue] = useState("");
 
-  function startRename(tag: string) { setEditing(tag); setValue(tag); }
+  function startRename(tag: string) { setConfirming(null); clear("name"); setEditing(tag); setValue(tag); }
   async function save() {
-    if (editing == null || value.trim() === "") return;
+    if (editing == null || show({ name: value.trim() === "" ? "Give the tag a name" : null })) return;
     try {
       await renameTag.mutateAsync({ oldTag: editing, newTag: value.trim() });
       setEditing(null);
@@ -27,36 +34,46 @@ export default function TagsSection() {
   }
 
   function remove(tag: string) {
-    if (!confirm(`Delete the "${tag}" tag from all places?`)) return;
     deleteTag.mutate(tag, {
-      onSuccess: () => notify("Tag deleted"),
+      onSuccess: () => { setConfirming(null); notify("Tag deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
     });
   }
 
-  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>No tags yet. Tags you add to places show up here.</p>;
-
   return (
+    <AsyncList query={tagsQuery} what="the tags" rowHeight={48} empty="No tags yet. Tags you add to places show up here.">{(tags) => (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
-        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
+        <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
           {editing === t.tag ? (
             <>
-              <Input aria-label={`New name for ${t.tag}`} style={{ flex: 1 }} value={value} onChange={(e) => setValue(e.target.value)} />
+              <Input id="tag-name" aria-label={`New name for ${t.tag}`} invalid={errors.name != null} aria-describedby={errors.name ? "tag-name-error" : undefined} style={{ flex: 1 }} value={value} onChange={(e) => { setValue(e.target.value); clear("name"); }} />
               <Button onClick={save} variant="primary" size="sm">Save</Button>
               <Button onClick={() => setEditing(null)} size="sm">Cancel</Button>
+              {errors.name && <FieldError id="tag-name-error" style={{ flex: "1 1 100%" }}>{errors.name}</FieldError>}
             </>
           ) : (
             <>
               <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.tag}</span>
               <span style={{ ...figureStyle, fontSize: theme.text.small, color: theme.color.inkSoft }}>{t.count}</span>
               <Button aria-label={`Rename ${t.tag}`} onClick={() => startRename(t.tag)} size="sm">Rename</Button>
-              <Button aria-label={`Delete ${t.tag}`} onClick={() => remove(t.tag)} variant="danger" size="sm">Delete</Button>
+              <Button aria-label={`Delete ${t.tag}`} onClick={() => setConfirming(t.tag)} variant="danger" size="sm">Delete</Button>
+              {confirming === t.tag && (
+                <ConfirmBar
+                  question={`Remove “${t.tag}” from ${plural(t.count, "place")}?`}
+                  detail={t.count === 1 ? "The place stays." : "The places stay."}
+                  confirmLabel="Delete tag"
+                  onConfirm={() => remove(t.tag)}
+                  onCancel={() => setConfirming(null)}
+                  pending={deleteTag.isPending}
+                />
+              )}
             </>
           )}
         </Panel>
       ))}
       <p style={{ fontSize: theme.text.small, color: theme.color.inkMuted, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
     </div>
+    )}</AsyncList>
   );
 }
