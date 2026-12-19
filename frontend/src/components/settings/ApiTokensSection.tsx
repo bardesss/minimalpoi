@@ -80,7 +80,7 @@ export default function ApiTokensSection() {
       {revealed && (
         <div style={{ border: `1px solid ${theme.color.line}`, background: theme.color.rail, borderRadius: theme.radius.card, padding: 14, display: "flex", flexDirection: "column", gap: theme.space.md }}>
           <p style={{ margin: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.ink }}>
-            Copy this token now — it won&apos;t be shown again.
+            Copy this token now. It won&apos;t be shown again.
           </p>
           <div style={{ display: "flex", gap: theme.space.md, alignItems: "center" }}>
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>

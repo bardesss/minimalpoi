@@ -40,7 +40,7 @@ export function EnrichSection({
       }
       onApplyDraft(draft, host);
     } catch {
-      setEnrichError("Couldn't read that link — fill the form manually.");
+      setEnrichError("Couldn't read that link. Fill the form manually.");
     } finally {
       setEnriching(false);
     }

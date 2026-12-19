@@ -61,7 +61,7 @@ export default function MapSection() {
     if (cookieSecure && !settings.data?.cookie_secure && window.location.protocol !== "https:") {
       const proceed = confirm(
         "Enable secure cookies? You are not on an https:// page, so the login cookie " +
-        "will be rejected and you will be signed out — and this setting can only be " +
+        "will be rejected and you will be signed out, and this setting can only be " +
         "turned off again from inside the app. Only continue if you normally reach " +
         "MinimalPOI over HTTPS.",
       );

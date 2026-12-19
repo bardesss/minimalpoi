@@ -113,7 +113,7 @@ export default function PhoneInput({
       </div>
       {invalid && (
         <FieldError id={errorId} role="status" style={{ marginTop: theme.space.xs }}>
-          Not a valid number yet — it’ll be saved as entered.
+          Not a valid number yet. It’ll be saved as entered.
         </FieldError>
       )}
     </div>

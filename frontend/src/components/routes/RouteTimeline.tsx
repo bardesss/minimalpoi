@@ -370,7 +370,7 @@ export default function RouteTimeline({
 
   const startSlot = (line: string | null) => startNode ? (
     <RouteNodeRow node={startNode} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Starting point" state={states.get(startNode.id)} lineAfter={line} gutter={gutter} />
-  ) : canEdit ? hint("Starting point", "No start set — use Edit.") : null;
+  ) : canEdit ? hint("Starting point", "No start set. Use Edit.") : null;
 
   // Round trip: the return to the start IS the last stop, so show it as a proper
   // pinned row (matching the start row) rather than a faint caption. The backend
@@ -380,7 +380,7 @@ export default function RouteTimeline({
   const endSlot = (line: string | null) => endNode ? (
     <RouteNodeRow node={{ ...endNode, name: endName! }} routeId={route.id} canEdit={false} pinned onHover={onHoverNode} caption="Ending point" state={states.get(endNode.id)} lineBefore={line} gutter={gutter} />
   ) : route.round_trip ? lineRow(<><RowCaption>Ending point</RowCaption><p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>{endName}</p></>)
-    : canEdit ? hint("Ending point", "No end set — use Edit.") : null;
+    : canEdit ? hint("Ending point", "No end set. Use Edit.") : null;
 
   // The drive to the end, on the last day. A route without stops has no days,
   // and then this is the one drive from its start to its end.

@@ -44,7 +44,7 @@ export function ImagePicker({
       const { url } = await onUploadImage(file);
       onImageUrl(url);
     } catch (err) {
-      setUploadError(err instanceof ApiError ? err.message : "Upload failed — try a different image.");
+      setUploadError(err instanceof ApiError ? err.message : "Upload failed. Try a different image.");
     } finally {
       setUploading(false);
       onUploadingChange?.(false);
