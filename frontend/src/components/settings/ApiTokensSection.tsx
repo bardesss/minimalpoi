@@ -12,6 +12,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import { controlStyle, TOUCH } from "../ui/styles";
 import Panel from "../ui/Panel";
+import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 
 
@@ -110,7 +111,7 @@ export default function ApiTokensSection() {
         <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
           {tokens.map((t) => (
             <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
-              <span style={{ flex: 1, minWidth: 100, fontSize: theme.text.body, fontWeight: 700 }}>{t.name}</span>
+              <span style={rowName}>{t.name}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkSoft, fontFamily: theme.font.mono }}>{t.prefix}…</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Created {formatDate(t.created_at)}</span>
               <span style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>Last used {formatDate(t.last_used_at)}</span>

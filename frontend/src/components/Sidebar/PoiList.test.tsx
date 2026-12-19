@@ -90,7 +90,7 @@ describe("PoiList", () => {
 
     it("uses 2 columns at the default density", () => {
       renderLoading("cards");
-      expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(2, 1fr)");
+      expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
     });
 
     it("has its message as text, which every screen reader reads", () => {
@@ -100,14 +100,14 @@ describe("PoiList", () => {
 
     it("uses a single column at list density", () => {
       renderLoading("list");
-      expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(1, 1fr)");
+      expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(1, minmax(0, 1fr))");
     });
 
     it("uses 3 columns on a very wide screen, like the list does", () => {
       const restore = stubMediaQueries((q) => q === "(min-width: 1600px)");
       try {
         renderLoading("cards");
-        expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(3, 1fr)");
+        expect(screen.getByTestId("poi-skeleton").style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
       } finally {
         restore();
       }
@@ -133,6 +133,11 @@ describe("PoiList", () => {
     expect(screen.getByText("B")).toBeInTheDocument();
     // Wiring check: the virtualizer is configured with one row per 2 cols.
     expect(useVirtualizerMock).toHaveBeenCalledWith(expect.objectContaining({ count: 1 }));
+  });
+
+  it("keeps its columns within the list, however long a name is", () => {
+    const { container } = render(<PoiList pois={[base]} categoriesById={{}} selectedId={null} onSelect={() => {}} isLoading={false} isError={false} onRetry={() => {}} myVisitedPoiIds={new Set()} />);
+    expect(container.querySelector<HTMLElement>("[data-index]")!.style.gridTemplateColumns).toBe("repeat(2, minmax(0, 1fr))");
   });
 
   it("marks cards the user has visited", () => {

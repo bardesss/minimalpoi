@@ -17,6 +17,7 @@ import { Field, FieldLabel } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { rowName } from "./rowName";
 import { sectionTab } from "./sectionTab";
 import { TOUCH } from "../ui/styles";
 
@@ -76,7 +77,7 @@ export default function CategoriesSection() {
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
             </span>
-            <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{c.name}</span>
+            <span style={rowName}>{c.name}</span>
             {canModify(user, c.created_by) && (
               <>
                 <Button onClick={() => startEdit(c)} size="sm">Edit</Button>

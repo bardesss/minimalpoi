@@ -183,7 +183,7 @@ export default function RouteFormModal({
             <SectionLabel>Start place</SectionLabel>
             {startLabel ? (
               <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
-                <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>▶ {startLabel}</span>
+                <span style={{ minWidth: 0, overflowWrap: "anywhere", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>▶ {startLabel}</span>
                 <Button id="route-start-place" size="xs" onClick={() => setPicking("start")}>Change</Button>
               </Panel>
             ) : (
@@ -198,7 +198,7 @@ export default function RouteFormModal({
               <SectionLabel>End place</SectionLabel>
               {endLabel ? (
                 <Panel style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: theme.space.md, padding: `${theme.space.md}px ${theme.space.lg}px` }}>
-                  <span style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>■ {endLabel}</span>
+                  <span style={{ minWidth: 0, overflowWrap: "anywhere", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 700, color: theme.color.ink }}>■ {endLabel}</span>
                   <Button id="route-end-place" size="xs" onClick={() => setPicking("end")}>Change</Button>
                 </Panel>
               ) : (
