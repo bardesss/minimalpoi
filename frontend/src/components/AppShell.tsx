@@ -26,6 +26,7 @@ import Legend from "./Legend";
 import DetailPanel from "./DetailPanel";
 import DetailSheet from "./detail/DetailSheet";
 import SidebarDetail from "./detail/SidebarDetail";
+import { KeepDetailState } from "./detail/detailState";
 import AddFab from "./AddFab";
 import PoiFormModal, { type PoiFormInitial } from "./PoiFormModal";
 import AppLayout from "./AppLayout";
@@ -422,7 +423,7 @@ export default function AppShell() {
   );
 
   return (
-    <>
+    <KeepDetailState placeId={selectedId}>
       <AppLayout
         routesEnabled={settingsQuery.data?.routes_enabled ?? false}
         sheetLabel="Places"
@@ -479,6 +480,6 @@ export default function AppShell() {
           <SettingsModal onClose={() => setSettingsModalOpen(false)} />
         </Suspense>
       )}
-    </>
+    </KeepDetailState>
   );
 }

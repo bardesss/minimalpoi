@@ -1,10 +1,12 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useAuth } from "../auth/AuthContext";
 import {
   useAddComment, useComments, useDeleteComment, useDeleteVisit,
   useUpdateComment, useUpsertVisit, useVisits,
 } from "../queries/hooks";
 import { useToast } from "./Toast";
+import { useDetailState } from "./detail/detailState";
+import { moveFocus } from "../lib/moveFocus";
 import { theme } from "../theme";
 import Button from "./ui/Button";
 import ConfirmBar from "./ui/ConfirmBar";
@@ -90,30 +92,25 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   const updateComment = useUpdateComment(poiId);
   const deleteComment = useDeleteComment(poiId);
 
-  const [editing, setEditing] = useState(false);
-  const [rating, setRating] = useState(0);
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useDetailState(poiId, "review.editing", false);
+  const [rating, setRating] = useDetailState(poiId, "review.rating", 0);
+  const [text, setText] = useDetailState(poiId, "review.text", "");
+  const [busy, setBusy] = useDetailState(poiId, "review.busy", false);
   const busyRef = useRef(false);
   // Which delete is awaiting inline confirmation: "me" or another user's id.
-  const [confirming, setConfirming] = useState<"me" | number | null>(null);
+  const [confirming, setConfirming] = useDetailState<"me" | number | null>(poiId, "review.confirming", null);
   const { notify } = useToast();
   const rootRef = useRef<HTMLDivElement | null>(null);
 
-  // This component is reused as you click between places (only `poiId` changes),
-  // so reset the draft when the place changes — otherwise the rating/comment you
-  // started on one POI would appear pre-filled on the next, unreviewed one.
-  const [shownPoiId, setShownPoiId] = useState(poiId);
-  if (poiId !== shownPoiId) {
-    setShownPoiId(poiId);
-    setEditing(false);
-    setRating(0);
-    setText("");
-    setConfirming(null);
-  }
-
   // Show the editor while you have no review, or while editing an existing one.
   const showEditor = !myVisit || editing;
+
+  // Saved, cancelled or deleted: the next time the form opens it starts afresh.
+  useEffect(() => {
+    if (showEditor) return;
+    setRating(0);
+    setText("");
+  }, [showEditor, setRating, setText]);
 
   function openEdit() {
     setRating(myVisit?.rating ?? 0);
@@ -124,7 +121,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   // Runs one guarded mutation sequence: ignores re-entry (double clicks),
   // disables the controls while pending, and toasts on failure. Returns success.
   async function guarded(action: () => Promise<unknown>, failure: string): Promise<boolean> {
-    if (busyRef.current) return false;
+    if (busyRef.current || busy) return false;
     busyRef.current = true;
     setBusy(true);
     try {
@@ -152,6 +149,12 @@ export default function PoiActions({ poiId }: { poiId: number }) {
       }
     }, "Could not save your review");
     if (ok) setEditing(false);
+  }
+
+  function cancelDelete() {
+    setConfirming(null);
+    // After a turn the button that asked is no longer the one on screen.
+    moveFocus(() => [rootRef.current]);
   }
 
   async function deleteMyReview() {
@@ -220,7 +223,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                   confirmLabel="Delete review"
                   onConfirm={deleteMyReview}
                   focusAfter={() => [rootRef.current]}
-                  onCancel={() => setConfirming(null)}
+                  onCancel={cancelDelete}
                   pending={busy}
                 />
               )}
@@ -249,7 +252,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
                   confirmLabel={r.comments.length === 1 ? "Delete comment" : "Delete comments"}
                   onConfirm={() => deleteOtherReview(r.comments)}
                   focusAfter={() => [rootRef.current]}
-                  onCancel={() => setConfirming(null)}
+                  onCancel={cancelDelete}
                   pending={busy}
                 />
               )}
