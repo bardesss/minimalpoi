@@ -9,6 +9,7 @@ import { useFieldErrors } from "../../lib/useFieldErrors";
 import AddPlaceModal from "./AddPlaceModal";
 import ModalShell from "../ui/ModalShell";
 import Button from "../ui/Button";
+import Checkbox from "../ui/Checkbox";
 import { Field, FieldError } from "../ui/Field";
 import { Input, Select } from "../ui/Input";
 import Panel from "../ui/Panel";
@@ -192,10 +193,7 @@ export default function RouteFormModal({
             )}
           </div>
 
-          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
-            <input type="checkbox" checked={roundTrip} onChange={(e) => { setRoundTrip(e.target.checked); clear("end"); }} />
-            Round trip (end where you start)
-          </label>
+          <Checkbox checked={roundTrip} onChange={(on) => { setRoundTrip(on); clear("end"); }}>Round trip (end where you start)</Checkbox>
 
           {!roundTrip && (
             <div>

@@ -5,9 +5,12 @@ import { useIsMobile } from "../lib/useMediaQuery";
 import AboutSection from "./settings/AboutSection";
 import ApiTokensSection from "./settings/ApiTokensSection";
 import CategoriesSection from "./settings/CategoriesSection";
-import ConnectionsSection from "./settings/ConnectionsSection";
-import DataSection from "./settings/DataSection";
+import BackupSection from "./settings/BackupSection";
+import FeaturesSection from "./settings/FeaturesSection";
+import ImportExportSection from "./settings/ImportExportSection";
 import MapSection from "./settings/MapSection";
+import PlaceSearchSection from "./settings/PlaceSearchSection";
+import PreferencesSection from "./settings/PreferencesSection";
 import TagsSection from "./settings/TagsSection";
 import TeamsSection from "./settings/TeamsSection";
 import UsersSection from "./settings/UsersSection";
@@ -26,13 +29,16 @@ interface SectionDef {
 // Map/feature toggles, then Users; followed by the member-visible sections
 // (Teams, content, Data, About).
 const SECTIONS: SectionDef[] = [
-  { key: "connections", label: "Connections", adminOnly: true, Component: ConnectionsSection },
+  { key: "preferences", label: "Preferences", adminOnly: false, Component: PreferencesSection },
+  { key: "placesearch", label: "Place search", adminOnly: true, Component: PlaceSearchSection },
+  { key: "features", label: "Features & security", adminOnly: true, Component: FeaturesSection },
   { key: "map", label: "Map", adminOnly: true, Component: MapSection },
   { key: "users", label: "Users", adminOnly: true, Component: UsersSection },
   { key: "teams", label: "Teams", adminOnly: false, Component: TeamsSection },
   { key: "categories", label: "Categories", adminOnly: false, Component: CategoriesSection },
   { key: "tags", label: "Tags", adminOnly: true, Component: TagsSection },
-  { key: "data", label: "Data & backups", adminOnly: false, Component: DataSection },
+  { key: "importexport", label: "Import & export", adminOnly: false, Component: ImportExportSection },
+  { key: "backup", label: "Backup & restore", adminOnly: true, Component: BackupSection },
   { key: "apitokens", label: "API access", adminOnly: false, Component: ApiTokensSection },
   { key: "about", label: "About", adminOnly: false, Component: AboutSection },
 ];

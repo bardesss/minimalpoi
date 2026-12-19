@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useCreateTeam, useDeleteTeam, useSetPreferredTeam, useTeamCandidates, useTeams, useUpdateTeam } from "../../queries/hooks";
+import { useCreateTeam, useDeleteTeam, useTeamCandidates, useTeams, useUpdateTeam } from "../../queries/hooks";
 import { useAuth } from "../../auth/AuthContext";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
@@ -7,10 +7,11 @@ import type { Team } from "../../types/api";
 import { theme } from "../../theme";
 import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
+import Checkbox from "../ui/Checkbox";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import InlineForm from "../ui/InlineForm";
-import { Input, Select } from "../ui/Input";
+import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
 
@@ -19,12 +20,10 @@ interface Draft { id: number | null; name: string; memberIds: number[]; }
 
 export default function TeamsSection() {
   const teamsQuery = useTeams();
-  const teams = teamsQuery.data ?? [];
   const candidates = useTeamCandidates().data ?? [];
   const createTeam = useCreateTeam();
   const updateTeam = useUpdateTeam();
   const deleteTeam = useDeleteTeam();
-  const setPreferred = useSetPreferredTeam();
   const { user: me } = useAuth();
   const { notify } = useToast();
 
@@ -34,7 +33,6 @@ export default function TeamsSection() {
   const [draft, setDraft] = useState<Draft | null>(null);
 
   const canManage = (t: Team) => me?.role === "admin" || t.created_by === me?.id;
-  const myTeams = teams.filter((t) => me != null && t.member_ids.includes(me.id));
 
   function toggleMember(id: number) {
     if (!draft) return;
@@ -58,14 +56,6 @@ export default function TeamsSection() {
     deleteTeam.mutate(t.id, {
       onSuccess: () => { setConfirming(null); notify("Team deleted"); },
       onError: (e) => notify(e instanceof Error ? e.message : "Delete failed", "error"),
-    });
-  }
-
-  function changePreferred(value: string) {
-    const preferredTeamId = value === "" ? null : Number(value);
-    setPreferred.mutate(preferredTeamId, {
-      onSuccess: () => notify("Preferred team updated"),
-      onError: (e) => notify(e instanceof Error ? e.message : "Update failed", "error"),
     });
   }
 
@@ -104,9 +94,7 @@ export default function TeamsSection() {
             <FieldLabel>Members</FieldLabel>
             <div style={{ display: "flex", flexDirection: "column", gap: theme.space.xs }}>
               {candidates.map((c) => (
-                <label key={c.id} style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.body }}>
-                  <input type="checkbox" aria-label={`Member ${c.username}`} checked={draft.memberIds.includes(c.id)} onChange={() => toggleMember(c.id)} /> {c.username}
-                </label>
+                <Checkbox key={c.id} aria-label={`Member ${c.username}`} checked={draft.memberIds.includes(c.id)} onChange={() => toggleMember(c.id)}>{c.username}</Checkbox>
               ))}
             </div>
           </div>
@@ -119,14 +107,6 @@ export default function TeamsSection() {
       ) : (
         <Button ref={addRef} onClick={() => setDraft({ id: null, name: "", memberIds: me ? [me.id] : [] })} style={{ alignSelf: "flex-start" }}>+ Add team</Button>
       )}
-
-      <div style={{ borderTop: `1px solid ${theme.color.line}`, paddingTop: 14 }}>
-        <FieldLabel htmlFor="pref-team">Preferred team <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>(visits count toward this team)</span></FieldLabel>
-        <Select id="pref-team" style={{ maxWidth: 280 }} value={me?.preferred_team_id ?? ""} onChange={(e) => changePreferred(e.target.value)}>
-          <option value="">None</option>
-          {myTeams.map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}
-        </Select>
-      </div>
     </div>
   );
 }

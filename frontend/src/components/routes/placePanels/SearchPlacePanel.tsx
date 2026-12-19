@@ -6,6 +6,7 @@ import { moveFocus, REDRAW_MS } from "../../../lib/moveFocus";
 import { theme } from "../../../theme";
 import { useCreatePoi, usePlaceDraft, useSearchPlaces } from "../../../queries/hooks";
 import Button from "../../ui/Button";
+import Checkbox from "../../ui/Checkbox";
 import { FieldError } from "../../ui/Field";
 import { Input } from "../../ui/Input";
 
@@ -115,10 +116,7 @@ export default function SearchPlacePanel({ onPick }: { onPick: (sel: PlaceSelect
             <strong>{selected.name}</strong>
             {selected.address && <div style={{ fontSize: theme.text.small, color: theme.color.inkMuted }}>{selected.address}</div>}
           </div>
-          <label style={{ display: "flex", alignItems: "center", gap: theme.space.md, fontSize: theme.text.small, color: theme.color.ink }}>
-            <input type="checkbox" checked={alsoSave} onChange={(e) => setAlsoSave(e.target.checked)} />
-            Also save to my places
-          </label>
+          <Checkbox checked={alsoSave} onChange={setAlsoSave}>Also save to my places</Checkbox>
           <div style={{ display: "flex", gap: theme.space.md }}>
             <Button ref={addRef} variant="primary" onClick={addSelected} pending={busy}>Add place</Button>
             <Button onClick={backToResults}>Back to results</Button>
