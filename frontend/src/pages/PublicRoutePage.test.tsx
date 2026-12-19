@@ -123,6 +123,24 @@ describe("PublicRoutePage", () => {
     expect(unlockPublicRoute).not.toHaveBeenCalled();
   });
 
+  it("has the page's own shape while it loads", async () => {
+    let answer: (r: PublicRouteResponse) => void = () => {};
+    getPublicRoute.mockReturnValue(new Promise<PublicRouteResponse>((resolve) => { answer = resolve; }));
+    renderPage();
+    expect(screen.getByRole("status", { name: "Loading the route" })).toBeInTheDocument();
+    answer(openRoute);
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
+    expect(screen.queryByRole("status", { name: "Loading the route" })).not.toBeInTheDocument();
+  });
+
+  it("offers to try again when the server fails", async () => {
+    getPublicRoute.mockRejectedValueOnce(new ApiError(500, "boom")).mockResolvedValue(openRoute);
+    renderPage();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Couldn't load this shared route.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText("Chamonix")).toBeInTheDocument();
+  });
+
   it("shows a not-found message on a 404", async () => {
     getPublicRoute.mockRejectedValue(new ApiError(404, "Not found"));
     renderPage();

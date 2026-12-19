@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { useParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getPublicRoute, unlockPublicRoute, type PublicRouteView } from "../api/public";
@@ -15,6 +15,8 @@ import { stopStates, type StopState } from "../lib/stopState";
 import { useToday } from "../lib/useToday";
 import { AuthCard, AuthField } from "../components/AuthCard";
 import { useFieldErrors } from "../lib/useFieldErrors";
+import RouteSkeleton from "../components/routes/RouteSkeleton";
+import { ListError, SkeletonBar } from "../components/ui/Skeleton";
 import SectionLabel from "../components/ui/SectionLabel";
 
 /** Adapts a `PublicRouteView` into the `RouteDetail` shape `RouteTimeline`
@@ -45,11 +47,19 @@ function routeDetailFromPublic(view: PublicRouteView): RouteDetail {
   };
 }
 
-function CenteredMessage({ children }: { children: React.ReactNode }) {
+function CenteredBlock({ children }: { children: ReactNode }) {
   return (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100vh", background: theme.color.page, padding: theme.space.xxl }}>
-      <p style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink, textAlign: "center", maxWidth: 360 }}>{children}</p>
+      {children}
     </div>
+  );
+}
+
+function CenteredMessage({ children }: { children: ReactNode }) {
+  return (
+    <CenteredBlock>
+      <p style={{ fontFamily: theme.font.ui, fontSize: theme.text.body, color: theme.color.ink, textAlign: "center", maxWidth: 360 }}>{children}</p>
+    </CenteredBlock>
   );
 }
 
@@ -104,7 +114,7 @@ export default function PublicRoutePage() {
   const qc = useQueryClient();
   const isMobile = useIsMobile();
   const queryKey = ["public-route", token];
-  const { data, isLoading, error } = useQuery({
+  const { data, error, isFetching, refetch } = useQuery({
     queryKey,
     queryFn: () => getPublicRoute(token),
     retry: false,
@@ -119,18 +129,27 @@ export default function PublicRoutePage() {
   const passed = useMemo(() => (detail ? passedNodeIds(detail, today) : new Set<number>()), [detail, today]);
   const states = useMemo(() => (detail ? stopStates(detail, today) : new Map<number, StopState>()), [detail, today]);
 
-  if (isLoading) {
-    return <CenteredMessage>Loading shared route…</CenteredMessage>;
-  }
-
-  if (error) {
+  if (error && !data) {
     if (error instanceof ApiError && error.status === 404) {
       return <CenteredMessage>This shared route isn&apos;t available (it may have been revoked or expired).</CenteredMessage>;
     }
-    return <CenteredMessage>Something went wrong loading this shared route.</CenteredMessage>;
+    return (
+      <CenteredBlock>
+        <ListError what="this shared route" onRetry={() => refetch()} retrying={isFetching} />
+      </CenteredBlock>
+    );
   }
 
-  if (!data) return <CenteredMessage>Loading shared route…</CenteredMessage>;
+  if (!data) {
+    return (
+      <PublicRouteFrame
+        isMobile={isMobile}
+        title={<SkeletonBar height={44} width={220} style={{ marginTop: theme.space.xs, maxWidth: "100%" }} />}
+        map={<div style={{ position: "absolute", inset: 0, background: theme.color.rail }} />}
+        itinerary={<RouteSkeleton strip={false} />}
+      />
+    );
+  }
 
   if (data.locked || !data.route) {
     return (
@@ -144,15 +163,52 @@ export default function PublicRoutePage() {
   const route = data.route;
 
   return (
+    <PublicRouteFrame
+      isMobile={isMobile}
+      title={(
+        <>
+          <h1 style={{ margin: `${theme.space.xxs}px 0 0`, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.ink }}>{route.name}</h1>
+          <p style={{ margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
+            {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
+          </p>
+        </>
+      )}
+      map={(
+        // Public/anonymous view: no full POI list is fetched and there's no
+        // app shell to navigate into, so on-route pins fall back to the
+        // name-only mini card and "Open" is unavailable. The share payload
+        // carries neither settings toggle: routes are plainly on if a share
+        // resolved, and the public view gets no weather in v1.
+        <RouteMap
+          nodes={(detail ?? routeDetailFromPublic(route)).nodes}
+          legs={route.legs}
+          pois={[]}
+          categories={[]}
+          settings={{ ...route.map, routes_enabled: true, weather_enabled: false }}
+          canAdd={false}
+          onAddNode={() => {}}
+          passedNodeIds={passed}
+          states={states}
+          dayIndexByNode={dayIdx}
+          highlightNodeId={null}
+          poiById={{}}
+          onOpenPoi={() => {}}
+        />
+      )}
+      itinerary={<RouteTimeline route={detail ?? routeDetailFromPublic(route)} canEdit={false} />}
+    />
+  );
+}
+
+/** The page's parts in their places, whether the route is there yet or not. */
+function PublicRouteFrame({ isMobile, title, map, itinerary }: { isMobile: boolean; title: ReactNode; map: ReactNode; itinerary: ReactNode }) {
+  return (
     <div style={{ display: "flex", flexDirection: "column", height: "100vh", background: theme.color.page }}>
       <header style={{ padding: "12px 20px", borderBottom: `1px solid ${theme.color.line}`, background: theme.color.surface0, flex: "none" }}>
         <SectionLabel style={{ margin: 0 }}>
           Read-only shared route
         </SectionLabel>
-        <h1 style={{ margin: `${theme.space.xxs}px 0 0`, fontFamily: theme.font.cond, fontSize: theme.text.title, fontWeight: 700, color: theme.color.ink }}>{route.name}</h1>
-        <p style={{ margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft }}>
-          {formatDateRange(route.start_date, route.end_date ?? route.scheduled_end_date)}
-        </p>
+        {title}
       </header>
 
       <div
@@ -165,26 +221,7 @@ export default function PublicRoutePage() {
             ? { position: "relative", height: "50dvh", flex: "none" }
             : { position: "relative", flex: 1, minHeight: 0 }}
         >
-          {/* Public/anonymous view: no full POI list is fetched and there's no
-             app shell to navigate into, so on-route pins fall back to the
-             name-only mini card and "Open" is unavailable. The share payload
-             carries neither settings toggle: routes are plainly on if a share
-             resolved, and the public view gets no weather in v1. */}
-          <RouteMap
-            nodes={(detail ?? routeDetailFromPublic(route)).nodes}
-            legs={route.legs}
-            pois={[]}
-            categories={[]}
-            settings={{ ...route.map, routes_enabled: true, weather_enabled: false }}
-            canAdd={false}
-            onAddNode={() => {}}
-            passedNodeIds={passed}
-            states={states}
-            dayIndexByNode={dayIdx}
-            highlightNodeId={null}
-            poiById={{}}
-            onOpenPoi={() => {}}
-          />
+          {map}
         </div>
         <div
           data-testid="public-route-itinerary"
@@ -192,7 +229,7 @@ export default function PublicRoutePage() {
             ? { flex: "none", padding: theme.space.xl, borderTop: `1px solid ${theme.color.line}`, background: theme.color.surface0 }
             : { width: 380, flex: "none", overflowY: "auto", padding: theme.space.xl, borderLeft: `1px solid ${theme.color.line}`, background: theme.color.surface0 }}
         >
-          <RouteTimeline route={detail ?? routeDetailFromPublic(route)} canEdit={false} />
+          {itinerary}
         </div>
       </div>
 

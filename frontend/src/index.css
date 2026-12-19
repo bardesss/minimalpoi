@@ -43,6 +43,10 @@ button, input, select, textarea { font-family: inherit; }
 
 @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
 
+@keyframes breathe { from { opacity: 1; } to { opacity: .55; } }
+/* A block that stands in for content on its way (ui/Skeleton). */
+.skeleton { animation: breathe .9s ease-in-out infinite alternate; }
+
 @keyframes spin { to { transform: rotate(360deg); } }
 /* Startup splash spinner (AppLoading). The global prefers-reduced-motion rule
    above collapses the animation to a near-static ring. */

@@ -37,13 +37,15 @@ vi.mock("../components/routes/ShareImageModal", () => ({
 }));
 
 const addNodeMutate = vi.fn();
+/** A query in another state than "answered", for the loading and error tests. */
+const queryState: { routes?: object; route?: object } = {};
 vi.mock("../queries/useDeletes", () => ({
   useDeleteWithUndo: () => deleteItem,
   useRemoveStop: () => vi.fn(),
 }));
 vi.mock("../queries/hooks", () => ({
-  useRoutes: () => ({ data: [{ id: 5, name: "NL trip", start_date: "2026-07-14", end_date: "2026-07-20", scheduled_end_date: "2026-07-16", node_count: 3, stop_count: 1, created_by: 1, owner_username: "admin", team_id: 3, team_name: "Crew" }], isLoading: false }),
-  useRoute: () => ({ data: routeState.detail, isLoading: false }),
+  useRoutes: () => queryState.routes ?? ({ data: [{ id: 5, name: "NL trip", start_date: "2026-07-14", end_date: "2026-07-20", scheduled_end_date: "2026-07-16", node_count: 3, stop_count: 1, created_by: 1, owner_username: "admin", team_id: 3, team_name: "Crew" }], isLoading: false }),
+  useRoute: () => queryState.route ?? ({ data: routeState.detail, isLoading: false }),
   // Weather is off in this fixture's settings, so the query never runs: the
   // inert shape keeps these tests on the no-forecast path.
   useRouteWeather: () => ({ data: undefined }),
@@ -70,6 +72,8 @@ vi.mock("../queries/useRouteEvents", () => ({ useRouteEvents: () => {} }));
 
 beforeEach(() => {
   routeState.detail = detail;
+  delete queryState.routes;
+  delete queryState.route;
   createPlanAsync.mockClear();
   deleteItem.mockClear();
 });
@@ -306,5 +310,49 @@ describe("RoutesPage", () => {
     const p = (globalThis as Record<string, unknown>).__routeMapProps as Record<string, unknown>;
     expect(typeof p.onOpenPoi).toBe("function");
     expect(p.poiById).toBeTypeOf("object");
+  });
+});
+
+describe("RoutesPage while loading and after an error", () => {
+  const at = (path: string) => render(
+    <ToastProvider>
+      <MemoryRouter initialEntries={[path]}>
+        <Routes><Route path="/routes" element={<RoutesPage />} /><Route path="/routes/:id" element={<RoutesPage />} /></Routes>
+      </MemoryRouter>
+    </ToastProvider>,
+  );
+
+  it("shows rows for the list, and does not say there are no routes", () => {
+    queryState.routes = { data: undefined, refetch: vi.fn() };
+    at("/routes");
+    expect(screen.getByRole("status", { name: "Loading your routes" })).toBeInTheDocument();
+    expect(screen.queryByText(/no routes yet/i)).not.toBeInTheDocument();
+  });
+
+  it("offers to try the list again", () => {
+    const refetch = vi.fn();
+    queryState.routes = { data: undefined, isError: true, refetch };
+    at("/routes");
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load your routes.");
+    fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+
+  it("shows a route's own shape while it loads", () => {
+    queryState.route = { data: undefined, refetch: vi.fn() };
+    at("/routes/5");
+    expect(screen.getByRole("status", { name: "Loading the route" })).toBeInTheDocument();
+  });
+
+  it("tells a route that is gone from one that could not be loaded", () => {
+    queryState.route = { data: undefined, isError: true, error: new ApiError(404, "Not found"), refetch: vi.fn() };
+    const { unmount } = at("/routes/5");
+    expect(screen.getByRole("alert")).toHaveTextContent("This route doesn't exist, or it isn't shared with you.");
+    expect(screen.queryByRole("button", { name: "Retry" })).not.toBeInTheDocument();
+    unmount();
+    queryState.route = { data: undefined, isError: true, error: new ApiError(500, "boom"), refetch: vi.fn() };
+    at("/routes/5");
+    expect(screen.getByRole("alert")).toHaveTextContent("Couldn't load the route.");
+    expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
   });
 });

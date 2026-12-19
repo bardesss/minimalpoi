@@ -3,6 +3,7 @@ import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
@@ -21,7 +22,7 @@ function formatDate(iso: string | null): string {
 const mcpUrl = `${window.location.origin}/api/mcp`;
 
 export default function ApiTokensSection() {
-  const tokens = useTokens().data ?? [];
+  const tokensQuery = useTokens();
   const createToken = useCreateToken();
   const revokeToken = useRevokeToken();
   const { notify } = useToast();
@@ -91,9 +92,7 @@ export default function ApiTokensSection() {
         </div>
       )}
 
-      {tokens.length === 0 ? (
-        <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft, margin: 0 }}>No API tokens yet.</p>
-      ) : (
+      <AsyncList query={tokensQuery} what="the API tokens" rowHeight={48} empty="No API tokens yet.">{(tokens) => (
         <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
           {tokens.map((t) => (
             <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
@@ -115,7 +114,7 @@ export default function ApiTokensSection() {
             </Panel>
           ))}
         </div>
-      )}
+      )}</AsyncList>
 
       <div style={{ display: "flex", gap: theme.space.md, alignItems: "flex-end", flexWrap: "wrap" }}>
         <Field id="new-token-name" label="Token name" style={{ flex: 1, minWidth: 160 }}>

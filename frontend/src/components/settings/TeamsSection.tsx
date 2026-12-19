@@ -5,6 +5,7 @@ import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import type { Team } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
@@ -15,7 +16,8 @@ import Panel from "../ui/Panel";
 interface Draft { id: number | null; name: string; memberIds: number[]; }
 
 export default function TeamsSection() {
-  const teams = useTeams().data ?? [];
+  const teamsQuery = useTeams();
+  const teams = teamsQuery.data ?? [];
   const candidates = useTeamCandidates().data ?? [];
   const createTeam = useCreateTeam();
   const updateTeam = useUpdateTeam();
@@ -66,8 +68,9 @@ export default function TeamsSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.xl }}>
+      <AsyncList query={teamsQuery} what="the teams" rowHeight={48} empty="No teams yet.">{(items) => (
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-        {teams.map((t) => (
+        {items.map((t) => (
           <Panel key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700 }}>{t.name} <span style={{ color: theme.color.inkMuted, fontWeight: 500 }}>· {t.member_ids.length} member{t.member_ids.length === 1 ? "" : "s"}</span></span>
             {canManage(t) && <Button onClick={() => setDraft({ id: t.id, name: t.name, memberIds: t.member_ids })} size="sm">Edit</Button>}
@@ -85,6 +88,7 @@ export default function TeamsSection() {
           </Panel>
         ))}
       </div>
+      )}</AsyncList>
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>

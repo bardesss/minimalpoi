@@ -4,6 +4,7 @@ import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import { plural } from "../../lib/plural";
 import { figureStyle, theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { FieldError } from "../ui/Field";
@@ -11,7 +12,7 @@ import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 
 export default function TagsSection() {
-  const tags = useTags().data ?? [];
+  const tagsQuery = useTags();
   const renameTag = useRenameTag();
   const deleteTag = useDeleteTag();
   const { notify } = useToast();
@@ -39,9 +40,8 @@ export default function TagsSection() {
     });
   }
 
-  if (tags.length === 0) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>No tags yet. Tags you add to places show up here.</p>;
-
   return (
+    <AsyncList query={tagsQuery} what="the tags" rowHeight={48} empty="No tags yet. Tags you add to places show up here.">{(tags) => (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
       {tags.map((t) => (
         <Panel key={t.tag} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
@@ -74,5 +74,6 @@ export default function TagsSection() {
       ))}
       <p style={{ fontSize: theme.text.small, color: theme.color.inkMuted, margin: `${theme.space.xs}px 0 0` }}>Renaming a tag into an existing one merges them.</p>
     </div>
+    )}</AsyncList>
   );
 }

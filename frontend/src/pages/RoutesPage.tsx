@@ -32,7 +32,10 @@ import { triggerDownload } from "../lib/download";
 import { useRouteEvents } from "../queries/useRouteEvents";
 import { ApiError } from "../api/client";
 import { useToast } from "../components/Toast";
+import AsyncList from "../components/ui/AsyncList";
 import Button from "../components/ui/Button";
+import { ListError } from "../components/ui/Skeleton";
+import RouteSkeleton from "../components/routes/RouteSkeleton";
 import ConfirmBar from "../components/ui/ConfirmBar";
 import SectionLabel from "../components/ui/SectionLabel";
 
@@ -224,19 +227,15 @@ export default function RoutesPage() {
       {selectedId == null ? (
         <>
           <SectionLabel>Your routes</SectionLabel>
-          {routesQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
           <div style={{ display: "grid", gap: theme.space.md, marginBottom: 20 }}>
-            {(routesQuery.data ?? []).map((r) => (
+            <AsyncList query={routesQuery} what="your routes" rowHeight={56} empty="No routes yet. Create your first one.">{(routes) => routes.map((r) => (
               <Button key={r.id} variant="row" onClick={() => navigate("/routes/" + r.id)} style={{ padding: "10px 12px" }}>
                 <div style={{ fontFamily: theme.font.ui, fontWeight: 700, fontSize: theme.text.body, color: theme.color.ink }}>{r.name}</div>
                 <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, marginTop: theme.space.xxs }}>
                   {formatDateRange(r.start_date, r.end_date ?? r.scheduled_end_date)} · {plural(r.stop_count, "stop")} · by {r.owner_username}{r.team_name ? ` · ${r.team_name}` : ""}
                 </div>
               </Button>
-            ))}
-            {routesQuery.data?.length === 0 && (
-              <p style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkMuted }}>No routes yet. Create your first one.</p>
-            )}
+            ))}</AsyncList>
           </div>
 
           <Button variant="primary" onClick={() => setNewRouteOpen(true)}>+ New route</Button>
@@ -244,7 +243,12 @@ export default function RoutesPage() {
       ) : (
         <>
           <Button size="sm" style={{ marginBottom: theme.space.lg }} onClick={() => navigate("/routes")}>← All routes</Button>
-          {routeQuery.isLoading && <p style={{ fontSize: theme.text.body, color: theme.color.inkMuted }}>Loading…</p>}
+          {!detail && (
+            !routeQuery.isError ? <RouteSkeleton />
+            : routeQuery.error instanceof ApiError && routeQuery.error.status === 404
+              ? <p role="alert" style={{ margin: 0, fontSize: theme.text.body, color: theme.color.inkSoft }}>This route doesn't exist, or it isn't shared with you.</p>
+              : <ListError what="the route" onRetry={() => routeQuery.refetch()} retrying={routeQuery.isFetching} />
+          )}
           {detail && (
             <>
               <div data-testid="route-title-block" style={{ minWidth: 0 }}>

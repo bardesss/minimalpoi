@@ -9,6 +9,7 @@ import type { Category } from "../../types/api";
 import { DEFAULT_CATEGORY_COLOR, theme } from "../../theme";
 import { plural } from "../../lib/plural";
 import { readableOn } from "../../lib/contrast";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
@@ -21,7 +22,7 @@ interface Draft { id: number | null; name: string; color: string; icon: string |
 const EMPTY: Draft = { id: null, name: "", color: DEFAULT_CATEGORY_COLOR, icon: null };
 
 export default function CategoriesSection() {
-  const categories = useCategories().data ?? [];
+  const categoriesQuery = useCategories();
   const createCat = useCreateCategory();
   const updateCat = useUpdateCategory();
   const deleteCat = useDeleteCategory();
@@ -62,8 +63,9 @@ export default function CategoriesSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <AsyncList query={categoriesQuery} what="the categories" rowHeight={48} empty="No categories yet.">{(items) => (
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md }}>
-        {categories.map((c) => (
+        {items.map((c) => (
           <Panel key={c.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
             <span style={{ width: 24, height: 24, background: c.color, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <CategoryIcon name={c.icon} size={14} color={readableOn(c.color)} />
@@ -88,6 +90,7 @@ export default function CategoriesSection() {
           </Panel>
         ))}
       </div>
+      )}</AsyncList>
 
       {draft ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>

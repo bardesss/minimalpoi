@@ -7,6 +7,7 @@ import { DEFAULT_RASTER_ATTRIBUTION } from "../../map/style";
 import type { SettingsUpdate } from "../../types/api";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
+import { ListError, SkeletonRows } from "../ui/Skeleton";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 
@@ -38,7 +39,11 @@ export default function MapSection() {
     setWeatherEnabled(s.weather_enabled);
   }, [s]);
 
-  if (!s) return <p style={{ fontSize: theme.text.body, color: theme.color.inkSoft }}>Loading…</p>;
+  if (!s) {
+    return settings.isError
+      ? <ListError what="the map settings" onRetry={() => settings.refetch()} retrying={settings.isFetching} />
+      : <SkeletonRows count={5} height={60} gap={theme.space.xl} label="Loading the map settings" />;
+  }
 
   async function submit() {
     const latN = parseCoord(lat);

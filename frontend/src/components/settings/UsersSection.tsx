@@ -7,6 +7,7 @@ import { useFieldErrors } from "../../lib/useFieldErrors";
 import { useToast } from "../Toast";
 import type { Role, UserRead } from "../../types/api";
 import { theme } from "../../theme";
+import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldError } from "../ui/Field";
@@ -15,7 +16,8 @@ import Panel from "../ui/Panel";
 
 
 export default function UsersSection() {
-  const users = useUsers().data ?? [];
+  const usersQuery = useUsers();
+  const users = usersQuery.data ?? [];
   const createUser = useCreateUser();
   const updateUser = useUpdateUser();
   const deleteUser = useDeleteUser();
@@ -82,7 +84,7 @@ export default function UsersSection() {
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
-      {users.map((u) => {
+      <AsyncList query={usersQuery} what="the users" rowHeight={48}>{(items) => items.map((u) => {
         const locked = isOnlyAdmin(u);
         return (
           <Panel key={u.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", flexWrap: "wrap" }}>
@@ -113,7 +115,7 @@ export default function UsersSection() {
             )}
           </Panel>
         );
-      })}
+      })}</AsyncList>
 
       {adding ? (
         <Panel style={{ padding: theme.space.xl, display: "flex", flexDirection: "column", gap: theme.space.lg }}>
