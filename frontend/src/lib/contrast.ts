@@ -1,4 +1,4 @@
-import { theme } from "../theme";
+import { palette, theme } from "../theme";
 
 function luminance(hex: string): number {
   let h = hex.replace("#", "");
@@ -17,7 +17,9 @@ export function contrastRatio(a: string, b: string): number {
 
 /** Text colour for a fill we do not control, such as a user-picked category
  * colour. Plain black is the last resort: a band of mid tones gives neither
- * white nor ink 4.5:1, and black always clears it there. */
+ * white nor ink 4.5:1, and black always clears it there. Where a place has no
+ * category the fill is one of our own inks, and those carry `surface0`. */
 export function readableOn(background: string): string {
-  return [theme.color.surface0, theme.color.ink].find((c) => contrastRatio(c, background) >= 4.5) ?? "#000000";
+  if (!background.startsWith("#")) return theme.color.surface0;
+  return [palette.light.surface0, palette.light.ink].find((c) => contrastRatio(c, background) >= 4.5) ?? "#000000";
 }

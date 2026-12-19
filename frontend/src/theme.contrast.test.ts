@@ -1,23 +1,21 @@
-import { PLATE_LOOK, routeDayColors, theme, type ThemeColor } from "./theme";
+import { PLATE_LOOK, palette, routeDayPalette, theme, type ThemeColor } from "./theme";
 import { buttonStyle, controlStyle } from "./components/ui/styles";
 import { contrastRatio, readableOn } from "./lib/contrast";
 
-const c = theme.color;
-const LIGHT = ["surface0", "page", "rail"] as const;
-const BANDS = ["ink", "inkRaised"] as const;
+const SURFACES = ["surface0", "page", "rail"] as const;
 
 /** Every colour token has a declared job, so a new one cannot skip this file. */
 const TEXT: ThemeColor[] = ["ink", "inkRaised", "inkSoft", "inkMuted", "delay"];
-const CONTROL_BORDER: ThemeColor[] = ["edge", "ink", "delay"];
-const SURFACE: ThemeColor[] = ["surface0", "page", "rail"];
+const CONTROL_BORDER: ThemeColor[] = ["edge", "ink", "delay", "frame"];
 /** Decorative separators: WCAG 1.4.11 does not apply. Place cards and rows use them too; their text identifies them. */
 const DIVIDER: ThemeColor[] = ["line"];
-/** Fills that carry ink text. */
+/** Fills that carry `onFill` text. */
 const FILL: ThemeColor[] = ["platform", "live"];
-/** Quiet text on the ink band. */
-const ON_INK: ThemeColor[] = ["onInkMuted"];
+/** Fills that carry `surface0` text: primary buttons, toasts, the selected segment. */
+const INVERSE: ThemeColor[] = ["ink", "inkRaised", "delay"];
+const ON_BAND: ThemeColor[] = ["onBand", "onBandMuted"];
 
-const onLight = (keys: ThemeColor[]) => keys.flatMap((fg) => LIGHT.map((bg) => [fg, bg] as const));
+const onSurfaces = (keys: ThemeColor[]) => keys.flatMap((fg) => SURFACES.map((bg) => [fg, bg] as const));
 
 describe("contrastRatio", () => {
   it("matches the WCAG reference values", () => {
@@ -27,63 +25,75 @@ describe("contrastRatio", () => {
   });
 });
 
-describe("token contrast", () => {
-  it("classifies every colour token", () => {
-    const known = new Set<string>([...TEXT, ...CONTROL_BORDER, ...SURFACE, ...DIVIDER, ...FILL, ...ON_INK]);
-    expect(Object.keys(c).filter((k) => !known.has(k))).toEqual([]);
-  });
+it("classifies every colour token", () => {
+  const known = new Set<string>([...TEXT, ...CONTROL_BORDER, ...SURFACES, ...DIVIDER, ...FILL, ...ON_BAND, "band", "onFill"]);
+  expect(Object.keys(palette.light).filter((k) => !known.has(k))).toEqual([]);
+  expect(Object.keys(palette.dark)).toEqual(Object.keys(palette.light));
+});
 
-  it.each(onLight(TEXT))("%s text on %s reaches 4.5:1", (fg, bg) => {
+it("keeps the light scheme as it was before there was a dark one", () => {
+  expect(palette.light).toEqual({
+    ink: "#1B2228", inkRaised: "#2B343B", inkSoft: "#4A555C", inkMuted: "#616B72",
+    band: "#1B2228", onBand: "#F2F4F5", onBandMuted: "#A9B3B8",
+    platform: "#F2B705", live: "#3FA66B", onFill: "#1B2228", delay: "#B9422B",
+    rail: "#E7EBED", line: "#D5DBDE", edge: "#7E888D", frame: "#1B2228", page: "#F2F4F5", surface0: "#FFFFFF",
+  });
+  expect(routeDayPalette.light).toEqual(["#1F5FA8", "#A8326E", "#00707E", "#7A3E9D", "#6B4E2E", "#4B57C2"]);
+});
+
+describe.each(["light", "dark"] as const)("token contrast, %s", (scheme) => {
+  const c = palette[scheme];
+
+  it.each(onSurfaces(TEXT))("%s text on %s reaches 4.5:1", (fg, bg) => {
     expect(contrastRatio(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(onLight(CONTROL_BORDER))("%s border on %s reaches 3:1", (fg, bg) => {
+  it.each(onSurfaces(CONTROL_BORDER))("%s border on %s reaches 3:1", (fg, bg) => {
     expect(contrastRatio(c[fg], c[bg])).toBeGreaterThanOrEqual(3);
   });
 
-  it.each(BANDS.flatMap((bg) => (["surface0", "page", "line"] as const).map((fg) => [fg, bg] as const)))("%s text on the %s band reaches 4.5:1", (fg, bg) => {
-    expect(contrastRatio(c[fg], c[bg])).toBeGreaterThanOrEqual(4.5);
+  it.each(ON_BAND)("%s text on a band reaches 4.5:1", (fg) => {
+    expect(contrastRatio(c[fg], c.band)).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(FILL)("ink text on %s reaches 4.5:1", (bg) => {
-    expect(contrastRatio(c.ink, c[bg])).toBeGreaterThanOrEqual(4.5);
+  it.each(FILL)("text on %s reaches 4.5:1", (bg) => {
+    expect(contrastRatio(c.onFill, c[bg])).toBeGreaterThanOrEqual(4.5);
   });
 
-  it.each(ON_INK)("%s text on the ink band reaches 4.5:1", (fg) => {
-    expect(contrastRatio(c[fg], c.ink)).toBeGreaterThanOrEqual(4.5);
+  it.each(INVERSE)("surface0 text on %s reaches 4.5:1", (bg) => {
+    expect(contrastRatio(c.surface0, c[bg])).toBeGreaterThanOrEqual(4.5);
   });
 
   it.each(Object.entries(PLATE_LOOK))("the number on a %s plate reaches 4.5:1 and its edge 3:1", (_state, look) => {
-    expect(contrastRatio(look.text, look.fill)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(look.edge, c.surface0)).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(c[look.text], c[look.fill])).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c[look.edge], c.surface0)).toBeGreaterThanOrEqual(3);
+  });
+
+  it("draws the route line so it holds on a panel", () => {
+    expect(contrastRatio(c.live, c.surface0)).toBeGreaterThanOrEqual(3);
+    for (const day of routeDayPalette[scheme]) expect(contrastRatio(day, c.surface0), day).toBeGreaterThanOrEqual(4.5);
   });
 
   it("keeps the day colours apart from the plate states", () => {
-    const fills = Object.values(PLATE_LOOK).map((look) => look.fill.toLowerCase());
-    for (const day of routeDayColors) expect(fills).not.toContain(day.toLowerCase());
-  });
-
-  it("white text on danger and live graphics on white hold", () => {
-    expect(contrastRatio(c.surface0, c.delay)).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio(c.live, c.surface0)).toBeGreaterThanOrEqual(3);
+    const fills = Object.values(PLATE_LOOK).map((look) => c[look.fill].toLowerCase());
+    for (const day of routeDayPalette[scheme]) expect(fills).not.toContain(day.toLowerCase());
   });
 
   it("keeps the ink ramp in the order its names promise", () => {
-    const onWhite = (k: ThemeColor) => contrastRatio(c[k], c.surface0);
-    const base = (["ink", "inkRaised", "inkSoft", "inkMuted"] as const).map(onWhite);
-    for (let i = 1; i < base.length; i++) expect(base[i]).toBeLessThan(base[i - 1]);
+    const ramp = (["ink", "inkRaised", "inkSoft", "inkMuted"] as const).map((k) => contrastRatio(c[k], c.surface0));
+    for (let i = 1; i < ramp.length; i++) expect(ramp[i]).toBeLessThan(ramp[i - 1]);
   });
+});
 
-  it.each([["controls", controlStyle()], ["ghost buttons", buttonStyle("ghost")], ["danger buttons", buttonStyle("danger")]])("%s draw an edge of at least 3:1", (_name, style) => {
-    const color = /#[0-9a-f]{6}/i.exec(String(style.border))![0];
-    for (const bg of LIGHT) expect(contrastRatio(color, c[bg])).toBeGreaterThanOrEqual(3);
-  });
+it.each([["controls", controlStyle(), "edge"], ["ghost buttons", buttonStyle("ghost"), "edge"], ["danger buttons", buttonStyle("danger"), "delay"]] as const)("%s draw their edge with a control edge token", (_name, style, token) => {
+  expect(style.border).toBe(`1px solid ${theme.color[token]}`);
+  expect(CONTROL_BORDER).toContain(token);
 });
 
 describe("readableOn", () => {
   it("keeps white on dark fills and switches to dark text on pale ones", () => {
     expect(readableOn("#1B2228")).toBe("#FFFFFF");
-    expect(readableOn("#FFE9A8")).toBe(c.ink);
+    expect(readableOn("#FFE9A8")).toBe(palette.light.ink);
   });
 
   it("reaches 4.5:1 on any fill a user can pick", () => {

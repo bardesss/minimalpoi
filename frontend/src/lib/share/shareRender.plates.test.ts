@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import type { RouteDetail, RouteNode } from "../../types/api";
-import { PLATE, PLATE_LOOK } from "../../theme";
+import { PLATE, palette } from "../../theme";
 import { renderShareImage } from "./shareRender";
 import { SHARE_FORMATS } from "./shareFormats";
 
@@ -53,7 +53,7 @@ it("draws every stop's plate, none of them done, and gives a stay the heavier ed
   const unit = size / PLATE.size;
   /** The fill inside the ink edge of the stop at (id * 100, id * 100). */
   const inside = (id: number) => rects.find((r) => Math.abs(r.x - (id * 100 - size / 2 + PLATE.edge * unit)) < 0.01)!;
-  for (const id of [1, 2, 3, 4]) expect(inside(id).fill).toBe(PLATE_LOOK.ahead.fill);
+  for (const id of [1, 2, 3, 4]) expect(inside(id).fill).toBe(palette.light.surface0);
   expect(inside(2).h).toBeCloseTo(size - 2 * PLATE.edge * unit);
   expect(inside(3).h).toBeCloseTo(size - (PLATE.edge + PLATE.stayEdge) * unit);
 });

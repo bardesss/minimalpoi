@@ -7,7 +7,7 @@ import MapView from "./MapView";
 import { buildPoiMiniCard } from "./PoiMiniCard";
 import type { Category, MapSettings, Poi } from "../types/api";
 import { MapInsetsProvider, useMapInset } from "../map/useMapInsets";
-import { theme } from "../theme";
+import { palette } from "../theme";
 
 // Mock the mini-card builder so we can count how often the (expensive) DOM
 // build runs. Returns a real element so setDOMContent still receives a node,
@@ -316,7 +316,7 @@ describe("MapView", () => {
       const mapRef = createRef<MlMap | null>() as { current: MlMap | null };
       render(<MapView {...baseProps(mapRef)} draftPin={{ lng: 4.9, lat: 52.37 }} />);
       expect(MarkerMock).toHaveBeenCalledTimes(1);
-      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: theme.color.ink }));
+      expect(MarkerMock).toHaveBeenCalledWith(expect.objectContaining({ draggable: true, color: palette.light.ink }));
       const marker = markerInstances[0] as { setLngLat: ReturnType<typeof vi.fn>; addTo: ReturnType<typeof vi.fn>; getElement: () => HTMLElement };
       expect(marker.setLngLat).toHaveBeenCalledWith([4.9, 52.37]);
       expect(marker.addTo).toHaveBeenCalledWith(mapInstance);

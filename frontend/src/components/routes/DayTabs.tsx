@@ -91,17 +91,17 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
         overflowX: "auto",
         // Bleeds over the panel's 16px padding: a band runs edge to edge.
         margin: `0 -${theme.space.xl}px ${theme.space.lg}px`,
-        background: theme.color.ink,
+        background: theme.color.band,
       }}
     >
       <button
         type="button"
         onClick={() => onSelect(null)}
         aria-current={activeKey == null ? "true" : undefined}
-        style={{ ...cell, color: theme.color.page, fontSize: theme.text.small, padding: `0 ${theme.space.lg}px` }}
+        style={{ ...cell, color: theme.color.onBand, fontSize: theme.text.small, padding: `0 ${theme.space.lg}px` }}
       >
         Overview
-        {activeKey == null && <SelectedBar color={theme.color.page} />}
+        {activeKey == null && <SelectedBar color={theme.color.onBand} />}
       </button>
       {groups.map((group, gi) => {
         const active = group.dayKey === activeKey;
@@ -121,13 +121,13 @@ export default function DayTabs({ groups, nodes, activeKey, onSelect, today }: {
             className={isToday ? "on-platform" : undefined}
             style={{
               ...cell,
-              color: isToday ? theme.color.ink : isDayPassed(group.dayKey, today) ? theme.color.onInkMuted : theme.color.page,
+              color: isToday ? theme.color.onFill : isDayPassed(group.dayKey, today) ? theme.color.onBandMuted : theme.color.onBand,
               background: isToday ? theme.color.platform : "none",
             }}
           >
             <span style={{ display: "block", fontSize: theme.text.micro, letterSpacing: ".06em" }}>{weekday}</span>
             <span style={{ display: "block", fontSize: theme.text.lead }}>{day}</span>
-            {active && <SelectedBar color={isToday ? theme.color.ink : theme.color.page} />}
+            {active && <SelectedBar color={isToday ? theme.color.onFill : theme.color.onBand} />}
           </button>
         );
       })}

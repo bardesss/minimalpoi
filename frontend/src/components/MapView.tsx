@@ -7,7 +7,7 @@ import { categoryColorExpression } from "../map/colorExpression";
 import { toFeatureCollection } from "../map/featureCollection";
 import { MAP_FONT, mapStyleKey, resolveMapStyle } from "../map/style";
 import { buildPoiMiniCard } from "./PoiMiniCard";
-import { theme } from "../theme";
+import { palette, theme } from "../theme";
 import { useApplyMapInsets } from "../map/useMapInsets";
 
 interface Props {
@@ -34,7 +34,7 @@ interface Props {
 
 const DRAFT_PIN_LABEL = "Place location (drag to move)";
 
-const VISITED_RING_COLOR = theme.color.ink;
+const VISITED_RING_COLOR = palette.light.ink;
 
 function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpression>, selectedId: number | null, highlightId: number | null) {
   map.addLayer({
@@ -43,8 +43,8 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "pois",
     filter: ["has", "point_count"],
     paint: {
-      "circle-color": theme.color.surface0,
-      "circle-stroke-color": theme.color.ink,
+      "circle-color": palette.light.surface0,
+      "circle-stroke-color": palette.light.ink,
       "circle-stroke-width": 1.5,
       "circle-radius": ["step", ["get", "point_count"], 16, 10, 20, 50, 26],
     },
@@ -55,7 +55,7 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     source: "pois",
     filter: ["has", "point_count"],
     layout: { "text-field": ["get", "point_count_abbreviated"], "text-font": MAP_FONT, "text-size": 13 },
-    paint: { "text-color": theme.color.ink },
+    paint: { "text-color": palette.light.ink },
   });
   // Visited halo: a larger filled circle drawn behind the dot, so visited
   // places read as a colored ring at a glance.
@@ -64,28 +64,28 @@ function addPoiLayers(map: MlMap, color: ReturnType<typeof categoryColorExpressi
     type: "circle",
     source: "pois",
     filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "visited"], true]],
-    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 1.5 },
+    paint: { "circle-color": VISITED_RING_COLOR, "circle-radius": 11, "circle-stroke-color": palette.light.surface0, "circle-stroke-width": 1.5 },
   });
   map.addLayer({
     id: "unclustered",
     type: "circle",
     source: "pois",
     filter: ["!", ["has", "point_count"]],
-    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 2 },
+    paint: { "circle-color": color as never, "circle-radius": 7, "circle-stroke-color": palette.light.surface0, "circle-stroke-width": 2 },
   });
   map.addLayer({
     id: "poi-hover",
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], highlightId ?? -1],
-    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": theme.color.ink, "circle-stroke-width": 3 },
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": palette.light.ink, "circle-stroke-width": 3 },
   });
   map.addLayer({
     id: "poi-selected",
     type: "circle",
     source: "pois",
     filter: ["==", ["get", "id"], selectedId ?? -1],
-    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": theme.color.surface0, "circle-stroke-width": 3 },
+    paint: { "circle-color": color as never, "circle-radius": 11, "circle-stroke-color": palette.light.surface0, "circle-stroke-width": 3 },
   });
 }
 
@@ -242,7 +242,7 @@ export default function MapView({ pois, categories, settings, selectedId, onSele
       return;
     }
     if (!draftMarkerRef.current) {
-      const marker = new maplibregl.Marker({ draggable: true, color: theme.color.ink });
+      const marker = new maplibregl.Marker({ draggable: true, color: palette.light.ink });
       marker.setLngLat([draftPin.lng, draftPin.lat]).addTo(map);
       marker.getElement().setAttribute("aria-label", DRAFT_PIN_LABEL);
       marker.on("dragend", () => {

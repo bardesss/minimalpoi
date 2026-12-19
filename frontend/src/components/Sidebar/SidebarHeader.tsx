@@ -11,7 +11,7 @@ export default function SidebarHeader({ onCollapse, nav, account }: { onCollapse
       </div>
       {nav}
       {account}
-      <button type="button" data-focus-id="collapse" aria-label="Collapse panel" onClick={onCollapse} style={{ flex: "none", width: 36, height: 36, background: "transparent", border: `1px solid ${theme.color.edge}`, color: theme.color.page, cursor: "pointer" }}>«</button>
+      <button type="button" data-focus-id="collapse" aria-label="Collapse panel" onClick={onCollapse} style={{ flex: "none", width: 36, height: 36, background: "transparent", border: `1px solid ${theme.color.edge}`, color: theme.color.onBand, cursor: "pointer" }}>«</button>
     </Band>
   );
 }

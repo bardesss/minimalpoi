@@ -2,7 +2,7 @@ import { act, render } from "@testing-library/react";
 import { validateStyleMin } from "@maplibre/maplibre-gl-style-spec";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { MapSettings, RouteNode } from "../../types/api";
-import { PLATE_LOOK, theme } from "../../theme";
+import { PLATE_LOOK, palette } from "../../theme";
 import type { StopState } from "../../lib/stopState";
 import { Map as MlMap } from "maplibre-gl";
 import RouteMap from "./RouteMap";
@@ -169,7 +169,7 @@ describe("RouteMap pins", () => {
     for (const [id, state] of states) {
       const look = PLATE_LOOK[state];
       const ops = pinOps(id);
-      expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", theme.color.surface0], ["rect", look.edge], ["rect", look.fill], ["text", look.text]]);
+      expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", palette.light.surface0], ["rect", palette.light[look.edge]], ["rect", palette.light[look.fill]], ["text", palette.light[look.text]]]);
     }
   });
 
@@ -177,7 +177,7 @@ describe("RouteMap pins", () => {
     mount();
     const [halo, edge] = pinOps(4);
     expect(halo.color).toBe("#FFFFFF");
-    expect(edge.color).toBe(theme.color.ink);
+    expect(edge.color).toBe(palette.light.ink);
     expect(halo.at![2]).toBeGreaterThan(edge.at![2]);
   });
 
@@ -190,13 +190,13 @@ describe("RouteMap pins", () => {
   it("treats a stop without a known state as ahead", () => {
     render(ui([], settings, null, { states: new Map() }));
     act(() => state.load());
-    expect(pinOps(3)[2].color).toBe(PLATE_LOOK.ahead.fill);
+    expect(pinOps(3)[2].color).toBe(palette.light.surface0);
   });
 
   it("registers new pin images before redrawing the points", () => {
     const view = mount();
     view.rerender(ui([], settings, null, { states: new Map([[3, "done"]]) }));
-    expect(pinOps(3)[2].color).toBe(PLATE_LOOK.done.fill);
+    expect(pinOps(3)[2].color).toBe(palette.light.live);
     expect(state.missing).toEqual([]);
   });
 
@@ -224,13 +224,13 @@ describe("RouteMap route line", () => {
     mount();
     const ids = (state.layers as Layer[]).map((l) => l.id);
     expect(ids.indexOf("route-line-casing")).toBe(ids.indexOf("route-line") - 1);
-    expect(layer("route-line-casing").paint!["line-color"]).toBe(theme.color.surface0);
+    expect(layer("route-line-casing").paint!["line-color"]).toBe(palette.light.surface0);
     expect(layer("route-line-casing").paint!["line-width"]).toBeGreaterThan(layer("route-line").paint!["line-width"] as number);
   });
 
   it("turns green where it has been travelled", () => {
     mount();
-    expect((layer("route-line").paint!["line-color"] as unknown[]).slice(0, 3)).toEqual(["case", ["get", "passed"], theme.color.live]);
+    expect((layer("route-line").paint!["line-color"] as unknown[]).slice(0, 3)).toEqual(["case", ["get", "passed"], palette.light.live]);
   });
 
   it("frames the hovered stop with a light edge around the ink", () => {
@@ -238,7 +238,7 @@ describe("RouteMap route line", () => {
     const highlight = layer("route-point-highlight");
     expect(highlight.type).toBe("symbol");
     const ops = state.images.get(highlight.layout!["icon-image"] as string) as Op[];
-    expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", theme.color.surface0], ["rect", theme.color.ink], ["clear", undefined]]);
+    expect(ops.map((o) => [o.op, o.color])).toEqual([["rect", palette.light.surface0], ["rect", palette.light.ink], ["clear", undefined]]);
   });
 });
 

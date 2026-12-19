@@ -19,27 +19,62 @@ export function tintFromColor(hex: string, t = 0.85): string {
 
 /** The Departure palette: one job per colour. Contrast is checked in
  * theme.contrast.test.ts, which also fails on a colour it does not know. */
-const base = {
-  /** Service bands, text and primary actions. Never a page or panel background. */
+const light = {
+  /** Text, marks and primary actions. */
   ink: "#1B2228",
   inkRaised: "#2B343B",
   inkSoft: "#4A555C",
   inkMuted: "#616B72",
+  /** Service bands. Never a page or panel background. */
+  band: "#1B2228",
+  onBand: "#F2F4F5",
   /** Quiet text on a band: days already behind you on the day strip. */
-  onInkMuted: "#A9B3B8",
-  /** "Where you are now", and nothing else. A fill under ink text. */
+  onBandMuted: "#A9B3B8",
+  /** "Where you are now", and nothing else. A fill under `onFill` text. */
   platform: "#F2B705",
-  /** Done, open. A fill under ink text: white on it is only 3:1. */
+  /** Done, open. A fill under `onFill` text: white on it is only 3:1. */
   live: "#3FA66B",
+  onFill: "#1B2228",
   /** Closed, failed, destructive. */
   delay: "#B9422B",
   rail: "#E7EBED",
   /** Dividers only. Too light to be the edge of a control, which is `edge`. */
   line: "#D5DBDE",
   edge: "#7E888D",
+  /** Around anything floating, see `rule.edge`. */
+  frame: "#1B2228",
   page: "#F2F4F5",
   surface0: "#FFFFFF",
 } as const;
+
+export type ThemeColor = keyof typeof light;
+
+const dark: Record<ThemeColor, string> = {
+  ink: "#EDF1F3",
+  inkRaised: "#D3DADE",
+  inkSoft: "#BAC4C9",
+  inkMuted: "#9BA7AD",
+  band: "#2B343B",
+  onBand: "#F2F4F5",
+  onBandMuted: "#A9B3B8",
+  platform: "#F2B705",
+  live: "#3FA66B",
+  onFill: "#1B2228",
+  delay: "#EE8069",
+  rail: "#242C32",
+  line: "#343E45",
+  edge: "#7E8A91",
+  frame: "#7E8A91",
+  page: "#101418",
+  surface0: "#181E23",
+};
+
+/** The values behind the tokens. Styles use `theme.color`. What is drawn rather
+ * than styled (map layers, canvas, PDF) uses `palette.light` in both schemes: it
+ * has to hold on any basemap, and a shared file says nothing about its viewer. */
+export const palette: { light: Record<ThemeColor, string>; dark: Record<ThemeColor, string> } = { light, dark };
+
+const base = palette.light;
 
 export const theme = {
   color: base,
@@ -55,7 +90,7 @@ export const theme = {
   /** What separates things now that there are no shadows: `edge` around
    * anything floating, `line` between things on the same surface. */
   rule: {
-    edge: `2px solid ${base.ink}`,
+    edge: `2px solid ${base.frame}`,
     line: `1px solid ${base.line}`,
   },
   /** What a dialog lays over the page, see ui/ModalShell. */
@@ -65,8 +100,6 @@ export const theme = {
     detailHero: "linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,.02) 100%)",
   },
 } as const;
-
-export type ThemeColor = keyof typeof theme.color;
 
 /** Seed colour for a new category. Route and category colours are data, not
  * chrome: this matches the backend default (`Category.color`). */
@@ -81,20 +114,29 @@ export const figureStyle: CSSProperties = {
 
 /** Per-day route colours, cycled by day index. They colour the line, never a
  * plate: a plate shows its state. So none of them comes near the yellow, green
- * and red of `PLATE_LOOK`, and each clears 4.5:1 on white for the distance
- * labels on the map. */
-export const routeDayColors = ["#1F5FA8", "#A8326E", "#00707E", "#7A3E9D", "#6B4E2E", "#4B57C2"] as const;
-export function routeDayColor(dayIndex: number): string {
-  return routeDayColors[((dayIndex % routeDayColors.length) + routeDayColors.length) % routeDayColors.length];
-}
+ * and red of `PLATE_LOOK`, and each clears 4.5:1 on its panel: the light ones
+ * also colour the distance labels on the map. */
+export const routeDayPalette = {
+  light: ["#1F5FA8", "#A8326E", "#00707E", "#7A3E9D", "#6B4E2E", "#4B57C2"],
+  dark: ["#5B9BE3", "#E0699F", "#2FA9B8", "#B57FD6", "#B58D63", "#8A94EE"],
+} as const;
 
-/** The numbered plate per stop state, shared by the itinerary, the map and the
- * share image. Every plate has an ink edge, so it holds on any basemap. */
-export const PLATE_LOOK: Record<StopState, { fill: string; edge: string; text: string }> = {
-  done: { fill: base.live, edge: base.ink, text: base.ink },
-  now: { fill: base.platform, edge: base.ink, text: base.ink },
-  ahead: { fill: base.surface0, edge: base.ink, text: base.ink },
-  unavailable: { fill: base.delay, edge: base.ink, text: base.surface0 },
+const cycle = (dayIndex: number) => {
+  const n = routeDayPalette.light.length;
+  return ((dayIndex % n) + n) % n;
+};
+/** The day's colour in the itinerary. */
+export const routeDayColor = (dayIndex: number): string => routeDayPalette.light[cycle(dayIndex)];
+/** The day's colour on the map and in the share image. */
+export const routeDayPaint = (dayIndex: number): string => routeDayPalette.light[cycle(dayIndex)];
+
+/** The numbered plate per stop state, as colour tokens. The itinerary looks them
+ * up in `theme.color`, the map and the share image in `palette.light`. */
+export const PLATE_LOOK: Record<StopState, { fill: ThemeColor; edge: ThemeColor; text: ThemeColor }> = {
+  done: { fill: "live", edge: "ink", text: "onFill" },
+  now: { fill: "platform", edge: "ink", text: "onFill" },
+  ahead: { fill: "surface0", edge: "ink", text: "ink" },
+  unavailable: { fill: "delay", edge: "ink", text: "surface0" },
 };
 
 /** Plate geometry in CSS pixels. A stay has a heavier bottom edge. `gap` is the

@@ -45,6 +45,16 @@ describe("inline styles use the tokens", () => {
     expect(offenders(new RegExp(`\\b(?:${key}): (?:[^,{}]*[?:] )?(?:${step}(?=[,\\s}])|["'](?:(?:0|${step}px)(?: |(?=["'])))+["'])`))).toEqual([]);
   });
 
+  it("draws the map and the shared files with fixed colours, which a canvas can read", () => {
+    const drawn = Object.keys(sources).filter((f) => /^\.\/(map|lib\/share)\//.test(f));
+    expect(drawn.length).toBeGreaterThan(10);
+    const tokens = offenders(/theme\.(color|rule|scrim)|routeDayColor\(/);
+    expect(tokens.filter((hit) => drawn.some((f) => hit.startsWith(`${f}:`)))).toEqual([]);
+    // In these two only the cards on the map are styled.
+    const layers = /^\.\/components\/(MapView|routes\/RouteMap)\.tsx:/;
+    expect(offenders(/theme\.(color\.(?!inkMuted\b)|rule|scrim)|routeDayColor\(/).filter((hit) => layers.test(hit))).toEqual([]);
+  });
+
   it("holds no colour from the old palette", () => {
     expect(offenders(/#(4f46e5|6366f1|4338ca|3730a3|f4f5ff|d7d5f7|eef0fe|f0eeec|6b655d|f5f4f2|fafaf9|1a1a1a|e7e5e1|f59e0b|2563eb|888888)\b|rgba\((79, ?70, ?229|26, ?24, ?22)/i)).toEqual([]);
   });

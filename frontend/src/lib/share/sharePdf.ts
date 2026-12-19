@@ -3,13 +3,13 @@ import type { MapSettings, RouteDetail } from "../../types/api";
 import { renderShareImage } from "./shareRender";
 import { shareFormat, type ShareVariant } from "./shareFormats";
 import { sharePdfModel, type SharePdfLeg, type SharePdfModel } from "./sharePdfModel";
-import { theme } from "../../theme";
+import { palette } from "../../theme";
 
 const MARGIN = 40;          // pt
 const LINE = 15;            // pt between text lines
-const INK = theme.color.ink;
-const SUB = theme.color.inkSoft;
-const ACCENT = theme.color.ink;
+const INK = palette.light.ink;
+const SUB = palette.light.inkSoft;
+const ACCENT = palette.light.ink;
 
 // jsPDF's built-in Helvetica uses Windows-1252 (WinAnsi) encoding. A handful of
 // glyphs we'd otherwise emit fall outside that codepage and render as garbage

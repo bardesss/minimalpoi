@@ -1,6 +1,6 @@
 import type { ExpressionSpecification, Map as MlMap, SymbolLayerSpecification } from "maplibre-gl";
 import type { StopState } from "../lib/stopState";
-import { PLATE, PLATE_LOOK, theme } from "../theme";
+import { PLATE, PLATE_LOOK, palette, theme } from "../theme";
 
 // Geometry in CSS pixels. Every plate has a light edge outside its ink one, so
 // it stands out on a dark basemap as well as on a light one.
@@ -56,13 +56,13 @@ export function drawPlate(ctx: CanvasRenderingContext2D, { x, y, size = PLATE.si
   const bottom = (stay ? PLATE.stayEdge : PLATE.edge) * unit;
   const halo = HALO * unit;
   const look = PLATE_LOOK[state];
-  ctx.fillStyle = theme.color.surface0;
+  ctx.fillStyle = palette.light.surface0;
   ctx.fillRect(left - halo, top - halo, size + 2 * halo, size + 2 * halo);
-  ctx.fillStyle = look.edge;
+  ctx.fillStyle = palette.light[look.edge];
   ctx.fillRect(left, top, size, size);
-  ctx.fillStyle = look.fill;
+  ctx.fillStyle = palette.light[look.fill];
   ctx.fillRect(left + edge, top + edge, size - 2 * edge, size - edge - bottom);
-  ctx.fillStyle = look.text;
+  ctx.fillStyle = palette.light[look.text];
   ctx.font = LABEL_FONT(theme.text.body * unit);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -102,9 +102,9 @@ export function addHighlightImage(map: MlMap) {
   if (map.hasImage("route-pin-highlight")) return;
   const { size, halo, width } = RING;
   map.addImage("route-pin-highlight", image(size, (ctx) => {
-    ctx.fillStyle = theme.color.surface0;
+    ctx.fillStyle = palette.light.surface0;
     ctx.fillRect(0, 0, size, size);
-    ctx.fillStyle = theme.color.ink;
+    ctx.fillStyle = palette.light.ink;
     ctx.fillRect(halo, halo, size - 2 * halo, size - 2 * halo);
     ctx.clearRect(halo + width, halo + width, size - 2 * (halo + width), size - 2 * (halo + width));
   }), { pixelRatio: pixelRatio() });

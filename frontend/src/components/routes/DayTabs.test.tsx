@@ -128,7 +128,7 @@ describe("DayTabs", () => {
   it("mutes the days behind you", () => {
     renderTabs();
     const color = screen.getAllByTestId("day-tab").map((c) => c.style.color);
-    expect(color[0]).toBe(hexToRgb(theme.color.onInkMuted));
+    expect(color[0]).toBe(hexToRgb(theme.color.onBandMuted));
     expect(color[3]).toBe(hexToRgb(theme.color.page));
   });
 

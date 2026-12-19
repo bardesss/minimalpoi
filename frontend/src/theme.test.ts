@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { theme, tintFromColor, routeDayColors, routeDayColor } from "./theme";
+import { palette, tintFromColor, routeDayPalette, routeDayPaint } from "./theme";
 
 describe("theme", () => {
   it("derives a light tint mixed 85% toward white", () => {
@@ -21,21 +21,21 @@ function contrastOnWhite(hex: string): number {
 
 describe("routeDayColor", () => {
   it("cycles through the 6 route day colours", () => {
-    expect(routeDayColor(0)).toBe(routeDayColors[0]);
-    expect(routeDayColor(7)).toBe(routeDayColors[1]);
+    expect(routeDayPaint(0)).toBe(routeDayPalette.light[0]);
+    expect(routeDayPaint(7)).toBe(routeDayPalette.light[1]);
   });
 
   it("has six distinct colours", () => {
-    expect(new Set(routeDayColors).size).toBe(6);
+    expect(new Set(routeDayPalette.light).size).toBe(6);
   });
 });
 
 describe("contrast", () => {
   it("every route day colour meets WCAG AA on white (12px seq labels)", () => {
-    for (const c of routeDayColors) expect(contrastOnWhite(c), c).toBeGreaterThanOrEqual(4.5);
+    for (const c of routeDayPalette.light) expect(contrastOnWhite(c), c).toBeGreaterThanOrEqual(4.5);
   });
 
   it("hint/coordinate text meets WCAG AA on white", () => {
-    expect(contrastOnWhite(theme.color.inkMuted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastOnWhite(palette.light.inkMuted)).toBeGreaterThanOrEqual(4.5);
   });
 });
