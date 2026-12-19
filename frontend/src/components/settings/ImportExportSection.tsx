@@ -6,9 +6,10 @@ import { ApiError } from "../../api/client";
 import type { ImportResult } from "../../types/api";
 import { plural } from "../../lib/plural";
 import { flushDeletes } from "../../lib/pendingDeletes";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
-import { buttonStyle } from "../ui/styles";
+import { buttonStyle, TOUCH } from "../ui/styles";
 import { FieldError } from "../ui/Field";
 
 const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
@@ -19,6 +20,7 @@ const hiddenInputStyle = { position: "absolute", width: 1, height: 1, opacity: 0
 const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft } as const;
 
 export default function ImportExportSection() {
+  const touch = useNeedsTouchTargets();
   const importPois = useImportPois();
   const [result, setResult] = useState<ImportResult | null>(null);
   const [importError, setImportError] = useState<string | null>(null);
@@ -59,7 +61,7 @@ export default function ImportExportSection() {
         <div style={rowLabel}>Import places</div>
         <p style={rowHint}>Upload a GeoJSON or CSV file. Likely duplicates are skipped.</p>
         <input id="data-import-file" type="file" accept=".json,.geojson,.csv" onChange={onFile} style={hiddenInputStyle} className="photo-file-input" />
-        <label htmlFor="data-import-file" className="hover-btn" style={{ ...buttonStyle(), display: "inline-block", marginTop: theme.space.md }}>
+        <label htmlFor="data-import-file" className="hover-btn" style={{ ...buttonStyle(), ...(touch && { minHeight: TOUCH }), display: "inline-flex", alignItems: "center", marginTop: theme.space.md }}>
           {importPois.isPending ? "Importing…" : "Choose file"}
         </label>
         {importError && <FieldError style={{ marginTop: theme.space.md }}>{importError}</FieldError>}

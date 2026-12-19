@@ -1,5 +1,7 @@
 import { Eye, ArrowUpDown } from "lucide-react";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
+import { TOUCH } from "../ui/styles";
 import type { MapViewMode } from "../../lib/mapViewPref";
 import type { SortMode } from "../../lib/sortPref";
 import type { ListDensity } from "../../lib/listDensityPref";
@@ -57,7 +59,7 @@ interface FilterControlsProps {
   onViewModeChange: (mode: MapViewMode) => void;
   density: ListDensity;
   onDensityChange: (d: ListDensity) => void;
-  /** Coarse pointer: enlarge the pills to a ≥44px tap target. */
+  /** The phone layout, which stacks these in a panel. */
   mobile?: boolean;
 }
 
@@ -77,7 +79,12 @@ export default function FilterControls({
   onDensityChange,
   mobile = false,
 }: FilterControlsProps) {
-  const wrap = mobile ? { ...wrapStyle, padding: "2px 7px", minHeight: 44 } : wrapStyle;
+  const touch = useNeedsTouchTargets();
+  const roomy = mobile || touch;
+  const minHeight = roomy ? TOUCH : undefined;
+  // The select fills the pill, so all of it can be pressed.
+  const wrap = roomy ? { ...wrapStyle, padding: "0 7px" } : wrapStyle;
+  const select = { ...selectStyle, minHeight, ...(roomy && { flex: 1 }) };
   return (
     <>
       <span style={wrap}>
@@ -86,7 +93,7 @@ export default function FilterControls({
           aria-label="Filter by visited"
           value={visited}
           onChange={(e) => onVisitedChange(e.target.value as VisitedFilter)}
-          style={selectStyle}
+          style={select}
         >
           {VISITED.map(({ value, label }) => (
             <option key={value} value={value}>{label}</option>
@@ -99,7 +106,7 @@ export default function FilterControls({
           aria-label="Sort places"
           value={sortMode}
           onChange={(e) => onSortChange(e.target.value as SortMode)}
-          style={selectStyle}
+          style={select}
         >
           {SORTS.map(({ mode, label }) => (
             <option key={mode} value={mode}>{label}</option>
@@ -116,7 +123,7 @@ export default function FilterControls({
               aria-pressed={viewActive}
               onClick={() => onViewModeChange(mode)}
               title={title}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.ink : "transparent", color: viewActive ? theme.color.surface0 : theme.color.inkMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, minHeight, padding: roomy ? "9px 14px" : "4px 11px", background: viewActive ? theme.color.ink : "transparent", color: viewActive ? theme.color.surface0 : theme.color.inkMuted }}
             >
               {label}
             </button>
@@ -132,7 +139,7 @@ export default function FilterControls({
               type="button"
               aria-pressed={active}
               onClick={() => onDensityChange(value)}
-              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, padding: mobile ? "9px 14px" : "4px 11px", background: active ? theme.color.ink : "transparent", color: active ? theme.color.surface0 : theme.color.inkMuted }}
+              style={{ border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.small, fontWeight: 700, minHeight, padding: roomy ? "9px 14px" : "4px 11px", background: active ? theme.color.ink : "transparent", color: active ? theme.color.surface0 : theme.color.inkMuted }}
             >
               {label}
             </button>

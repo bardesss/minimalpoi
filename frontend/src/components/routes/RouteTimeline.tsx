@@ -128,7 +128,7 @@ export default function RouteTimeline({
   const isMobile = useIsMobile();
   const isCoarse = useIsCoarsePointer();
   // The width of the rows' grip, kept free in every row of an editable route.
-  const gutter = canEdit ? (isMobile || isCoarse ? 40 : 26) : 0;
+  const gutter = canEdit ? (isMobile || isCoarse ? 44 : 26) : 0;
   const nodes = route.nodes;
   const inboundLegByNode = useMemo(() => inboundLegs(route), [route]);
   const startNode = nodes.find((n) => n.role === "start") ?? null;

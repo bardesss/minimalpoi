@@ -10,6 +10,10 @@ export type ButtonSize = "md" | "sm" | "xs";
 
 const { space } = theme;
 
+/** The smallest side of something a finger has to hit, in px. Goes with
+ * `useNeedsTouchTargets`. */
+export const TOUCH = 44;
+
 const PADDING: Record<ButtonVariant, Record<ButtonSize, string>> = {
   primary: { md: "11px 22px", sm: `${space.sm}px 14px`, xs: `${space.xs}px 10px` },
   ghost: { md: "11px 18px", sm: `${space.sm}px ${space.lg}px`, xs: `${space.xs}px 10px` },

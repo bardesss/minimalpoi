@@ -3,7 +3,6 @@ import type { RouteDetail, RouteNodeCreate } from "../../types/api";
 import { ApiError, fieldErrorsOf } from "../../api/client";
 import { moveFocus } from "../../lib/moveFocus";
 import { theme } from "../../theme";
-import { useIsMobile } from "../../lib/useMediaQuery";
 import { useCreateRoutePlan, useUpdateRoutePlan, usePois } from "../../queries/hooks";
 import { useFieldErrors } from "../../lib/useFieldErrors";
 import AddPlaceModal from "./AddPlaceModal";
@@ -43,7 +42,6 @@ export default function RouteFormModal({
   onClose: () => void;
   onSaved: (route: RouteDetail) => void;
 }) {
-  const isMobile = useIsMobile();
   const createPlan = useCreateRoutePlan();
   const updatePlan = useUpdateRoutePlan();
   const pois = usePois().data ?? [];
@@ -152,7 +150,7 @@ export default function RouteFormModal({
     >
         <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
           <h2 style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
-          <CloseButton onClick={onClose} size={isMobile ? 44 : 30} />
+          <CloseButton onClick={onClose} />
         </div>
 
         <form onSubmit={(e) => { e.preventDefault(); save(); }}>

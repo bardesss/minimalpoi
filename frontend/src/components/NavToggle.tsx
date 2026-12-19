@@ -3,7 +3,9 @@ import { NavLink, useMatch } from "react-router-dom";
 import { MapPin, Route } from "lucide-react";
 import { moveFocus, REDRAW_MS } from "../lib/moveFocus";
 import { loadRoutesPage } from "../pages/loadRoutesPage";
+import { useNeedsTouchTargets } from "../lib/useNeedsTouchTargets";
 import { theme } from "../theme";
+import { TOUCH } from "./ui/styles";
 
 function prefetchRoutes() {
   // Best effort: a failed prefetch just means the route loads on click.
@@ -33,12 +35,12 @@ function usePrefetchRoutesWhenIdle(skip: boolean) {
   }, [skip]);
 }
 
-const seg = (active: boolean): CSSProperties => ({
+const seg = (active: boolean, touch: boolean): CSSProperties => ({
   display: "inline-flex",
   alignItems: "center",
   justifyContent: "center",
-  width: 34,
-  height: 30,
+  width: touch ? TOUCH : 34,
+  height: touch ? TOUCH : 30,
   borderRadius: theme.radius.icon,
   color: active ? theme.color.surface0 : theme.color.inkSoft,
   background: active ? theme.color.ink : "transparent",
@@ -46,7 +48,7 @@ const seg = (active: boolean): CSSProperties => ({
 
 /**
  * Toggle between the Map and Routes sections: icon-only, compact enough for
- * the desktop sidebar header and the mobile sheet's 44px handle row (beside
+ * the desktop sidebar header and the mobile sheet's 52px handle row (beside
  * the centred grip). The accessible name comes from aria-label (also a hover
  * tooltip).
  *
@@ -56,6 +58,7 @@ const seg = (active: boolean): CSSProperties => ({
  */
 export default function NavToggle() {
   const onRoutes = useMatch("/routes/*") != null;
+  const touch = useNeedsTouchTargets();
   usePrefetchRoutesWhenIdle(onRoutes);
   return (
     <nav
@@ -70,7 +73,7 @@ export default function NavToggle() {
         borderRadius: theme.radius.icon,
       }}
     >
-      <NavLink to="/" end onClick={followToPage} aria-label="Map" title="Map" style={({ isActive }) => seg(isActive)}>
+      <NavLink to="/" end onClick={followToPage} aria-label="Map" title="Map" style={({ isActive }) => seg(isActive, touch)}>
         <MapPin size={16} aria-hidden />
       </NavLink>
       <NavLink
@@ -80,7 +83,7 @@ export default function NavToggle() {
         onClick={followToPage}
         onPointerEnter={prefetchRoutes}
         onFocus={prefetchRoutes}
-        style={({ isActive }) => seg(isActive)}
+        style={({ isActive }) => seg(isActive, touch)}
       >
         <Route size={16} aria-hidden />
       </NavLink>

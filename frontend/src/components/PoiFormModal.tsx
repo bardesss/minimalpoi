@@ -405,7 +405,7 @@ export default function PoiFormModal({
       <>
       <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "22px 24px 16px", zIndex: 2 }}>
         <h2 id="poi-form-title" style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{mode === "add" ? "Add a new place" : "Edit place"}</h2>
-        <CloseButton onClick={requestClose} size={isMobile ? 44 : 30} />
+        <CloseButton onClick={requestClose} />
       </div>
 
       <form noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>

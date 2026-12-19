@@ -3,13 +3,14 @@ import { useCreateToken, useRevokeToken, useTokens } from "../../queries/hooks";
 import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
 import { useToast } from "../Toast";
 import type { ApiTokenCreated } from "../../types/api";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
 import AsyncList from "../ui/AsyncList";
 import Button from "../ui/Button";
 import ConfirmBar from "../ui/ConfirmBar";
 import { Field, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
-import { controlStyle } from "../ui/styles";
+import { controlStyle, TOUCH } from "../ui/styles";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
 
@@ -24,6 +25,7 @@ function formatDate(iso: string | null): string {
 const mcpUrl = `${window.location.origin}/api/mcp`;
 
 export default function ApiTokensSection() {
+  const touch = useNeedsTouchTargets();
   const tokensQuery = useTokens();
   const createToken = useCreateToken();
   const revokeToken = useRevokeToken();
@@ -98,7 +100,7 @@ export default function ApiTokensSection() {
             <code style={{ ...controlStyle({ mono: true }), flex: 1, display: "block", wordBreak: "break-all" }}>{revealed.token}</code>
             <Button ref={copyRef} aria-label="Copy token" onClick={() => copy(revealed.token, "token")} variant="primary" size="sm" style={{ flexShrink: 0 }}>{copied === "token" ? "Copied" : "Copy"}</Button>
           </div>
-          <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
+          <button type="button" onClick={closeRevealed} style={{ alignSelf: "flex-start", minHeight: touch ? TOUCH : undefined, background: "none", border: "none", padding: 0, fontSize: theme.text.small, fontWeight: 700, color: theme.color.inkSoft, cursor: "pointer" }}>
             Done
           </button>
         </div>

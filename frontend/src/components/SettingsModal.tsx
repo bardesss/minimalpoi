@@ -61,7 +61,7 @@ export default function SettingsModal({ onClose }: { onClose: () => void }) {
       <div style={{ flex: "none", display: "flex", alignItems: "center", gap: theme.space.md, padding: isMobile ? `calc(${theme.space.md}px + env(safe-area-inset-top)) 18px ${theme.space.md}px` : "22px 24px 16px", borderBottom: theme.rule.line }}>
         {inSection && <Button data-focus-id="settings-back" aria-label="Back to settings" onClick={backToList} style={{ flex: "none", width: 44, height: 44, padding: 0 }}>←</Button>}
         <h2 style={{ margin: 0, flex: 1, minWidth: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em" }}>{title}</h2>
-        <CloseButton onClick={onClose} size={isMobile ? 44 : 30} />
+        <CloseButton onClick={onClose} />
       </div>
       <div style={{ display: "flex", flex: isMobile ? 1 : undefined, minHeight: isMobile ? 0 : 380, maxHeight: isMobile ? undefined : "76vh" }}>
         <SettingsNav groups={groups} current={showing ? active.key : null} onSelect={open} list={isMobile} away={inSection} />

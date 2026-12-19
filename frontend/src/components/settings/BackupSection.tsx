@@ -6,11 +6,13 @@ import { moveFocus, REDRAW_MS } from "../../lib/moveFocus";
 import { ApiError } from "../../api/client";
 import { plural } from "../../lib/plural";
 import { flushDeletes } from "../../lib/pendingDeletes";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { theme } from "../../theme";
 import Button from "../ui/Button";
 import { FieldError, FieldLabel } from "../ui/Field";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
+import { TOUCH } from "../ui/styles";
 
 const rowLabel = { fontSize: theme.text.body, fontWeight: 700, letterSpacing: "-.01em" } as const;
 const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small, color: theme.color.inkSoft } as const;
@@ -18,6 +20,7 @@ const rowHint = { margin: `${theme.space.xxs}px 0 0`, fontSize: theme.text.small
 /** Everything in the instance. Restore replaces all of it, so it stays closed
  * until asked for and looks like what it is. */
 export default function BackupSection() {
+  const touch = useNeedsTouchTargets();
   const restore = useRestoreBackup();
   const [backingUp, setBackingUp] = useState(false);
   const [backupError, setBackupError] = useState<string | null>(null);
@@ -96,7 +99,7 @@ export default function BackupSection() {
             </p>
             <div style={{ display: "flex", flexDirection: "column", gap: theme.space.md, marginTop: theme.space.lg, maxWidth: 360 }}>
               {/* The file itself cannot be put back in the input, so its name says it is still chosen. */}
-              <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small, maxWidth: "100%" }} />
+              <input id="restore-file" type="file" accept=".zip,application/zip" aria-label="Choose backup file" onChange={onPickRestoreFile} style={{ fontSize: theme.text.small, maxWidth: "100%", ...(touch && { minHeight: TOUCH }) }} />
               {restoreFile && <div style={{ fontSize: theme.text.small, color: theme.color.inkSoft, overflowWrap: "anywhere" }}>Chosen: {restoreFile.name}</div>}
               <div>
                 <FieldLabel htmlFor="restore-confirm">Type RESTORE to confirm</FieldLabel>

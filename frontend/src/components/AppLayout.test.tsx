@@ -11,6 +11,7 @@ import { stubMediaQueries } from "../test/utils";
 vi.mock("../lib/useMediaQuery", () => ({
   useIsMobile: () =>
     typeof window.matchMedia === "function" ? window.matchMedia("(max-width: 768px)").matches : false,
+  useIsCoarsePointer: () => false,
   useMediaQuery: (query: string) =>
     typeof window.matchMedia === "function" ? window.matchMedia(query).matches : false,
 }));

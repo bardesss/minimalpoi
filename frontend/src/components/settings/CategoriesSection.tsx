@@ -6,6 +6,7 @@ import { useAuth } from "../../auth/AuthContext";
 import { canModify } from "../../auth/permissions";
 import { CATEGORY_ICONS, CategoryIcon } from "../../lib/categoryIcon";
 import type { Category } from "../../types/api";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
 import { DEFAULT_CATEGORY_COLOR, theme } from "../../theme";
 import { plural } from "../../lib/plural";
 import { readableOn } from "../../lib/contrast";
@@ -17,6 +18,7 @@ import InlineForm from "../ui/InlineForm";
 import { Input } from "../ui/Input";
 import Panel from "../ui/Panel";
 import { sectionTab } from "./sectionTab";
+import { TOUCH } from "../ui/styles";
 
 const ICONS = Object.keys(CATEGORY_ICONS);
 
@@ -24,6 +26,7 @@ interface Draft { id: number | null; name: string; color: string; icon: string |
 const EMPTY: Draft = { id: null, name: "", color: DEFAULT_CATEGORY_COLOR, icon: null };
 
 export default function CategoriesSection() {
+  const touch = useNeedsTouchTargets();
   const categoriesQuery = useCategories();
   const createCat = useCreateCategory();
   const updateCat = useUpdateCategory();
@@ -104,13 +107,13 @@ export default function CategoriesSection() {
           </Field>
           <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
             <FieldLabel htmlFor="cat-color" style={{ marginBottom: 0 }}>Color</FieldLabel>
-            <input id="cat-color" type="color" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} style={{ width: 44, height: 32, border: "none", background: "none", cursor: "pointer" }} />
+            <input id="cat-color" type="color" value={draft.color} onChange={(e) => setDraft({ ...draft, color: e.target.value })} style={{ width: 44, height: touch ? TOUCH : 32, border: "none", background: "none", cursor: "pointer" }} />
           </div>
           <div>
             <FieldLabel>Icon</FieldLabel>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(8, 1fr)", gap: theme.space.sm }}>
+            <div style={{ display: "grid", gridTemplateColumns: `repeat(${touch ? 6 : 8}, 1fr)`, gap: theme.space.sm }}>
               {ICONS.map((name) => (
-                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.ink : theme.color.edge}`, background: draft.icon === name ? theme.color.rail : theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <button key={name} type="button" aria-label={name} onClick={() => setDraft({ ...draft, icon: name })} style={{ height: touch ? TOUCH : 34, borderRadius: theme.radius.icon, cursor: "pointer", border: `1px solid ${draft.icon === name ? theme.color.ink : theme.color.edge}`, background: draft.icon === name ? theme.color.rail : theme.color.surface0, display: "flex", alignItems: "center", justifyContent: "center" }}>
                   <CategoryIcon name={name} size={16} color={theme.color.ink} />
                 </button>
               ))}

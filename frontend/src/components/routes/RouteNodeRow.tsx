@@ -3,7 +3,8 @@ import type { Category, Poi, RouteNode } from "../../types/api";
 import { PLATE, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
 import StopPlate, { LineColumn, RowCaption } from "./StopPlate";
-import { useIsMobile, useIsCoarsePointer } from "../../lib/useMediaQuery";
+import { useNeedsTouchTargets } from "../../lib/useNeedsTouchTargets";
+import { TOUCH } from "../ui/styles";
 import { useUpdateNode } from "../../queries/hooks";
 import { useRemoveStop } from "../../queries/useDeletes";
 import { useSortable } from "@dnd-kit/sortable";
@@ -106,12 +107,10 @@ function RouteNodeRow({
   const [confirming, setConfirming] = useState<boolean | "late">(false);
   const updateNode = useUpdateNode(routeId);
   const removeStop = useRemoveStop(routeId);
-  const isMobile = useIsMobile();
-  const isCoarse = useIsCoarsePointer();
-  const bigGrip = isMobile || isCoarse;
+  const touch = useNeedsTouchTargets();
   // Same signal as the grip: a touch-desktop/iPad (coarse pointer, not
   // necessarily narrow viewport) gets big icon buttons too, for consistency.
-  const iconBtn = iconBtnStyle(bigGrip ? 40 : 24);
+  const iconBtn = iconBtnStyle(touch ? TOUCH : 24);
   const isStay = node.kind === "stay";
   const draggable = canEdit && !pinned;
 
@@ -192,8 +191,8 @@ function RouteNodeRow({
           {...handleDrag}
           style={{
             flex: "none",
-            width: bigGrip ? 40 : 26,
-            height: bigGrip ? 40 : 26,
+            width: touch ? TOUCH : 26,
+            height: touch ? TOUCH : 26,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -202,7 +201,7 @@ function RouteNodeRow({
             touchAction: "none",
           }}
         >
-          <GripVertical size={bigGrip ? 20 : 16} />
+          <GripVertical size={touch ? 20 : 16} />
         </span>
       )}
       <LineColumn before={isDragging ? null : lineBefore} after={isDragging ? null : lineAfter} bleed={theme.space.md}>
@@ -249,7 +248,7 @@ function RouteNodeRow({
                   style={{ ...iconBtn, display: "inline-flex", alignItems: "center", justifyContent: "center" }}
                   onClick={() => onNavigate?.(node.id)}
                 >
-                  <Navigation size={bigGrip ? 17 : 13} aria-hidden />
+                  <Navigation size={touch ? 17 : 13} aria-hidden />
                 </button>
               )}
               {canEdit && <MenuButton
