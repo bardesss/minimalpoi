@@ -1,5 +1,30 @@
 # Changelog
 
+## [4.13.0](https://github.com/bardesss/minimalpoi/compare/v4.12.1...v4.13.0) (2026-12-19)
+
+
+### Features
+
+* **map:** use the dark OpenFreeMap style in dark mode ([703c498](https://github.com/bardesss/minimalpoi/commit/703c4989a1b8240e9f5785fe626ecc1b3c5d4264))
+* **places:** add a place while another is open on a phone ([169d350](https://github.com/bardesss/minimalpoi/commit/169d3508f126a597fbcd50a83346734b02939201))
+* **routes:** add, move and find stops by touch ([91915ce](https://github.com/bardesss/minimalpoi/commit/91915ced4edd620bc23f7fbbc3743c45c6c67f08))
+* **settings:** group the sections and give phones a list ([670df88](https://github.com/bardesss/minimalpoi/commit/670df880abe3bfcdd5c578d64affc3864246b599))
+* **theme:** choose system, light or dark in the account menu ([71f26d8](https://github.com/bardesss/minimalpoi/commit/71f26d82aa6f80203a140371661034065393489e))
+* **theme:** dark mode ([baf89a1](https://github.com/bardesss/minimalpoi/commit/baf89a1b4fad72347bd1bd8905bffc9c933aad52))
+* **theme:** follow the system's dark scheme ([fda7982](https://github.com/bardesss/minimalpoi/commit/fda7982b23540231f6b61bde7d5f9e286565c3e6))
+* **ui:** 44 px targets for fingers ([bbb1a5a](https://github.com/bardesss/minimalpoi/commit/bbb1a5a0bc3a1c5f3922f1a539cd83c94bfd4848))
+* **ui:** settings in groups, and phones that work by touch ([f5238a6](https://github.com/bardesss/minimalpoi/commit/f5238a643d64c7b6210cc7706388d8db47da6b0f))
+
+
+### Bug Fixes
+
+* **map:** keep the credits, hover ring and draft pin readable in dark mode ([d02be85](https://github.com/bardesss/minimalpoi/commit/d02be852c02eb6abdd2917a1ca3acda0fcd94f97))
+* **routes:** ask before a route form drops what was typed ([2e2ee1b](https://github.com/bardesss/minimalpoi/commit/2e2ee1bcd978ab2bbdfa1c7e6268ba8348c21c7b))
+* **theme:** lighten placeholders in dark mode ([b3b5a1a](https://github.com/bardesss/minimalpoi/commit/b3b5a1a1d5c11a88b19cc6b2e7da86b73833ed79))
+* **ui:** keep Back, typed text and focus right when dialogs swap or a phone turns ([5978b68](https://github.com/bardesss/minimalpoi/commit/5978b68ebf36298bddcd2aa689aac9a3f974bba2))
+* **ui:** keep long names inside a phone's width ([09df91d](https://github.com/bardesss/minimalpoi/commit/09df91dfadbc02d94404597acd0fa9814e14ea98))
+* **ui:** keep the place list and form rows inside a phone's width ([62ce38b](https://github.com/bardesss/minimalpoi/commit/62ce38bb8961656e5bd26a9e94b3acd671ad73d1))
+
 ## [4.12.1](https://github.com/bardesss/minimalpoi/compare/v4.12.0...v4.12.1) (2026-12-19)
 
 
