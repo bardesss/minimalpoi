@@ -136,7 +136,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 /* White controls and menus sitting in that band go back to ink. */
 .on-ink .on-paper :focus-visible { outline-color: var(--c-ink); }
 /* These fill a parent that clips its content, so their ring goes inside. */
-.ring-inside :focus-visible, .maplibregl-ctrl-group button:focus-visible, [role="menuitem"]:focus-visible { outline-offset: -2px; }
+.ring-inside :focus-visible, .maplibregl-ctrl-group button:focus-visible, [role^="menuitem"]:focus-visible { outline-offset: -2px; }
 /* The selected segment is filled with ink: a light ring, inset so ink shows around it. */
 .ring-inside [aria-pressed="true"]:focus-visible, .ring-inside [aria-current="page"]:focus-visible { outline-color: var(--c-page); outline-offset: -4px; }
 

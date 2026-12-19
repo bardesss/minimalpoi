@@ -10,6 +10,8 @@ export interface MenuItem {
   onSelect: () => void;
   /** Destructive action: rendered in the danger colour. */
   danger?: boolean;
+  /** One of a few options that exclude each other: whether it is the current one. */
+  checked?: boolean;
 }
 
 /**
@@ -151,12 +153,14 @@ export default function MenuButton({
                 key={item.key}
                 ref={(el) => { itemRefs.current[i] = el; }}
                 type="button"
-                role="menuitem"
+                role={item.checked === undefined ? "menuitem" : "menuitemradio"}
+                aria-checked={item.checked}
                 tabIndex={i === activeIndex ? 0 : -1}
                 className="hover-row"
                 onClick={() => select(item)}
                 style={{ textAlign: "left", padding: isMobile ? `${theme.space.lg}px ${theme.space.lg}px` : `${theme.space.md}px ${theme.space.lg}px`, background: "transparent", border: "none", cursor: "pointer", fontFamily: theme.font.ui, fontSize: theme.text.body, fontWeight: 600, color: item.danger ? theme.color.delay : theme.color.ink }}
               >
+                {item.checked !== undefined && <span aria-hidden style={{ display: "inline-block", width: 20 }}>{item.checked ? "✓" : ""}</span>}
                 {item.label}
               </button>
             ))}

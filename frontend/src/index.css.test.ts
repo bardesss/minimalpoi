@@ -43,7 +43,7 @@ describe("index.css identity", () => {
   });
 
   it("draws the ring inside controls that a clipping parent would cut off", () => {
-    for (const sel of [".ring-inside :focus-visible", ".maplibregl-ctrl-group button:focus-visible", '[role="menuitem"]:focus-visible']) {
+    for (const sel of [".ring-inside :focus-visible", ".maplibregl-ctrl-group button:focus-visible", '[role^="menuitem"]:focus-visible']) {
       expect(ruleFor(sel)).toContain("outline-offset: -2px");
     }
   });
