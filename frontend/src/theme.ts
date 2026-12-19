@@ -58,6 +58,8 @@ export const theme = {
     edge: `2px solid ${base.ink}`,
     line: `1px solid ${base.line}`,
   },
+  /** What a dialog lays over the page, see ui/ModalShell. */
+  scrim: "rgba(27,34,40,.5)",
   gradient: {
     /** Not decoration: keeps the controls readable over a photo. */
     detailHero: "linear-gradient(180deg, rgba(0,0,0,.28) 0%, rgba(0,0,0,0) 38%, rgba(0,0,0,.02) 100%)",

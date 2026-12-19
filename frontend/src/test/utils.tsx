@@ -1,5 +1,5 @@
 import type { ReactElement, ReactNode } from "react";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
@@ -47,3 +47,30 @@ export function stubMediaQueries(matches: (query: string) => boolean): () => voi
 
 /** A #rrggbb token the way jsdom reports it on an element's style. */
 export const rgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(", ")})`;
+
+/** A phone-width `matchMedia` that can be turned into a desktop one, and back,
+ * while a component is mounted. */
+export function stubPhoneWidth(phone: boolean): { setPhone: (phone: boolean) => void; restore: () => void } {
+  let now = phone;
+  const listeners = new Set<() => void>();
+  const spy = vi.spyOn(window, "matchMedia").mockImplementation(
+    (query: string) =>
+      ({
+        get matches() { return query === "(max-width: 768px)" && now; },
+        media: query,
+        onchange: null,
+        addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+        removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+        addListener: () => {},
+        removeListener: () => {},
+        dispatchEvent: () => false,
+      }) as unknown as MediaQueryList,
+  );
+  return {
+    setPhone: (next) => {
+      now = next;
+      act(() => { for (const fn of [...listeners]) fn(); });
+    },
+    restore: () => spy.mockRestore(),
+  };
+}

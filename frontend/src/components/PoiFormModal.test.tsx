@@ -1,6 +1,6 @@
 // frontend/src/components/PoiFormModal.test.tsx
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { Category, PoiDraft } from "../types/api";
@@ -8,6 +8,8 @@ import { ApiError } from "../api/client";
 import PoiFormModal from "./PoiFormModal";
 import { coordError, parseCoord, parseCoordPair } from "../lib/geo";
 import { splitTags } from "../lib/tags";
+import { theme } from "../theme";
+import { stubPhoneWidth } from "../test/utils";
 import { MapInsetsProvider, useMapInsetsReader } from "../map/useMapInsets";
 import type { Insets } from "../map/mapInsets";
 
@@ -609,8 +611,8 @@ describe("PoiFormModal docked desktop form (Task 2)", () => {
     const ancestor = dialog.parentElement as HTMLElement;
     expect(ancestor.style.left).toBe("0px");
     expect(ancestor.style.width).toBe("480px");
-    // No element anywhere carries the dark, semi-transparent backdrop fill.
-    expect(document.querySelector('[style*="rgba(26,24,22"]')).toBeNull();
+    expect(ancestor.style.background).toBe("");
+    expect(ancestor.style.backdropFilter).toBe("");
   });
 
   it("keeps the desktop edit form non-modal and outside-click does not close it", async () => {
@@ -831,5 +833,71 @@ describe("PoiFormModal correctness (Task 20)", () => {
     await userEvent.type(screen.getByLabelText(/^name$/i), "Comma");
     await userEvent.tab();
     expect(onCheckDuplicate).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Comma", lat: 52.37, lng: 4.9 }));
+  });
+});
+
+describe("PoiFormModal in the shared shell", () => {
+  const form = (props: Partial<Parameters<typeof PoiFormModal>[0]> = {}) => (
+    <PoiFormModal mode="add" initial={null} categories={cats} coords={null} onSubmit={() => {}} onClose={() => {}} onCheckDuplicate={() => {}} duplicateId={null} getMapCenter={() => ({ lng: 4.9, lat: 52.37 })} {...props} />
+  );
+  const backdrop = () => screen.getByRole("dialog").parentElement as HTMLElement;
+  const crosshair = () => backdrop().querySelector(':scope > [aria-hidden="true"]');
+  let width: ReturnType<typeof stubPhoneWidth> | undefined;
+  beforeEach(() => { width = stubPhoneWidth(true); });
+  afterEach(() => { width?.restore(); vi.restoreAllMocks(); });
+
+  it("renders outside the route sheet it can be opened from", () => {
+    const { container } = render(<div style={{ transform: "translateY(400px)" }}>{form()}</div>);
+    expect(container.contains(screen.getByRole("dialog"))).toBe(false);
+  });
+
+  it("leaves the map in use while adding on a phone, also while picking", () => {
+    const onClose = vi.fn();
+    render(form({ onClose }));
+    const isOpenToTheMap = () => {
+      expect(backdrop().style.background).toBe("");
+      expect(backdrop().style.pointerEvents).toBe("none");
+      fireEvent.click(backdrop());
+      expect(onClose).not.toHaveBeenCalled();
+    };
+    isOpenToTheMap();
+    expect(crosshair()).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /pick on map/i }));
+    isOpenToTheMap();
+    expect(crosshair()).not.toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: /^cancel$/i }));
+    expect(crosshair()).toBeNull();
+  });
+
+  it("covers the page while editing on a phone", () => {
+    render(form({ mode: "edit", initial: editInitial }));
+    expect(backdrop()).toHaveStyle({ background: theme.scrim, zIndex: "2000" });
+  });
+
+  it("keeps the text when a click outside is not confirmed", () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const onClose = vi.fn();
+    render(form({ mode: "edit", initial: editInitial, onClose }));
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Typed" } });
+    fireEvent.click(backdrop());
+    expect(window.confirm).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
+  });
+
+  it("keeps the text when the phone is turned into desktop width", () => {
+    render(form());
+    fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Typed" } });
+    width!.setPhone(false);
+    expect(backdrop()).toHaveStyle({ width: "480px", zIndex: "1500" });
+    expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
+  });
+
+  it("moves the focus to the first wrong field", () => {
+    render(form());
+    fireEvent.click(screen.getByRole("button", { name: /add place/i }));
+    expect(screen.getByLabelText(/^name$/i)).toHaveFocus();
   });
 });

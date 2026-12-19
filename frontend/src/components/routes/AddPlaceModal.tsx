@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { RouteNodeCreate, RouteNodeKind, RouteNodeRole } from "../../types/api";
 import { theme } from "../../theme";
-import ModalShell from "./ModalShell";
+import ModalShell from "../ui/ModalShell";
 import SavedPlacePanel from "./placePanels/SavedPlacePanel";
 import SearchPlacePanel from "./placePanels/SearchPlacePanel";
 import ManualPointPanel from "./placePanels/ManualPointPanel";
@@ -48,7 +48,7 @@ export default function AddPlaceModal({
   }
 
   return (
-    <ModalShell label={title} onClose={onClose} mobileSheet desktopWidth={480} zIndex={2100} cardClassName="poi-scroll">
+    <ModalShell label={title} onClose={onClose} layout="sheet" desktopWidth={480} zIndex={2100} cardClassName="poi-scroll">
         <div style={{ position: "sticky", top: 0, background: theme.color.surface0, display: "flex", alignItems: "center", gap: theme.space.md, padding: "18px 20px 14px", zIndex: 2 }}>
           {method !== null && (
             <Button aria-label="Back" onClick={() => setMethod(null)} size="xs">←</Button>

@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server } from "../test/msw";
 import { renderWithProviders, stubMediaQueries } from "../test/utils";
+import { theme } from "../theme";
 import SettingsModal from "./SettingsModal";
 
 describe("SettingsModal", () => {
@@ -60,4 +61,47 @@ it("scrolls the mobile tab row sideways from a vertical wheel", async () => {
   } finally {
     restore();
   }
+});
+
+describe("SettingsModal in the shared shell", () => {
+  async function open() {
+    const onClose = vi.fn();
+    const view = renderWithProviders(<SettingsModal onClose={onClose} />);
+    const dialog = await screen.findByRole("dialog", { name: "Settings" });
+    // The dialog of the test before this one takes its history entry back one
+    // task after it closed. Let that pass, or it swallows the Back below.
+    await act(() => new Promise((done) => { setTimeout(done, 20); }));
+    return { ...view, onClose, dialog, backdrop: dialog.parentElement as HTMLElement };
+  }
+
+  it("lies over the page with the shared tint", async () => {
+    const { container, dialog, backdrop } = await open();
+    expect(container.contains(dialog)).toBe(false);
+    expect(backdrop).toHaveStyle({ background: theme.scrim, zIndex: "2000" });
+    expect(dialog).toHaveStyle({ width: "720px" });
+  });
+
+  it("closes on a click outside, the close button and Back, but not on a click inside", async () => {
+    const { onClose, dialog, backdrop } = await open();
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole("button", { name: /close/i }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    expect(onClose).toHaveBeenCalledTimes(3);
+  });
+
+  it("fills a phone instead of sliding up as a sheet", async () => {
+    const restore = stubMediaQueries((q) => q.includes("max-width: 768px"));
+    try {
+      const { dialog, backdrop } = await open();
+      expect(dialog.style).toMatchObject({ width: "100%", height: "100%" });
+      expect(dialog.style.animation).toContain("fadeIn");
+      expect(backdrop.style.alignItems).toBe("stretch");
+    } finally {
+      restore();
+    }
+  });
 });
