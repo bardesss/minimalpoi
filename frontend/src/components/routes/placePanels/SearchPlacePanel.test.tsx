@@ -57,7 +57,7 @@ describe("SearchPlacePanel", () => {
     fireEvent.change(screen.getByLabelText("Search places"), { target: { value: "eiffel" } });
     fireEvent.click(screen.getByRole("button", { name: /^search$/i }));
     const status = await screen.findByRole("status");
-    expect(status).toHaveTextContent("Search failed — try again, or fill the form manually.");
+    expect(status).toHaveTextContent("Search failed. Try again, or fill the form manually.");
     expect(status.textContent).not.toMatch(/google api key/i);
   });
 
