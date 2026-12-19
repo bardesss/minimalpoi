@@ -81,6 +81,8 @@ export default function AppShell() {
     { mode: "add"; initial: null } | { mode: "edit"; id: number; initial: PoiFormInitial } | null
   >(null);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
+  // The form is asking for a spot under the crosshair, on a phone.
+  const [picking, setPicking] = useState(false);
   const [addCoords, setAddCoords] = useState<{ lng: number; lat: number } | null>(null);
   const [draftPin, setDraftPin] = useState<{ lng: number; lat: number } | null>(null);
   const [duplicateId, setDuplicateId] = useState<number | null>(null);
@@ -103,8 +105,8 @@ export default function AppShell() {
       if (sidebarCollapsed) setSidebarCollapsed(false);
       pendingSearchFocusRef.current = true;
     } else if (sidebarCollapsed) {
-      // #poi-search isn't in the DOM until the sidebar re-mounts; defer the
-      // focus to the effect below, which fires once it does.
+      // #poi-search can't take focus while the sidebar is hidden; defer it to
+      // the effect below, which fires once it's back.
       setSidebarCollapsed(false);
       pendingSearchFocusRef.current = true;
     } else {
@@ -290,6 +292,7 @@ export default function AppShell() {
   function closeForm() {
     ++dupSeqRef.current;
     setFormState(null);
+    setPicking(false);
     setAddCoords(null);
     setDraftPin(null);
     setDuplicateId(null);
@@ -388,7 +391,7 @@ export default function AppShell() {
       }
     : null;
   const layoutDetail =
-    detailProps && detailMode === "sheet" ? <DetailSheet {...detailProps} />
+    detailProps && detailMode === "sheet" ? <DetailSheet {...detailProps} hidden={picking} />
     : detailProps && detailMode === "sidebar" ? <SidebarDetail {...detailProps} />
     : undefined;
 
@@ -431,6 +434,7 @@ export default function AppShell() {
         sidebar={sidebarContent}
         main={main}
         detail={layoutDetail}
+        sheetAway={picking}
         account={{
           username: user?.username ?? "",
           role: user?.role ?? "member",
@@ -456,6 +460,7 @@ export default function AppShell() {
             const m = mapRef.current;
             return m ? containerCenter(m) : null;
           }}
+          onPickingChange={setPicking}
           onSubmit={submitForm}
           onClose={closeForm}
           onCheckDuplicate={runDuplicateCheck}

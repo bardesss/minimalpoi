@@ -22,6 +22,8 @@ export interface AppLayoutProps {
   /** A selected place's detail view. Mobile: replaces the list sheet (which
    * stays mounted, hidden). Desktop: replaces the list inside the sidebar. */
   detail?: ReactNode;
+  /** Phones only: the list sheet makes room for the map, and comes back as it was. */
+  sheetAway?: boolean;
 }
 
 const reopenBtn = {
@@ -45,67 +47,37 @@ export default function AppLayout(props: AppLayoutProps) {
   const nav = props.routesEnabled ? <NavToggle /> : null;
   const account = <AccountMenu {...props.account} />;
 
-  if (isMobile) {
-    return (
-      <div style={{ position: "relative", height: "100dvh", width: "100vw", background: theme.color.rail }}>
-        {props.main}
-        <BottomSheet
-          label={props.sheetLabel}
-          initial="half"
-          headerLeft={nav ?? undefined}
-          headerRight={
-            <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
-              {props.sheetCount != null && <CountBadge text={props.sheetCount} />}
-              {account}
-            </span>
-          }
-          hidden={props.detail != null}
-        >
-          {props.sidebar}
-        </BottomSheet>
-        {props.detail}
-      </div>
-    );
-  }
-
+  // One tree for both widths. With two, turning a phone would rebuild the list
+  // and the map, and lose everything that is open or typed in them.
   return (
-    <div style={{ display: "flex", height: "100dvh", width: "100vw", background: theme.color.page }}>
-      <aside
-        style={{
-          width: props.collapsed ? 0 : sidebarWidth,
-          flex: "none",
-          borderRight: props.collapsed ? "none" : theme.rule.edge,
-          background: theme.color.surface0,
-          display: "flex",
-          flexDirection: "column",
-          overflow: "hidden",
-          transition: "width .26s ease",
-          zIndex: 1000,
+    <div style={{ position: "relative", display: "flex", height: "100dvh", width: "100vw", background: isMobile ? theme.color.rail : theme.color.page }}>
+      <BottomSheet
+        label={props.sheetLabel}
+        initial="half"
+        headerLeft={nav ?? undefined}
+        headerRight={
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
+            {props.sheetCount != null && <CountBadge text={props.sheetCount} />}
+            {account}
+          </span>
+        }
+        hidden={props.detail != null || props.sheetAway}
+        column={isMobile ? undefined : {
+          width: sidebarWidth,
+          collapsed: props.collapsed,
+          header: <SidebarHeader onCollapse={props.onCollapse} nav={nav} account={account} />,
+          cover: props.detail,
         }}
       >
-        {!props.collapsed && (
-          <div style={{ position: "relative", flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
-            {/* The list stays mounted under the detail so its scroll position survives. */}
-            <div
-              inert={props.detail != null || undefined}
-              aria-hidden={props.detail != null || undefined}
-              style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", visibility: props.detail != null ? "hidden" : undefined }}
-            >
-              <SidebarHeader onCollapse={props.onCollapse} nav={nav} account={account} />
-              {props.sidebar}
-            </div>
-            {props.detail != null && (
-              <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column" }}>{props.detail}</div>
-            )}
-          </div>
-        )}
-      </aside>
-      <main style={{ flex: 1, position: "relative", background: theme.color.rail }}>
+        {props.sidebar}
+      </BottomSheet>
+      <main style={{ ...(isMobile ? { position: "absolute", inset: 0 } : { position: "relative", flex: 1 }), background: theme.color.rail }}>
         {props.main}
-        {props.collapsed && (
+        {!isMobile && props.collapsed && (
           <button type="button" data-focus-id="list" onClick={props.onExpand} className="hover-btn" style={reopenBtn}>{props.reopenLabel}</button>
         )}
       </main>
+      {isMobile && props.detail}
     </div>
   );
 }

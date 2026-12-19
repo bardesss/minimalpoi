@@ -3,13 +3,24 @@
 // pois/categories/settings handlers from test/msw.ts. (Later tasks 13/15/18
 // extend this file and re-import `server`/`http`/`HttpResponse`/`samplePois`
 // when they add per-test `server.use(...)` overrides.)
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { renderWithProviders, stubMediaQueries, stubPhoneWidth } from "../test/utils";
 import { server, samplePois, sampleSettings } from "../test/msw";
 import AppShell from "./AppShell";
+
+/** Just enough of a map for its centre: 1, 2 at first, and 5, 6 under the crosshair. */
+const centredMap = {
+  getZoom: () => 10,
+  getCenter: () => ({ lng: 1, lat: 2 }),
+  getContainer: () => ({ clientWidth: 100, clientHeight: 100 }),
+  unproject: () => ({ lng: 5, lat: 6 }),
+  flyTo: () => {},
+  fitBounds: () => {},
+};
+let fakeMap: typeof centredMap | null = null;
 
 const mapPropsSpy = vi.fn();
 const mapHighlightSpy = vi.fn();
@@ -21,10 +32,12 @@ vi.mock("./MapView", () => ({
     addMode: boolean;
     draftPin?: { lng: number; lat: number } | null;
     onDraftPinMove?: (c: { lng: number; lat: number }) => void;
+    mapRef: { current: unknown };
   }) => {
     mapPropsSpy(props.pois);
     mapHighlightSpy(props.highlightId ?? null);
     mapViewPropsSpy(props);
+    props.mapRef.current = fakeMap;
     return null;
   },
 }));
@@ -225,11 +238,11 @@ describe("AppShell", () => {
     const user = userEvent.setup();
     renderWithProviders(<AppShell />);
     await screen.findByText("Café Modern");
-    // Collapse the sidebar — this unmounts the search input entirely.
+    // Collapse the sidebar — this hides the search input.
     await user.click(screen.getByRole("button", { name: /collapse panel/i }));
-    expect(screen.queryByLabelText(/search places/i)).not.toBeInTheDocument();
-    // Fire the global hotkey; the sidebar (and #poi-search) re-mounts, and
-    // focus should land on the search input once it does.
+    expect(screen.getByLabelText(/search places/i)).not.toBeVisible();
+    // Fire the global hotkey; the sidebar comes back, and focus should land on
+    // the search input once it can take it.
     await act(async () => {
       document.dispatchEvent(new KeyboardEvent("keydown", { key: "/", bubbles: true, cancelable: true }));
     });
@@ -338,7 +351,7 @@ describe("AppShell detail placement", () => {
     fireEvent.click(screen.getByRole("button", { name: /add place/i }));
     fireEvent.change(screen.getByLabelText(/^name$/i), { target: { value: "Typed" } });
     width.setPhone(false);
-    expect(document.querySelector("aside")).not.toBeNull();
+    expect(screen.getByRole("complementary")).toBeInTheDocument();
     expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
     width.setPhone(true);
     expect(screen.getByLabelText(/^name$/i)).toHaveValue("Typed");
@@ -382,6 +395,88 @@ describe("AppShell detail placement", () => {
     mapHighlightSpy.mockClear();
     act(() => { card.focus(); });
     expect(mapHighlightSpy).not.toHaveBeenCalledWith(1);
+  });
+});
+
+describe("picking a location on a phone", () => {
+  let width: ReturnType<typeof stubPhoneWidth>;
+  beforeEach(() => { width = stubPhoneWidth(true); fakeMap = centredMap; });
+  afterEach(() => { width.restore(); fakeMap = null; });
+
+  const listSheet = () => screen.getByText("Café Modern").closest("section")!;
+  const grip = () => listSheet().querySelector('[role="separator"]')!;
+
+  async function pick() {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    // Not where it starts, so coming back to the start would show.
+    fireEvent.keyDown(grip(), { key: "ArrowUp" });
+    expect(grip()).toHaveAttribute("aria-valuetext", "full");
+    await user.click(screen.getByRole("button", { name: "Add place" }));
+    expect(listSheet()).not.toHaveAttribute("inert");
+    await user.click(screen.getByRole("button", { name: "Pick on map" }));
+    expect(listSheet()).toHaveAttribute("inert");
+    expect(listSheet()).not.toBeVisible();
+    return user;
+  }
+  function expectSheetBack() {
+    expect(listSheet()).toBeVisible();
+    expect(listSheet()).not.toHaveAttribute("inert");
+    expect(grip()).toHaveAttribute("aria-valuetext", "full");
+  }
+
+  it.each(["Use this location", "Cancel"])("puts the list sheet away until %s", async (button) => {
+    const user = await pick();
+    await user.click(screen.getByRole("button", { name: button }));
+    expect(screen.getByRole("button", { name: "Pick on map" })).toHaveFocus();
+    expectSheetBack();
+  });
+
+  it("brings the list sheet back after Escape", async () => {
+    const user = await pick();
+    await user.keyboard("{Escape}");
+    await waitFor(expectSheetBack);
+  });
+
+  it("brings the list sheet back after Back", async () => {
+    await pick();
+    act(() => { window.dispatchEvent(new PopStateEvent("popstate")); });
+    await waitFor(expectSheetBack);
+  });
+
+  it("keeps the picked spot when the phone is turned", async () => {
+    const user = await pick();
+    await user.click(screen.getByRole("button", { name: "Use this location" }));
+    expect(screen.getByLabelText(/latitude/i)).toHaveValue("6");
+    width.setPhone(false);
+    expect(screen.getByLabelText(/latitude/i)).toHaveValue("6");
+    expect(screen.getByLabelText(/longitude/i)).toHaveValue("5");
+  });
+
+  it("puts the sheet of a selected place away too", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<AppShell />);
+    await screen.findByText("Café Modern");
+    await user.click(screen.getByRole("button", { name: "Add place" }));
+    act(() => { mapViewPropsSpy.mock.lastCall![0].onSelect(1); });
+    const sheet = screen.getByRole("separator", { name: /resize details/i }).closest("section")!;
+    await user.click(screen.getByRole("button", { name: "Pick on map" }));
+    expect(sheet).not.toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(sheet).toBeVisible();
+  });
+
+  it("shows the form in landscape, and the crosshair again in portrait", async () => {
+    await pick();
+    width.setPhone(false);
+    expect(screen.getByLabelText(/^name$/i)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Use this location" })).not.toBeInTheDocument();
+    expect(screen.getByText("Café Modern")).toBeVisible();
+    expect(document.activeElement).not.toBe(document.body);
+    width.setPhone(true);
+    expect(screen.getByRole("button", { name: "Use this location" })).toBeInTheDocument();
+    expect(listSheet()).not.toBeVisible();
   });
 });
 

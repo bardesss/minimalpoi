@@ -1,25 +1,41 @@
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
+
+const hasMatchMedia = () => typeof window !== "undefined" && typeof window.matchMedia === "function";
+
+/** What to call when a query changes, behind one browser listener per query. The
+ * browser lets React render between two listeners, and then a child could be at
+ * the new width while its parent still passes it what belongs to the old one. */
+const watched = new Map<string, { callbacks: Set<() => void>; stop: () => void }>();
+
+function watch(query: string, onChange: () => void): () => void {
+  if (!hasMatchMedia()) return () => {};
+  let entry = watched.get(query);
+  if (!entry) {
+    const callbacks = new Set<() => void>();
+    const mql = window.matchMedia(query);
+    const notify = () => callbacks.forEach((fn) => fn());
+    mql.addEventListener("change", notify);
+    entry = { callbacks, stop: () => mql.removeEventListener("change", notify) };
+    watched.set(query, entry);
+  }
+  const { callbacks, stop } = entry;
+  callbacks.add(onChange);
+  return () => {
+    callbacks.delete(onChange);
+    if (callbacks.size > 0) return;
+    stop();
+    watched.delete(query);
+  };
+}
 
 /**
  * Subscribe to a CSS media query. SSR/test-safe: when `matchMedia` is
  * unavailable (jsdom), it resolves to `false` so the desktop layout renders.
+ * Every render reads the answer as it is now, so two queries never disagree.
  */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
-    return window.matchMedia(query).matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-
-  return matches;
+  const subscribe = useCallback((onChange: () => void) => watch(query, onChange), [query]);
+  return useSyncExternalStore(subscribe, () => hasMatchMedia() && window.matchMedia(query).matches, () => false);
 }
 
 /** True on phone-sized viewports (≤768px). */

@@ -50,6 +50,35 @@ function renderLayout(over: Partial<React.ComponentProps<typeof AppLayout>> = {}
 }
 
 describe("AppLayout", () => {
+  it.each([["sidebar", "SIDEBAR"], ["main", "MAIN"]])("keeps the %s when the width crosses the phone breakpoint", (slot, label) => {
+    let phone = true;
+    const restore = stubMediaQueries((q) => q === "(max-width: 768px)" && phone);
+    try {
+      const layout = (collapsed: boolean) => (
+        <MemoryRouter>
+          <AppLayout
+            routesEnabled sheetLabel="Places" collapsed={collapsed}
+            onCollapse={vi.fn()} onExpand={vi.fn()} reopenLabel="» 2 places"
+            sidebar={null} main={null} {...{ [slot]: <input aria-label={label} /> }} account={account}
+          />
+        </MemoryRouter>
+      );
+      const { rerender } = render(layout(false));
+      const input = document.querySelector("input");
+      phone = false;
+      rerender(layout(false));
+      expect(document.querySelector("input")).toBe(input);
+      rerender(layout(true));
+      expect(document.querySelector("input")).toBe(input);
+      phone = true;
+      rerender(layout(true));
+      expect(document.querySelector("input")).toBe(input);
+      expect(screen.getByLabelText(label)).toBeVisible();
+    } finally {
+      restore();
+    }
+  });
+
   let restore: (() => void) | null = null;
   afterEach(() => {
     restore?.();
@@ -94,7 +123,9 @@ describe("AppLayout", () => {
   it("shows the reopen button when collapsed", () => {
     renderLayout({ collapsed: true });
     expect(screen.getByRole("button", { name: /2 places/i })).toBeInTheDocument();
-    expect(screen.queryByText("SIDEBAR")).not.toBeInTheDocument();
+    // Still there, for a dialog that was opened from it.
+    expect(screen.getByText("SIDEBAR")).not.toBeVisible();
+    expect(screen.getByText("SIDEBAR").closest("[inert]")).not.toBeNull();
   });
 
   it("mobile: shows the count it is given in the sheet header", () => {
@@ -106,9 +137,8 @@ describe("AppLayout", () => {
   it("widens the sidebar on very wide viewports", () => {
     const restore = mockWideMatchMedia();
     try {
-      const { container } = renderLayout();
-      const aside = container.querySelector("aside");
-      expect(aside).toHaveStyle({ width: "640px" });
+      renderLayout();
+      expect(screen.getByRole("complementary")).toHaveStyle({ width: "640px" });
     } finally {
       restore();
     }
