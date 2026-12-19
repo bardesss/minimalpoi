@@ -100,6 +100,26 @@ describe("removing a stop that has a file this person has not seen", () => {
     expect(screen.getByText("Hotel")).toBeInTheDocument();
   });
 
+  it("keeps the keyboard focus: on the question, again on a new one, then on the next stop", async () => {
+    await open();
+    files = [file(3, "ticket.pdf")];
+    screen.getByRole("button", { name: "More actions for Hotel" }).focus();
+    await userEvent.keyboard("{Enter}");
+    screen.getByRole("menuitem", { name: "Remove from route" }).focus();
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("group", { name: "Remove Hotel and its file?" });
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+    files = [...files, file(4, "hotel.pdf")];
+    await userEvent.keyboard("{Tab}{Enter}");
+    await screen.findByRole("group", { name: "Remove Hotel and its 2 files?" });
+    expect(screen.getByRole("button", { name: "Cancel" })).toHaveFocus();
+
+    await userEvent.keyboard("{Tab}{Enter}");
+    await waitFor(() => expect(screen.queryByText("Hotel")).not.toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("button", { name: "More actions for Museum" })).toHaveFocus());
+  });
+
   it("says so when the files cannot be fetched", async () => {
     await open();
     files = [file(3, "ticket.pdf")];
