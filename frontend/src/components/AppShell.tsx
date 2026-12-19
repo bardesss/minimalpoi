@@ -4,7 +4,8 @@ import type { Map as MlMap } from "maplibre-gl";
 import { useAuth } from "../auth/AuthContext";
 import { canModify } from "../auth/permissions";
 import { useToast } from "./Toast";
-import { useCategories, useCreatePoi, useDeletePoi, useEnrich, useMyVisits, usePlaceDraft, usePois, useSearchPlaces, useSettings, useTags, useUpdatePoi, useUploadImage, useCheckDuplicate, useVersion } from "../queries/hooks";
+import { useCategories, useCreatePoi, useEnrich, useMyVisits, usePlaceDraft, usePois, useSearchPlaces, useSettings, useTags, useUpdatePoi, useUploadImage, useCheckDuplicate, useVersion } from "../queries/hooks";
+import { useDeleteWithUndo } from "../queries/useDeletes";
 import { filterPois, UNCATEGORIZED_ID } from "../lib/filterPois";
 import type { Category, Poi, PoiCreate, VisitedFilter } from "../types/api";
 import { boundsOf } from "../map/bounds";
@@ -43,7 +44,7 @@ export default function AppShell() {
 
   const createPoi = useCreatePoi();
   const updatePoi = useUpdatePoi();
-  const deletePoi = useDeletePoi();
+  const remove = useDeleteWithUndo();
   const checkDuplicate = useCheckDuplicate();
   const enrich = useEnrich();
   const searchPlaces = useSearchPlaces();
@@ -320,14 +321,10 @@ export default function AppShell() {
     }
   }
 
-  async function confirmDelete() {
-    if (selectedId == null) return;
-    try {
-      await deletePoi.mutateAsync(selectedId);
-      setSelectedId(null);
-    } catch (e) {
-      notify(e instanceof Error ? e.message : "Delete failed", "error");
-    }
+  function deleteSelected() {
+    if (!selectedPoi) return;
+    remove({ kind: "poi", id: selectedPoi.id, name: selectedPoi.name });
+    setSelectedId(null);
   }
 
   const total = poisQuery.data?.length ?? 0;
@@ -381,7 +378,7 @@ export default function AppShell() {
         category: selectedPoi.category_id != null ? categoriesById[selectedPoi.category_id] : undefined,
         onClose: () => setSelectedId(null),
         onEdit: () => openEdit(selectedPoi),
-        onDelete: confirmDelete,
+        onDelete: deleteSelected,
         canModify: canModify(user, selectedPoi.created_by),
       }
     : null;

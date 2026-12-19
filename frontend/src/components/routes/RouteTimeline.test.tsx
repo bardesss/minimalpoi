@@ -12,13 +12,15 @@ const hexToRgb = (hex: string) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice
 
 const add = vi.fn();
 const update = vi.fn();
+vi.mock("../../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => vi.fn(),
+  useRemoveStop: () => vi.fn(),
+}));
 vi.mock("../../queries/hooks", () => ({
   useAddNode: () => ({ mutate: add, isPending: false }),
   useUpdateNode: () => ({ mutate: update, isPending: false }),
-  useDeleteNode: () => ({ mutate: vi.fn(), isPending: false }),
   usePois: () => ({ data: [{ id: 7, name: "Utrecht", lat: 52.09, lng: 5.12 }] }),
   useUploadRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
   useSearchPlaces: () => ({ mutateAsync: vi.fn() }),
   usePlaceDraft: () => ({ mutateAsync: vi.fn() }),
   useCreatePoi: () => ({ mutateAsync: vi.fn() }),

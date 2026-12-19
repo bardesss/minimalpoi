@@ -11,7 +11,7 @@ import { useResetScrollOn } from "./useResetScrollOn";
  * that replaces the list sheet while a place is selected. Peek shows the name
  * and the action row; the map stays interactive above it.
  */
-export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void | Promise<void>; canModify?: boolean }) {
+export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean }) {
   const { dialogRef } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: false, trapFocus: false });
   // The dialog element is also the sheet's scroller.
   useResetScrollOn(dialogRef, poi.id);

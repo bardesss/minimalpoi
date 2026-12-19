@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
 import { theme } from "../theme";
 import { useIsMobile } from "../lib/useMediaQuery";
 import { useAuth } from "../auth/AuthContext";
-import { useAddNode, useCategories, useDeleteRoute, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
+import { useAddNode, useCategories, usePois, useRoute, useRoutes, useRouteWeather, useSettings, useTeams, useVersion } from "../queries/hooks";
+import { useDeleteWithUndo } from "../queries/useDeletes";
+import { useHiddenIds } from "../lib/pendingDeletes";
 import type { Poi, RouteNodeKind } from "../types/api";
 import { poisNotInRoute } from "../map/routePois";
 import { computeInsertPosition } from "../map/insertPosition";
@@ -40,7 +42,8 @@ export default function RoutesPage() {
   const routesQuery = useRoutes();
   const settingsQuery = useSettings();
   const version = useVersion();
-  const deleteRoute = useDeleteRoute();
+  const remove = useDeleteWithUndo();
+  const hiddenRoutes = useHiddenIds("route");
   const teamsQuery = useTeams();
 
   const { id: routeIdParam } = useParams();
@@ -198,13 +201,12 @@ export default function RoutesPage() {
       ]
     : [];
 
-  async function onDeleteRoute() {
+  function onDeleteRoute() {
     if (!detail) return;
-    await deleteRoute.mutateAsync(detail.id);
+    remove({ kind: "route", id: detail.id, name: detail.name });
     setConfirmDel(false);
-    navigate("/routes");
+    navigate("/routes", { replace: true });
   }
-
 
   const panel = (
     <div className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", padding: theme.space.xl }}>
@@ -281,7 +283,7 @@ export default function RoutesPage() {
                 <div style={{ marginTop: 18 }}>
                   {confirmDel ? (
                     <div style={{ display: "flex", gap: theme.space.md }}>
-                      <Button variant="danger" onClick={onDeleteRoute} pending={deleteRoute.isPending}>Confirm delete</Button>
+                      <Button variant="danger" onClick={onDeleteRoute}>Confirm delete</Button>
                       <Button onClick={() => setConfirmDel(false)}>Cancel</Button>
                     </div>
                   ) : (
@@ -295,6 +297,9 @@ export default function RoutesPage() {
       )}
     </div>
   );
+
+  // Deleted a moment ago, and back is still possible.
+  if (selectedId != null && hiddenRoutes.has(selectedId)) return <Navigate to="/routes" replace />;
 
   return (
     <>

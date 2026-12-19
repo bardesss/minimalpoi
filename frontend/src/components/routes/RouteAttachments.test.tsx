@@ -5,9 +5,12 @@ import type { RouteAttachment } from "../../types/api";
 
 const upload = vi.fn();
 const del = vi.fn();
+vi.mock("../../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => del,
+  useRemoveStop: () => vi.fn(),
+}));
 vi.mock("../../queries/hooks", () => ({
   useUploadRouteAttachment: () => ({ mutate: upload, isPending: false }),
-  useDeleteRouteAttachment: () => ({ mutate: del, isPending: false }),
 }));
 
 beforeEach(() => {
@@ -38,7 +41,7 @@ describe("RouteAttachments", () => {
   it("deletes an attachment when editable", () => {
     render(<RouteAttachments routeId={1} nodeId={5} attachments={[pdf]} canEdit />);
     fireEvent.click(screen.getByRole("button", { name: /delete hotel\.pdf/i }));
-    expect(del).toHaveBeenCalledWith(3);
+    expect(del).toHaveBeenCalledWith({ kind: "attachment", id: 3, name: "hotel.pdf", routeId: 1 });
   });
 
   it("hides upload and delete controls in read-only mode", () => {

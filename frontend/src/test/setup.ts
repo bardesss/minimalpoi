@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
-import { configure } from "@testing-library/react";
+import { act, configure } from "@testing-library/react";
 import { afterAll, afterEach, beforeAll } from "vitest";
+import { dropDeletes } from "../lib/pendingDeletes";
 import { server } from "./msw";
 
 // findBy*/waitFor give up after 1s by default. A full run builds 133 jsdom
@@ -61,4 +62,6 @@ if (typeof window !== "undefined" && typeof window.matchMedia === "undefined") {
 
 beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
+// Deletes that wait for their undo outlive a component, and so a test.
+afterEach(() => act(() => dropDeletes()));
 afterAll(() => server.close());

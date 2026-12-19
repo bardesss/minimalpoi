@@ -4,7 +4,8 @@ import { PLATE, theme } from "../../theme";
 import type { StopState } from "../../lib/stopState";
 import StopPlate, { LineColumn, RowCaption } from "./StopPlate";
 import { useIsMobile, useIsCoarsePointer } from "../../lib/useMediaQuery";
-import { useDeleteNode, useUpdateNode } from "../../queries/hooks";
+import { useUpdateNode } from "../../queries/hooks";
+import { useRemoveStop } from "../../queries/useDeletes";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Bookmark, Navigation } from "lucide-react";
@@ -93,7 +94,7 @@ function RouteNodeRow({
   onSaveAsPlace?: (node: RouteNode) => void;
 }) {
   const updateNode = useUpdateNode(routeId);
-  const deleteNode = useDeleteNode(routeId);
+  const removeStop = useRemoveStop(routeId);
   const isMobile = useIsMobile();
   const isCoarse = useIsCoarsePointer();
   const bigGrip = isMobile || isCoarse;
@@ -132,7 +133,7 @@ function RouteNodeRow({
     ...(node.poi_id == null && canEdit
       ? [{ key: "save", label: "Save as place", onSelect: () => onSaveAsPlace?.(node) }]
       : []),
-    { key: "remove", label: "Remove from route", danger: true, onSelect: () => deleteNode.mutate(node.id) },
+    { key: "remove", label: "Remove from route", danger: true, onSelect: () => void removeStop(node) },
   ];
 
   const dragHandleProps = draggable

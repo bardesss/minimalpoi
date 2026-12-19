@@ -162,44 +162,20 @@ describe("AppShell", () => {
     await waitFor(() => expect(search).toHaveFocus());
   });
 
-  it("deletes a place and closes the detail panel", async () => {
+  it("deletes a place: closes the detail, takes it off the list, and Undo brings it back", async () => {
     const user = userEvent.setup();
-    let deleted = false;
-    server.use(
-      http.delete("/api/pois/:id", () => {
-        deleted = true;
-        return new HttpResponse(null, { status: 204 });
-      }),
-      http.get("/api/pois", () =>
-        HttpResponse.json(deleted ? [samplePois[1]] : samplePois),
-      ),
-    );
-    renderWithProviders(<AppShell />);
-    await screen.findByText("Café Modern");
-    // Open detail panel by clicking the card in the sidebar
-    await user.click(screen.getByRole("button", { name: /café modern/i }));
-    // Wait for the detail panel heading to appear
-    expect(await screen.findByRole("heading", { name: "Café Modern" })).toBeInTheDocument();
-    await user.click(screen.getByRole("button", { name: /more actions/i }));
-    await user.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    // Detail panel should close
-    expect(screen.queryByRole("heading", { name: "Café Modern" })).not.toBeInTheDocument();
-  });
-
-  it("shows a toast and resets the confirm bar when delete is rejected", async () => {
-    const user = userEvent.setup();
-    server.use(
-      http.delete("/api/pois/:id", () => HttpResponse.json({ detail: "Not allowed" }, { status: 403 })),
-    );
+    const asked = vi.fn();
+    server.use(http.delete("/api/pois/:id", () => { asked(); return new HttpResponse(null, { status: 204 }); }));
     renderWithProviders(<AppShell />, { route: "/?place=1" });
     await screen.findByRole("button", { name: /edit place/i });
     await user.click(screen.getByRole("button", { name: /more actions/i }));
     await user.click(screen.getByRole("menuitem", { name: /delete place/i }));
-    await user.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(await screen.findByText(/not allowed/i)).toBeInTheDocument();
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /edit place/i })).toBeInTheDocument();
+    await user.click(within(screen.getByRole("group", { name: /confirm/i })).getByRole("button", { name: /delete/i }));
+    expect(screen.queryByRole("heading", { name: "Café Modern" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /café modern/i })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.getByRole("button", { name: /café modern/i })).toBeInTheDocument();
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it("member sees no Edit/Delete on others' POI", async () => {

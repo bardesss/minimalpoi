@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, setUnauthorizedHandler } from "../api/client";
+import { dropDeletes, flushDeletes } from "../lib/pendingDeletes";
 import { SessionNotPersistedError } from "./errors";
 import { getMe, login as loginRequest, logout as logoutRequest } from "../api/auth";
 import type { UserRead } from "../types/api";
@@ -46,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // page, instead of rendering a signed-in shell whose every query fails.
   useEffect(() => {
     setUnauthorizedHandler(() => {
+      dropDeletes();
       // Drop cached data too, so the next identity never sees this one's.
       qc.clear();
       setUser(null);
@@ -71,6 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = async () => {
+    // While there is still a session to send them with.
+    await flushDeletes();
     await logoutRequest();
     qc.clear();
     setUser(null);

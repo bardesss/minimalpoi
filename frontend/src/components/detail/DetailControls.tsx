@@ -10,7 +10,7 @@ import Button from "../ui/Button";
  * Containers key this by place id so an armed confirmation never carries over
  * to another place.
  */
-export default function DetailControls({ onEdit, onDelete, layout, trailing, canModify = true }: { onEdit: () => void; onDelete: () => void | Promise<void>; layout: "footer" | "header"; trailing?: ReactNode; canModify?: boolean }) {
+export default function DetailControls({ onEdit, onDelete, layout, trailing, canModify = true }: { onEdit: () => void; onDelete: () => void; layout: "footer" | "header"; trailing?: ReactNode; canModify?: boolean }) {
   const [confirming, setConfirming] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
@@ -44,17 +44,6 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
     }
   }
 
-  // Whether or not the delete succeeds, the confirm bar goes away; on success
-  // the container unmounts this (keyed by place id) anyway.
-  async function confirmDelete() {
-    try {
-      await onDelete();
-    } finally {
-      returnFocusRef.current = true;
-      setConfirming(false);
-    }
-  }
-
   if (!canModify) return <>{trailing}</>;
 
   if (confirming) {
@@ -62,7 +51,7 @@ export default function DetailControls({ onEdit, onDelete, layout, trailing, can
       <div role="group" aria-label="Confirm delete" data-dialog-escape="ignore" onKeyDown={onConfirmKeyDown} style={{ display: "flex", alignItems: "center", gap: theme.space.md, flex: 1 }}>
         <span style={{ flex: 1, fontSize: theme.text.body, fontWeight: 700, color: theme.color.delay }}>Delete this place?</span>
         <Button ref={cancelRef} onClick={cancel} style={small}>Cancel</Button>
-        <Button onClick={confirmDelete} variant="danger" style={small}>Delete</Button>
+        <Button onClick={onDelete} variant="danger" style={small}>Delete</Button>
       </div>
     );
   }

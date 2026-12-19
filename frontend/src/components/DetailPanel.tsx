@@ -21,7 +21,7 @@ export default function DetailPanel({
   category: Category | undefined;
   onClose: () => void;
   onEdit: () => void;
-  onDelete: () => void | Promise<void>;
+  onDelete: () => void;
   canModify?: boolean;
 }) {
   // Not a backdrop modal: Escape/back/return-focus always apply. The panel is

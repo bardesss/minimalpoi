@@ -5,7 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../test/msw";
 import { makeClient } from "../test/utils";
-import { useComments, useCreatePoi, useDeletePoi, useEnrich, useImportPois, useMyVisits, usePois, useRestoreBackup, useTags, useUpdatePoi, useUploadImage, useUpsertVisit, useUsers, useTeams, useVisits } from "./hooks";
+import { useComments, useCreatePoi, useEnrich, useImportPois, useMyVisits, usePois, useRestoreBackup, useTags, useUpdatePoi, useUploadImage, useUpsertVisit, useUsers, useTeams, useVisits } from "./hooks";
 
 function wrapper(client = makeClient()) {
   return ({ children }: { children: ReactNode }) => (
@@ -54,23 +54,6 @@ describe("data hooks", () => {
     await waitFor(() => expect(h.result.current.pois.isSuccess).toBe(true));
     await h.result.current.update.mutateAsync({ id: 2, body: { name: "B2" } });
     await waitFor(() => expect(h.result.current.pois.data?.find((p) => p.id === 2)?.name).toBe("B2"));
-    expect(getCount).toBe(1);
-  });
-
-  it("useDeletePoi removes the row from ['pois'] without a refetch", async () => {
-    const client = makeClient();
-    let getCount = 0;
-    server.use(
-      http.get("/api/pois", () => {
-        getCount += 1;
-        return HttpResponse.json([{ id: 1, name: "A" }, { id: 2, name: "B" }]);
-      }),
-      http.delete("/api/pois/2", () => new HttpResponse(null, { status: 204 })),
-    );
-    const h = renderHook(() => ({ pois: usePois(), del: useDeletePoi() }), { wrapper: wrapper(client) });
-    await waitFor(() => expect(h.result.current.pois.isSuccess).toBe(true));
-    await h.result.current.del.mutateAsync(2);
-    await waitFor(() => expect(h.result.current.pois.data?.map((p) => p.id)).toEqual([1]));
     expect(getCount).toBe(1);
   });
 

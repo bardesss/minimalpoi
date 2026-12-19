@@ -168,13 +168,18 @@ export function dayForInsert(route: RouteDetail, position: number | null): strin
   return addDays(arrive, span);
 }
 
+/** The stop that `after` has and `before` did not. A teammate may have added
+ * one too; ours was answered last, so it has the highest id. */
+export function addedStop(before: RouteDetail | undefined, after: RouteDetail): RouteNode | undefined {
+  const known = new Set(before?.nodes.map((n) => n.id));
+  return after.nodes.filter((n) => n.role == null && !known.has(n.id)).sort((a, b) => b.id - a.id)[0];
+}
+
 /** What adding a stop did, read from the server's answer, so the day and the
  * number are the ones the itinerary shows. Null when nothing was added. */
 export function describeAdded(before: RouteDetail, after: RouteDetail, locale?: string): string | null {
-  const known = new Set(before.nodes.map((n) => n.id));
   const middle = after.nodes.filter((n) => n.role == null);
-  // A teammate may have added one too; ours has the highest id.
-  const added = middle.filter((n) => !known.has(n.id)).sort((a, b) => b.id - a.id)[0];
+  const added = addedStop(before, after);
   if (!added) return null;
   const day = groupNodesByDay({ ...after, nodes: middle }).find((g) => g.nodes.includes(added));
   if (!day) return null;

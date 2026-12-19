@@ -1,6 +1,7 @@
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createCategory, deleteCategory, getCategories, updateCategory } from "../api/categories";
-import { checkDuplicate, createPoi, deletePoi, getPois, updatePoi } from "../api/pois";
+import { checkDuplicate, createPoi, getPois, updatePoi } from "../api/pois";
 import { getFullSettings, getSettings, updateSettings } from "../api/settings";
 import { deleteTag, getTags, renameTag } from "../api/tags";
 import { createToken, getTokens, revokeToken } from "../api/tokens";
@@ -14,15 +15,19 @@ import { restoreBackup } from "../api/backup";
 import { getVersion } from "../api/version";
 import { createUser, deleteUser, getUsers, updateUser } from "../api/users";
 import { createTeam, deleteTeam, getTeamCandidates, getTeams, setPreferredTeam, updateTeam } from "../api/teams";
+import { useHiddenIds } from "../lib/pendingDeletes";
 import { useAuth } from "../auth/AuthContext";
 import {
-  addNode, createRoute, deleteNode, deleteRoute, deleteRouteAttachment, getRoute, getRoutes,
+  addNode, createRoute, deleteRoute, getRoute, getRoutes,
   getRouteWeather, updateNode, updateRoute, uploadRouteAttachment,
 } from "../api/routes";
-import type { RouteCreate, RouteDetail, RouteNodeCreate, RouteNodeUpdate, RouteUpdate } from "../types/api";
+import type { RouteCreate, RouteDetail, RouteNodeCreate, RouteNodeUpdate, RouteSummary, RouteUpdate } from "../types/api";
 
+/** The places, without the ones waiting to be deleted (see pendingDeletes). */
 export function usePois() {
-  return useQuery({ queryKey: ["pois"], queryFn: getPois });
+  const hidden = useHiddenIds("poi");
+  const select = useCallback((pois: Poi[]) => (hidden.size ? pois.filter((p) => !hidden.has(p.id)) : pois), [hidden]);
+  return useQuery({ queryKey: ["pois"], queryFn: getPois, select });
 }
 
 export function useCategories() {
@@ -61,16 +66,6 @@ export function useUpdatePoi() {
       if (!patchPois(qc, (old) => old.map((p) => (p.id === updated.id ? updated : p)))) {
         qc.invalidateQueries({ queryKey: ["pois"] });
       }
-    },
-  });
-}
-
-export function useDeletePoi() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: (id: number) => deletePoi(id),
-    onSuccess: (_res, id) => {
-      if (!patchPois(qc, (old) => old.filter((p) => p.id !== id))) qc.invalidateQueries({ queryKey: ["pois"] });
     },
   });
 }
@@ -339,10 +334,17 @@ export function useDeleteComment(poiId: number) {
 }
 
 export function useRoutes() {
-  return useQuery({ queryKey: ["routes"], queryFn: getRoutes });
+  const hidden = useHiddenIds("route");
+  const select = useCallback((routes: RouteSummary[]) => (hidden.size ? routes.filter((r) => !hidden.has(r.id)) : routes), [hidden]);
+  return useQuery({ queryKey: ["routes"], queryFn: getRoutes, select });
 }
 export function useRoute(id: number | null) {
-  return useQuery({ queryKey: ["routes", id], queryFn: () => getRoute(id as number), enabled: id != null });
+  const hidden = useHiddenIds("attachment");
+  const select = useCallback(
+    (route: RouteDetail) => (hidden.size ? { ...route, attachments: route.attachments.filter((a) => !hidden.has(a.id)) } : route),
+    [hidden],
+  );
+  return useQuery({ queryKey: ["routes", id], queryFn: () => getRoute(id as number), enabled: id != null, select });
 }
 /** Per-day forecast for a route. `enabled` is the caller's weather_enabled
  * check, so nothing is requested while the admin toggle is off (the endpoint
@@ -428,11 +430,6 @@ export function useUpdateRoutePlan() {
     onSettled: () => qc.invalidateQueries({ queryKey: ["routes"] }),
   });
 }
-export function useDeleteRoute() {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: (id: number) => deleteRoute(id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["routes"] }) });
-}
 function useNodeMutation<T>(fn: (v: T) => Promise<RouteDetail>) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: fn,
@@ -444,16 +441,8 @@ export function useAddNode(routeId: number) {
 export function useUpdateNode(routeId: number) {
   return useNodeMutation(({ nodeId, body }: { nodeId: number; body: RouteNodeUpdate }) => updateNode(routeId, nodeId, body));
 }
-export function useDeleteNode(routeId: number) {
-  return useNodeMutation((nodeId: number) => deleteNode(routeId, nodeId));
-}
 export function useUploadRouteAttachment(routeId: number) {
   const qc = useQueryClient();
   return useMutation({ mutationFn: ({ file, nodeId }: { file: File; nodeId?: number }) => uploadRouteAttachment(routeId, file, nodeId),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["routes", routeId] }) });
-}
-export function useDeleteRouteAttachment(routeId: number) {
-  const qc = useQueryClient();
-  return useMutation({ mutationFn: (aid: number) => deleteRouteAttachment(routeId, aid),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["routes", routeId] }) });
 }

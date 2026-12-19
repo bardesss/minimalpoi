@@ -22,7 +22,7 @@ export function updateRoute(id: number, body: RouteUpdate): Promise<RouteDetail>
   return apiFetch<RouteDetail>(`/api/routes/${id}`, { method: "PATCH", headers: routeClientHeaders(), body: JSON.stringify(body) });
 }
 export function deleteRoute(id: number): Promise<void> {
-  return apiFetch<void>(`/api/routes/${id}`, { method: "DELETE", headers: routeClientHeaders() });
+  return apiFetch<void>(`/api/routes/${id}`, { method: "DELETE", keepalive: true, headers: routeClientHeaders() });
 }
 export function addNode(routeId: number, body: RouteNodeCreate): Promise<RouteDetail> {
   return apiFetch<RouteDetail>(`/api/routes/${routeId}/nodes`, { method: "POST", headers: routeClientHeaders(), body: JSON.stringify(body) });
@@ -40,7 +40,7 @@ export function uploadRouteAttachment(routeId: number, file: File, nodeId?: numb
   return apiFetch<RouteAttachment>(`/api/routes/${routeId}/attachments`, { method: "POST", body: form });
 }
 export function deleteRouteAttachment(routeId: number, aid: number): Promise<void> {
-  return apiFetch<void>(`/api/routes/${routeId}/attachments/${aid}`, { method: "DELETE" });
+  return apiFetch<void>(`/api/routes/${routeId}/attachments/${aid}`, { method: "DELETE", keepalive: true });
 }
 export type RouteExportFormat = "geojson" | "gpx" | "kml";
 const routeExportUrl = (id: number, format: RouteExportFormat = "geojson") =>

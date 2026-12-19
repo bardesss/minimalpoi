@@ -12,7 +12,7 @@ import Button from "../ui/Button";
  * of the list, so the map keeps its full width. "Back to list" returns to the
  * list, which stayed mounted (scroll position intact).
  */
-export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void | Promise<void>; canModify?: boolean }) {
+export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean }) {
   const { dialogRef } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: false, trapFocus: false });
   const scrollRef = useRef<HTMLDivElement | null>(null);
   useResetScrollOn(scrollRef, poi.id);

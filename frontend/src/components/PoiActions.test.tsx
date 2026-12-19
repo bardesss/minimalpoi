@@ -234,7 +234,7 @@ describe("PoiActions — review list and guarded mutations", () => {
     renderWithProviders(<PoiActions poiId={1} />);
     await userEvent.click(await screen.findByRole("button", { name: /rate 4/i }));
     await userEvent.click(screen.getByRole("button", { name: /save review/i }));
-    expect(await screen.findByRole("status")).toHaveTextContent(/could not save/i);
+    expect(await screen.findByText(/could not save/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /save review/i })).toBeInTheDocument();
   });
 });

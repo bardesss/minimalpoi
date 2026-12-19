@@ -3,6 +3,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import PublicRoutePage from "./PublicRoutePage";
+import { ToastProvider } from "../components/Toast";
 import { ApiError } from "../api/client";
 import type { PublicRouteResponse } from "../api/public";
 
@@ -53,13 +54,13 @@ const openRoute: PublicRouteResponse = {
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <QueryClientProvider client={client}>
+    <QueryClientProvider client={client}><ToastProvider>
       <MemoryRouter initialEntries={["/s/tok"]}>
         <Routes>
           <Route path="/s/:token" element={<PublicRoutePage />} />
         </Routes>
       </MemoryRouter>
-    </QueryClientProvider>,
+    </ToastProvider></QueryClientProvider>,
   );
 }
 

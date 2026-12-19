@@ -8,7 +8,7 @@ import { ApiError } from "../api/client";
 import { ToastProvider } from "../components/Toast";
 
 const createPlanAsync = vi.fn().mockResolvedValue({ id: 5 });
-const deleteAsync = vi.fn().mockResolvedValue(undefined);
+const deleteItem = vi.fn();
 const exportRouteMock = vi.fn();
 vi.mock("../api/routes", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../api/routes")>()),
@@ -37,6 +37,10 @@ vi.mock("../components/routes/ShareImageModal", () => ({
 }));
 
 const addNodeMutate = vi.fn();
+vi.mock("../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => deleteItem,
+  useRemoveStop: () => vi.fn(),
+}));
 vi.mock("../queries/hooks", () => ({
   useRoutes: () => ({ data: [{ id: 5, name: "NL trip", start_date: "2026-07-14", end_date: "2026-07-20", scheduled_end_date: "2026-07-16", node_count: 3, stop_count: 1, created_by: 1, owner_username: "admin", team_id: 3, team_name: "Crew" }], isLoading: false }),
   useRoute: () => ({ data: routeState.detail, isLoading: false }),
@@ -52,13 +56,10 @@ vi.mock("../queries/hooks", () => ({
   useCreatePoi: () => ({ mutateAsync: vi.fn() }),
   useAddNode: () => ({ mutate: addNodeMutate, isPending: false }),
   useUpdateNode: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteNode: () => ({ mutate: vi.fn(), isPending: false }),
   usePois: () => ({ data: [] }),
   useCategories: () => ({ data: [] }),
   useUploadRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
-  useDeleteRouteAttachment: () => ({ mutate: vi.fn(), isPending: false }),
   useVersion: () => ({ data: { update_available: false } }),
-  useDeleteRoute: () => ({ mutateAsync: deleteAsync, isPending: false }),
 }));
 
 vi.mock("../auth/AuthContext", () => ({
@@ -70,7 +71,7 @@ vi.mock("../queries/useRouteEvents", () => ({ useRouteEvents: () => {} }));
 beforeEach(() => {
   routeState.detail = detail;
   createPlanAsync.mockClear();
-  deleteAsync.mockClear();
+  deleteItem.mockClear();
 });
 
 function renderPage(initialEntries: string[] = ["/routes"]) {
@@ -167,7 +168,8 @@ describe("RoutesPage", () => {
     fireEvent.click(screen.getByRole("button", { name: /NL trip/i }));
     fireEvent.click(await screen.findByRole("button", { name: /delete route/i }));
     fireEvent.click(screen.getByRole("button", { name: /confirm delete/i }));
-    await waitFor(() => expect(deleteAsync).toHaveBeenCalledWith(5));
+    expect(deleteItem).toHaveBeenCalledWith({ kind: "route", id: 5, name: "NL trip" });
+    expect(await screen.findByRole("button", { name: /new route/i })).toBeInTheDocument();
   });
 
   it("assigns a team when creating a route", async () => {

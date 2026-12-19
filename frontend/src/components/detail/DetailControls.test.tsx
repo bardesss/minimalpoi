@@ -74,13 +74,4 @@ describe("DetailControls", () => {
     expect(screen.queryByRole("button", { name: /more actions/i })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
-
-  it("resets the confirm bar when delete fails", async () => {
-    const onDelete = vi.fn().mockRejectedValue(new Error("403"));
-    render(<DetailControls layout="footer" onEdit={() => {}} onDelete={() => onDelete().catch(() => {})} />);
-    await armConfirm();
-    await userEvent.click(screen.getByRole("button", { name: /^delete$/i }));
-    expect(await screen.findByRole("button", { name: /edit place/i })).toBeInTheDocument();
-    expect(screen.queryByText(/delete this place\?/i)).not.toBeInTheDocument();
-  });
 });

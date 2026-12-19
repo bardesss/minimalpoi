@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from "react";
 import type { Poi, RouteDetail } from "../types/api";
 import { missingPlaces } from "../lib/stopState";
+import { useHiddenIds } from "../lib/pendingDeletes";
 
 const NONE: ReadonlySet<number> = new Set();
 
@@ -14,7 +15,12 @@ export function useMissingPlaces(
   pois: { data?: Poi[]; dataUpdatedAt: number; refetch: () => unknown },
 ): ReadonlySet<number> {
   const stale = route.dataUpdatedAt > pois.dataUpdatedAt;
-  const unknown = useMemo(() => (route.data ? missingPlaces(route.data, pois.data ?? null) : new Set<number>()), [route.data, pois.data]);
+  // A place that can still be undone is out of the list, but not gone.
+  const hidden = useHiddenIds("poi");
+  const unknown = useMemo(() => {
+    const ids = route.data ? missingPlaces(route.data, pois.data ?? null) : NONE;
+    return hidden.size ? new Set([...ids].filter((id) => !hidden.has(id))) : ids;
+  }, [route.data, pois.data, hidden]);
   const ask = stale && unknown.size > 0;
   const { refetch } = pois;
   useEffect(() => {

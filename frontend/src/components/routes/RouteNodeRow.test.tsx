@@ -7,9 +7,12 @@ import type { Category, Poi, RouteNode } from "../../types/api";
 const update = vi.fn();
 const del = vi.fn();
 const pending = { value: false };
+vi.mock("../../queries/useDeletes", () => ({
+  useDeleteWithUndo: () => vi.fn(),
+  useRemoveStop: () => del,
+}));
 vi.mock("../../queries/hooks", () => ({
   useUpdateNode: () => ({ mutate: update, isPending: pending.value }),
-  useDeleteNode: () => ({ mutate: del, isPending: false }),
 }));
 
 beforeEach(() => { update.mockClear(); del.mockClear(); pending.value = false; });
@@ -77,7 +80,7 @@ describe("RouteNodeRow", () => {
   it("deletes from the overflow menu", async () => {
     render(<RouteNodeRow node={stay} routeId={1} canEdit />);
     await userEvent.click(await menuItem(/^remove from route$/i));
-    expect(del).toHaveBeenCalledWith(5);
+    expect(del).toHaveBeenCalledWith(stay);
   });
 });
 

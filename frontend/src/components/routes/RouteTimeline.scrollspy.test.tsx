@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RouteTimeline from "./RouteTimeline";
+import { ToastProvider } from "../Toast";
 import { groupNodesByDay } from "../../lib/routeDays";
 import type { RouteDetail, RouteNode } from "../../types/api";
 
@@ -96,11 +97,11 @@ function layout(scroller: Element, cards: Element[], tops: number[], { atBottom 
 function renderTimeline(props: Partial<React.ComponentProps<typeof RouteTimeline>> = {}) {
   const qc = new QueryClient();
   const view = render(
-    <QueryClientProvider client={qc}>
+    <QueryClientProvider client={qc}><ToastProvider>
       <div className="poi-scroll">
         <RouteTimeline route={route} canEdit={false} {...props} />
       </div>
-    </QueryClientProvider>,
+    </ToastProvider></QueryClientProvider>,
   );
   return { ...view, scroller: view.container.querySelector(".poi-scroll")! };
 }
