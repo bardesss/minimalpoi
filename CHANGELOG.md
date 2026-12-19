@@ -1,5 +1,66 @@
 # Changelog
 
+## [4.12.0](https://github.com/bardesss/minimalpoi/compare/v4.11.0...v4.12.0) (2026-12-19)
+
+
+### Features
+
+* **auth:** pending state, autofill and errors at the field ([ecf537b](https://github.com/bardesss/minimalpoi/commit/ecf537b4e7c0afb849b0a46d9736282ed39493be))
+* **forms:** show each error at its field ([5a698c9](https://github.com/bardesss/minimalpoi/commit/5a698c958145881eb4a7890e1b37470215d6d298))
+* **places:** name the active filters and offer to clear them ([4c2f8ae](https://github.com/bardesss/minimalpoi/commit/4c2f8aefb75508e617bdb1ddbdc59ce514ebe144))
+* **routes:** add the numbered stop plate ([9331eb3](https://github.com/bardesss/minimalpoi/commit/9331eb36a80bfecb269c521b490d3dac68543e5f))
+* **routes:** draw each day as a line diagram ([914b475](https://github.com/bardesss/minimalpoi/commit/914b475ae28c4f831af8ac34dcee4d3eb6ad9859))
+* **routes:** draw the map stops as numbered plates ([e3119a3](https://github.com/bardesss/minimalpoi/commit/e3119a3e7c922e8223667717c037f78faa5c1179))
+* **routes:** show the day plan as a numbered line ([5d70464](https://github.com/bardesss/minimalpoi/commit/5d7046448e7a041fb26482a2ca187bee6fc5bbc1))
+* **routes:** show weekday, date and today on the day strip ([81cc035](https://github.com/bardesss/minimalpoi/commit/81cc035f7b7aaa000c2a8d03cace6292839838ad))
+* **routes:** work out the state of every stop ([0c001a4](https://github.com/bardesss/minimalpoi/commit/0c001a4aacd57650378f0f48d97ef85b2cf2a445))
+* states and words (phase 4) ([fe3191c](https://github.com/bardesss/minimalpoi/commit/fe3191cfee249018f8fbe42ce49fc51f9bf67865))
+* **ui:** ask with the app's own confirmation in the place form and map settings ([262554b](https://github.com/bardesss/minimalpoi/commit/262554bc554fdb7bb1df1bac9c795e5060819cdd))
+* **ui:** confirmations name what is deleted ([9c68fb3](https://github.com/bardesss/minimalpoi/commit/9c68fb380cd57420f12e797802da6b9a29099bdf))
+* **ui:** Departure design tokens, Barlow and new app icons ([124070a](https://github.com/bardesss/minimalpoi/commit/124070a4ba79d3827df178a5d0b626fa6bcd14ec))
+* **ui:** loading states shaped like their result ([8d2d9b0](https://github.com/bardesss/minimalpoi/commit/8d2d9b07b60c47f2e1b61b1e00daa522903c56b8))
+* **ui:** replace the last two browser confirm dialogs ([0956991](https://github.com/bardesss/minimalpoi/commit/0956991c07a016ddf36470a07c1c22c824ab972e))
+* **ui:** toasts can carry an action ([ebe3e7b](https://github.com/bardesss/minimalpoi/commit/ebe3e7b03b18f7ff778c87a3c4b290fb9ccb2698))
+* undo for places, routes, stops and files ([d5b3a06](https://github.com/bardesss/minimalpoi/commit/d5b3a065b8a624a2e6b324bdef49ccd38028d86f))
+
+
+### Bug Fixes
+
+* **map:** keep keyboard focus in the itinerary when a stop is highlighted ([6638e4b](https://github.com/bardesss/minimalpoi/commit/6638e4bc13bc409fcbcdc9c8b3506c2a222ab0a0))
+* **places:** keep an unsaved review when a phone is turned ([6f59c75](https://github.com/bardesss/minimalpoi/commit/6f59c75ca46f2aa51942d3760590bfd78e88183d))
+* **places:** keep an unsaved review when a phone is turned ([150b1c6](https://github.com/bardesss/minimalpoi/commit/150b1c61b1fac53594239146d99b2901980f5c06)), closes [#414](https://github.com/bardesss/minimalpoi/issues/414)
+* **places:** keep the place form when a phone is turned ([b7cce35](https://github.com/bardesss/minimalpoi/commit/b7cce35f74f9063558d7f317f20b4e9a89b33bb2))
+* **places:** keep your place in the details when a phone is turned ([13d4b6e](https://github.com/bardesss/minimalpoi/commit/13d4b6ee763414951f994af3fe1230d74c961f65))
+* **places:** keep your place in the details when a phone is turned ([aab546f](https://github.com/bardesss/minimalpoi/commit/aab546f7a19d0faa3f561417cb750a21ad11cb0c)), closes [#416](https://github.com/bardesss/minimalpoi/issues/416)
+* **places:** offer picking on the map only where it works ([98c5863](https://github.com/bardesss/minimalpoi/commit/98c586374943c83d26c108ad3ea540dd9efcdd7b))
+* **routes:** add the route once when the basemap changes early ([d9b77e6](https://github.com/bardesss/minimalpoi/commit/d9b77e679d493df9b7a1549d252416f7c8a7a241))
+* **routes:** add the route once when the basemap changes early ([055c374](https://github.com/bardesss/minimalpoi/commit/055c374e717f5d90fe7be1109ea6af0d7a73dca9)), closes [#385](https://github.com/bardesss/minimalpoi/issues/385)
+* **routes:** ask before a stop goes with a file a teammate just added ([038f746](https://github.com/bardesss/minimalpoi/commit/038f74661d72b99e5f5e53236162e63c13571ef4)), closes [#400](https://github.com/bardesss/minimalpoi/issues/400)
+* **routes:** ask before deleting a file a teammate just added ([1cc6678](https://github.com/bardesss/minimalpoi/commit/1cc6678824136449d3c7cad514e279af3f2b3340))
+* **routes:** frame a day chosen before the map has loaded ([e19dac8](https://github.com/bardesss/minimalpoi/commit/e19dac86a130c1533a13074bbbe29e22f8f9a5a2))
+* **routes:** frame a day without stops when it is chosen ([b9fe9c2](https://github.com/bardesss/minimalpoi/commit/b9fe9c293b39965f302ea207fe02fe0c53dbcae4))
+* **routes:** keep a dragged stop's shape ([bec1c68](https://github.com/bardesss/minimalpoi/commit/bec1c68d6f96263622bd6fd253b58be5f4d7d148))
+* **routes:** keep the day strip flush and the plates' font redraw safe ([99ee3ce](https://github.com/bardesss/minimalpoi/commit/99ee3cec0d7201505a1d108b82b88cebe6c0abbf))
+* **routes:** keep the number on every visible route pin ([baef6c1](https://github.com/bardesss/minimalpoi/commit/baef6c1060cbb9aa863cd6ecc30d1269173fc12d))
+* **routes:** refuse to delete a stop or route with files the caller has not seen ([78bc6a5](https://github.com/bardesss/minimalpoi/commit/78bc6a565fbda6bb388d3b4be273c77436876d29))
+* **routes:** say so when a file or a change to a stop is refused ([0a61276](https://github.com/bardesss/minimalpoi/commit/0a61276eaca2afaef4244ab7351fe8417bcf2892)), closes [#412](https://github.com/bardesss/minimalpoi/issues/412)
+* **routes:** show the drives from the start and to the end in the day plan ([fe40efc](https://github.com/bardesss/minimalpoi/commit/fe40efc9e0ea802c0d1c652c68302c65b00dbe56))
+* **routes:** show the drives from the start and to the end in the day plan ([b1b6acd](https://github.com/bardesss/minimalpoi/commit/b1b6acd1bc21b0c7ecab756d7a7c98660d7c15bd))
+* **routes:** use the start and end point in the map framing and in Navigate ([555a790](https://github.com/bardesss/minimalpoi/commit/555a7901cdf9aef162a7c5a4e7f9a75c165029e7))
+* **routes:** use the start and end point in the map framing and in Navigate ([4961d17](https://github.com/bardesss/minimalpoi/commit/4961d17e5def1c721b17f22e067611e13d2a2733))
+* **ui:** ask again on Back after keeping unsaved changes ([9d041e6](https://github.com/bardesss/minimalpoi/commit/9d041e6af88a34210a093b753678ce44c5b0d0d3))
+* **ui:** correct counts and say which day a stop lands in ([85acc24](https://github.com/bardesss/minimalpoi/commit/85acc240aeacdccb6f5b82057908cbd3e99831dd))
+* **ui:** do not count places that are still loading ([323497d](https://github.com/bardesss/minimalpoi/commit/323497d04896587097197ef152500b829b751f4b))
+* **ui:** keep Back and map picking working in the place form ([1cb0107](https://github.com/bardesss/minimalpoi/commit/1cb0107bf08722d25ef8f2c3ed4077438df3ac28))
+* **ui:** keep the keyboard focus around forms and while saving ([2434d3e](https://github.com/bardesss/minimalpoi/commit/2434d3e4d831ab06218497b7f4ca1d1bc7378cce))
+* **ui:** keep the keyboard focus when the focused element goes away ([ab2cb93](https://github.com/bardesss/minimalpoi/commit/ab2cb93f7d500d9fb8148b951554366b7452d314))
+* **ui:** keep the keyboard focus when the focused element goes away ([5bc46ab](https://github.com/bardesss/minimalpoi/commit/5bc46abd26300241c1e5183ca4e81d889231838d)), closes [#399](https://github.com/bardesss/minimalpoi/issues/399)
+* **ui:** keep the keyboard focus, and say so when a change to a route fails ([70b6b01](https://github.com/bardesss/minimalpoi/commit/70b6b01bea19aa7238c462ce7c5a3757541b692b))
+* **ui:** keep what is open when a phone is turned, and clear the map while picking ([dcdf432](https://github.com/bardesss/minimalpoi/commit/dcdf432d7a6ab7bdb5c7256bc3719c955a49ef68))
+* **ui:** keep what is open when a phone is turned, and clear the map while picking ([5c5f0e7](https://github.com/bardesss/minimalpoi/commit/5c5f0e73866c3653dbd4ffd6be29a16b3238d618)), closes [#403](https://github.com/bardesss/minimalpoi/issues/403) [#405](https://github.com/bardesss/minimalpoi/issues/405)
+* **ui:** show hover looks only on devices that can hover ([3b92a80](https://github.com/bardesss/minimalpoi/commit/3b92a802f42a449fafd29a528dc2ad281ef10dd9))
+* undo toasts keep to their own moment and person ([1b657b3](https://github.com/bardesss/minimalpoi/commit/1b657b331c5bc37a2f8ff9d313f7d46ff5390f2b))
+
 ## [4.11.0](https://github.com/bardesss/minimalpoi/compare/v4.10.2...v4.11.0) (2026-12-18)
 
 
