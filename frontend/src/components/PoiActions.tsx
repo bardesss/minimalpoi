@@ -174,7 +174,7 @@ export default function PoiActions({ poiId }: { poiId: number }) {
   }
 
   return (
-    <div ref={rootRef} tabIndex={-1} role="group" aria-label="Reviews" style={{ marginTop: 18 }}>
+    <div ref={rootRef} data-detail-section="reviews" tabIndex={-1} role="group" aria-label="Reviews" style={{ marginTop: 18 }}>
       <SectionLabel>Reviews</SectionLabel>
       <div style={{ display: "flex", flexDirection: "column", gap: theme.space.lg }}>
         {/* Your review */}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Snap = "peek" | "half" | "full";
+export type HeldSnap = [Snap, (snap: Snap) => void];
 const ORDER: Snap[] = ["peek", "half", "full"];
 
 /** Default fraction of the viewport each snap is translated DOWN by. */
@@ -54,9 +55,16 @@ export interface SheetDrag {
  * more open; a quick flick moves at least one snap in the flick's direction
  * (further if the finger already dragged the sheet past it).
  */
-export function useSheetDrag(initial: Snap): SheetDrag {
-  const [snap, setSnap] = useState<Snap>(initial);
-  const [translate, setTranslate] = useState(() => vh(DEFAULT_HIDE[initial]));
+export function useSheetDrag(initial: Snap, held?: HeldSnap): SheetDrag {
+  const own = useState<Snap>(initial);
+  const [snap, store] = held ?? own;
+  const snapRef = useRef(snap);
+  snapRef.current = snap;
+  const setSnap = useCallback((next: (now: Snap) => Snap) => {
+    snapRef.current = next(snapRef.current);
+    store(snapRef.current);
+  }, [store]);
+  const [translate, setTranslate] = useState(() => vh(DEFAULT_HIDE[snap]));
   const [dragging, setDragging] = useState(false);
   const drag = useRef<{
     startY: number;
@@ -144,14 +152,14 @@ export function useSheetDrag(initial: Snap): SheetDrag {
       const pick = velocity < 0 ? Math.max : Math.min;
       best = ORDER[pick(ORDER.indexOf(best), ORDER.indexOf(flung))];
     }
-    setSnap(best);
-  }, [translate]);
+    setSnap(() => best);
+  }, [translate, setSnap]);
 
-  const raiseTo = useCallback((target: Snap) => setSnap((s) => (ORDER.indexOf(s) < ORDER.indexOf(target) ? target : s)), []);
-  const cycle = useCallback(() => setSnap((s) => (s === "full" ? "peek" : ORDER[ORDER.indexOf(s) + 1])), []);
+  const raiseTo = useCallback((target: Snap) => setSnap((s) => (ORDER.indexOf(s) < ORDER.indexOf(target) ? target : s)), [setSnap]);
+  const cycle = useCallback(() => setSnap((s) => (s === "full" ? "peek" : ORDER[ORDER.indexOf(s) + 1])), [setSnap]);
   const step = useCallback((dir: 1 | -1) => {
     setSnap((s) => ORDER[Math.min(Math.max(ORDER.indexOf(s) + dir, 0), ORDER.length - 1)]);
-  }, []);
+  }, [setSnap]);
 
   const restTranslate = vh(DEFAULT_HIDE[snap]);
   return {

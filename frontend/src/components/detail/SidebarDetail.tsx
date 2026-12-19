@@ -4,7 +4,7 @@ import { theme } from "../../theme";
 import { useDialog } from "../../lib/useDialog";
 import { DetailBody, DetailHero, DetailSummary } from "./DetailParts";
 import DetailControls from "./DetailControls";
-import { useResetScrollOn } from "./useResetScrollOn";
+import { useDetailPosition } from "./useDetailPosition";
 import Button from "../ui/Button";
 
 /**
@@ -15,7 +15,7 @@ import Button from "../ui/Button";
 export default function SidebarDetail({ poi, category, onClose, onEdit, onDelete, canModify = true }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean }) {
   const { dialogRef } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: false, trapFocus: false });
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  useResetScrollOn(scrollRef, poi.id);
+  useDetailPosition(dialogRef, scrollRef, poi.id);
   return (
     <div ref={dialogRef} role="region" aria-label={poi.name} style={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column", background: theme.color.surface0 }}>
       <div style={{ padding: `${theme.space.lg}px ${theme.space.xl}px`, borderBottom: `1px solid ${theme.color.line}`, flex: "none" }}>

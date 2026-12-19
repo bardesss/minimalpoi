@@ -58,7 +58,7 @@ const oneLine = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellip
 export function DetailSummary({ poi, compact = false }: { poi: Poi; compact?: boolean }) {
   const clamp = compact ? oneLine : undefined;
   return (
-    <div style={{ padding: "18px 20px 0" }}>
+    <div data-detail-section="summary" style={{ padding: "18px 20px 0" }}>
       <h2 title={compact ? poi.name : undefined} style={{ margin: 0, fontSize: theme.text.title, fontWeight: 700, fontFamily: theme.font.cond, letterSpacing: ".01em", lineHeight: 1.15, ...clamp }}>{poi.name}</h2>
       {poi.address && <p title={compact ? poi.address : undefined} style={{ margin: `${theme.space.md}px 0 ${theme.space.lg}px`, fontSize: theme.text.body, color: theme.color.inkSoft, ...clamp }}>📍 {poi.address}</p>}
       {!poi.address && <div style={{ height: 12 }} />}
@@ -77,7 +77,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       <p style={{ margin: `0 0 ${theme.space.xl}px`, ...figureStyle, fontSize: theme.text.small, color: theme.color.inkMuted }}>{poi.lat.toFixed(5)}, {poi.lng.toFixed(5)}</p>
 
       {(poi.phone || poi.website || poi.email) && (
-        <div className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, overflow: "hidden", marginBottom: theme.space.xl }}>
+        <div data-detail-section="contact" className="ring-inside" style={{ borderRadius: theme.radius.card, border: `1px solid ${theme.color.line}`, background: theme.color.page, overflow: "hidden", marginBottom: theme.space.xl }}>
           {poi.phone && (tel
             ? <a href={tel} style={{ display: "block", padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500, color: theme.color.ink, textDecoration: "none" }}>{formatPhoneDisplay(poi.phone)}</a>
             : <div style={{ padding: "11px 14px", fontSize: theme.text.body, fontWeight: 500 }}>{formatPhoneDisplay(poi.phone)}</div>)}
@@ -91,7 +91,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       )}
 
       {poi.tags.length > 0 && (
-        <div style={{ marginBottom: theme.space.xl }}>
+        <div data-detail-section="tags" style={{ marginBottom: theme.space.xl }}>
           <SectionLabel>Tags</SectionLabel>
           <div style={{ display: "flex", flexWrap: "wrap", gap: theme.space.sm }}>
             {poi.tags.map((t) => (
@@ -102,7 +102,7 @@ export function DetailBody({ poi }: { poi: Poi }) {
       )}
 
       {poi.notes && (
-        <div>
+        <div data-detail-section="notes">
           <SectionLabel>Notes</SectionLabel>
           <p style={{ margin: 0, fontSize: theme.text.body, lineHeight: 1.55, color: theme.color.ink, whiteSpace: "pre-wrap" }}>{poi.notes}</p>
         </div>

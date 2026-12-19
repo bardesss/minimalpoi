@@ -2,9 +2,11 @@ import { theme } from "../../theme";
 import type { Category, Poi } from "../../types/api";
 import { useDialog } from "../../lib/useDialog";
 import BottomSheet from "../BottomSheet";
+import type { Snap } from "../useSheetDrag";
 import { CategoryPill, DetailCloseButton, DetailBody, DetailHero, DetailSummary } from "./DetailParts";
 import DetailControls from "./DetailControls";
-import { useResetScrollOn } from "./useResetScrollOn";
+import { useDetailState } from "./detailState";
+import { useDetailPosition } from "./useDetailPosition";
 
 /**
  * Mobile place detail: a draggable sheet over the map (peek / half / full)
@@ -14,9 +16,10 @@ import { useResetScrollOn } from "./useResetScrollOn";
 export default function DetailSheet({ poi, category, onClose, onEdit, onDelete, canModify = true, hidden }: { poi: Poi; category: Category | undefined; onClose: () => void; onEdit: () => void; onDelete: () => void; canModify?: boolean; /** Makes room for the map, and comes back as it was. */ hidden?: boolean }) {
   const { dialogRef } = useDialog<HTMLDivElement>(onClose, { closeOnBackdrop: false, trapFocus: false });
   // The dialog element is also the sheet's scroller.
-  useResetScrollOn(dialogRef, poi.id);
+  useDetailPosition(dialogRef, dialogRef, poi.id);
+  const snap = useDetailState<Snap>(poi.id, "sheet", "peek");
   return (
-    <BottomSheet label={poi.name} initial="peek" insetKey="detail-sheet" hidden={hidden} handleLabel="Drag to resize details">
+    <BottomSheet label={poi.name} heldSnap={snap} insetKey="detail-sheet" hidden={hidden} handleLabel="Drag to resize details">
       <div ref={dialogRef} className="poi-scroll" style={{ flex: 1, minHeight: 0, overflowY: "auto", paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: theme.space.md, padding: `0 ${theme.space.xl}px` }}>
           <CategoryPill category={category} />
