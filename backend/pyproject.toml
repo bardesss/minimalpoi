@@ -13,18 +13,18 @@ requires-python = ">=3.12"
 license = "MIT"
 license-files = ["../LICENSE"]
 dependencies = [
-    "fastapi>=0.168.0",
+    "fastapi>=0.168.3",
     "uvicorn[standard]>=0.57.0",
-    "sqlmodel>=0.0.50",
+    "sqlmodel>=0.0.51",
     "pyjwt>=2.15.1",
     "bcrypt>=5.1.0",
     "cryptography>=51.0.1",
-    "python-multipart>=0.0.34",
+    "python-multipart>=0.0.37",
     "httpx>=0.29.0",
     "pillow>=13.0.0",
     "phonenumbers>=9.0.45",
     "slowapi>=0.1.9",
-    "mcp>=2.3.0,<3",
+    "mcp>=2.4.0,<3",
 ]
 
 [project.optional-dependencies]
