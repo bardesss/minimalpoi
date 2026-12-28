@@ -8,11 +8,14 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 
 **Collect** the places worth remembering, **rate** the ones you've been, and **route** them into a trip — one map, one team, one container you own end to end.
 
+![Map of Lisbon with category-colored pins next to a list of saved places](.github/screenshots/map.webp)
+
 ---
 
 ## Contents
 
 - [✨ Features](#-features)
+- [📸 Screenshots](#-screenshots)
 - [🚀 Deploy](#-deploy)
   - [Option A — Docker](#option-a--docker-recommended) · [Option B — docker compose](#option-b--docker-compose) · [Option C — Podman](#option-c--podman)
   - [Other platforms](#other-platforms) · [Unraid](#unraid) · [Proxmox VE (LXC)](#proxmox-ve-lxc)
@@ -76,6 +79,28 @@ Drop a pin or paste a link to auto-fill the details, rate the spots you've been,
 - **Sessions you can end** — logging out ends that user's session on **all of their devices**, not just the current browser (API tokens for MCP clients stay valid). Disabling a user, or changing their password or role, signs them out everywhere and revokes their API tokens.
 - **Update notifications** — checks GitHub releases and tells you when a newer version is out.
 - **Simple to run** — ships as a single multi-arch **Linux** image (`linux/amd64` + `linux/arm64`, so it runs on x86 servers and ARM boards / Apple Silicon alike), stores everything in SQLite on one volume, and needs **no external services**.
+
+---
+
+## 📸 Screenshots
+
+The businesses, people and reviews shown are made up. Map: [OpenFreeMap](https://openfreemap.org/) © [OpenMapTiles](https://www.openmaptiles.org/), data from [OpenStreetMap](https://www.openstreetmap.org/copyright).
+
+**Place details** with tags, notes and your team's reviews
+
+![Details of a restaurant, with tags, notes and three reviews, beside the map](.github/screenshots/place.webp)
+
+**Route planner** with a day-by-day itinerary
+
+![Six-day route from Lisbon to Porto, with the itinerary beside the map](.github/screenshots/route.webp)
+
+**Dark mode**
+
+![The map and place list in dark mode](.github/screenshots/map-dark.webp)
+
+**On a phone**
+
+<img src=".github/screenshots/mobile.webp" alt="The map above the place list on a phone" width="300">
 
 ---
 
@@ -509,6 +534,20 @@ cd frontend && npm install && npm run dev
 Interactive API docs are at **http://127.0.0.1:8000/docs**.
 
 For a production-style single process, `cd frontend && npm run build` emits `frontend/dist`, which the backend serves automatically on port 7676.
+
+### Refreshing the screenshots
+
+Run this after a visible UI change. It needs [uv](https://docs.astral.sh/uv/), Node.js 26 and internet access for the map tiles.
+
+```bash
+npm ci --prefix frontend
+cd tools/screenshots
+npm ci
+npx playwright install --only-shell chromium
+npm start
+```
+
+It builds the frontend, starts a temporary instance with the demo data from `tools/screenshots/data.mjs`, and overwrites the images in `.github/screenshots`. Your own data is not touched.
 
 <sub>Tests: `python -m pytest` (backend) · `npm test` (frontend).</sub>
 
