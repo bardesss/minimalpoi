@@ -134,7 +134,9 @@ button, input, select, textarea { font-family: inherit; }
 @media (max-width: 768px) {
   /* Larger, finger-friendly map controls; keep zoom clear of the bottom sheet. */
   .maplibregl-ctrl-group button { width: 44px; height: 44px; }
-  .maplibregl-ctrl-bottom-left, .maplibregl-ctrl-bottom-right { display: none; }
+  .maplibregl-ctrl-bottom-left { display: none; }
+  /* The credit stays visible above the bottom sheet, which covers the bottom of the map. */
+  .maplibregl-ctrl-bottom-right { bottom: var(--map-covered-bottom, 0px); }
 
   /* iOS Safari zooms the layout when focusing an input below 16px. The shared
      input styles are inline (14/12.5px) so this override needs !important.
