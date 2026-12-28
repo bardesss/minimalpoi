@@ -1,0 +1,11 @@
+{
+  "name": "minimalpoi-screenshots",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node run.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1"
+  }
+}
