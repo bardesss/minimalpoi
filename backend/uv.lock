@@ -4,11 +4,11 @@ requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
-    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
     "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'win32'",
-    "python_full_version >= '3.15' and platform_python_implementation == 'PyPy' and sys_platform != 'win32'",
     "python_full_version == '3.14.*' and platform_python_implementation == 'PyPy' and sys_platform != 'win32'",
     "python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version < '3.14' and sys_platform != 'win32'",
@@ -306,7 +306,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.168.3"
+version = "0.168.5"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -319,9 +319,9 @@ dependencies = [
     { name = "typing-inspection", version = "0.4.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "typing-inspection", version = "0.4.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/10/90/26e35edac22d795c259f9c54dc97c28a08b53ec03c35225bfc5426974341/fastapi-0.168.3.tar.gz", hash = "sha256:cf94ae7ed632d1aefcd67c57367eef87550e553be913298775648f731fcc6c02", size = 569014, upload-time = "2026-12-17T21:44:07.009Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/af/d7/01905eb5767d515e69ba920cb0d498ec5d7d496840b16a6a9619caa042a2/fastapi-0.168.5.tar.gz", hash = "sha256:7d3b4f4377ac398b9e5ccb4bce7aa51f59151b871c6589cb09d5f6ec13e49706", size = 574327, upload-time = "2026-12-25T15:27:15.002Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/96/f77bb3a0a3fdaa6877bbe4cebf2b9792e495a267c3ded1483fe73f296b58/fastapi-0.168.3-py3-none-any.whl", hash = "sha256:8e53f25ff06f116f30b2478938bce798b8456b2c0ae0d3ef91939ae423226fcb", size = 165471, upload-time = "2026-12-17T21:44:05.508Z" },
+    { url = "https://files.pythonhosted.org/packages/53/a8/a3e5c64bf73a47ed5dcaebffa8f870e141cb764cc77315a99f88cf3e2962/fastapi-0.168.5-py3-none-any.whl", hash = "sha256:2abdef5085a70245d5e87ba742ef791abf14417879a9cd4471192712b967df64", size = 167103, upload-time = "2026-12-25T15:27:13.228Z" },
 ]
 
 [[package]]
@@ -552,7 +552,7 @@ wheels = [
 
 [[package]]
 name = "mcp"
-version = "2.4.0"
+version = "2.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "anyio" },
@@ -572,23 +572,23 @@ dependencies = [
     { name = "typing-inspection", version = "0.4.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
     { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/41/05/35f6937746fb272bafd1b0b2cabf497babadfec71c3e6bbbff812aa387a0/mcp-2.4.0.tar.gz", hash = "sha256:d34b032a711ba9228d8e313bdb5d3c47faaeee5e8af0a837e232e6aeb8e126bf", size = 5013946, upload-time = "2026-12-18T23:43:55.919Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/15/6cf6ac2bd3132052f1339f366a5684940083a291834ce973bd6cead7c083/mcp-2.4.1.tar.gz", hash = "sha256:9617ceb4193b1f6600c38749a71a5ec707fbc1201f8ae5bff2d951252eb5030d", size = 5019459, upload-time = "2026-12-23T00:59:14.592Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/46/42/90d1c636f34f05596c35acbc32065f0858de7d4aa266a73c4048e15fbff3/mcp-2.4.0-py3-none-any.whl", hash = "sha256:17eaeb940d1f8e379b9fd18af621f33cfcafc6928a17b28bfe51285c58565875", size = 513392, upload-time = "2026-12-18T23:43:52.174Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/76/065b985741857b145f8b3bec92548f39ae1781d52f58e21c583c5a34ca46/mcp-2.4.1-py3-none-any.whl", hash = "sha256:172d0b4eca9ec477363d66482792d4f94fffed40d63983403bf4ed9d179f0681", size = 515883, upload-time = "2026-12-23T00:59:11.54Z" },
 ]
 
 [[package]]
 name = "mcp-types"
-version = "2.4.0"
+version = "2.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic", version = "2.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
     { name = "pydantic", version = "2.14.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.15'" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f1/25/ece32408c8088058c25293bf89f440b94365a235cff0fd826470eaad782d/mcp_types-2.4.0.tar.gz", hash = "sha256:e4894e2cdea74d676929e7a79d18f48651d4d550be9ef2a4f56287493f8aad53", size = 66561, upload-time = "2026-12-18T23:43:58.551Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7b/c6/7826eabde68c0a74093477d0f07d81b418ceaa49812a5e19d8745c017af9/mcp_types-2.4.1.tar.gz", hash = "sha256:330e190ecf6bf41386cf101fd275545f68479887c2c44d622658d749b367295a", size = 66594, upload-time = "2026-12-23T00:59:16.183Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/b5/05/be50b2e8ee105ed4b414db224b3c27dff371275c4f8c403def8ddefb7b40/mcp_types-2.4.0-py3-none-any.whl", hash = "sha256:d1506a9032d6f94fb3b7adaf00cd63315e7c73e7c19a43bbb1f22634daf48c7d", size = 69805, upload-time = "2026-12-18T23:43:53.91Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/d4/f2a4bf200fc0511a73e198e621ff197f4a851df90f4b9bc1d4afa5beb6ae/mcp_types-2.4.1-py3-none-any.whl", hash = "sha256:7de6ba58ee5448a5609e7b78781c84bea90d6dbf624eaee0f62ff1adc8be8f3a", size = 69836, upload-time = "2026-12-23T00:59:13.373Z" },
 ]
 
 [[package]]
@@ -624,17 +624,17 @@ requires-dist = [
     { name = "anyio", marker = "extra == 'dev'", specifier = ">=4.16.0" },
     { name = "bcrypt", specifier = ">=5.1.0" },
     { name = "cryptography", specifier = ">=51.0.1" },
-    { name = "fastapi", specifier = ">=0.168.3" },
+    { name = "fastapi", specifier = ">=0.168.5" },
     { name = "httpx", specifier = ">=0.29.0" },
-    { name = "mcp", specifier = ">=2.4.0,<3" },
-    { name = "phonenumbers", specifier = ">=9.0.45" },
+    { name = "mcp", specifier = ">=2.4.1,<3" },
+    { name = "phonenumbers", specifier = ">=9.0.46" },
     { name = "pillow", specifier = ">=13.0.0" },
     { name = "psycopg", extras = ["binary"], marker = "extra == 'postgres'", specifier = ">=3.3.10" },
     { name = "pyjwt", specifier = ">=2.15.1" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=9.2.0" },
     { name = "python-multipart", specifier = ">=0.0.37" },
     { name = "slowapi", specifier = ">=0.1.9" },
-    { name = "sqlmodel", specifier = ">=0.0.51" },
+    { name = "sqlmodel", specifier = ">=0.0.52" },
     { name = "uvicorn", extras = ["standard"], specifier = ">=0.58.0" },
 ]
 provides-extras = ["dev", "postgres"]
@@ -662,11 +662,11 @@ wheels = [
 
 [[package]]
 name = "phonenumbers"
-version = "9.0.45"
+version = "9.0.46"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/94/92/a6abb78a4dc88b5d25d5f98876b0fd703c551d639060e8a2662942081c6e/phonenumbers-9.0.45.tar.gz", hash = "sha256:965de6fdf10f5f6f2278154ad461713204f75e197f9fa8244710c52808a48794", size = 2315914, upload-time = "2026-12-04T11:24:15.651Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/62/cd8ba4905e5432ceea95b997cfeec878b8899d1f82c65ae72f9ef229c358/phonenumbers-9.0.46.tar.gz", hash = "sha256:8d06606ae07b942d7b0824f22ca07e42e434ab13d3fc72a2ae7f4f577c4f0dfb", size = 2227626, upload-time = "2026-12-21T11:42:04.396Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/92/f4/a5e4b654e532aeeb559f75d1a48b42c13e7aba211895b60751f30176bcdb/phonenumbers-9.0.45-py2.py3-none-any.whl", hash = "sha256:2bfce602d4256317daedaf54749d09c37dca6013f2d35b6c640b763206f93b80", size = 2596396, upload-time = "2026-12-04T11:24:12.584Z" },
+    { url = "https://files.pythonhosted.org/packages/28/3a/77a13bee1669b218842e2ec49f1e8c13fc35585863d7faf39f78645fc726/phonenumbers-9.0.46-py2.py3-none-any.whl", hash = "sha256:d136471fcdcffcb335afe2707fbb741cc6e607186ca0e067922714a4ff352b83", size = 2498927, upload-time = "2026-12-21T11:42:02.831Z" },
 ]
 
 [[package]]
@@ -1361,7 +1361,7 @@ wheels = [
 
 [[package]]
 name = "sqlmodel"
-version = "0.0.51"
+version = "0.0.52"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic", version = "2.13.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.15'" },
@@ -1369,9 +1369,9 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c5/70/93d96b3436e7f24fe8b3dc68f7fb2fcc714d59e5923793ab0a7ca1795fbe/sqlmodel-0.0.51.tar.gz", hash = "sha256:b47f47170c3fc0e7f44a2a10931cc400c8c26adde8eebdc54601affd14cbcd4e", size = 100279, upload-time = "2026-12-16T19:28:37.101Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/24/4d/723bd7df4ca812c6e1f9fad367e7b017662ba7b73fdc0567c471ff87e0d7/sqlmodel-0.0.52.tar.gz", hash = "sha256:8830ca2d7c1b92f009abebb5188beb9b29dce5738779df0f73fdc2de080122c9", size = 100472, upload-time = "2026-12-25T13:52:29.359Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/58/1b/955a9b70ba56fb1160ec192681db4a5d126c462b566a9d35fa9f9f71d2cc/sqlmodel-0.0.51-py3-none-any.whl", hash = "sha256:7e30062167be6147d00c6ed8001e5017933ffcc382f4e63d13fe40704521c051", size = 32789, upload-time = "2026-12-16T19:28:36.226Z" },
+    { url = "https://files.pythonhosted.org/packages/61/9c/cee665acf7e1232bde3161d87db42f50354ca6453df506c2854b60e50338/sqlmodel-0.0.52-py3-none-any.whl", hash = "sha256:e8b6f579df14dd3dc4c9621b195c81c0e086503a76b4b766bcc045c3304cfcdc", size = 32799, upload-time = "2026-12-25T13:52:28.401Z" },
 ]
 
 [[package]]
