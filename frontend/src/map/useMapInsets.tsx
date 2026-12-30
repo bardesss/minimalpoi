@@ -48,6 +48,9 @@ function closeInsets(a: Insets, b: Insets): boolean {
     && Math.abs(a.bottom - b.bottom) < 0.5 && Math.abs(a.left - b.left) < 0.5;
 }
 
+/** The phone's zoom and locate buttons end this far (px) from the top of the map. */
+const TOP_CONTROLS_END = 160;
+
 /** Keep `mapRef.current`'s padding in sync with the registered insets, so
  * flyTo/easeTo/fitBounds centre on the visible part of the map. Must be called
  * after the effect that creates the map (effects run in declaration order). */
@@ -60,10 +63,13 @@ export function useApplyMapInsets(mapRef: RefObject<MlMap | null>): void {
     let queued = false;
 
     // The bottom controls (the map credit) sit above whatever covers the bottom
-    // of the map, such as the phone's bottom sheet (index.css).
+    // of the map, such as the phone's bottom sheet. Once that cuts into the
+    // buttons at the top, those make way (index.css).
     function placeBottomControls() {
       const covered = Math.round(store!.get().bottom);
-      map!.getContainer?.()?.style?.setProperty("--map-covered-bottom", covered + "px");
+      const container = map!.getContainer?.();
+      container?.style?.setProperty("--map-covered-bottom", covered + "px");
+      container?.toggleAttribute?.("data-nearly-covered", covered > 0 && container.clientHeight - covered < TOP_CONTROLS_END);
     }
 
     function update() {
