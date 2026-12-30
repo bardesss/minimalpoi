@@ -1,5 +1,15 @@
 # Changelog
 
+## [4.14.1](https://github.com/bardesss/minimalpoi/compare/v4.14.0...v4.14.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **map:** keep the map credit clear of the zoom buttons on phones ([e9958a3](https://github.com/bardesss/minimalpoi/commit/e9958a39bf4b8c3dce074f3e1ee43fa71aada20e))
+* **map:** keep the map credit clear of the zoom buttons on phones ([4a07b02](https://github.com/bardesss/minimalpoi/commit/4a07b020ab390acbb4013f745e8c0531a48f473e))
+* **map:** keep the map credit visible above the bottom sheet on phones ([33d3516](https://github.com/bardesss/minimalpoi/commit/33d35166ab2f75697c6a864302adfbf4a444e7bc))
+* **map:** keep the map credit visible above the bottom sheet on phones ([6d72cb7](https://github.com/bardesss/minimalpoi/commit/6d72cb76e8ea03afabff0d099f6af92a7b6fdea3))
+
 ## [4.14.0](https://github.com/bardesss/minimalpoi/compare/v4.13.0...v4.14.0) (2026-12-19)
 
 
