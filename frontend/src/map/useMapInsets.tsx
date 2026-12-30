@@ -59,7 +59,15 @@ export function useApplyMapInsets(mapRef: RefObject<MlMap | null>): void {
     let live = true;
     let queued = false;
 
+    // The bottom controls (the map credit) sit above whatever covers the bottom
+    // of the map, such as the phone's bottom sheet (index.css).
+    function placeBottomControls() {
+      const covered = Math.round(store!.get().bottom);
+      map!.getContainer?.()?.style?.setProperty("--map-covered-bottom", covered + "px");
+    }
+
     function update() {
+      placeBottomControls();
       const target = paddingFor(map!, store!.get());
       if (closeInsets(target, map!.getPadding() as Insets)) return;
       // setPadding/easeTo would stop an in-flight camera move; the moveend
@@ -80,6 +88,7 @@ export function useApplyMapInsets(mapRef: RefObject<MlMap | null>): void {
       });
     }
 
+    placeBottomControls();
     const initial = paddingFor(map, store.get());
     if (!closeInsets(initial, map.getPadding() as Insets)) map.setPadding(initial);
     const unsubscribe = store.subscribe(schedule);
