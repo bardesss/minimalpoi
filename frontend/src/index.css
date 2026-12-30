@@ -137,12 +137,21 @@ button, input, select, textarea { font-family: inherit; }
   .maplibregl-ctrl-bottom-left { display: none; }
   /* The credit stays visible above the bottom sheet, which covers the bottom of the map. */
   .maplibregl-ctrl-bottom-right { bottom: var(--map-covered-bottom, 0px); }
+  /* With the sheet fully open the credit would land on the zoom buttons, so those
+     make way. Unfolded, it also stays clear of the add button at the top left. */
+  [data-nearly-covered] .maplibregl-ctrl-top-right { display: none; }
+  [data-nearly-covered] .maplibregl-ctrl-attrib { max-width: calc(100vw - 118px); }
 
   /* iOS Safari zooms the layout when focusing an input below 16px. The shared
      input styles are inline (14/12.5px) so this override needs !important.
      Scoped to text inputs only — <select> doesn't trigger iOS focus-zoom, and
      widening it here would enlarge the deliberately-compact ListToolbar pills. */
   input, textarea { font-size: 16px !important; }
+}
+/* Too low for the credit to fit under the map buttons with the sheet half open,
+   so it goes beside them. */
+@media (max-width: 768px) and (max-height: 415px) {
+  .maplibregl-ctrl-bottom-right { right: 56px; }
 }
 
 /* One keyboard focus ring for every control. The offset leaves a gap, so it

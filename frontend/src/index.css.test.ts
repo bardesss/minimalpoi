@@ -16,10 +16,6 @@ describe("index.css mobile ergonomics", () => {
   it("sets overscroll-behavior to stop pull-to-refresh from inner lists", () => {
     expect(/overscroll-behavior:\s*none/.test(css)).toBe(true);
   });
-});
-
-const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
-const ruleFor = (selector: string) => rules.filter((r) => r.sel.split(",").some((s) => s.trim() === selector)).map((r) => r.body).join(";");
 
   it("keeps the map credit on screen on phones, above the bottom sheet (#438)", () => {
     const mobileBlocks = css.match(/@media[^{]*max-width:\s*768px[^{]*\{[\s\S]*?\}\s*\}/g) ?? [];
@@ -27,6 +23,20 @@ const ruleFor = (selector: string) => rules.filter((r) => r.sel.split(",").some(
     expect(mobile).not.toMatch(/\.maplibregl-ctrl-bottom-right[^{]*\{[^}]*display:\s*none/);
     expect(mobile).toMatch(/\.maplibregl-ctrl-bottom-right\s*\{[^}]*bottom:\s*var\(--map-covered-bottom/);
   });
+
+  it("makes room for the map credit on phones when little of the map is left (#445)", () => {
+    const mobile = (css.match(/@media[^{]*max-width:\s*768px[^{]*\{[\s\S]*?\}\s*\}/g) ?? []).join("\n");
+    expect(mobile).toMatch(/\[data-nearly-covered\] \.maplibregl-ctrl-top-right\s*\{[^}]*display:\s*none/);
+    expect(mobile).toMatch(/\[data-nearly-covered\] \.maplibregl-ctrl-attrib\s*\{[^}]*max-width:/);
+  });
+
+  it("puts the map credit beside the map buttons on short phone screens (#445)", () => {
+    expect(css).toMatch(/@media \(max-width: 768px\) and \(max-height: 415px\)\s*\{\s*\.maplibregl-ctrl-bottom-right\s*\{[^}]*right:/);
+  });
+});
+
+const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => ({ sel: sel.trim(), body }));
+const ruleFor = (selector: string) => rules.filter((r) => r.sel.split(",").some((s) => s.trim() === selector)).map((r) => r.body).join(";");
 
 describe("index.css identity", () => {
   it("keeps every hover look to devices that hover, so none sticks after a tap", () => {

@@ -185,3 +185,63 @@ describe("useApplyMapInsets", () => {
     expect(map.easeTo).not.toHaveBeenCalled();
   });
 });
+
+describe("useApplyMapInsets: controls around the covered part", () => {
+  /** A map on a real element, so the style and attribute the CSS reads exist. */
+  function mapOnElement(height: number) {
+    const fake = fakeMap();
+    const el = document.createElement("div");
+    const size = { height };
+    Object.defineProperty(el, "clientHeight", { get: () => size.height });
+    Object.defineProperty(el, "clientWidth", { value: 390 });
+    fake.map.getContainer = (() => el) as unknown as typeof fake.map.getContainer;
+    return { ...fake, el, size };
+  }
+  const tree = (map: MlMap, bottom: number | null) => (
+    <MapInsetsProvider><MapHost map={map} /><Cover k="sheet" inset={bottom == null ? null : { bottom }} /></MapInsetsProvider>
+  );
+
+  it("tells the CSS how much of the bottom is covered, and follows the sheet", async () => {
+    const { map, el } = mapOnElement(844);
+    const { rerender } = render(tree(map, 438.6));
+    await flush();
+    expect(el.style.getPropertyValue("--map-covered-bottom")).toBe("439px");
+    rerender(tree(map, null));
+    await flush();
+    expect(el.style.getPropertyValue("--map-covered-bottom")).toBe("0px");
+  });
+
+  it("marks the map only while the sheet leaves too little room for the controls", async () => {
+    const { map, el } = mapOnElement(844);
+    const { rerender } = render(tree(map, 760));
+    await flush();
+    expect(el.hasAttribute("data-nearly-covered")).toBe(true);
+    rerender(tree(map, 439));
+    await flush();
+    expect(el.hasAttribute("data-nearly-covered")).toBe(false);
+  });
+
+  it("marks the map again when a resize takes the room away", async () => {
+    const { map, el, size, fire } = mapOnElement(844);
+    render(tree(map, 439));
+    await flush();
+    size.height = 590;
+    fire("resize");
+    await flush();
+    expect(el.hasAttribute("data-nearly-covered")).toBe(true);
+  });
+
+  it("keeps the buttons on a short phone screen with the sheet half open", async () => {
+    const { map, el } = mapOnElement(375);
+    render(tree(map, 195));
+    await flush();
+    expect(el.hasAttribute("data-nearly-covered")).toBe(false);
+  });
+
+  it("leaves a small map that nothing covers alone", async () => {
+    const { map, el } = mapOnElement(150);
+    render(tree(map, null));
+    await flush();
+    expect(el.hasAttribute("data-nearly-covered")).toBe(false);
+  });
+});
